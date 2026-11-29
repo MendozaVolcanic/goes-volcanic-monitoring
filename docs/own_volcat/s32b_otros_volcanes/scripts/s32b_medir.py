@@ -2,8 +2,8 @@ r"""S32b: espejo de la vía pluma de VOLCAT en otros volcanes (criterio_2026-11-
 
 Pasos (uno por subcomando):
   comprobar  §6 del criterio: sintética del espejo y cobertura por volcán (PNG, L1b, ambos)
-  medir      línea base propia por píxel y hora, aprendizaje en A (33 configuraciones), prueba única en R1
-             y en R2 con la configuración congelada, nulo por días. Escribe ../resultados/.
+  medir      línea base propia por píxel y hora; con la enmienda 1, para cada volcán elegible se aprende la
+             configuración con los otros elegibles y se prueba una vez en él, nulo por días. Escribe ../resultados/.
 Uso: python -I -B s32b_medir.py comprobar | medir
 """
 from __future__ import annotations
@@ -37,11 +37,6 @@ NPERM = 9999
 SEMILLA = 32002
 MIN_PN = 3
 MIN_DIAS = 5
-A_VOLC = ("reventador", "fuego", "sangay")
-R2_VOLC = ("sabancaya", "santamaria", "popocatepetl")
-A_DIAS = ("2026-10-30", "2026-11-18")
-R1_DIAS = ("2026-11-19", "2026-11-28")
-R2_DIAS = ("2026-10-30", "2026-11-28")
 ESTRUCT = np.ones((3, 3), bool)
 
 
@@ -254,7 +249,18 @@ def cobertura(et):
     return out
 
 
-# ---------------------------------------------------------------- medida
+# ---------------------------------------------------------------- medida (enmienda 1: dejar un volcán afuera)
+TODOS = ("sabancaya", "popocatepetl", "sangay", "reventador", "fuego", "santamaria")
+VENTANA = ("2026-10-30", "2026-11-28")
+
+
+def elegir(tabla):
+    validas = [r for r in tabla if r["dias"] and r["fa"] <= FA_PRESUP_A]
+    if not validas:
+        return None
+    return sorted(validas, key=lambda r: (-r["T"], r["c"], -r["k"]))[0]
+
+
 def medir():
     RES.mkdir(parents=True, exist_ok=True)
     et = etiquetas_volcat()
@@ -263,83 +269,95 @@ def medir():
         return 1
     cob = cobertura(et)
     rng = np.random.default_rng(SEMILLA)
+    resultado = {"criterio": "criterio_2026-11-29.md + enmienda_1_antes_de_medir_2026-11-29.md", "cobertura": cob}
+
     datos = {}
-    for clave in A_VOLC + R2_VOLC:
+    for clave in TODOS:
         ts, z = linea_base(cargar_l1b(clave))
         dist, xy = geometria(clave)
         datos[clave] = (ts, z, dist, xy)
         print("línea base", clave, len(ts), "cuadros", flush=True)
 
-    # aprendizaje en A
-    tabla = []
+    # elegibilidad (sólo VOLCAT): días con 3 P y 3 N con L1b
+    eleg = {}
+    for clave in TODOS:
+        ts = datos[clave][0]
+        dev = por_dia(clave, ts, [(False, False)] * len(ts), et, *VENTANA)
+        eleg[clave] = len(dev)
+    resultado["dias_evaluables"] = eleg
+    elegibles = [v for v in TODOS if eleg[v] >= MIN_DIAS]
+    resultado["elegibles"] = elegibles
+    print("días evaluables", eleg, "elegibles", elegibles, flush=True)
+    if len(elegibles) < 2:
+        resultado["rotulo_global"] = "NO EVALUABLE (menos de 2 volcanes elegibles)"
+        json.dump(resultado, open(RES / "s32b_resultado.json", "w", encoding="utf-8"), indent=1, default=str)
+        return 0
+
+    # el espejo de cada volcán elegible en las 33 configuraciones, y sus días
+    salidas, dias = {}, {}
     for c in C_GRILLA:
         for k in K_GRILLA:
-            dias = {}
-            for clave in A_VOLC:
+            for clave in elegibles:
                 ts, z, dist, xy = datos[clave]
                 sal = espejo(ts, z, dist, xy, c, k)
-                for d, v in por_dia(clave, ts, sal, et, *A_DIAS).items():
-                    dias[(clave, d)] = v
-            r = resumen(dias)
-            r.update(c=c, k=k)
-            tabla.append(r)
-            print("A", r, flush=True)
-    validas = [r for r in tabla if r["dias"] and r["fa"] <= FA_PRESUP_A]
-    resultado = {"criterio": "criterio_2026-11-29.md", "cobertura": cob, "aprendizaje": tabla}
-    if not validas:
-        resultado["regla"] = "NO APRENDIDA"
-        json.dump(resultado, open(RES / "s32b_resultado.json", "w", encoding="utf-8"), indent=1)
-        print("NO APRENDIDA: ninguna configuración con FA <= 0,10 en A")
-        return 0
-    elegida = sorted(validas, key=lambda r: (-r["T"], r["c"], -r["k"]))[0]
-    c, k = elegida["c"], elegida["k"]
-    resultado["elegida"] = {"c": c, "k": k}
-    print("ELEGIDA", elegida, flush=True)
+                salidas[(clave, c, k)] = sal
+                dias[(clave, c, k)] = por_dia(clave, ts, sal, et, *VENTANA)
+        print("configuraciones con c =", c, "listas", flush=True)
 
-    # prueba única en lo reservado
     filas_cuadro = []
-    conjuntos = {"R1": [(v, R1_DIAS) for v in A_VOLC]} | {f"R2_{v}": [(v, R2_DIAS)] for v in R2_VOLC}
     resultado["prueba"] = {}
-    for nombre, miembros in conjuntos.items():
-        bloques = []
-        for clave, (d0, d1) in miembros:
-            ts, z, dist, xy = datos[clave]
-            sal = espejo(ts, z, dist, xy, c, k)
-            dev = por_dia(clave, ts, sal, et, d0, d1)
-            bloques.append((clave, ts, sal, d0, d1, dev))
-            for t, (p, n) in zip(ts, sal):
-                if d0 <= t.strftime("%Y-%m-%d") <= d1:
-                    e = et.get((clave, t), ("sin_png", False))
-                    filas_cuadro.append({"conjunto": nombre, "volcan": clave, "cuadro": t.strftime("%Y-%m-%d_%H-%M"),
-                                         "espejo_P": int(p), "espejo_nace": int(n), "volcat": e[0],
-                                         "volcat_nace": int(e[1])})
-        todos = {(b[0], d): v for b in bloques for d, v in b[5].items()}
-        r = resumen(todos)
-        if r["dias"] < MIN_DIAS:
-            r["rotulo"] = "NO EVALUABLE"
-        else:
-            T, p = nulo(bloques, et, rng)
-            r["p_D"] = p
-            a, b_ = r["sens"] >= SENS_MIN_R, r["fa"] <= FA_MAX_R
-            r["rotulo"] = "REPRODUCE" if (p <= P_MAX and a and b_) else ("PARCIAL" if p <= P_MAX else "NO REPRODUCE")
-        # informativo: nacimientos de VOLCAT con P del espejo a ±1 cuadro
+    for V in elegibles:
+        otros = [v for v in elegibles if v != V]
+        tabla = []
+        for c in C_GRILLA:
+            for k in K_GRILLA:
+                todos = {(v, d): x for v in otros for d, x in dias[(v, c, k)].items()}
+                r = resumen(todos)
+                r.update(c=c, k=k)
+                tabla.append(r)
+        el = elegir(tabla)
+        r = {"aprende_con": otros, "aprendizaje": tabla}
+        if el is None:
+            r["rotulo"] = "NO APRENDIDA"
+            resultado["prueba"][V] = r
+            print(V, "NO APRENDIDA", flush=True)
+            continue
+        c, k = el["c"], el["k"]
+        r["elegida"] = {"c": c, "k": k, "T_aprendizaje": el["T"], "fa_aprendizaje": el["fa"],
+                        "sens_aprendizaje": el["sens"]}
+        ts = datos[V][0]
+        sal = salidas[(V, c, k)]
+        dev = dias[(V, c, k)]
+        r.update(resumen(dev))
+        T, p = nulo([(V, ts, sal, VENTANA[0], VENTANA[1], dev)], et, rng)
+        r["p_D"] = p
+        a_, b_ = r["sens"] >= SENS_MIN_R, r["fa"] <= FA_MAX_R
+        r["rotulo"] = "REPRODUCE" if (p <= P_MAX and a_ and b_) else ("PARCIAL" if p <= P_MAX else "NO REPRODUCE")
+        pos = {t: i for i, t in enumerate(ts)}
         acierto = tot = 0
-        for clave, ts, sal, d0, d1, _dev in bloques:
-            pos = {t: i for i, t in enumerate(ts)}
-            for (v, t), (e, nace) in et.items():
-                if v != clave or not nace or not (d0 <= t.strftime("%Y-%m-%d") <= d1) or t not in pos:
-                    continue
-                i = pos[t]
-                tot += 1
-                acierto += any(sal[j][0] for j in range(max(0, i - 1), min(len(ts), i + 2)))
+        for (v, t), (e, nace) in et.items():
+            if v != V or not nace or t not in pos or not (VENTANA[0] <= t.strftime("%Y-%m-%d") <= VENTANA[1]):
+                continue
+            i = pos[t]
+            tot += 1
+            acierto += any(sal[j][0] for j in range(max(0, i - 1), min(len(ts), i + 2)))
         r["nacimientos_volcat"] = tot
         r["nacimientos_con_espejo_pm1"] = acierto
-        resultado["prueba"][nombre] = r
-        print(nombre, r, flush=True)
-    with open(RES / "s32b_por_cuadro.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(filas_cuadro[0].keys()))
-        w.writeheader()
-        w.writerows(filas_cuadro)
+        r["por_dia"] = {d: {"sens": x[0], "fa": x[1], "P": x[2], "N": x[3]} for d, x in sorted(dev.items())}
+        resultado["prueba"][V] = r
+        print(V, {q: r[q] for q in ("elegida", "dias", "sens", "fa", "T", "p_D", "rotulo",
+                                     "nacimientos_volcat", "nacimientos_con_espejo_pm1")}, flush=True)
+        for t, (pp, n) in zip(ts, sal):
+            if VENTANA[0] <= t.strftime("%Y-%m-%d") <= VENTANA[1]:
+                e = et.get((V, t), ("sin_png", False))
+                filas_cuadro.append({"volcan": V, "cuadro": t.strftime("%Y-%m-%d_%H-%M"), "c": c, "k": k,
+                                     "espejo_P": int(pp), "espejo_nace": int(n), "volcat": e[0],
+                                     "volcat_nace": int(e[1])})
+    if filas_cuadro:
+        with open(RES / "s32b_por_cuadro.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(filas_cuadro[0].keys()))
+            w.writeheader()
+            w.writerows(filas_cuadro)
     json.dump(resultado, open(RES / "s32b_resultado.json", "w", encoding="utf-8"), indent=1, default=str)
     return 0
 

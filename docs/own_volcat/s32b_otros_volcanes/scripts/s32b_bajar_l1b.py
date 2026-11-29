@@ -2,7 +2,7 @@ r"""S32b: baja de NOAA S3 (noaa-goes19, ABI-L1b-RadF, sin credenciales) las band
 (11,2 µm) y C15 (12,3 µm) de cada cuadro de disco completo, sólo la ventana de
 64 x 64 píxeles (±32, unos ±64 km) alrededor de cada volcán de s32b_comun.VOLCANES.
 
-Un archivo por banda y cuadro, abierto una vez para los 7 volcanes (h5py sobre s3fs, sólo
+Un archivo por banda y cuadro, abierto una vez para los 7 volcanes (h5py sobre s3fs con bloques de 64 KB: cada bloque comprimido del NetCDF pesa unos 32 KB; sólo
 los bloques de la ventana; el NetCDF va en bloques de 24 filas). Guarda la cuenta cruda
 (uint16) más escala, desplazamiento, valor de relleno y coeficientes de Planck del propio
 archivo, en D:\goes_notas\s32\s32b\l1b\<AAAAMMDD>\<cuadro>.npz. No mira ni decide nada.
@@ -59,7 +59,7 @@ def leer(key):
     err = None
     for i in range(4):
         try:
-            with fs().open(key, "rb", block_size=2**21, cache_type="blockcache") as fo, h5py.File(fo, "r") as f:
+            with fs().open(key, "rb", block_size=2**16, cache_type="blockcache") as fo, h5py.File(fo, "r") as f:
                 r = f["Rad"]
                 out = {k: r[w["y0"]:w["y1"], w["x0"]:w["x1"]].astype("uint16") for k, w in VENT.items()}
                 meta = np.array([r.attrs["scale_factor"][0], r.attrs["add_offset"][0], r.attrs["_FillValue"][0]]

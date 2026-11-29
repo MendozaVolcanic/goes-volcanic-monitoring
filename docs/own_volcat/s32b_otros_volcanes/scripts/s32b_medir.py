@@ -251,7 +251,7 @@ def cobertura(et):
 
 # ---------------------------------------------------------------- medida (enmienda 1: dejar un volcán afuera)
 TODOS = ("sabancaya", "popocatepetl", "sangay", "reventador", "fuego", "santamaria")
-VENTANA = ("2026-10-30", "2026-11-28")
+VENTANA = ("2026-10-30", "2026-11-13")   # enmienda 2: cosecha VOLCAT cortada por disco tras el 13-11
 
 
 def elegir(tabla):

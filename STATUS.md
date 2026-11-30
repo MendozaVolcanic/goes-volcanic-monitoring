@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-11-29 (S32b, bloque "## 0." abajo; S32a queda como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-11-30 (S32c, bloque "## 0." abajo; S32b queda como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,26 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S32b, 2026-11-29 (espejo de VOLCAT en otros volcanes: Sabancaya NO REPRODUCE, Popocatépetl PARCIAL; ninguna regla de nacimiento aprendida en un volcán reproduce lo que VOLCAT publica en el otro. Lo nuevo: VOLCAT pinta mucho Sabancaya, también en días que el IGP reporta sólo gas, y casi nada Reventador, Fuego y Santiaguito, que tuvieron ceniza diaria vista por el VAAC)
+## 0. S32c, 2026-11-30 (el espejo de VOLCAT de S32b, congelado con la configuración que dio PARCIAL en Popocatépetl, probado en Nevados de Chillán: NO REPRODUCE; acierta 19 % de los cuadros en que VOLCAT dibujó la pluma, se enciende en 30 % de los que no, y sobre todo de noche, cuando VOLCAT nunca dibuja Chillán)
+
+Informe: `docs/own_volcat/s32c_chillan_congelado/INFORME.md`. Rama `claude/s32c-chillan-congelado` (parte de la de
+S32b, PR 154), PR sin fusionar. Criterio `f47c5b3` y enmienda 1 `a4b079f`, antes de calcular el espejo.
+
+- **Regla congelada** de S32b (c = −2,00, k = 2, línea base propia por píxel y hora con 30 días de L1b, nacimiento
+  anclado a 10 km, seguimiento H28), sin reaprender. La enmienda 1 sólo arregla la prueba sintética, que fallaba por
+  construcción con los píxeles de Chillán (2,09 x 2,85 km).
+- **VOLCAT, 30-10 a 28-11** (`Chile_Central_2_km`): 145 cuadros con objeto en el cráter de 3.982 (3,6 %), 30
+  aperturas, en 10 días (07, 08, 10, 11, 13, 14, 16, 25, 26 y 27-11). Ninguno entre las 21:00 y las 05:00, hora de
+  Chile; 93 entre las 14:00 y las 19:00.
+- **Espejo:** 10 días evaluables, Sens 0,19, FA 0,30, p_D 0,20: NO REPRODUCE. Encendido en 17 % de los cuadros, 495
+  de 750 de noche. Donde acierta (08 y 26-11) está encendido casi todo el día; el 10 y 13-11 no ve nada. Aperturas
+  de VOLCAT con espejo a ±1 cuadro: 11 de 30, lo mismo que al azar (35 %).
+- **Datos:** 3.820 PNG de VOLCAT reusados de las copias de S22/S23 (idénticos a SSEC) y 168 bajados; el 30-10 ya no
+  está completo en SSEC. L1b de Chillán, 4.326 cuadros sin faltas. Todo en `D:\goes_notas\s32\s32c\`.
+- **Recomendación:** cerrar la línea "nacimiento por IR de 2 km" también en Chillán y sumar al correo v6 a
+  Pavolonis que VOLCAT no dibuja Chillán de noche ni en 20 de 30 días con pluma según el observatorio.
+
+## 0-prev47. S32b, 2026-11-29 (espejo de VOLCAT en otros volcanes: Sabancaya NO REPRODUCE, Popocatépetl PARCIAL; ninguna regla de nacimiento aprendida en un volcán reproduce lo que VOLCAT publica en el otro. Lo nuevo: VOLCAT pinta mucho Sabancaya, también en días que el IGP reporta sólo gas, y casi nada Reventador, Fuego y Santiaguito, que tuvieron ceniza diaria vista por el VAAC)
 
 Informe: `docs/own_volcat/s32b_otros_volcanes/INFORME.md` (Paso 0 y fuentes en `PASO0_FUENTES.md`). Rama
 `claude/s32b-otros-volcanes`, PR sin fusionar. Criterio `4ea29fc`, enmiendas 1 `c2ebd40` y 2 `bd2f3f3`, todos antes
@@ -36,7 +55,7 @@ de calcular el espejo.
   enmienda 1 cada volcán aprende con el otro): Sabancaya Sens 0,015, FA 0,006, p_D 0,12, 0 de 20 nacimientos;
   Popocatépetl Sens 0,21, FA 0,12, p_D 0,0009, 13 de 93 nacimientos, con el acuerdo cargado en el 06-11.
 - **Contratiempos:** corte de internet de 12 h (29-11) y la cosecha VOLCAT paró en el piso de disco tras el 13-11
-  porque otra sesión llenó D: (`D:rp-trabajo`). Los días 14 a 28-11 siguen en SSEC hasta mediados de diciembre.
+  porque otra sesión llenó D: (`D:\vrp-trabajo`). Los días 14 a 28-11 siguen en SSEC hasta mediados de diciembre.
 - **Recomendación:** cerrar la línea "nacimiento por IR de 2 km" y sumar el hallazgo de Sabancaya contra
   Reventador y Fuego al correo v6 a Pavolonis (lista de volcanes activos; si la vía pluma acepta gas o vapor).
   Chillán quedó habilitado por el PARCIAL (c −2,0, k 2) pero no se corrió; no lo recomiendo.

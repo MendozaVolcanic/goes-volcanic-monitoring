@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-11-28 (S32a, bloque "## 0." abajo; S31j queda como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-11-29 (S32b, bloque "## 0." abajo; S32a queda como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,28 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S32a, 2026-11-28 (medida única de las tres confirmaciones congeladas en los días nuevos 25 a 27-11: NINGUNA CONFIRMA; con la regla de la enmienda las tres dan NO CONFIRMA, el anillo porque vio una sola tarde y la zona y la unión porque están encendidas casi todo el día, también donde VOLCAT no dibuja; las tres reglas quedan cerradas)
+## 0. S32b, 2026-11-29 (espejo de VOLCAT en otros volcanes: Sabancaya NO REPRODUCE, Popocatépetl PARCIAL; ninguna regla de nacimiento aprendida en un volcán reproduce lo que VOLCAT publica en el otro. Lo nuevo: VOLCAT pinta mucho Sabancaya, también en días que el IGP reporta sólo gas, y casi nada Reventador, Fuego y Santiaguito, que tuvieron ceniza diaria vista por el VAAC)
+
+Informe: `docs/own_volcat/s32b_otros_volcanes/INFORME.md` (Paso 0 y fuentes en `PASO0_FUENTES.md`). Rama
+`claude/s32b-otros-volcanes`, PR sin fusionar. Criterio `4ea29fc`, enmiendas 1 `c2ebd40` y 2 `bd2f3f3`, todos antes
+de calcular el espejo.
+
+- **Paso 0 (fuentes oficiales, 30-10 a 28-11):** con ceniza y sector VOLCAT GOES-19: Sabancaya (IGP: tenue, 6 días
+  de 30, 200 a 800 m), Reventador, Sangay, Fuego y Santiaguito (a diario, VAAC Washington), Puracé (a diario,
+  nublado), Popocatépetl (algunos días). Sin ceniza: Ubinas (IGP verde), Cotopaxi, Ruiz, Láscar.
+- **VOLCAT, 30-10 a 13-11:** cuadros con objeto anclado: Popocatépetl 300 (93 nacimientos), Sabancaya 223 (20),
+  Sangay 40, Reventador 20, Fuego 1, Santa María 1. En Sabancaya publica 19 % de los cuadros en los 2 días de ceniza
+  del IGP y 11 % en los 13 de sólo gas (50 cuadros el 06-11, con gas a 200 m).
+- **Espejo** (BTD con línea base propia por píxel y hora, nacimiento anclado a 10 km, seguimiento H28; con la
+  enmienda 1 cada volcán aprende con el otro): Sabancaya Sens 0,015, FA 0,006, p_D 0,12, 0 de 20 nacimientos;
+  Popocatépetl Sens 0,21, FA 0,12, p_D 0,0009, 13 de 93 nacimientos, con el acuerdo cargado en el 06-11.
+- **Contratiempos:** corte de internet de 12 h (29-11) y la cosecha VOLCAT paró en el piso de disco tras el 13-11
+  porque otra sesión llenó D: (`D:rp-trabajo`). Los días 14 a 28-11 siguen en SSEC hasta mediados de diciembre.
+- **Recomendación:** cerrar la línea "nacimiento por IR de 2 km" y sumar el hallazgo de Sabancaya contra
+  Reventador y Fuego al correo v6 a Pavolonis (lista de volcanes activos; si la vía pluma acepta gas o vapor).
+  Chillán quedó habilitado por el PARCIAL (c −2,0, k 2) pero no se corrió; no lo recomiendo.
+
+## 0-prev46. S32a, 2026-11-28 (medida única de las tres confirmaciones congeladas en los días nuevos 25 a 27-11: NINGUNA CONFIRMA; con la regla de la enmienda las tres dan NO CONFIRMA, el anillo porque vio una sola tarde y la zona y la unión porque están encendidas casi todo el día, también donde VOLCAT no dibuja; las tres reglas quedan cerradas)
 
 > Sesión S32a (worktree `vigorous-ritchie-aee8c1`, rama `claude/s32a-medida-confirmacion`), lanzada por la coordinadora
 > S32 tras "lanza la medida" de Nicolás (28-11). Informe:

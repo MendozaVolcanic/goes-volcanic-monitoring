@@ -1,0 +1,382 @@
+{
+ "criterio": "criterio_2026-11-30.md",
+ "configuracion": {
+  "c": -2.0,
+  "k": 2
+ },
+ "cobertura": {
+  "chillan": {
+   "png": 3982,
+   "l1b": 4320,
+   "ambos": 3982,
+   "P": 145,
+   "N": 3837,
+   "otro": 0
+  }
+ },
+ "cuadros_l1b": 4326,
+ "dias": 10,
+ "sens": 0.19176319176319176,
+ "fa": 0.29801161417793376,
+ "T": -0.10624842241474206,
+ "piso_exacto_nulo": 7.490849926814396e-07,
+ "p_D": 0.2014,
+ "rotulo": "NO REPRODUCE",
+ "por_dia_evaluable": {
+  "2026-11-07": {
+   "sens": 0.0,
+   "fa": 0.125,
+   "P": 6,
+   "N": 128
+  },
+  "2026-11-08": {
+   "sens": 0.6666666666666666,
+   "fa": 0.8389830508474576,
+   "P": 24,
+   "N": 118
+  },
+  "2026-11-10": {
+   "sens": 0.0,
+   "fa": 0.0,
+   "P": 14,
+   "N": 126
+  },
+  "2026-11-11": {
+   "sens": 0.0,
+   "fa": 0.04477611940298507,
+   "P": 4,
+   "N": 134
+  },
+  "2026-11-13": {
+   "sens": 0.0,
+   "fa": 0.007751937984496124,
+   "P": 9,
+   "N": 129
+  },
+  "2026-11-14": {
+   "sens": 0.10810810810810811,
+   "fa": 0.4444444444444444,
+   "P": 37,
+   "N": 99
+  },
+  "2026-11-16": {
+   "sens": 0.19047619047619047,
+   "fa": 0.13636363636363635,
+   "P": 21,
+   "N": 110
+  },
+  "2026-11-25": {
+   "sens": 0.2857142857142857,
+   "fa": 0.1796875,
+   "P": 14,
+   "N": 128
+  },
+  "2026-11-26": {
+   "sens": 0.6666666666666666,
+   "fa": 0.5447761194029851,
+   "P": 3,
+   "N": 134
+  },
+  "2026-11-27": {
+   "sens": 0.0,
+   "fa": 0.6583333333333333,
+   "P": 13,
+   "N": 120
+  }
+ },
+ "juntos": {
+  "P": 145,
+  "N": 3837,
+  "sens": 0.20689655172413793,
+  "fa": 0.17253062288246027
+ },
+ "nacimientos_volcat": 30,
+ "nacimientos_con_espejo_pm1": 11,
+ "por_dia_todos": {
+  "2026-10-30": {
+   "espejo_P": 4,
+   "espejo_nace": 2,
+   "cuadros": 144,
+   "N": 136,
+   "N_con_espejo": 4,
+   "sin_png": 8
+  },
+  "2026-10-31": {
+   "espejo_P": 18,
+   "espejo_nace": 15,
+   "cuadros": 144,
+   "sin_png": 9,
+   "N": 135,
+   "N_con_espejo": 14
+  },
+  "2026-11-01": {
+   "espejo_P": 2,
+   "espejo_nace": 2,
+   "cuadros": 144,
+   "N": 132,
+   "N_con_espejo": 0,
+   "sin_png": 12
+  },
+  "2026-11-02": {
+   "espejo_P": 1,
+   "espejo_nace": 1,
+   "cuadros": 144,
+   "N": 135,
+   "N_con_espejo": 1,
+   "sin_png": 9
+  },
+  "2026-11-03": {
+   "espejo_P": 26,
+   "espejo_nace": 15,
+   "cuadros": 144,
+   "N": 132,
+   "N_con_espejo": 24,
+   "sin_png": 12
+  },
+  "2026-11-04": {
+   "espejo_P": 0,
+   "espejo_nace": 0,
+   "cuadros": 144,
+   "N": 137,
+   "N_con_espejo": 0,
+   "sin_png": 7
+  },
+  "2026-11-05": {
+   "espejo_P": 17,
+   "espejo_nace": 13,
+   "cuadros": 144,
+   "N": 138,
+   "N_con_espejo": 16,
+   "sin_png": 6
+  },
+  "2026-11-06": {
+   "espejo_P": 30,
+   "espejo_nace": 14,
+   "cuadros": 144,
+   "N": 138,
+   "N_con_espejo": 30,
+   "sin_png": 6
+  },
+  "2026-11-07": {
+   "espejo_P": 22,
+   "espejo_nace": 17,
+   "cuadros": 144,
+   "N": 128,
+   "N_con_espejo": 16,
+   "sin_png": 10,
+   "P": 6,
+   "P_con_espejo": 0
+  },
+  "2026-11-08": {
+   "espejo_P": 115,
+   "espejo_nace": 105,
+   "cuadros": 144,
+   "N": 118,
+   "N_con_espejo": 99,
+   "P": 24,
+   "P_con_espejo": 16,
+   "sin_png": 2
+  },
+  "2026-11-09": {
+   "espejo_P": 43,
+   "espejo_nace": 22,
+   "cuadros": 144,
+   "N": 139,
+   "N_con_espejo": 42,
+   "sin_png": 5
+  },
+  "2026-11-10": {
+   "espejo_P": 0,
+   "espejo_nace": 0,
+   "cuadros": 144,
+   "N": 126,
+   "N_con_espejo": 0,
+   "sin_png": 4,
+   "P": 14,
+   "P_con_espejo": 0
+  },
+  "2026-11-11": {
+   "espejo_P": 6,
+   "espejo_nace": 5,
+   "cuadros": 144,
+   "N": 134,
+   "N_con_espejo": 6,
+   "sin_png": 6,
+   "P": 4,
+   "P_con_espejo": 0
+  },
+  "2026-11-12": {
+   "espejo_P": 7,
+   "espejo_nace": 4,
+   "cuadros": 144,
+   "N": 139,
+   "N_con_espejo": 6,
+   "sin_png": 5
+  },
+  "2026-11-13": {
+   "espejo_P": 1,
+   "espejo_nace": 1,
+   "cuadros": 144,
+   "N": 129,
+   "N_con_espejo": 1,
+   "sin_png": 6,
+   "P": 9,
+   "P_con_espejo": 0
+  },
+  "2026-11-14": {
+   "espejo_P": 49,
+   "espejo_nace": 34,
+   "cuadros": 144,
+   "N": 99,
+   "N_con_espejo": 44,
+   "sin_png": 8,
+   "P": 37,
+   "P_con_espejo": 4
+  },
+  "2026-11-15": {
+   "espejo_P": 40,
+   "espejo_nace": 30,
+   "cuadros": 144,
+   "N": 132,
+   "N_con_espejo": 35,
+   "sin_png": 12
+  },
+  "2026-11-16": {
+   "espejo_P": 21,
+   "espejo_nace": 11,
+   "cuadros": 144,
+   "N": 110,
+   "N_con_espejo": 15,
+   "sin_png": 13,
+   "P": 21,
+   "P_con_espejo": 4
+  },
+  "2026-11-17": {
+   "espejo_P": 31,
+   "espejo_nace": 16,
+   "cuadros": 144,
+   "N": 138,
+   "N_con_espejo": 29,
+   "sin_png": 6
+  },
+  "2026-11-18": {
+   "espejo_P": 10,
+   "espejo_nace": 3,
+   "cuadros": 144,
+   "N": 126,
+   "N_con_espejo": 10,
+   "sin_png": 18
+  },
+  "2026-11-19": {
+   "espejo_P": 28,
+   "espejo_nace": 21,
+   "cuadros": 144,
+   "N": 103,
+   "N_con_espejo": 20,
+   "sin_png": 41
+  },
+  "2026-11-20": {
+   "espejo_P": 21,
+   "espejo_nace": 14,
+   "cuadros": 144,
+   "N": 87,
+   "N_con_espejo": 16,
+   "sin_png": 57
+  },
+  "2026-11-21": {
+   "espejo_P": 14,
+   "espejo_nace": 12,
+   "cuadros": 144,
+   "sin_png": 46,
+   "N": 98,
+   "N_con_espejo": 9
+  },
+  "2026-11-22": {
+   "espejo_P": 0,
+   "espejo_nace": 0,
+   "cuadros": 144,
+   "N": 144,
+   "N_con_espejo": 0
+  },
+  "2026-11-23": {
+   "espejo_P": 5,
+   "espejo_nace": 2,
+   "cuadros": 144,
+   "N": 142,
+   "N_con_espejo": 4,
+   "sin_png": 2
+  },
+  "2026-11-24": {
+   "espejo_P": 2,
+   "espejo_nace": 1,
+   "cuadros": 144,
+   "N": 137,
+   "N_con_espejo": 2,
+   "sin_png": 7
+  },
+  "2026-11-25": {
+   "espejo_P": 27,
+   "espejo_nace": 11,
+   "cuadros": 144,
+   "N": 128,
+   "N_con_espejo": 23,
+   "sin_png": 2,
+   "P": 14,
+   "P_con_espejo": 4
+  },
+  "2026-11-26": {
+   "espejo_P": 80,
+   "espejo_nace": 64,
+   "cuadros": 144,
+   "N": 134,
+   "N_con_espejo": 73,
+   "sin_png": 7,
+   "P": 3,
+   "P_con_espejo": 2
+  },
+  "2026-11-27": {
+   "espejo_P": 86,
+   "espejo_nace": 80,
+   "cuadros": 144,
+   "N": 120,
+   "N_con_espejo": 79,
+   "sin_png": 11,
+   "P": 13,
+   "P_con_espejo": 0
+  },
+  "2026-11-28": {
+   "espejo_P": 44,
+   "espejo_nace": 34,
+   "cuadros": 144,
+   "N": 143,
+   "N_con_espejo": 44,
+   "sin_png": 1
+  }
+ },
+ "espejo_P_por_hora_utc": {
+  "0": 34,
+  "1": 39,
+  "2": 44,
+  "3": 44,
+  "4": 42,
+  "5": 41,
+  "6": 42,
+  "7": 46,
+  "8": 40,
+  "9": 35,
+  "10": 30,
+  "11": 24,
+  "12": 31,
+  "13": 21,
+  "14": 20,
+  "15": 19,
+  "16": 10,
+  "17": 4,
+  "18": 19,
+  "19": 16,
+  "20": 26,
+  "21": 45,
+  "22": 46,
+  "23": 32
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "criterio": "docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md (commit 384b343)",
+ "semilla": 33,
+ "tabla_entrada": "D:\\goes_notas\\s26\\s26a\\tabla_2026.csv",
+ "sha256_tabla": "bda3e5c931c66d009f08f223741d505ca5f24ccbe182902407fbd08950bddb1c",
+ "universo_cuadros": 2209,
+ "cuadros_por_estrato": {
+  "A": 39,
+  "B": 89,
+  "C": 559
+ },
+ "dias_por_estrato": {
+  "A": 10,
+  "B": 9,
+  "C": 24
+ },
+ "horas_sorteadas": {
+  "A": 10,
+  "B": 9,
+  "C": 12,
+  "total": 31
+ },
+ "clave": "D:\\goes_notas\\s33\\s33b\\clave_estratos.csv",
+ "sha256_clave": "bcf37d694cccfab657189a541e549e7a24804cfb97989fc3c098b615061cc622",
+ "sha256_planilla": "6f95b298461b078a10c33ffc928efe09c93c477b2df27fd9e582209427d61964",
+ "poder_fisher_si_C_da_2": {
+  "A 0 de 10 contra C 2 de 12": 1.0,
+  "A 1 de 10 contra C 2 de 12": 0.8571,
+  "A 2 de 10 contra C 2 de 12": 0.6316,
+  "A 3 de 10 contra C 2 de 12": 0.406,
+  "A 4 de 10 contra C 2 de 12": 0.2291,
+  "A 5 de 10 contra C 2 de 12": 0.113,
+  "A 6 de 10 contra C 2 de 12": 0.048,
+  "A 7 de 10 contra C 2 de 12": 0.017,
+  "A 8 de 10 contra C 2 de 12": 0.0048,
+  "A 9 de 10 contra C 2 de 12": 0.001,
+  "A 10 de 10 contra C 2 de 12": 0.0001
+ }
+}

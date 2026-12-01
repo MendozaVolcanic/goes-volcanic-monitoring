@@ -1,0 +1,23 @@
+referencia 2025 lista en 435 s; costumbre por hora: mín 558, máx 693 cuadros
+disparos 138 reproduce REPRO: True
+== 12a24 ==
+  dia 36 (2025-10-27): 10 disparos, 22:20 a 23:50; tajadas {7: 10}; SE 0
+  dia 42 (2025-11-02):  1 disparos, 17:10 a 17:10; tajadas {0: 1}; SE 0
+  dia 53 (2025-11-13): 11 disparos, 20:50 a 22:30; tajadas {1: 10, 2: 1}; SE 0
+  dia 54 (2025-11-14): 18 disparos, 15:10 a 18:40; tajadas {4: 18}; SE 18
+  dia 56 (2025-11-16):  1 disparos, 18:40 a 18:40; tajadas {4: 1}; SE 1
+  dia 57 (2025-11-17):  2 disparos, 23:00 a 23:10; tajadas {4: 2}; SE 2
+  dia 58 (2025-11-18):  9 disparos, 12:20 a 13:40; tajadas {0: 8, 11: 1}; SE 0
+  total 21 de 52 al SE; dias 7; dias con todo al SE 3; dias con nada al SE 4
+== 00a12 ==
+  dia  9 (2025-09-30):  3 disparos, 02:40 a 03:00; tajadas {4: 3}; SE 3
+  dia 12 (2025-10-03):  7 disparos, 07:00 a 08:20; tajadas {5: 5, 6: 2}; SE 7
+  dia 17 (2025-10-08):  5 disparos, 10:00 a 10:40; tajadas {10: 4, 11: 1}; SE 0
+  dia 28 (2025-10-19):  1 disparos, 03:20 a 03:20; tajadas {4: 1}; SE 1
+  dia 34 (2025-10-25):  1 disparos, 04:10 a 04:10; tajadas {4: 1}; SE 1
+  dia 37 (2025-10-28): 12 disparos, 00:00 a 01:50; tajadas {7: 6, 8: 6}; SE 0
+  dia 46 (2025-11-06): 19 disparos, 04:30 a 10:00; tajadas {6: 16, 5: 3}; SE 19
+  dia 55 (2025-11-15):  8 disparos, 00:10 a 01:20; tajadas {4: 8}; SE 8
+  dia 57 (2025-11-17): 19 disparos, 02:20 a 08:50; tajadas {6: 17, 5: 2}; SE 19
+  dia 58 (2025-11-18): 11 disparos, 00:00 a 10:20; tajadas {9: 1, 4: 7, 5: 3}; SE 10
+  total 68 de 86 al SE; dias 10; dias con todo al SE 7; dias con nada al SE 2

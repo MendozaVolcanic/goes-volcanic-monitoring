@@ -1,0 +1,31 @@
+== (a) trios de 2026 sin VOLCAT como 'dias nuevos', nulo = los 62 dias de 2025 (sin dias observados) ==
+S25a zona: 20000 trios al azar, decidibles 1092, CONFIRMA falso contra 2025 50 (0.046)
+S26a union: 20000 trios al azar, decidibles 1093, CONFIRMA falso contra 2025 65 (0.059)
+S23b anillo: 20000 trios al azar, decidibles 88, CONFIRMA falso contra 2025 0 (0.000)
+
+== (b) 2026 por dia, franja 16:50-21:00 UTC, union (4,75): alcanzados/evaluados ==
+2026-09-21 - 0/23 = 0.00 | P en la franja: 0
+2026-09-25 - 0/9 = 0.00 | P en la franja: 0
+2026-10-03 - 0/6 = 0.00 | P en la franja: 0
+2026-10-15 - 0/9 = 0.00 | P en la franja: 0
+2026-10-16 - 0/26 = 0.00 | P en la franja: 0
+2026-10-17 - 0/26 = 0.00 | P en la franja: 0
+2026-10-24 P 0/13 = 0.00 | P en la franja: 1
+2026-10-25 P 5/26 = 0.19 | P en la franja: 2
+2026-10-27 - 0/26 = 0.00 | P en la franja: 0
+2026-10-28 P 15/26 = 0.58 | P en la franja: 13
+2026-10-29 P 0/26 = 0.00 | P en la franja: 1
+2026-11-04 - 0/26 = 0.00 | P en la franja: 0
+2026-11-06 - 0/13 = 0.00 | P en la franja: 0
+2026-11-07 P 0/26 = 0.00 | P en la franja: 1
+2026-11-08 P 22/26 = 0.85 | P en la franja: 10
+2026-11-10 P 18/26 = 0.69 | P en la franja: 0
+2026-11-11 P 9/26 = 0.35 | P en la franja: 3
+2026-11-12 - 3/18 = 0.17 | P en la franja: 0
+2026-11-13 - 12/22 = 0.55 | P en la franja: 0
+2026-11-14 P 13/26 = 0.50 | P en la franja: 23
+2026-11-22 - 0/26 = 0.00 | P en la franja: 0
+dias con P: 9 mediana 0.34615384615384615 | dias sin P: 12 mediana 0.0 max 0.5454545454545454
+Mann-Whitney una cola (con P > sin P): MannwhitneyuResult(statistic=np.float64(84.0), pvalue=np.float64(0.008217989298474112))
+observado 25, 26 y 27-11 (s30a_confirmacion.json): union 6/8, 1/1, 10/11
+2025: dias con 6+ evaluados en la franja 39 | fraccion alcanzada: mediana 0.0 p90 0.23461538461538467 max 0.6538461538461539

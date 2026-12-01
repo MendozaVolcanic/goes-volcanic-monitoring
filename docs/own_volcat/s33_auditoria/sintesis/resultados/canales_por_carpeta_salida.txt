@@ -1,0 +1,17 @@
+control positivo: {'beta73 C10': True, 's31f C02': True, 's31f C05': True, 'vrp_nocturno C07': True}
+C01:   0 carpetas  
+C02:   5 carpetas  pruebas_17_18nov, que_nos_falta_s19, s21b_reflejadas, s21c_goes18_estereo, s31f_luz_reflejada
+C03:   1 carpetas  s31i_antuco_dia
+C04:   1 carpetas  s20b_verdad_alta_res
+C05:   3 carpetas  s21b_reflejadas, s31f_luz_reflejada, s31i_antuco_dia
+C06:   1 carpetas  s21b_reflejadas
+C07:   5 carpetas  calor_rayos, h17_regla_propia, pruebas_17_18nov, s31j_espejo_via_pluma, vrp_nocturno
+C08:   0 carpetas  
+C09:   0 carpetas  
+C10:   7 carpetas  beta73, h17_regla_propia, h3_h7, lut_h15, reproducir_volcat, temporal_h13, vaac_londres
+C11:  10 carpetas  beta73, direccion_pluma, h17_regla_propia, h22_pluma_desprendida, h3_h7, lut_h15, reproducir_volcat, s20b_verdad_alta_res ...
+C12:   0 carpetas  
+C13:   1 carpetas  vaac_londres
+C14:  30 carpetas  beta73, calor_rayos, direccion_pluma, h17_regla_propia, h22_pluma_desprendida, h23_inyeccion, h24_pulsos_reav, h26_seguidor_volcat ...
+C15:  23 carpetas  beta73, direccion_pluma, h17_regla_propia, h22_pluma_desprendida, h23_inyeccion, h24_pulsos_reav, h26_seguidor_volcat, h3_h7 ...
+C16:   0 carpetas  

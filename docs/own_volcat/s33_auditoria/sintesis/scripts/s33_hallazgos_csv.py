@@ -14,7 +14,15 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parents[2]
 
 # id del hallazgo -> (afirmación del verificador, veredicto). Se llena con V1.md y V2.md.
-VEREDICTOS: dict[str, tuple[str, str]] = {}
+VEREDICTOS: dict[str, tuple[str, str]] = {
+    "301": ("V1 A1", "CONFIRMADO"), "302": ("V1 A2", "CONFIRMADO EN PARTE"), "401": ("V1 A3", "CONFIRMADO"),
+    "403": ("V1 A4", "CONFIRMADO EN PARTE"), "201": ("V1 A5", "CONFIRMADO EN PARTE"),
+    "304": ("V2 B1", "CONFIRMADO EN PARTE"), "411": ("V2 B1", "CONFIRMADO EN PARTE"),
+    "101": ("V2 B2", "CONFIRMADO EN PARTE"), "208": ("V2 B2", "CONFIRMADO EN PARTE"),
+    "303": ("V2 B3", "CONFIRMADO"), "402": ("V2 B3", "CONFIRMADO"),
+    "305": ("V2 B4", "CONFIRMADO EN PARTE"), "414": ("V2 B4", "CONFIRMADO EN PARTE"),
+    "407": ("V2 B5", "CONFIRMADO"), "314": ("V2 B5", "CONFIRMADO"), "204": ("V2 B6", "CONFIRMADO"),
+}
 
 
 def campo(bloque: str, nombre: str) -> str:

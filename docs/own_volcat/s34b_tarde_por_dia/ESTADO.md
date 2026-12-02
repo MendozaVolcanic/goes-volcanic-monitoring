@@ -1,7 +1,16 @@
 # S34b: prueba por día de tarde. Estado al 02-12-2026 (sin medir)
 
 Criterio: `criterio_2026-12-02.md`, commit `70d12a4`, empujado antes de contar las clases de los días nuevos y antes de
-bajar GOES de ellos. **No se midió**: falta el gatillo (6 días CON y 6 SIN con la compuerta del anillo en la franja).
+bajar GOES de ellos. **Enmienda 1** (`enmienda_1_2026-12-02.md`, commit `02908fb`, decisión de Nicolás del 02-12,
+empujada antes de recontar): el día SIN acepta cuadros "otro" fuera de la franja; sigue exigiendo ningún P en el día,
+ningún "otro" en la franja y VOLCAT en 21 de 26 cuadros de la franja. **No se midió**: falta el gatillo (6 días CON y 6
+SIN con la compuerta del anillo en la franja).
+
+**Con la enmienda 1** (recuento y poder rehechos): los cuatro días del 28-11 al 01-12 siguen fuera (28-11, 29-11 y
+01-12 tienen 13, 6 y 10 "otro" en la franja; el 30-11 un P de mañana), como decía la enmienda antes de recontar. En el
+desarrollo el pozo SIN pasa de 16 a 19 días por clase y de 2 a 4 con la tarde evaluable (X 0; 0; 0; 0,17); el poder
+previo queda en 0,57 con 5 y 5, 0,78 con 6 y 6 y 0,94 con 8 y 8 (α 0,05), `resultados/s34b_poder_previo_enmienda1.json`.
+Las secciones 1 a 3 de abajo son el estado con la regla original y quedan como registro.
 
 ## 1. Conteo de VOLCAT del 28-11 al 01-12 (sin GOES ni detector)
 
@@ -46,9 +55,10 @@ sin VOLCAT suelen estar nubladas. Al mismo ritmo, juntar 6 días SIN toma meses,
 regla de "ni un cuadro otro en todo el día". Lo más probable es que al 31-01-2027 el rótulo sea **NO DECIDIBLE (pocos
 días)**. Ésa es la confusión de fondo de 902: el día con VOLCAT es, sobre todo, un día despejado de tarde.
 
-Lo que se puede decidir sin mirar el detector en los días nuevos (decisión de Nicolás, §STATUS S34): dejar el criterio
-como está, o enmendarlo **antes del gatillo** para que SIN acepte cuadros "otro" fuera de la franja. Cualquier enmienda
-se escribe y se empuja antes de volver a contar.
+Lo que se podía decidir sin mirar el detector en los días nuevos: dejar el criterio como estaba, o enmendarlo antes del
+gatillo para que SIN acepte cuadros "otro" fuera de la franja. **Nicolás eligió enmendarlo (enmienda 1, 02-12).** La
+enmienda amplía los días que pueden ser SIN, no los que se pueden evaluar: la nube de las tardes sin VOLCAT sigue
+siendo el límite.
 
 ## 4. Próximo paso
 

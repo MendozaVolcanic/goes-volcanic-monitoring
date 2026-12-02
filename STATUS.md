@@ -39,23 +39,23 @@ Rama `claude/s34-umbral-dia-7e89c9` (parte de la rama de S33, PR 156 sin fusiona
   con "otro", uno con un P de mañana). Poder previo con días ya vistos: 0,58 con 5 y 5, 0,78 con 6 y 6 (α 0,05). Pero
   en el desarrollo sólo **2 de 16** días sin VOLCAT tienen la tarde evaluable: lo más probable es NO DECIDIBLE al
   31-01-2027. El día con VOLCAT es, sobre todo, una tarde despejada (la confusión de fondo de 902).
+  **Enmienda 1** (`02908fb`, decisión de Nicolás del 02-12, empujada antes de recontar): SIN acepta "otro" fuera de la
+  franja. Recuento: los 4 días siguen fuera. En el desarrollo el pozo SIN pasa de 2 a 4 tardes evaluables; poder 0,57
+  con 5 y 5.
 - **Cosecha VOLCAT de Chillán**: al día hasta el 02-12 a mediodía (73 cuadros nuevos, 2 errores en todo el manifiesto).
 - **Planilla del OVDAS**: no volvió (sigue vacía). **D:** quedó en 6,6 GB libres, justo sobre el piso de 6,5; algo
   más escribe en D: (la cosecha sólo bajó 73 PNG).
 
 **Decisiones de Nicolás** (con recomendación):
 1. Entregar la planilla de 31 horas al OVDAS (sigue de S33). Recomiendo sí: es la única verdad que puede juzgar todo.
-2. Vía 3: ¿dejar SIN como "ni P ni otro en todo el día" o enmendarla antes del gatillo para aceptar "otro" fuera de la
-   franja? Recomiendo enmendarla ya (antes de contar más días), porque con la regla actual la prueba casi seguro no
-   llega a 6 días SIN; la enmienda se escribe y se empuja antes del próximo conteo.
+2. ~~Vía 3: enmendar SIN para aceptar "otro" fuera de la franja.~~ **Decidido el 02-12: sí** (enmienda 1, `02908fb`).
 3. ¿Abrir la vía "píxel crudo" (regla por píxel del anillo cercano sin máscara de borde y con pareo que no dependa de la
    BT11 del cuadro), con criterio escrito antes, costo por día en 2025 y en 2026 sin VOLCAT, y juzgada contra la
    planilla? Recomiendo sí: es lo único de S34 que apunta a señal, y es barato (datos en D:).
 
 **Prompt para S35**: "Sesión S35 del proyecto Goes. Retoma con /retomar (lee `docs/own_volcat/s34a_umbral_verdad_fina/INFORME.md`
 y `docs/own_volcat/s34b_tarde_por_dia/ESTADO.md`). Corre `s33_cosechar_chillan_desde.py --desde 2026-11-28` y
-`s34b_contar.py <último día completo>`. Si Nicolás decidió la enmienda de SIN, escríbela y empújala antes de contar. Si
-decidió la vía del píxel crudo, escribe su criterio antes de calcular. Si la planilla del OVDAS volvió, léela con la
+`s34b_contar.py <último día completo>` (ya aplica la enmienda 1 de SIN). Si Nicolás decidió la vía del píxel crudo, escribe su criterio antes de calcular. Si la planilla del OVDAS volvió, léela con la
 regla de `docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md` §4 antes que nada. Piso de D: 6,5 GB."
 
 ## 0-prev49. S33, 2026-12-01 (auditoría de todo el programa: lo probado es "no reproducimos a VOLCAT con la diferencia 11 menos 12 µm a 2 km", no "GOES no ve la pluma de Chillán"; cinco supuestos repetidos sin probar, bandas y verdades nunca usadas, varios cierres rebajados; lista de 31 horas para las cámaras del OVDAS lista para entregar)

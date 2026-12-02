@@ -20,7 +20,7 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S34, 2026-12-02 (vía 3b de S33: bajar el umbral de la zona no arregla el 0 de 4 de la verdad fina, INÚTIL y NO SE DISTINGUE DE 2026; el anillo no tiene dato en el píxel de la pluma porque lo borra, por borde de nube el 25-10 y por falta de pares de BT11 el 08-11; vía 3 escrita y sin medir: 0 días CON y 0 SIN desde el 28-11, y las tardes sin VOLCAT casi nunca son evaluables)
+## 0. S34, 2026-12-02 (vía 3b de S33: bajar el umbral de la zona no arregla el 0 de 4 de la verdad fina, INÚTIL y NO SE DISTINGUE DE 2026; el anillo no tiene dato en el píxel de la pluma porque lo borra, por borde de nube el 25-10 y por falta de pares de BT11 el 08-11; vía 3 escrita y sin medir: 0 días CON y 0 SIN desde el 28-11, y las tardes sin VOLCAT casi nunca son evaluables; S34c, el píxel crudo de la corona: NO SIRVE por falsa alarma en 2025, aunque ve las dos mañanas con verdad fina en el píxel de la pluma)
 
 Rama `claude/s34-umbral-dia-7e89c9` (parte de la rama de S33, PR 156 sin fusionar), PR propio sin fusionar.
 
@@ -49,17 +49,25 @@ Rama `claude/s34-umbral-dia-7e89c9` (parte de la rama de S33, PR 156 sin fusiona
 **Decisiones de Nicolás** (con recomendación):
 1. Entregar la planilla de 31 horas al OVDAS (sigue de S33). Recomiendo sí: es la única verdad que puede juzgar todo.
 2. ~~Vía 3: enmendar SIN para aceptar "otro" fuera de la franja.~~ **Decidido el 02-12: sí** (enmienda 1, `02908fb`).
-3. ~~¿Abrir la vía "píxel crudo"?~~ **Decidido el 02-12: sí.** Criterio S34c escrito y empujado (`8efee25`), **sin
-   medir**: `docs/own_volcat/s34c_pixel_crudo/criterio_2026-12-02.md`. La cantidad de la zona S25a (BTD propia contra
-   2025 más corrección regional por cota, sin pareo por BT11) en los 42 píxeles de 4 a 10 km del cráter, sin máscara de
-   borde; percentil fijado sólo con la falsa alarma diurna (13:00 a 21:00 UTC) de 2025 por día ≤ 0,10; juzgada contra
-   los 4 cuadros con verdad fina y su rango entre los días de 2026 sin VOLCAT (VE LA VERDAD FINA, VE UN DÍA, NO VE, NO
-   SIRVE). Media sesión; datos en D:, nada que bajar.
+3. ~~¿Abrir la vía "píxel crudo"?~~ **Decidido el 02-12: sí**, criterio S34c (`8efee25`) empujado antes de calcular.
+   **Medido el 02-12: NO SIRVE** (`docs/own_volcat/s34c_pixel_crudo/INFORME.md`). La cantidad de la zona S25a en los 42
+   píxeles de 4 a 10 km del cráter, sin máscara de borde ni pareo por BT11: aun al percentil 0,1 de 2025 se enciende
+   12 de 47 días diurnos de 2025 (FA25 0,255; FA24 0,463), así que no hay q con falsa alarma ≤ 0,10. Informativo a
+   q = 0,1: **los 4 cuadros con verdad fina se alcanzan en el píxel de la pluma**, cada uno por debajo de todos los
+   cuadros del mismo píxel en los días de 2026 sin VOLCAT (rango 0,00), incluido el 08-11 que el anillo no podía ver;
+   2026 COMO 2025 (3 de 6); VOLCAT P 35/93 contra N 140/649 (Fisher p 0,0008, descriptivo). Línea base roja exacta,
+   control positivo cumple. Lo que falla es la especificidad de 42 píxeles por 49 cuadros, no el píxel de la pluma.
+4. ¿Abrir una vía nueva sobre el píxel de la pluma con menos oportunidades (nube EN el píxel, o menos píxeles fijados
+   con algo externo a las dos mañanas)? Recomiendo **esperar la planilla del OVDAS** antes: toda regla nueva saldría
+   de mirar las mismas dos mañanas.
 
-**Prompt para S35**: "Sesión S35 del proyecto Goes. Retoma con /retomar (lee `docs/own_volcat/s34a_umbral_verdad_fina/INFORME.md`
-y `docs/own_volcat/s34b_tarde_por_dia/ESTADO.md`). Corre `s33_cosechar_chillan_desde.py --desde 2026-11-28` y
-`s34b_contar.py <último día completo>` (ya aplica la enmienda 1 de SIN). Mide S34c con su criterio (`docs/own_volcat/s34c_pixel_crudo/criterio_2026-12-02.md`, `8efee25`): línea base roja primero. Si la planilla del OVDAS volvió, léela con la
-regla de `docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md` §4 antes que nada. Piso de D: 6,5 GB."
+**Prompt para S35**: "Sesión S35 del proyecto Goes. Retoma con /retomar (lee `docs/own_volcat/s34a_umbral_verdad_fina/INFORME.md`,
+`docs/own_volcat/s34c_pixel_crudo/INFORME.md` y `docs/own_volcat/s34b_tarde_por_dia/ESTADO.md`). Si la planilla del
+OVDAS volvió, léela con la regla de `docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md` §4 antes que nada, y
+después la tabla descriptiva de 2 × 2 de S34c (criterio S34c §5). Corre `s33_cosechar_chillan_desde.py --desde
+2026-11-28` y `s34b_contar.py <último día completo>` (ya aplica la enmienda 1 de SIN); si hay 6 CON y 6 SIN, ver el
+gatillo de la vía 3. S34c quedó NO SIRVE: no abrir una vía nueva sobre el píxel de la pluma sin criterio escrito y sin
+la decisión 4 de Nicolás. Piso de D: 6,5 GB."
 
 ## 0-prev49. S33, 2026-12-01 (auditoría de todo el programa: lo probado es "no reproducimos a VOLCAT con la diferencia 11 menos 12 µm a 2 km", no "GOES no ve la pluma de Chillán"; cinco supuestos repetidos sin probar, bandas y verdades nunca usadas, varios cierres rebajados; lista de 31 horas para las cámaras del OVDAS lista para entregar)
 

@@ -1,10 +1,10 @@
 {
- "criterio": "criterio_2026-12-02.md (70d12a4)",
+ "criterio": "criterio_2026-12-02.md (70d12a4) con enmienda_1_2026-12-02.md (02908fb)",
  "hasta": "2026-12-01",
  "por_dia": {
   "2026-11-28": {
    "clase_dia": "fuera",
-   "motivo": "'otro' en el día (13 en la franja)",
+   "motivo": "13 'otro' en la franja",
    "cuadros_volcat": 143,
    "dia": {
     "P": 0,
@@ -19,7 +19,7 @@
   },
   "2026-11-29": {
    "clase_dia": "fuera",
-   "motivo": "'otro' en el día (6 en la franja)",
+   "motivo": "6 'otro' en la franja",
    "cuadros_volcat": 140,
    "dia": {
     "P": 0,
@@ -49,7 +49,7 @@
   },
   "2026-12-01": {
    "clase_dia": "fuera",
-   "motivo": "'otro' en el día (10 en la franja)",
+   "motivo": "10 'otro' en la franja",
    "cuadros_volcat": 105,
    "dia": {
     "P": 0,

@@ -62,14 +62,23 @@ def main():
     con = [x_dia(F26[d], E26[d]) for d in range(len(dias)) if (CL[d][TARDE] == "P").any()]
     con = [x for x in con if x is not None] + X_25_27
     sin = [x_dia(F26[dias.index(f)], E26[dias.index(f)]) for f in SIN_V]
+    sin_orig = [x for x in sin if x is not None]
+    # enmienda 1 (02908fb): sin P en el día, sin "otro" en la franja, VOLCAT en 21 de 26 cuadros de la franja
+    franja = CL[:, TARDE]
+    sin_e1_dias = [dias[d] for d in range(len(dias)) if not (CL[d] == "P").any() and not (franja[d] == "otro").any()
+                   and int((franja[d] != "").sum()) >= 21]
+    sin = [x_dia(F26[dias.index(f)], E26[dias.index(f)]) for f in sin_e1_dias]
     sin = [x for x in sin if x is not None]
+    print(f"SIN regla original: {len(sin_orig)} evaluables; enmienda 1: {len(sin_e1_dias)} días por clase "
+          f"{sin_e1_dias}, {len(sin)} evaluables", flush=True)
     x25 = [x_dia(F25[d], E25[d]) for d in range(len(E25))]
     x25 = [x for x in x25 if x is not None]
     print(f"pozos: CON {len(con)} {np.round(con, 3).tolist()}", flush=True)
     print(f"       SIN {len(sin)} {np.round(sin, 3).tolist()}", flush=True)
     print(f"       2025 evaluables {len(x25)}, media {np.mean(x25):.3f}", flush=True)
     rng = np.random.default_rng(0)
-    out = {"criterio": "criterio_2026-12-02.md (70d12a4)", "pozo_CON": con, "pozo_SIN": sin,
+    out = {"criterio": "criterio_2026-12-02.md (70d12a4) con enmienda 1 (02908fb)", "pozo_CON": con, "pozo_SIN": sin,
+           "pozo_SIN_regla_original": sin_orig, "dias_SIN_enmienda_1": sin_e1_dias,
            "n_2025_evaluables": len(x25), "media_2025": float(np.mean(x25)), "por_tamano": {}}
     for n in (5, 6, 8):
         # (b) placebo de 2025: n y n días al azar, sin reemplazo
@@ -82,7 +91,7 @@ def main():
         out["por_tamano"][f"{n}+{n}"] = {"placebo_2025_tasa": tasa, "alfa_cal_b": a_cal, "poder": poder}
         print(f"{n}+{n}: placebo 2025 {tasa} -> alfa_cal(b) {a_cal}; poder {poder}", flush=True)
     os.makedirs(RES, exist_ok=True)
-    json.dump(out, open(os.path.join(RES, "s34b_poder_previo.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(out, open(os.path.join(RES, "s34b_poder_previo_enmienda1.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":

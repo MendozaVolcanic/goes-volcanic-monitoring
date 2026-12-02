@@ -20,7 +20,7 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S34, 2026-12-02 (vía 3b de S33: bajar el umbral de la zona no arregla el 0 de 4 de la verdad fina, INÚTIL y NO SE DISTINGUE DE 2026; el anillo no tiene dato en el píxel de la pluma porque lo borra, por borde de nube el 25-10 y por falta de pares de BT11 el 08-11; vía 3 escrita y sin medir: 0 días CON y 0 SIN desde el 28-11, y las tardes sin VOLCAT casi nunca son evaluables; S34c, el píxel crudo de la corona: NO SIRVE por falsa alarma en 2025, aunque ve las dos mañanas con verdad fina en el píxel de la pluma; S34d, el píxel de sotavento despejado, escrito y sin medir)
+## 0. S34, 2026-12-02 (vía 3b de S33: bajar el umbral de la zona no arregla el 0 de 4 de la verdad fina, INÚTIL y NO SE DISTINGUE DE 2026; el anillo no tiene dato en el píxel de la pluma porque lo borra, por borde de nube el 25-10 y por falta de pares de BT11 el 08-11; vía 3 escrita y sin medir: 0 días CON y 0 SIN desde el 28-11, y las tardes sin VOLCAT casi nunca son evaluables; S34c, el píxel crudo de la corona: NO SIRVE por falsa alarma en 2025, aunque ve las dos mañanas con verdad fina en el píxel de la pluma; S34d, el píxel de sotavento despejado: NO SIRVE por poco y ciego en los cuatro cuadros con verdad)
 
 Rama `claude/s34-umbral-dia-7e89c9` (parte de la rama de S33, PR 156 sin fusionar), PR propio sin fusionar.
 
@@ -58,20 +58,23 @@ Rama `claude/s34-umbral-dia-7e89c9` (parte de la rama de S33, PR 156 sin fusiona
    2026 COMO 2025 (3 de 6); VOLCAT P 35/93 contra N 140/649 (Fisher p 0,0008, descriptivo). Línea base roja exacta,
    control positivo cumple. Lo que falla es la especificidad de 42 píxeles por 49 cuadros, no el píxel de la pluma.
 4. ~~¿Abrir una vía nueva sobre el píxel de la pluma?~~ **Decidido el 02-12: sí** (yo recomendaba esperar la planilla).
-   Criterio S34d escrito y empujado (`6b0d6d4`), **sin medir**: `docs/own_volcat/s34d_sotavento/criterio_2026-12-02.md`.
-   A_p de S34c sólo en el cuarto de la corona a sotavento (±45° del viento GFS 1° medio de 650 a 550 hPa, rapidez
-   ≥ 3 m/s) y sólo en píxeles que la ACMF no llama nublados; mismos q, rótulos y línea base roja que S34c (con sector de
-   360° y sin exclusiones tiene que dar su FA25 de 12/47). El viento de las dos mañanas con verdad no se abrió. Sesgo
-   escrito: la exclusión por nube sale del post hoc de S34c, y los píxeles con verdad están al S y SO (181° a 224°), no
-   al SE; lo más probable es "NO VE (pluma fuera del sotavento del GFS)". Datos en D: salvo el GFS de 2024 (< 5 MB).
+   Criterio S34d (`6b0d6d4`) empujado antes de abrir el viento de las mañanas con verdad. **Medido el 02-12: NO SIRVE**
+   (`docs/own_volcat/s34d_sotavento/INFORME.md`). A_p sólo en el cuarto de la corona a sotavento del GFS (650 a 550 hPa,
+   ±45°, ≥ 3 m/s) y en píxeles despejados por ACMF: la falsa alarma de 2025 baja de 0,255 a 4 de 35 días (0,114, Wilson
+   0,045 a 0,26), justo sobre 0,10; FA24 0 de 10. Lo central: **los 4 cuadros con verdad quedan sin evaluar**. El 25-10
+   el GFS da 2,2 m/s hacia el SSE y la pluma va al SO (69° fuera); el 08-11 la pluma cae en el sector y su píxel está
+   despejado, pero sólo 3 de 9 píxeles del sector son usables. Tercera protección contra falsas alarmas que deja ciega a
+   la pluma. Línea base roja exacta (reproduce S34c), control positivo cumple.
+5. ¿Seguir afinando reglas sobre las dos mañanas con verdad? Recomiendo **no**: cada ajuste nacería de mirarlas. Lo que
+   puede juzgar es verdad nueva: la planilla del OVDAS y una pasada fina nueva con la regla congelada.
 
 **Prompt para S35**: "Sesión S35 del proyecto Goes. Retoma con /retomar (lee `docs/own_volcat/s34a_umbral_verdad_fina/INFORME.md`,
 `docs/own_volcat/s34c_pixel_crudo/INFORME.md` y `docs/own_volcat/s34b_tarde_por_dia/ESTADO.md`). Si la planilla del
 OVDAS volvió, léela con la regla de `docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md` §4 antes que nada, y
 después la tabla descriptiva de 2 × 2 de S34c (criterio S34c §5). Corre `s33_cosechar_chillan_desde.py --desde
 2026-11-28` y `s34b_contar.py <último día completo>` (ya aplica la enmienda 1 de SIN); si hay 6 CON y 6 SIN, ver el
-gatillo de la vía 3. Mide S34d con su criterio (`docs/own_volcat/s34d_sotavento/criterio_2026-12-02.md`, `6b0d6d4`): línea base roja
-primero (reproducir FA25 de S34c con sector de 360°), y recién después abrir el viento de las mañanas con verdad. Piso de D: 6,5 GB."
+gatillo de la vía 3. S34c y S34d quedaron NO SIRVE (lee `docs/own_volcat/s34d_sotavento/INFORME.md`): no abrir otra regla sobre las dos
+mañanas con verdad sin la decisión 5 de Nicolás. Piso de D: 6,5 GB."
 
 ## 0-prev49. S33, 2026-12-01 (auditoría de todo el programa: lo probado es "no reproducimos a VOLCAT con la diferencia 11 menos 12 µm a 2 km", no "GOES no ve la pluma de Chillán"; cinco supuestos repetidos sin probar, bandas y verdades nunca usadas, varios cierres rebajados; lista de 31 horas para las cámaras del OVDAS lista para entregar)
 

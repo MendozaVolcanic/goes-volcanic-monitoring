@@ -1,5 +1,5 @@
 r"""S34b: clase de VOLCAT de cada cuadro y de cada día desde el 28-11-2026, con la regla de S22b, para el gatillo de
-criterio_2026-12-02.md §3 y §5 (commit 70d12a4, empujado antes de contar).
+criterio_2026-12-02.md §3 y §5 (commit 70d12a4, empujado antes de contar), con la enmienda 1 (commit 02908fb).
 
 Por qué: la prueba por día de tarde necesita días CON (algún cuadro P en 16:50 a 21:00 UTC) y SIN (ni P ni "otro" en
 todo el día, VOLCAT leído en 21 de 26 cuadros de la franja). Contar no es medir: este script no baja GOES ni corre el
@@ -27,15 +27,16 @@ MIN_VOLCAT_FRANJA = 21
 
 
 def clase_dia(cl_dia):
-    """cl_dia: {slot: clase}. Devuelve CON, SIN o fuera (con el motivo)."""
+    """cl_dia: {slot: clase}. Devuelve CON, SIN o fuera (con el motivo). Regla de la enmienda 1 (02-12-2026): el día SIN
+    acepta "otro" fuera de la franja; un P a cualquier hora sigue dejando el día fuera si no está en la franja."""
     pf = [s for s, c in cl_dia.items() if c == "P" and s in FRANJA]
     if pf:
         return "CON", f"{len(pf)} P en la franja"
     if any(c == "P" for c in cl_dia.values()):
         return "fuera", "P sólo fuera de la franja"
-    if any(c == "otro" for c in cl_dia.values()):
-        n_otro_f = sum(1 for s, c in cl_dia.items() if c == "otro" and s in FRANJA)
-        return "fuera", f"'otro' en el día ({n_otro_f} en la franja)"
+    n_otro_f = sum(1 for s, c in cl_dia.items() if c == "otro" and s in FRANJA)
+    if n_otro_f:
+        return "fuera", f"{n_otro_f} 'otro' en la franja"
     nf = sum(1 for s in cl_dia if s in FRANJA)
     if nf < MIN_VOLCAT_FRANJA:
         return "fuera", f"VOLCAT en {nf} de 26 cuadros de la franja"
@@ -46,7 +47,8 @@ def pruebas():
     assert clase_dia({101: "P"})[0] == "CON"
     assert clase_dia({50: "P", **{s: "N" for s in FRANJA}})[0] == "fuera"
     assert clase_dia({s: "N" for s in FRANJA})[0] == "SIN"
-    assert clase_dia({**{s: "N" for s in FRANJA}, 10: "otro"})[0] == "fuera"
+    assert clase_dia({**{s: "N" for s in FRANJA}, 10: "otro"})[0] == "SIN"          # enmienda 1
+    assert clase_dia({**{s: "N" for s in FRANJA}, 110: "otro"})[0] == "fuera"
     assert clase_dia({s: "N" for s in list(FRANJA)[:20]})[0] == "fuera"
 
 
@@ -84,7 +86,7 @@ def main(hasta):
         resumen[x] = {"clase_dia": k, "motivo": motivo, "cuadros_volcat": len(c), "dia": cnt, "franja": cntf}
         print(x, k, motivo, "| día", cnt, "| franja", cntf, flush=True)
     n = {k: sum(1 for v in resumen.values() if v["clase_dia"] == k) for k in ("CON", "SIN", "fuera")}
-    out = {"criterio": "criterio_2026-12-02.md (70d12a4)", "hasta": hasta, "por_dia": resumen, "totales": n,
+    out = {"criterio": "criterio_2026-12-02.md (70d12a4) con enmienda_1_2026-12-02.md (02908fb)", "hasta": hasta, "por_dia": resumen, "totales": n,
            "nota": "gatillo (§5) además exige la compuerta del anillo en 6 cuadros de la franja (ACMF); no evaluada aquí"}
     json.dump(out, open(os.path.join(RES, f"s34b_conteo_{hasta}.json"), "w", encoding="utf-8"), ensure_ascii=False,
               indent=1)

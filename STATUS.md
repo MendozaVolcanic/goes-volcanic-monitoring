@@ -49,13 +49,16 @@ Rama `claude/s34-umbral-dia-7e89c9` (parte de la rama de S33, PR 156 sin fusiona
 **Decisiones de Nicolás** (con recomendación):
 1. Entregar la planilla de 31 horas al OVDAS (sigue de S33). Recomiendo sí: es la única verdad que puede juzgar todo.
 2. ~~Vía 3: enmendar SIN para aceptar "otro" fuera de la franja.~~ **Decidido el 02-12: sí** (enmienda 1, `02908fb`).
-3. ¿Abrir la vía "píxel crudo" (regla por píxel del anillo cercano sin máscara de borde y con pareo que no dependa de la
-   BT11 del cuadro), con criterio escrito antes, costo por día en 2025 y en 2026 sin VOLCAT, y juzgada contra la
-   planilla? Recomiendo sí: es lo único de S34 que apunta a señal, y es barato (datos en D:).
+3. ~~¿Abrir la vía "píxel crudo"?~~ **Decidido el 02-12: sí.** Criterio S34c escrito y empujado (`8efee25`), **sin
+   medir**: `docs/own_volcat/s34c_pixel_crudo/criterio_2026-12-02.md`. La cantidad de la zona S25a (BTD propia contra
+   2025 más corrección regional por cota, sin pareo por BT11) en los 42 píxeles de 4 a 10 km del cráter, sin máscara de
+   borde; percentil fijado sólo con la falsa alarma diurna (13:00 a 21:00 UTC) de 2025 por día ≤ 0,10; juzgada contra
+   los 4 cuadros con verdad fina y su rango entre los días de 2026 sin VOLCAT (VE LA VERDAD FINA, VE UN DÍA, NO VE, NO
+   SIRVE). Media sesión; datos en D:, nada que bajar.
 
 **Prompt para S35**: "Sesión S35 del proyecto Goes. Retoma con /retomar (lee `docs/own_volcat/s34a_umbral_verdad_fina/INFORME.md`
 y `docs/own_volcat/s34b_tarde_por_dia/ESTADO.md`). Corre `s33_cosechar_chillan_desde.py --desde 2026-11-28` y
-`s34b_contar.py <último día completo>` (ya aplica la enmienda 1 de SIN). Si Nicolás decidió la vía del píxel crudo, escribe su criterio antes de calcular. Si la planilla del OVDAS volvió, léela con la
+`s34b_contar.py <último día completo>` (ya aplica la enmienda 1 de SIN). Mide S34c con su criterio (`docs/own_volcat/s34c_pixel_crudo/criterio_2026-12-02.md`, `8efee25`): línea base roja primero. Si la planilla del OVDAS volvió, léela con la
 regla de `docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md` §4 antes que nada. Piso de D: 6,5 GB."
 
 ## 0-prev49. S33, 2026-12-01 (auditoría de todo el programa: lo probado es "no reproducimos a VOLCAT con la diferencia 11 menos 12 µm a 2 km", no "GOES no ve la pluma de Chillán"; cinco supuestos repetidos sin probar, bandas y verdades nunca usadas, varios cierres rebajados; lista de 31 horas para las cámaras del OVDAS lista para entregar)

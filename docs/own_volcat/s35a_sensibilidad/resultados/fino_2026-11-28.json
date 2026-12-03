@@ -1,0 +1,86 @@
+{
+ "objetivo": "S2C_19HBV_20261128_0_L2A",
+ "dia": "2026-11-28",
+ "hora_utc": "14:53:05",
+ "nube_catalogo": 5.759762,
+ "paso1_scl_nube_sombra_0_5km": 0.0182,
+ "paso1_pasa": true,
+ "referencias": [
+  [
+   "S2A_19HBV_20261127_0_L2A",
+   1061369
+  ],
+  [
+   "S2C_19HBV_20261125_0_L2A",
+   15530
+  ],
+  [
+   "S2B_19HBV_20261123_0_L2A",
+   281456
+  ],
+  [
+   "LC09_L2SP_233085_20261118_02_T1",
+   119682
+  ]
+ ],
+ "frac_nieve_ref_0_5km": 0.332,
+ "frac_nieve_ref_0_15km": 0.08,
+ "celdas_mascara": 50,
+ "area_mascara_km2": 0.045,
+ "area_mascara_0_6km_km2": 0.013,
+ "forma": {
+  "area_km2": 0.045,
+  "largo_km_p2_p98": 9.28,
+  "ancho_km_p2_p98": 3.75,
+  "azimut_eje_grados_0_180": 147.6,
+  "azimut_centroide_desde_crater": 309.4,
+  "dist_centroide_km": 8.19,
+  "dist_max_km": 13.58,
+  "dist_min_km": 4.23
+ },
+ "altura_sombra": {
+  "valida": false,
+  "motivo": "sin celdas de sombra"
+ },
+ "componentes": 6,
+ "componentes_mas_cercanos": [
+  {
+   "celdas": 8,
+   "area_km2": 0.007,
+   "dist_min_km": 4.23,
+   "azimut_centroide": 301.3
+  },
+  {
+   "celdas": 6,
+   "area_km2": 0.005,
+   "dist_min_km": 4.54,
+   "azimut_centroide": 300.5
+  },
+  {
+   "celdas": 7,
+   "area_km2": 0.006,
+   "dist_min_km": 7.54,
+   "azimut_centroide": 295.9
+  },
+  {
+   "celdas": 15,
+   "area_km2": 0.014,
+   "dist_min_km": 8.71,
+   "azimut_centroide": 306.3
+  },
+  {
+   "celdas": 8,
+   "area_km2": 0.007,
+   "dist_min_km": 10.92,
+   "azimut_centroide": 326.0
+  },
+  {
+   "celdas": 6,
+   "area_km2": 0.005,
+   "dist_min_km": 13.51,
+   "azimut_centroide": 311.9
+  }
+ ],
+ "evento": null,
+ "motivo": "pasos 1 y 2 hechos; falta el rótulo leído en las figuras (paso 3)"
+}

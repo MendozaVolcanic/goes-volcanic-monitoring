@@ -262,3 +262,25 @@ resolución** — porque en resolución no hay margen físico que ganar sobre el
   pero le quita la señal al método de altura por advección. No es universalmente mejor.
 - La **latencia** (~13 min) está limitada por cuándo aparece el archivo en S3, no por
   la cadencia: subir la cadencia no baja la latencia.
+
+## 10. Detección de plumas tenues con IR de 2 km: lo que se sabe (S22 a S35a, nov-dic 2026)
+
+Caso: la pluma diaria de Nevados de Chillán (oct-nov 2026), de 1 a 2 km sobre el cráter, tenue, que VOLCAT (SSEC)
+publica muchas tardes. Todo en `docs/own_volcat/`, con criterio escrito y empujado antes de cada medida.
+
+- **Detectar sin saber dónde está: no se logra con la diferencia 11 menos 12 µm a 2 km.** Ninguna regla propia
+  reproduce lo que publica VOLCAT ni pasa una falsa alarma de 0,10 por día en 2025 (año base sin esta pluma) y a la vez
+  alcanza las mañanas con verdad fina (S22 a S34d). El patrón se repitió tres veces seguidas: cada protección contra
+  falsas alarmas (máscara de borde de nube, pareo por BT11, sector a sotavento con cielo despejado) deja sin dato
+  justo el píxel de la pluma, porque las mañanas con pluma son mañanas con nube o viento flojo cerca del cráter
+  (S34a, S34c, S34d).
+- **Sensibilidad en el lugar conocido: hay señal.** Cuando una imagen fina (Landsat 8 el 25-10, Sentinel-2C el 08-11)
+  ubica la pluma, el píxel de 2 km de ese lugar (BTD propia contra su costumbre de 2025, con corrección regional por
+  cota, f de 0,18 y 0,43) queda bajo todos sus cuadros de 2026 sin VOLCAT a ±60 min, mientras los otros píxeles del
+  entorno quedan en la mitad (S34c, S35a retro). Son dos casos y la medida nació de mirarlos.
+- **La prueba prospectiva (S35a)** congela esa medida y la aplica a cada pasada fina nueva hasta el 31-01-2027, con
+  nulo del mismo cuadro (Poisson-binomial). Primera tanda (25 a 30-11): 0 eventos evaluables; la máscara de verdad
+  fina de S20b sólo ve pluma sobre nieve y con el deshielo deja de verla. Pendiente: decidir si se enmienda.
+- **Lectura para el paper:** GOES-19 a 2 km lleva señal de una pluma tenue en el píxel correcto, pero no se la puede
+  aislar sin falsas alarmas con reglas de umbral; la brecha con VOLCAT está en su regla de nacimiento y seguimiento de
+  objetos, no publicada.

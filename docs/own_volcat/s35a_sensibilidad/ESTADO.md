@@ -55,6 +55,11 @@ Fmask como apoyo. La enmienda tendría que escribirse y empujarse **antes** de l
 mirando el 27 y el 28-11, esos dos días pasarían a ser retro (no contarían). Mi recomendación: **sí**, porque sin ella
 la vía no puede juntar eventos en verano.
 
+**Decidido el 03-12: sí.** Enmienda 1 (`enmienda_1_2026-12-03.md`), empujada antes de mirar pasadas nuevas: máscara
+de S20b unida a una máscara sin nieve (rojo +0,15 sobre la referencia, 1,6 µm > 0,20, NDSI < 0,40, componentes a 6 km
+o menos del cráter). El 25, el 27 y el 28-11 pasan a retro. No se aplicó todavía: falta programarla en
+`s35a_fino_s2.py` y `s35a_medir.py`, con su línea base roja.
+
 ## 5. Próximo paso
 
 Cada semana: `scripts/s35a_catalogo.py`, luego `s35a_fino_s2.py <id>` (o `s35a_fino_l8.py` adaptado para Landsat 9

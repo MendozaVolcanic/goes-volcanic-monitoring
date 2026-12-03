@@ -74,8 +74,8 @@ Rama `claude/s34-umbral-dia-7e89c9` (parte de la rama de S33, PR 156 sin fusiona
    dos retro dan R 0,00 (controles en la mitad, control positivo 0,89 y 0,97). Pasadas 25 a 30-11: 25-11 BOCANADA, 27 y
    28-11 PLUMA VISIBLE, 26-11 NO DECIDIBLE, 30-11 nublada; **los tres eventos quedan SIN PÍXEL** (f máxima fuera del
    cráter 0,028, 0,016 y 0,003): la máscara de S20b sólo ve pluma sobre nieve y la pluma del 27 y del 28-11 iba sobre
-   suelo sin nieve. **Decisión pendiente: enmendar la máscara para suelo sin nieve** (recomiendo sí; el 27 y el 28-11
-   pasarían a retro). Sin eso, NO DECIDIBLE casi seguro.
+   suelo sin nieve. **Enmienda 1 decidida el 03-12** (`enmienda_1_2026-12-03.md`, empujada antes de mirar pasadas nuevas): máscara
+   sin nieve unida a la de S20b; el 25, 27 y 28-11 pasan a retro. Falta programarla y medir su línea base roja.
 7. **Landsat 8 del 26-11** (pendiente de S31g): publicada sólo en HLS; la regla de S21a1, programada aquí para HLS, la
    descarta para la prueba de 100 m (29 celdas tras erosionar, 46 % de nube Fmask en la máscara, a más de 6 km). La
    siguiente del path 233 es Landsat 9 el 04-12.
@@ -84,8 +84,8 @@ Rama `claude/s34-umbral-dia-7e89c9` (parte de la rama de S33, PR 156 sin fusiona
 
 **Prompt para S35**: "Sesión S35 del proyecto Goes. Retoma con /retomar (lee `docs/own_volcat/s35a_sensibilidad/ESTADO.md`
 y `docs/own_volcat/s34d_sotavento/INFORME.md`). Si la planilla del OVDAS volvió, léela con la regla de
-`docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md` §4 antes que nada. Si Nicolás decidió la enmienda de la
-máscara de S35a, escríbela y empújala antes de mirar ninguna pasada nueva. Después, cada semana: `s35a_catalogo.py`,
+`docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md` §4 antes que nada. Programa la enmienda 1 de S35a (`enmienda_1_2026-12-03.md`) en `s35a_fino_s2.py` y `s35a_medir.py`, con
+su línea base roja, antes de mirar ninguna pasada nueva. Después, cada semana: `s35a_catalogo.py`,
 pasos 1 y 2 de cada pasada (Landsat 9 del 04-12 incluida, con la regla de S21a1 para la prueba de 100 m), rótulo y
 commit antes de GOES, y `s35a_medir.py`; `s33_cosechar_chillan_desde.py --desde 2026-11-28` y `s34b_contar.py <último
 día completo>`. No abrir reglas nuevas sobre el 25-10 y el 08-11. Piso de D: 6,5 GB."

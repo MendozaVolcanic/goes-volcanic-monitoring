@@ -1,0 +1,36 @@
+{
+ "2026-10-25 14:30 (43, 44)": {
+  "A": -1.082,
+  "2026_sin_VOLCAT": {
+   "dias": 7,
+   "cuadros": 57,
+   "dias_con_algun_cuadro_tan_bajo": 0,
+   "p_por_dia": 0.125,
+   "piso_p": 0.125
+  },
+  "2025": {
+   "dias": 45,
+   "cuadros": 507,
+   "dias_con_algun_cuadro_tan_bajo": 2,
+   "p_por_dia": 0.065,
+   "piso_p": 0.022
+  }
+ },
+ "2026-11-08 14:40 (44, 46)": {
+  "A": -1.068,
+  "2026_sin_VOLCAT": {
+   "dias": 7,
+   "cuadros": 54,
+   "dias_con_algun_cuadro_tan_bajo": 0,
+   "p_por_dia": 0.125,
+   "piso_p": 0.125
+  },
+  "2025": {
+   "dias": 45,
+   "cuadros": 508,
+   "dias_con_algun_cuadro_tan_bajo": 0,
+   "p_por_dia": 0.022,
+   "piso_p": 0.022
+  }
+ }
+}

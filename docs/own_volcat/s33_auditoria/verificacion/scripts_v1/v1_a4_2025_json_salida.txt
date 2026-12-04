@@ -1,0 +1,21 @@
+== 12a24 ==
+  2025-10-27: 10 disparos, 22:20 a 23:50; tajadas {7: 10}; SE 0; esperado M2 6.0
+  2025-11-02:  1 disparos, 17:10 a 17:10; tajadas {0: 1}; SE 0; esperado M2 0.1
+  2025-11-13: 11 disparos, 20:50 a 22:30; tajadas {1: 10, 2: 1}; SE 0; esperado M2 9.6
+  2025-11-14: 18 disparos, 15:10 a 18:40; tajadas {4: 18}; SE 18; esperado M2 5.6
+  2025-11-16:  1 disparos, 18:40 a 18:40; tajadas {4: 1}; SE 1; esperado M2 0.7
+  2025-11-17:  2 disparos, 23:00 a 23:10; tajadas {4: 2}; SE 2; esperado M2 0.1
+  2025-11-18:  9 disparos, 12:20 a 13:40; tajadas {0: 8, 11: 1}; SE 0; esperado M2 0.9
+  total 21 de 52 al SE (0.40); dias 7; con todo al SE 3; con nada al SE 4; esperado M1 9.5 (0.18); esperado M2 23.1 (0.44)
+== 00a12 ==
+  2025-09-30:  3 disparos, 02:40 a 03:00; tajadas {4: 3}; SE 3; esperado M2 2.7
+  2025-10-03:  7 disparos, 07:00 a 08:20; tajadas {5: 5, 6: 2}; SE 7; esperado M2 6.8
+  2025-10-08:  5 disparos, 10:00 a 10:40; tajadas {10: 4, 11: 1}; SE 0; esperado M2 2.7
+  2025-10-19:  1 disparos, 03:20 a 03:20; tajadas {4: 1}; SE 1; esperado M2 0.9
+  2025-10-25:  1 disparos, 04:10 a 04:10; tajadas {4: 1}; SE 1; esperado M2 1.0
+  2025-10-28: 12 disparos, 00:00 a 01:50; tajadas {7: 6, 8: 6}; SE 0; esperado M2 4.4
+  2025-11-06: 19 disparos, 04:30 a 10:00; tajadas {5: 3, 6: 16}; SE 19; esperado M2 18.8
+  2025-11-15:  8 disparos, 00:10 a 01:20; tajadas {4: 8}; SE 8; esperado M2 0.8
+  2025-11-17: 19 disparos, 02:20 a 08:50; tajadas {5: 2, 6: 17}; SE 19; esperado M2 17.5
+  2025-11-18: 11 disparos, 00:00 a 10:20; tajadas {4: 7, 5: 3, 9: 1}; SE 10; esperado M2 8.7
+  total 68 de 86 al SE (0.79); dias 10; con todo al SE 7; con nada al SE 2; esperado M1 18.9 (0.22); esperado M2 64.4 (0.75)

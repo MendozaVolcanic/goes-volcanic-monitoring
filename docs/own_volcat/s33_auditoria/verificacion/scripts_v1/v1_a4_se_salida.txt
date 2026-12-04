@@ -1,0 +1,17 @@
+cuadros evaluados por el anillo: {'00a12': 1052, '12a24': 552}
+== 12a24 ==
+  2026-09-21: 2 disparos, 21:50 a 22:00; tajadas {'4': 2}; clases {'sin': 2}; SE 2
+  2026-10-25: 3 disparos, 19:00 a 19:20; tajadas {'5': 2, '6': 1}; clases {'otro': 3}; SE 3
+  2026-10-28: 6 disparos, 18:20 a 20:20; tajadas {'5': 3, '4': 3}; clases {'otro': 1, 'P': 5}; SE 6
+  2026-11-08: 18 disparos, 17:30 a 20:40; tajadas {'5': 5, '4': 13}; clases {'otro': 8, 'P': 9, 'sin': 1}; SE 18
+  2026-11-11: 2 disparos, 17:00 a 18:00; tajadas {'4': 2}; clases {'otro': 1, 'P': 1}; SE 2
+  2026-11-12: 1 disparos, 17:30 a 17:30; tajadas {'4': 1}; clases {'N': 1}; SE 1
+  total 32 de 32 al SE (tajadas 4, 5, 6 = 120 a 210 grados); dias 6, con todo al SE 6
+== 00a12 ==
+  2026-10-15: 1 disparos, 08:30 a 08:30; tajadas {'6': 1}; clases {'sin': 1}; SE 1
+  2026-10-16: 8 disparos, 09:10 a 11:00; tajadas {'6': 8}; clases {'sin': 8}; SE 8
+  2026-10-17: 1 disparos, 03:30 a 03:30; tajadas {'5': 1}; clases {'sin': 1}; SE 1
+  2026-10-29: 4 disparos, 01:10 a 02:00; tajadas {'4': 1, '5': 3}; clases {'P': 1, 'otro': 3}; SE 4
+  2026-11-05: 4 disparos, 02:40 a 09:40; tajadas {'4': 2, '9': 2}; clases {'N': 4}; SE 2
+  2026-11-11: 2 disparos, 03:50 a 04:00; tajadas {'6': 2}; clases {'N': 2}; SE 2
+  total 18 de 20 al SE (tajadas 4, 5, 6 = 120 a 210 grados); dias 6, con todo al SE 5

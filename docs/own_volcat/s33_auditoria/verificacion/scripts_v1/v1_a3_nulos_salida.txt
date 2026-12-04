@@ -1,0 +1,17 @@
+P por dia [ 8  1 11] horas P (slots) min/max [(101, 115), (104, 104), (109, 126)]
+dias 2026 sin P: 55 de 65
+
+S23b: observado e=[8, 1, 11] a=[0, 0, 10] R=0.50; v1 publicado: 2025: p=0.0552 (3221 de 58364); 2026 sin VOLCAT: p=0.2330 (767 de 3295); 2024: p=0.0746 (2815 de 37726)
+   fondo 2025 SOLO fondo: p=4.01e-03 validas=42891 ge=171 posibles=226920 | alcanzado en la franja 16:50-21:00: 20/507 = 0.039; dias con 6+ evaluados 25, de ellos con fraccion >= R observado: 0
+   fondo 2024 SOLO fondo: p=3.94e-05 validas=25403 ge=0 posibles=226920 | alcanzado en la franja 16:50-21:00: 9/361 = 0.025; dias con 6+ evaluados 20, de ellos con fraccion >= R observado: 0
+   fondo 2026 sin VOLCAT SOLO fondo: p=1.57e-03 validas=635 ge=0 posibles=157410 | alcanzado en la franja 16:50-21:00: 3/83 = 0.036; dias con 6+ evaluados 6, de ellos con fraccion >= R observado: 0
+
+S25a: observado e=[8, 1, 11] a=[6, 1, 7] R=0.70; v1 publicado: 2025: p=0.0150 (2207 de 147226); 2026 sin VOLCAT: p=0.1126 (1791 de 15918); 2024: p=0.0244 (2871 de 117555)
+   fondo 2025 SOLO fondo: p=2.80e-04 validas=121511 ge=33 posibles=226920 | alcanzado en la franja 16:50-21:00: 49/940 = 0.052; dias con 6+ evaluados 39, de ellos con fraccion >= R observado: 0
+   fondo 2024 SOLO fondo: p=9.73e-03 validas=95152 ge=925 posibles=226920 | alcanzado en la franja 16:50-21:00: 15/782 = 0.019; dias con 6+ evaluados 36, de ellos con fraccion >= R observado: 0
+   fondo 2026 sin VOLCAT SOLO fondo: p=5.37e-02 validas=8782 ge=471 posibles=157410 | alcanzado en la franja 16:50-21:00: 13/240 = 0.054; dias con 6+ evaluados 12, de ellos con fraccion >= R observado: 0
+
+S26a: observado e=[8, 1, 11] a=[6, 1, 10] R=0.85; v1 publicado: 2025: p=0.0104 (1534 de 147226); 2026 sin VOLCAT: p=0.0626 (995 de 15918); 2024: p=0.0118 (1384 de 117555)
+   fondo 2025 SOLO fondo: p=8.23e-06 validas=121511 ge=0 posibles=226920 | alcanzado en la franja 16:50-21:00: 60/940 = 0.064; dias con 6+ evaluados 39, de ellos con fraccion >= R observado: 0
+   fondo 2024 SOLO fondo: p=1.05e-05 validas=95152 ge=0 posibles=226920 | alcanzado en la franja 16:50-21:00: 25/782 = 0.032; dias con 6+ evaluados 36, de ellos con fraccion >= R observado: 0
+   fondo 2026 sin VOLCAT SOLO fondo: p=1.14e-04 validas=8782 ge=0 posibles=157410 | alcanzado en la franja 16:50-21:00: 15/240 = 0.062; dias con 6+ evaluados 12, de ellos con fraccion >= R observado: 0

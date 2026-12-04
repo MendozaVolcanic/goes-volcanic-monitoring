@@ -1,0 +1,49 @@
+== (a) 2026, por dia: clase P en el dia, y disparos/evaluados zona (z 5.0) noche | tarde | dia; union (u 4.75) tarde ==
+2026-10-31   | zona noche   0/  0 | zona tarde   0/  0 | zona dia  15/ 39 | union tarde   0/  0
+2026-11-01   | zona noche   0/  0 | zona tarde   0/  0 | zona dia   0/  1 | union tarde   0/  0
+2026-11-02   | zona noche   0/ 36 | zona tarde   0/  0 | zona dia   4/ 74 | union tarde   0/  0
+2026-11-03   | zona noche   4/  5 | zona tarde   0/  0 | zona dia   5/ 10 | union tarde   0/  0
+2026-11-04   | zona noche   1/ 21 | zona tarde   0/ 26 | zona dia   5/111 | union tarde   0/ 26
+2026-11-05   | zona noche   0/ 36 | zona tarde   0/  2 | zona dia   0/103 | union tarde   0/  2
+2026-11-06   | zona noche   2/ 28 | zona tarde   0/ 13 | zona dia   5/ 91 | union tarde   0/ 13
+2026-11-07 P | zona noche   0/ 36 | zona tarde   1/ 26 | zona dia  10/144 | union tarde   0/ 26
+2026-11-08 P | zona noche  25/ 36 | zona tarde   0/ 26 | zona dia  52/144 | union tarde  18/ 26
+2026-11-09   | zona noche   2/ 36 | zona tarde   0/  0 | zona dia   4/ 80 | union tarde   0/  0
+2026-11-10 P | zona noche   2/  3 | zona tarde  12/ 26 | zona dia  35/ 56 | union tarde  11/ 26
+2026-11-11 P | zona noche   9/ 35 | zona tarde   4/ 26 | zona dia  19/ 80 | union tarde   5/ 26
+2026-11-12   | zona noche  15/ 19 | zona tarde   0/ 18 | zona dia  26/ 84 | union tarde   1/ 18
+2026-11-13   | zona noche   1/  8 | zona tarde   6/ 22 | zona dia  12/ 69 | union tarde   5/ 22
+2026-11-14 P | zona noche  17/ 36 | zona tarde   9/ 26 | zona dia  45/101 | union tarde   9/ 26
+2026-11-15   | zona noche   0/  0 | zona tarde   0/  0 | zona dia   0/  0 | union tarde   0/  0
+2026-11-16   | zona noche   0/  0 | zona tarde   0/  0 | zona dia   0/  0 | union tarde   0/  0
+2026-11-17   | zona noche   0/  0 | zona tarde   0/  0 | zona dia   0/  0 | union tarde   0/  0
+2026-11-18   | zona noche   0/  0 | zona tarde   0/  0 | zona dia   0/ 16 | union tarde   0/  0
+2026-11-19   | zona noche   0/  0 | zona tarde   0/  0 | zona dia   1/  2 | union tarde   0/  0
+2026-11-20   | zona noche   0/  0 | zona tarde   0/  0 | zona dia   0/  3 | union tarde   0/  0
+2026-11-21   | zona noche   0/  0 | zona tarde   0/  0 | zona dia   0/  3 | union tarde   0/  0
+2026-11-22   | zona noche   4/ 36 | zona tarde   0/ 26 | zona dia   4/144 | union tarde   0/ 26
+2026-11-23   | zona noche   7/ 35 | zona tarde   0/  0 | zona dia  17/ 61 | union tarde   0/  0
+2026-11-24   | zona noche  11/ 36 | zona tarde   0/  0 | zona dia  16/ 96 | union tarde   0/  0
+2026 21-09 a 20-10 dias sin P (30) zona: noche 68/345  tarde 0/104  dia 213/1062
+2026 21-09 a 20-10 dias sin P (30) union: noche 60/345  tarde 0/104  dia 209/1062
+2026 21-10 a 09-11 dias sin P (13) zona: noche 23/228  tarde 0/70  dia 72/736
+2026 21-10 a 09-11 dias sin P (13) union: noche 22/228  tarde 0/70  dia 71/736
+2026 10-11 a 24-11 dias sin P (12) zona: noche 38/134  tarde 6/66  dia 76/478
+2026 10-11 a 24-11 dias sin P (12) union: noche 33/134  tarde 6/66  dia 69/478
+2025 21-09 a 20-10 zona: noche 8/655  tarde 3/458  dia 22/2494
+2025 21-10 a 09-11 zona: noche 16/423  tarde 15/261  dia 47/1646
+2025 10-11 a 21-11 zona: noche 39/375  tarde 6/221  dia 107/1359
+
+== (b) tamano de la prueba sin dias observados en la referencia, mascaras reales (8, 1, 11 P) ==
+S25a zona | placebo 2025 | trios consecutivos: 60, decidibles 34, CONFIRMA falso (p<=0,001 y R minimo) 0 (0.000); p<=0,01: 2; p<=0,05: 2
+S25a zona | placebo 2025 | trios al azar: 3000, decidibles 1588, CONFIRMA falso (p<=0,001 y R minimo) 4 (0.003); p<=0,01: 20; p<=0,05: 92
+S25a zona | placebo 2026 sin VOLCAT | trios consecutivos: 43, decidibles 3, CONFIRMA falso (p<=0,001 y R minimo) 0 (0.000); p<=0,01: 0; p<=0,05: 0
+S25a zona | placebo 2026 sin VOLCAT | trios al azar: 3000, decidibles 194, CONFIRMA falso (p<=0,001 y R minimo) 20 (0.103); p<=0,01: 27; p<=0,05: 27
+S26a union | placebo 2025 | trios consecutivos: 60, decidibles 34, CONFIRMA falso (p<=0,001 y R minimo) 0 (0.000); p<=0,01: 1; p<=0,05: 2
+S26a union | placebo 2025 | trios al azar: 3000, decidibles 1617, CONFIRMA falso (p<=0,001 y R minimo) 10 (0.006); p<=0,01: 26; p<=0,05: 94
+S26a union | placebo 2026 sin VOLCAT | trios consecutivos: 43, decidibles 3, CONFIRMA falso (p<=0,001 y R minimo) 0 (0.000); p<=0,01: 0; p<=0,05: 0
+S26a union | placebo 2026 sin VOLCAT | trios al azar: 3000, decidibles 165, CONFIRMA falso (p<=0,001 y R minimo) 19 (0.115); p<=0,01: 20; p<=0,05: 20
+S23b anillo | placebo 2025 | trios consecutivos: 60, decidibles 14, CONFIRMA falso (p<=0,001 y R minimo) 1 (0.071); p<=0,01: 1; p<=0,05: 2
+S23b anillo | placebo 2025 | trios al azar: 3000, decidibles 562, CONFIRMA falso (p<=0,001 y R minimo) 14 (0.025); p<=0,01: 41; p<=0,05: 45
+S23b anillo | placebo 2026 sin VOLCAT | trios consecutivos: 43, decidibles 0, CONFIRMA falso (p<=0,001 y R minimo) 0 (0.000); p<=0,01: 0; p<=0,05: 0
+S23b anillo | placebo 2026 sin VOLCAT | trios al azar: 3000, decidibles 17, CONFIRMA falso (p<=0,001 y R minimo) 0 (0.000); p<=0,01: 5; p<=0,05: 5

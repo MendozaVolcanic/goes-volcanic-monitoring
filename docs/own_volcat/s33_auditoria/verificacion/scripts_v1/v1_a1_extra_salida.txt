@@ -1,0 +1,11 @@
+noche 03-09 UTC n 961 F_z 175 0.182 S<=U 0.286
+   quitando 0.1 K: 0.106
+   quitando 0.2 K: 0.033
+   quitando 0.24 K: 0.028
+   quitando 0.3 K: 0.012
+tarde 15-21 UTC n 587 F_z 32 0.055 S<=U 0.116
+   quitando 0.1 K: 0.082
+   quitando 0.2 K: 0.056
+   quitando 0.24 K: 0.046
+   quitando 0.3 K: 0.041
+corrimiento por pixel, noche contra tarde (11 pixeles): Pearson [-0.067  0.845] Spearman [0.082 0.811]

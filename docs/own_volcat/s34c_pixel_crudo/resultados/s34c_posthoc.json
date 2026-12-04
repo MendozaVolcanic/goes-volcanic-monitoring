@@ -1,0 +1,1620 @@
+{
+ "dias_encendidos": {
+  "2025-10-07": 6,
+  "2025-10-08": 5,
+  "2025-10-26": 4,
+  "2025-10-28": 1,
+  "2025-10-29": 4,
+  "2025-11-05": 5,
+  "2025-11-08": 17,
+  "2025-11-14": 10,
+  "2025-11-15": 11,
+  "2025-11-16": 2,
+  "2025-11-18": 3,
+  "2025-11-20": 2
+ },
+ "disparos": 105,
+ "acm_pixel_cuenta": {
+  "0": 28,
+  "1": 11,
+  "2": 4,
+  "3": 62
+ },
+ "frac_acm_nublado_2_3": 0.6285714285714286,
+ "FD_mediana": 0.22,
+ "dist_mediana_km": 8.0,
+ "filas": [
+  {
+   "dia": "2025-10-07",
+   "hora": "15:50",
+   "pixel": [
+    39,
+    48
+   ],
+   "dist_km": 7.5,
+   "A": -0.83,
+   "U": -0.83,
+   "FD": 0.17,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 4
+  },
+  {
+   "dia": "2025-10-07",
+   "hora": "15:50",
+   "pixel": [
+    40,
+    49
+   ],
+   "dist_km": 6.8,
+   "A": -1.3,
+   "U": -1.28,
+   "FD": 0.17,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 4
+  },
+  {
+   "dia": "2025-10-07",
+   "hora": "16:00",
+   "pixel": [
+    39,
+    48
+   ],
+   "dist_km": 7.5,
+   "A": -0.91,
+   "U": -0.83,
+   "FD": 0.19,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 5
+  },
+  {
+   "dia": "2025-10-07",
+   "hora": "16:00",
+   "pixel": [
+    40,
+    50
+   ],
+   "dist_km": 8.6,
+   "A": -1.74,
+   "U": -1.71,
+   "FD": 0.19,
+   "acm_pixel": 2,
+   "acm_vecinos_nublados": 2
+  },
+  {
+   "dia": "2025-10-07",
+   "hora": "16:10",
+   "pixel": [
+    39,
+    48
+   ],
+   "dist_km": 7.5,
+   "A": -1.04,
+   "U": -0.85,
+   "FD": 0.19,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 5
+  },
+  {
+   "dia": "2025-10-07",
+   "hora": "16:50",
+   "pixel": [
+    41,
+    49
+   ],
+   "dist_km": 5.8,
+   "A": -1.55,
+   "U": -1.54,
+   "FD": 0.17,
+   "acm_pixel": 2,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-10-07",
+   "hora": "16:50",
+   "pixel": [
+    43,
+    49
+   ],
+   "dist_km": 7.6,
+   "A": -1.27,
+   "U": -1.15,
+   "FD": 0.17,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-07",
+   "hora": "18:40",
+   "pixel": [
+    39,
+    48
+   ],
+   "dist_km": 7.5,
+   "A": -1.08,
+   "U": -1.07,
+   "FD": 0.15,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 4
+  },
+  {
+   "dia": "2025-10-07",
+   "hora": "18:50",
+   "pixel": [
+    43,
+    49
+   ],
+   "dist_km": 7.6,
+   "A": -0.95,
+   "U": -0.92,
+   "FD": 0.15,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-08",
+   "hora": "13:20",
+   "pixel": [
+    40,
+    50
+   ],
+   "dist_km": 8.6,
+   "A": -0.91,
+   "U": -0.82,
+   "FD": 0.17,
+   "acm_pixel": 1,
+   "acm_vecinos_nublados": 2
+  },
+  {
+   "dia": "2025-10-08",
+   "hora": "13:20",
+   "pixel": [
+    41,
+    49
+   ],
+   "dist_km": 5.8,
+   "A": -0.8,
+   "U": -0.71,
+   "FD": 0.17,
+   "acm_pixel": 2,
+   "acm_vecinos_nublados": 6
+  },
+  {
+   "dia": "2025-10-08",
+   "hora": "14:10",
+   "pixel": [
+    40,
+    50
+   ],
+   "dist_km": 8.6,
+   "A": -1.41,
+   "U": -1.19,
+   "FD": 0.13,
+   "acm_pixel": 1,
+   "acm_vecinos_nublados": 1
+  },
+  {
+   "dia": "2025-10-08",
+   "hora": "14:20",
+   "pixel": [
+    40,
+    50
+   ],
+   "dist_km": 8.6,
+   "A": -1.36,
+   "U": -1.19,
+   "FD": 0.13,
+   "acm_pixel": 1,
+   "acm_vecinos_nublados": 1
+  },
+  {
+   "dia": "2025-10-08",
+   "hora": "17:20",
+   "pixel": [
+    41,
+    49
+   ],
+   "dist_km": 5.8,
+   "A": -1.49,
+   "U": -1.41,
+   "FD": 0.08,
+   "acm_pixel": 1,
+   "acm_vecinos_nublados": 3
+  },
+  {
+   "dia": "2025-10-08",
+   "hora": "17:50",
+   "pixel": [
+    40,
+    50
+   ],
+   "dist_km": 8.6,
+   "A": -1.76,
+   "U": -1.57,
+   "FD": 0.07,
+   "acm_pixel": 1,
+   "acm_vecinos_nublados": 1
+  },
+  {
+   "dia": "2025-10-26",
+   "hora": "16:50",
+   "pixel": [
+    39,
+    44
+   ],
+   "dist_km": 8.4,
+   "A": -2.19,
+   "U": -1.61,
+   "FD": 0.45,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-26",
+   "hora": "17:00",
+   "pixel": [
+    40,
+    42
+   ],
+   "dist_km": 9.8,
+   "A": -1.37,
+   "U": -1.07,
+   "FD": 0.36,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-26",
+   "hora": "17:00",
+   "pixel": [
+    40,
+    43
+   ],
+   "dist_km": 8.0,
+   "A": -2.01,
+   "U": -1.87,
+   "FD": 0.36,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-26",
+   "hora": "17:00",
+   "pixel": [
+    40,
+    44
+   ],
+   "dist_km": 6.2,
+   "A": -1.97,
+   "U": -1.52,
+   "FD": 0.36,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-26",
+   "hora": "17:00",
+   "pixel": [
+    40,
+    45
+   ],
+   "dist_km": 4.8,
+   "A": -1.84,
+   "U": -1.63,
+   "FD": 0.36,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-26",
+   "hora": "17:10",
+   "pixel": [
+    40,
+    42
+   ],
+   "dist_km": 9.8,
+   "A": -1.36,
+   "U": -1.07,
+   "FD": 0.32,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-26",
+   "hora": "17:10",
+   "pixel": [
+    41,
+    42
+   ],
+   "dist_km": 8.9,
+   "A": -1.73,
+   "U": -1.24,
+   "FD": 0.32,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-26",
+   "hora": "17:20",
+   "pixel": [
+    41,
+    42
+   ],
+   "dist_km": 8.9,
+   "A": -1.32,
+   "U": -1.25,
+   "FD": 0.39,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-26",
+   "hora": "17:20",
+   "pixel": [
+    41,
+    51
+   ],
+   "dist_km": 10.0,
+   "A": -1.32,
+   "U": -1.22,
+   "FD": 0.39,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 5
+  },
+  {
+   "dia": "2025-10-26",
+   "hora": "17:20",
+   "pixel": [
+    44,
+    46
+   ],
+   "dist_km": 7.5,
+   "A": -1.23,
+   "U": -1.12,
+   "FD": 0.39,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-28",
+   "hora": "20:10",
+   "pixel": [
+    40,
+    48
+   ],
+   "dist_km": 5.2,
+   "A": -1.54,
+   "U": -1.52,
+   "FD": 0.22,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-29",
+   "hora": "19:00",
+   "pixel": [
+    39,
+    49
+   ],
+   "dist_km": 8.7,
+   "A": -1.97,
+   "U": -1.41,
+   "FD": 0.41,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-10-29",
+   "hora": "19:00",
+   "pixel": [
+    40,
+    49
+   ],
+   "dist_km": 6.8,
+   "A": -1.85,
+   "U": -1.14,
+   "FD": 0.41,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 6
+  },
+  {
+   "dia": "2025-10-29",
+   "hora": "19:00",
+   "pixel": [
+    41,
+    43
+   ],
+   "dist_km": 6.9,
+   "A": -1.41,
+   "U": -1.13,
+   "FD": 0.41,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 6
+  },
+  {
+   "dia": "2025-10-29",
+   "hora": "19:00",
+   "pixel": [
+    44,
+    45
+   ],
+   "dist_km": 7.8,
+   "A": -2.12,
+   "U": -1.34,
+   "FD": 0.41,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-29",
+   "hora": "19:10",
+   "pixel": [
+    40,
+    44
+   ],
+   "dist_km": 6.2,
+   "A": -1.67,
+   "U": -1.2,
+   "FD": 0.38,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-10-29",
+   "hora": "19:10",
+   "pixel": [
+    41,
+    49
+   ],
+   "dist_km": 5.8,
+   "A": -1.91,
+   "U": -1.41,
+   "FD": 0.38,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 6
+  },
+  {
+   "dia": "2025-10-29",
+   "hora": "19:10",
+   "pixel": [
+    41,
+    50
+   ],
+   "dist_km": 7.9,
+   "A": -1.37,
+   "U": -0.88,
+   "FD": 0.38,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-10-29",
+   "hora": "19:20",
+   "pixel": [
+    40,
+    49
+   ],
+   "dist_km": 6.8,
+   "A": -1.66,
+   "U": -1.4,
+   "FD": 0.38,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-29",
+   "hora": "19:20",
+   "pixel": [
+    41,
+    51
+   ],
+   "dist_km": 10.0,
+   "A": -1.82,
+   "U": -1.1,
+   "FD": 0.38,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-29",
+   "hora": "19:30",
+   "pixel": [
+    39,
+    48
+   ],
+   "dist_km": 7.5,
+   "A": -1.23,
+   "U": -1.14,
+   "FD": 0.37,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 2
+  },
+  {
+   "dia": "2025-10-29",
+   "hora": "19:30",
+   "pixel": [
+    43,
+    44
+   ],
+   "dist_km": 6.4,
+   "A": -1.5,
+   "U": -1.46,
+   "FD": 0.37,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-10-29",
+   "hora": "19:30",
+   "pixel": [
+    43,
+    50
+   ],
+   "dist_km": 9.4,
+   "A": -1.72,
+   "U": -1.48,
+   "FD": 0.37,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-10-29",
+   "hora": "19:30",
+   "pixel": [
+    44,
+    46
+   ],
+   "dist_km": 7.5,
+   "A": -1.3,
+   "U": -1.09,
+   "FD": 0.37,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-05",
+   "hora": "13:50",
+   "pixel": [
+    38,
+    46
+   ],
+   "dist_km": 9.6,
+   "A": -0.8,
+   "U": -0.65,
+   "FD": 0.0,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 0
+  },
+  {
+   "dia": "2025-11-05",
+   "hora": "13:50",
+   "pixel": [
+    38,
+    47
+   ],
+   "dist_km": 9.7,
+   "A": -0.81,
+   "U": -0.76,
+   "FD": 0.0,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 0
+  },
+  {
+   "dia": "2025-11-05",
+   "hora": "14:00",
+   "pixel": [
+    38,
+    47
+   ],
+   "dist_km": 9.7,
+   "A": -0.81,
+   "U": -0.76,
+   "FD": 0.0,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 0
+  },
+  {
+   "dia": "2025-11-05",
+   "hora": "14:10",
+   "pixel": [
+    38,
+    46
+   ],
+   "dist_km": 9.6,
+   "A": -0.8,
+   "U": -0.69,
+   "FD": 0.01,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 0
+  },
+  {
+   "dia": "2025-11-05",
+   "hora": "14:10",
+   "pixel": [
+    38,
+    47
+   ],
+   "dist_km": 9.7,
+   "A": -0.82,
+   "U": -0.76,
+   "FD": 0.01,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 0
+  },
+  {
+   "dia": "2025-11-05",
+   "hora": "14:20",
+   "pixel": [
+    38,
+    47
+   ],
+   "dist_km": 9.7,
+   "A": -0.82,
+   "U": -0.79,
+   "FD": 0.02,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 0
+  },
+  {
+   "dia": "2025-11-05",
+   "hora": "14:20",
+   "pixel": [
+    39,
+    47
+   ],
+   "dist_km": 6.9,
+   "A": -1.01,
+   "U": -0.99,
+   "FD": 0.02,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 0
+  },
+  {
+   "dia": "2025-11-05",
+   "hora": "14:20",
+   "pixel": [
+    41,
+    50
+   ],
+   "dist_km": 7.9,
+   "A": -0.93,
+   "U": -0.75,
+   "FD": 0.02,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 0
+  },
+  {
+   "dia": "2025-11-05",
+   "hora": "16:00",
+   "pixel": [
+    42,
+    44
+   ],
+   "dist_km": 4.9,
+   "A": -1.26,
+   "U": -1.26,
+   "FD": 0.07,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 3
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "15:30",
+   "pixel": [
+    44,
+    43
+   ],
+   "dist_km": 9.8,
+   "A": -1.47,
+   "U": -1.25,
+   "FD": 0.18,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 6
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "15:40",
+   "pixel": [
+    44,
+    43
+   ],
+   "dist_km": 9.8,
+   "A": -1.77,
+   "U": -1.33,
+   "FD": 0.22,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "16:20",
+   "pixel": [
+    41,
+    43
+   ],
+   "dist_km": 6.9,
+   "A": -1.86,
+   "U": -1.6,
+   "FD": 0.24,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "16:30",
+   "pixel": [
+    42,
+    42
+   ],
+   "dist_km": 8.9,
+   "A": -1.65,
+   "U": -1.37,
+   "FD": 0.25,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "16:40",
+   "pixel": [
+    42,
+    42
+   ],
+   "dist_km": 8.9,
+   "A": -1.72,
+   "U": -1.37,
+   "FD": 0.25,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "16:40",
+   "pixel": [
+    43,
+    42
+   ],
+   "dist_km": 9.8,
+   "A": -2.34,
+   "U": -1.76,
+   "FD": 0.25,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 6
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "16:50",
+   "pixel": [
+    42,
+    42
+   ],
+   "dist_km": 8.9,
+   "A": -1.66,
+   "U": -1.37,
+   "FD": 0.22,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "16:50",
+   "pixel": [
+    43,
+    42
+   ],
+   "dist_km": 9.8,
+   "A": -2.24,
+   "U": -1.76,
+   "FD": 0.22,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "17:20",
+   "pixel": [
+    44,
+    44
+   ],
+   "dist_km": 8.6,
+   "A": -1.9,
+   "U": -1.42,
+   "FD": 0.21,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "17:30",
+   "pixel": [
+    44,
+    45
+   ],
+   "dist_km": 7.8,
+   "A": -1.86,
+   "U": -1.49,
+   "FD": 0.23,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "18:10",
+   "pixel": [
+    40,
+    43
+   ],
+   "dist_km": 8.0,
+   "A": -1.85,
+   "U": -1.69,
+   "FD": 0.25,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "18:30",
+   "pixel": [
+    39,
+    44
+   ],
+   "dist_km": 8.4,
+   "A": -1.31,
+   "U": -1.15,
+   "FD": 0.27,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "18:40",
+   "pixel": [
+    39,
+    43
+   ],
+   "dist_km": 9.8,
+   "A": -1.94,
+   "U": -1.58,
+   "FD": 0.3,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "18:50",
+   "pixel": [
+    39,
+    44
+   ],
+   "dist_km": 8.4,
+   "A": -1.65,
+   "U": -1.05,
+   "FD": 0.3,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "18:50",
+   "pixel": [
+    40,
+    43
+   ],
+   "dist_km": 8.0,
+   "A": -1.51,
+   "U": -1.38,
+   "FD": 0.3,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "19:00",
+   "pixel": [
+    42,
+    48
+   ],
+   "dist_km": 4.2,
+   "A": -1.13,
+   "U": -0.91,
+   "FD": 0.28,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 6
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "19:00",
+   "pixel": [
+    42,
+    49
+   ],
+   "dist_km": 6.2,
+   "A": -1.17,
+   "U": -1.02,
+   "FD": 0.28,
+   "acm_pixel": 1,
+   "acm_vecinos_nublados": 4
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "19:00",
+   "pixel": [
+    43,
+    43
+   ],
+   "dist_km": 8.0,
+   "A": -1.75,
+   "U": -1.67,
+   "FD": 0.28,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "19:00",
+   "pixel": [
+    43,
+    44
+   ],
+   "dist_km": 6.4,
+   "A": -1.57,
+   "U": -1.42,
+   "FD": 0.28,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "19:50",
+   "pixel": [
+    38,
+    46
+   ],
+   "dist_km": 9.6,
+   "A": -0.99,
+   "U": -0.91,
+   "FD": 0.32,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 5
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "19:50",
+   "pixel": [
+    39,
+    47
+   ],
+   "dist_km": 6.9,
+   "A": -1.23,
+   "U": -1.22,
+   "FD": 0.32,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 4
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "20:00",
+   "pixel": [
+    39,
+    44
+   ],
+   "dist_km": 8.4,
+   "A": -1.72,
+   "U": -0.96,
+   "FD": 0.3,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "20:10",
+   "pixel": [
+    39,
+    43
+   ],
+   "dist_km": 9.8,
+   "A": -1.31,
+   "U": -1.29,
+   "FD": 0.3,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "20:10",
+   "pixel": [
+    39,
+    44
+   ],
+   "dist_km": 8.4,
+   "A": -1.31,
+   "U": -0.96,
+   "FD": 0.3,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 8
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "20:30",
+   "pixel": [
+    39,
+    48
+   ],
+   "dist_km": 7.5,
+   "A": -1.16,
+   "U": -1.05,
+   "FD": 0.36,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-11-08",
+   "hora": "20:30",
+   "pixel": [
+    40,
+    48
+   ],
+   "dist_km": 5.2,
+   "A": -1.65,
+   "U": -1.55,
+   "FD": 0.36,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-11-14",
+   "hora": "13:00",
+   "pixel": [
+    42,
+    48
+   ],
+   "dist_km": 4.2,
+   "A": -1.06,
+   "U": -0.86,
+   "FD": 0.0,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 1
+  },
+  {
+   "dia": "2025-11-14",
+   "hora": "13:20",
+   "pixel": [
+    41,
+    44
+   ],
+   "dist_km": 4.8,
+   "A": -1.08,
+   "U": -1.07,
+   "FD": 0.0,
+   "acm_pixel": 1,
+   "acm_vecinos_nublados": 4
+  },
+  {
+   "dia": "2025-11-14",
+   "hora": "13:20",
+   "pixel": [
+    42,
+    43
+   ],
+   "dist_km": 6.9,
+   "A": -0.76,
+   "U": -0.7,
+   "FD": 0.0,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 0
+  },
+  {
+   "dia": "2025-11-14",
+   "hora": "13:30",
+   "pixel": [
+    42,
+    43
+   ],
+   "dist_km": 6.9,
+   "A": -0.94,
+   "U": -0.72,
+   "FD": 0.0,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 0
+  },
+  {
+   "dia": "2025-11-14",
+   "hora": "14:00",
+   "pixel": [
+    41,
+    44
+   ],
+   "dist_km": 4.8,
+   "A": -1.32,
+   "U": -1.08,
+   "FD": 0.0,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 4
+  },
+  {
+   "dia": "2025-11-14",
+   "hora": "14:20",
+   "pixel": [
+    44,
+    48
+   ],
+   "dist_km": 8.5,
+   "A": -1.45,
+   "U": -1.1,
+   "FD": 0.0,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 2
+  },
+  {
+   "dia": "2025-11-14",
+   "hora": "14:30",
+   "pixel": [
+    44,
+    47
+   ],
+   "dist_km": 7.7,
+   "A": -1.5,
+   "U": -1.28,
+   "FD": 0.0,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 1
+  },
+  {
+   "dia": "2025-11-14",
+   "hora": "14:30",
+   "pixel": [
+    44,
+    48
+   ],
+   "dist_km": 8.5,
+   "A": -1.43,
+   "U": -1.1,
+   "FD": 0.0,
+   "acm_pixel": 1,
+   "acm_vecinos_nublados": 1
+  },
+  {
+   "dia": "2025-11-14",
+   "hora": "15:00",
+   "pixel": [
+    44,
+    49
+   ],
+   "dist_km": 9.7,
+   "A": -1.31,
+   "U": -1.14,
+   "FD": 0.0,
+   "acm_pixel": 1,
+   "acm_vecinos_nublados": 2
+  },
+  {
+   "dia": "2025-11-14",
+   "hora": "17:20",
+   "pixel": [
+    41,
+    44
+   ],
+   "dist_km": 4.8,
+   "A": -1.64,
+   "U": -1.54,
+   "FD": 0.0,
+   "acm_pixel": 1,
+   "acm_vecinos_nublados": 3
+  },
+  {
+   "dia": "2025-11-14",
+   "hora": "20:50",
+   "pixel": [
+    41,
+    51
+   ],
+   "dist_km": 10.0,
+   "A": -0.96,
+   "U": -0.68,
+   "FD": 0.0,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 0
+  },
+  {
+   "dia": "2025-11-14",
+   "hora": "21:00",
+   "pixel": [
+    41,
+    51
+   ],
+   "dist_km": 10.0,
+   "A": -0.67,
+   "U": -0.66,
+   "FD": 0.0,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 0
+  },
+  {
+   "dia": "2025-11-15",
+   "hora": "14:40",
+   "pixel": [
+    40,
+    47
+   ],
+   "dist_km": 4.2,
+   "A": -1.62,
+   "U": -1.22,
+   "FD": 0.12,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 3
+  },
+  {
+   "dia": "2025-11-15",
+   "hora": "14:40",
+   "pixel": [
+    40,
+    48
+   ],
+   "dist_km": 5.2,
+   "A": -1.39,
+   "U": -1.28,
+   "FD": 0.12,
+   "acm_pixel": 2,
+   "acm_vecinos_nublados": 1
+  },
+  {
+   "dia": "2025-11-15",
+   "hora": "14:50",
+   "pixel": [
+    40,
+    47
+   ],
+   "dist_km": 4.2,
+   "A": -1.45,
+   "U": -1.22,
+   "FD": 0.11,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 3
+  },
+  {
+   "dia": "2025-11-15",
+   "hora": "15:00",
+   "pixel": [
+    40,
+    48
+   ],
+   "dist_km": 5.2,
+   "A": -1.37,
+   "U": -1.35,
+   "FD": 0.13,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 3
+  },
+  {
+   "dia": "2025-11-15",
+   "hora": "15:20",
+   "pixel": [
+    39,
+    43
+   ],
+   "dist_km": 9.8,
+   "A": -2.08,
+   "U": -1.38,
+   "FD": 0.16,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-11-15",
+   "hora": "15:30",
+   "pixel": [
+    39,
+    43
+   ],
+   "dist_km": 9.8,
+   "A": -1.44,
+   "U": -1.4,
+   "FD": 0.14,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-11-15",
+   "hora": "15:40",
+   "pixel": [
+    43,
+    50
+   ],
+   "dist_km": 9.4,
+   "A": -1.61,
+   "U": -1.47,
+   "FD": 0.13,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-11-15",
+   "hora": "15:50",
+   "pixel": [
+    43,
+    50
+   ],
+   "dist_km": 9.4,
+   "A": -1.58,
+   "U": -1.5,
+   "FD": 0.13,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 5
+  },
+  {
+   "dia": "2025-11-15",
+   "hora": "16:00",
+   "pixel": [
+    44,
+    46
+   ],
+   "dist_km": 7.5,
+   "A": -0.95,
+   "U": -0.9,
+   "FD": 0.17,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 5
+  },
+  {
+   "dia": "2025-11-15",
+   "hora": "16:10",
+   "pixel": [
+    44,
+    46
+   ],
+   "dist_km": 7.5,
+   "A": -1.13,
+   "U": -1.11,
+   "FD": 0.25,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 6
+  },
+  {
+   "dia": "2025-11-15",
+   "hora": "16:40",
+   "pixel": [
+    39,
+    43
+   ],
+   "dist_km": 9.8,
+   "A": -1.97,
+   "U": -1.71,
+   "FD": 0.41,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-11-15",
+   "hora": "16:50",
+   "pixel": [
+    39,
+    43
+   ],
+   "dist_km": 9.8,
+   "A": -1.87,
+   "U": -1.71,
+   "FD": 0.46,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 7
+  },
+  {
+   "dia": "2025-11-16",
+   "hora": "16:50",
+   "pixel": [
+    38,
+    46
+   ],
+   "dist_km": 9.6,
+   "A": -1.13,
+   "U": -0.99,
+   "FD": 0.09,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 4
+  },
+  {
+   "dia": "2025-11-16",
+   "hora": "17:00",
+   "pixel": [
+    38,
+    46
+   ],
+   "dist_km": 9.6,
+   "A": -1.38,
+   "U": -1.14,
+   "FD": 0.08,
+   "acm_pixel": 3,
+   "acm_vecinos_nublados": 2
+  },
+  {
+   "dia": "2025-11-18",
+   "hora": "13:00",
+   "pixel": [
+    39,
+    46
+   ],
+   "dist_km": 6.8,
+   "A": -0.93,
+   "U": -0.83,
+   "FD": 0.02,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 1
+  },
+  {
+   "dia": "2025-11-18",
+   "hora": "13:20",
+   "pixel": [
+    39,
+    45
+   ],
+   "dist_km": 7.3,
+   "A": -1.07,
+   "U": -1.05,
+   "FD": 0.04,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 2
+  },
+  {
+   "dia": "2025-11-18",
+   "hora": "15:20",
+   "pixel": [
+    42,
+    49
+   ],
+   "dist_km": 6.2,
+   "A": -1.03,
+   "U": -1.03,
+   "FD": 0.0,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 0
+  },
+  {
+   "dia": "2025-11-20",
+   "hora": "16:50",
+   "pixel": [
+    39,
+    49
+   ],
+   "dist_km": 8.7,
+   "A": -1.46,
+   "U": -1.27,
+   "FD": 0.39,
+   "acm_pixel": 1,
+   "acm_vecinos_nublados": 2
+  },
+  {
+   "dia": "2025-11-20",
+   "hora": "17:30",
+   "pixel": [
+    42,
+    49
+   ],
+   "dist_km": 6.2,
+   "A": -1.02,
+   "U": -0.97,
+   "FD": 0.49,
+   "acm_pixel": 0,
+   "acm_vecinos_nublados": 2
+  }
+ ],
+ "verdad_acm": [
+  {
+   "cuadro": "2026-10-25 14:20",
+   "pixel": [
+    43,
+    44
+   ],
+   "acm": 1
+  },
+  {
+   "cuadro": "2026-10-25 14:20",
+   "pixel": [
+    44,
+    44
+   ],
+   "acm": 0
+  },
+  {
+   "cuadro": "2026-10-25 14:20",
+   "pixel": [
+    44,
+    46
+   ],
+   "acm": 3
+  },
+  {
+   "cuadro": "2026-10-25 14:30",
+   "pixel": [
+    43,
+    44
+   ],
+   "acm": 0
+  },
+  {
+   "cuadro": "2026-10-25 14:30",
+   "pixel": [
+    44,
+    44
+   ],
+   "acm": 0
+  },
+  {
+   "cuadro": "2026-10-25 14:30",
+   "pixel": [
+    44,
+    46
+   ],
+   "acm": 3
+  },
+  {
+   "cuadro": "2026-11-08 14:40",
+   "pixel": [
+    43,
+    44
+   ],
+   "acm": 0
+  },
+  {
+   "cuadro": "2026-11-08 14:40",
+   "pixel": [
+    44,
+    44
+   ],
+   "acm": 0
+  },
+  {
+   "cuadro": "2026-11-08 14:40",
+   "pixel": [
+    44,
+    46
+   ],
+   "acm": 0
+  },
+  {
+   "cuadro": "2026-11-08 14:50",
+   "pixel": [
+    43,
+    44
+   ],
+   "acm": 0
+  },
+  {
+   "cuadro": "2026-11-08 14:50",
+   "pixel": [
+    44,
+    44
+   ],
+   "acm": 0
+  },
+  {
+   "cuadro": "2026-11-08 14:50",
+   "pixel": [
+    44,
+    46
+   ],
+   "acm": 0
+  },
+  {
+   "cuadro": "2026-10-25 14:10",
+   "pixel": [
+    43,
+    44
+   ],
+   "acm": 1
+  },
+  {
+   "cuadro": "2026-10-25 14:10",
+   "pixel": [
+    44,
+    44
+   ],
+   "acm": 0
+  },
+  {
+   "cuadro": "2026-10-25 14:10",
+   "pixel": [
+    44,
+    46
+   ],
+   "acm": 3
+  }
+ ]
+}

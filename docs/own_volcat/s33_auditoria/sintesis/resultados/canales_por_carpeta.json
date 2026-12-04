@@ -1,0 +1,549 @@
+{
+ "carpetas_por_canal": {
+  "C01": [],
+  "C02": [
+   "pruebas_17_18nov",
+   "que_nos_falta_s19",
+   "s21b_reflejadas",
+   "s21c_goes18_estereo",
+   "s31f_luz_reflejada"
+  ],
+  "C03": [
+   "s31i_antuco_dia"
+  ],
+  "C04": [
+   "s20b_verdad_alta_res"
+  ],
+  "C05": [
+   "s21b_reflejadas",
+   "s31f_luz_reflejada",
+   "s31i_antuco_dia"
+  ],
+  "C06": [
+   "s21b_reflejadas"
+  ],
+  "C07": [
+   "calor_rayos",
+   "h17_regla_propia",
+   "pruebas_17_18nov",
+   "s31j_espejo_via_pluma",
+   "vrp_nocturno"
+  ],
+  "C08": [],
+  "C09": [],
+  "C10": [
+   "beta73",
+   "h17_regla_propia",
+   "h3_h7",
+   "lut_h15",
+   "reproducir_volcat",
+   "temporal_h13",
+   "vaac_londres"
+  ],
+  "C11": [
+   "beta73",
+   "direccion_pluma",
+   "h17_regla_propia",
+   "h22_pluma_desprendida",
+   "h3_h7",
+   "lut_h15",
+   "reproducir_volcat",
+   "s20b_verdad_alta_res",
+   "temporal_h13",
+   "vaac_londres"
+  ],
+  "C12": [],
+  "C13": [
+   "vaac_londres"
+  ],
+  "C14": [
+   "beta73",
+   "calor_rayos",
+   "direccion_pluma",
+   "h17_regla_propia",
+   "h22_pluma_desprendida",
+   "h23_inyeccion",
+   "h24_pulsos_reav",
+   "h26_seguidor_volcat",
+   "h3_h7",
+   "lut_h15",
+   "mauna_loa_c2b",
+   "pruebas_17_18nov",
+   "que_nos_falta_s19",
+   "reproducir_volcat",
+   "revision_h13_h17_nube",
+   "s21e_detector_anclado",
+   "s22b_pluma_vs_nubes",
+   "s22d_fondo_2025",
+   "s23_fondo_2025",
+   "s25b_fondo_2024",
+   "s26b_noche_crater",
+   "s29b_zona_2024",
+   "s30a_enmienda",
+   "s31f_luz_reflejada",
+   "s31j_espejo_via_pluma",
+   "s32b_otros_volcanes",
+   "s32c_chillan_congelado",
+   "temporal_h13",
+   "vaac_londres",
+   "vrp_nocturno"
+  ],
+  "C15": [
+   "beta73",
+   "direccion_pluma",
+   "h17_regla_propia",
+   "h22_pluma_desprendida",
+   "h23_inyeccion",
+   "h24_pulsos_reav",
+   "h26_seguidor_volcat",
+   "h3_h7",
+   "lut_h15",
+   "que_nos_falta_s19",
+   "reproducir_volcat",
+   "revision_h13_h17_nube",
+   "s21e_detector_anclado",
+   "s22b_pluma_vs_nubes",
+   "s22d_fondo_2025",
+   "s23_fondo_2025",
+   "s25b_fondo_2024",
+   "s26b_noche_crater",
+   "s30a_enmienda",
+   "s32b_otros_volcanes",
+   "s32c_chillan_congelado",
+   "temporal_h13",
+   "vaac_londres"
+  ],
+  "C16": []
+ },
+ "ejemplos": {
+  "beta73": {
+   "C10": [
+    "beta73/scripts/comun_b73.py:4",
+    "beta73/scripts/diag_posterior.py:1",
+    "beta73/scripts/fetch_b73.py:1"
+   ],
+   "C11": [
+    "beta73/scripts/comun_b73.py:4",
+    "beta73/scripts/fetch_b73.py:1"
+   ],
+   "C14": [
+    "beta73/scripts/comun_b73.py:4",
+    "beta73/scripts/comun_b73.py:107",
+    "beta73/scripts/fetch_b73.py:1"
+   ],
+   "C15": [
+    "beta73/scripts/comun_b73.py:4",
+    "beta73/scripts/fetch_b73.py:1"
+   ]
+  },
+  "calor_rayos": {
+   "C07": [
+    "calor_rayos/scripts/analisis_calor.py:4",
+    "calor_rayos/scripts/analisis_calor.py:185",
+    "calor_rayos/scripts/analisis_calor.py:188"
+   ],
+   "C14": [
+    "calor_rayos/scripts/analisis_calor.py:4",
+    "calor_rayos/scripts/analisis_calor.py:185",
+    "calor_rayos/scripts/fetch_c07.py:1"
+   ]
+  },
+  "direccion_pluma": {
+   "C11": [
+    "direccion_pluma/scripts/bajar_l1b_h10.py:1",
+    "direccion_pluma/scripts/comun_h10.py:7"
+   ],
+   "C14": [
+    "direccion_pluma/scripts/bajar_l1b_h10.py:1",
+    "direccion_pluma/scripts/comun_h10.py:7"
+   ],
+   "C15": [
+    "direccion_pluma/scripts/bajar_l1b_h10.py:1",
+    "direccion_pluma/scripts/comun_h10.py:7"
+   ]
+  },
+  "h17_regla_propia": {
+   "C07": [
+    "h17_regla_propia/scripts/h17_bajar.py:5",
+    "h17_regla_propia/scripts/h17_bajar.py:6",
+    "h17_regla_propia/scripts/h17_calor.py:123"
+   ],
+   "C10": [
+    "h17_regla_propia/scripts/h17_comun.py:2"
+   ],
+   "C11": [
+    "h17_regla_propia/scripts/h17_comun.py:2"
+   ],
+   "C14": [
+    "h17_regla_propia/scripts/h17_bajar.py:5",
+    "h17_regla_propia/scripts/h17_bajar.py:6",
+    "h17_regla_propia/scripts/h17_calor.py:123"
+   ],
+   "C15": [
+    "h17_regla_propia/scripts/h17_bajar.py:5",
+    "h17_regla_propia/scripts/h17_bajar.py:6",
+    "h17_regla_propia/scripts/h17_comun.py:2"
+   ]
+  },
+  "h22_pluma_desprendida": {
+   "C11": [
+    "h22_pluma_desprendida/scripts/h22_comun.py:2"
+   ],
+   "C14": [
+    "h22_pluma_desprendida/scripts/h22_comun.py:2",
+    "h22_pluma_desprendida/scripts/h22_comun.py:48",
+    "h22_pluma_desprendida/scripts/h22_georef.py:3"
+   ],
+   "C15": [
+    "h22_pluma_desprendida/scripts/h22_comun.py:2",
+    "h22_pluma_desprendida/scripts/h22_comun.py:48",
+    "h22_pluma_desprendida/scripts/h22_georef.py:3"
+   ]
+  },
+  "h23_inyeccion": {
+   "C14": [
+    "h23_inyeccion/scripts/h23_bajar.py:1",
+    "h23_inyeccion/scripts/h23_cubo.py:1",
+    "h23_inyeccion/scripts/h23_pruebas.py:71"
+   ],
+   "C15": [
+    "h23_inyeccion/scripts/h23_bajar.py:1",
+    "h23_inyeccion/scripts/h23_cubo.py:1",
+    "h23_inyeccion/scripts/h23_pruebas.py:71"
+   ]
+  },
+  "h24_pulsos_reav": {
+   "C14": [
+    "h24_pulsos_reav/scripts/h24_bajar.py:2",
+    "h24_pulsos_reav/scripts/h24_cubo.py:2"
+   ],
+   "C15": [
+    "h24_pulsos_reav/scripts/h24_bajar.py:2",
+    "h24_pulsos_reav/scripts/h24_cubo.py:2"
+   ]
+  },
+  "h26_seguidor_volcat": {
+   "C14": [
+    "h26_seguidor_volcat/scripts/h26_seguidor.py:163",
+    "h26_seguidor_volcat/scripts/h26_seguidor.py:205"
+   ],
+   "C15": [
+    "h26_seguidor_volcat/scripts/h26_seguidor.py:163",
+    "h26_seguidor_volcat/scripts/h26_seguidor.py:205"
+   ]
+  },
+  "h3_h7": {
+   "C10": [
+    "h3_h7/scripts_h3/fetch_h3.py:1",
+    "h3_h7/scripts_h3/h3_metricas.py:228",
+    "h3_h7/scripts_h3/lineas_hitran.py:2"
+   ],
+   "C11": [
+    "h3_h7/scripts_h3/fetch_h3.py:1",
+    "h3_h7/scripts_h3/h3_metricas.py:228",
+    "h3_h7/scripts_h3/lineas_hitran.py:2"
+   ],
+   "C14": [
+    "h3_h7/scripts_h3/comun_h3.py:46",
+    "h3_h7/scripts_h3/comun_h3.py:60",
+    "h3_h7/scripts_h3/diag_huella_ctrl.py:1"
+   ],
+   "C15": [
+    "h3_h7/scripts_h3/fetch_h3.py:1",
+    "h3_h7/scripts_h3/h3_metricas.py:228",
+    "h3_h7/scripts_h3/lineas_hitran.py:2"
+   ]
+  },
+  "lut_h15": {
+   "C10": [
+    "lut_h15/etapa3_chillan/scripts/e3_bajar.py:3",
+    "lut_h15/nube_tenue/scripts/nt_explorar8.py:4"
+   ],
+   "C11": [
+    "lut_h15/etapa3_chillan/scripts/e3_bajar.py:3"
+   ],
+   "C14": [
+    "lut_h15/cielo_lrc/scripts/lrc_explorar_1a5.py:6",
+    "lut_h15/cielo_lrc/scripts/lrc_explorar_1a5.py:11",
+    "lut_h15/cielo_sesgo/scripts/explorar_c14_1a5.py:1"
+   ],
+   "C15": [
+    "lut_h15/cielo_sesgo/scripts/explorar_c14_1a5.py:36",
+    "lut_h15/cielo_sesgo/scripts/posterior_beta_residuo.py:3",
+    "lut_h15/cielo_sesgo/scripts/posterior_beta_residuo.py:36"
+   ]
+  },
+  "mauna_loa_c2b": {
+   "C14": [
+    "mauna_loa_c2b/scripts/c2_validar_rt.py:6",
+    "mauna_loa_c2b/scripts/c2_validar_rt.py:74",
+    "mauna_loa_c2b/scripts/c2b_medir.py:17"
+   ]
+  },
+  "pruebas_17_18nov": {
+   "C02": [
+    "pruebas_17_18nov/scripts/fetch_solar.py:1",
+    "pruebas_17_18nov/scripts/paso2_analisis.py:25"
+   ],
+   "C07": [
+    "pruebas_17_18nov/scripts/fetch_solar.py:1",
+    "pruebas_17_18nov/scripts/paso2_analisis.py:28"
+   ],
+   "C14": [
+    "pruebas_17_18nov/scripts/fetch_solar.py:1",
+    "pruebas_17_18nov/scripts/paso2_analisis.py:28"
+   ]
+  },
+  "que_nos_falta_s19": {
+   "C02": [
+    "que_nos_falta_s19/calculos/geometria_pixel.py:4",
+    "que_nos_falta_s19/calculos/geometria_pixel.py:30",
+    "que_nos_falta_s19/calculos/geometria_pixel.py:83"
+   ],
+   "C14": [
+    "que_nos_falta_s19/calculos/senal_subpixel.py:13"
+   ],
+   "C15": [
+    "que_nos_falta_s19/calculos/senal_subpixel.py:13"
+   ]
+  },
+  "reproducir_volcat": {
+   "C10": [
+    "reproducir_volcat/scripts/comun_h12.py:62",
+    "reproducir_volcat/scripts/fetch_e2.py:3",
+    "reproducir_volcat/scripts/h11_analisis.py:5"
+   ],
+   "C11": [
+    "reproducir_volcat/scripts/comun_h12.py:62",
+    "reproducir_volcat/scripts/fetch_e2.py:3",
+    "reproducir_volcat/scripts/h11_analisis.py:5"
+   ],
+   "C14": [
+    "reproducir_volcat/scripts/comun_h12.py:62",
+    "reproducir_volcat/scripts/fetch_e2.py:3",
+    "reproducir_volcat/scripts/h11_analisis.py:5"
+   ],
+   "C15": [
+    "reproducir_volcat/scripts/comun_h12.py:62",
+    "reproducir_volcat/scripts/fetch_e2.py:3",
+    "reproducir_volcat/scripts/h11_analisis.py:5"
+   ]
+  },
+  "revision_h13_h17_nube": {
+   "C14": [
+    "revision_h13_h17_nube/scripts/rev_h17.py:86",
+    "revision_h13_h17_nube/scripts/rev_h17.py:162"
+   ],
+   "C15": [
+    "revision_h13_h17_nube/scripts/rev_h17.py:86",
+    "revision_h13_h17_nube/scripts/rev_h17.py:162"
+   ]
+  },
+  "s20b_verdad_alta_res": {
+   "C04": [
+    "s20b_verdad_alta_res/scripts/s20d_ventana_partida.py:90"
+   ],
+   "C11": [
+    "s20b_verdad_alta_res/scripts/s20b_preparar.py:159"
+   ]
+  },
+  "s21b_reflejadas": {
+   "C02": [
+    "s21b_reflejadas/scripts/s21b_bajar.py:1",
+    "s21b_reflejadas/scripts/s21b_bajar.py:2",
+    "s21b_reflejadas/scripts/s21b_comun.py:1"
+   ],
+   "C05": [
+    "s21b_reflejadas/scripts/s21b_bajar.py:1",
+    "s21b_reflejadas/scripts/s21b_bajar.py:2",
+    "s21b_reflejadas/scripts/s21b_comun.py:1"
+   ],
+   "C06": [
+    "s21b_reflejadas/scripts/s21b_bajar.py:1",
+    "s21b_reflejadas/scripts/s21b_comun.py:1",
+    "s21b_reflejadas/scripts/s21b_comun.py:34"
+   ]
+  },
+  "s21c_goes18_estereo": {
+   "C02": [
+    "s21c_goes18_estereo/scripts/s21c_bajar.py:1",
+    "s21c_goes18_estereo/scripts/s21c_comun.py:1",
+    "s21c_goes18_estereo/scripts/s21c_comun.py:4"
+   ]
+  },
+  "s21e_detector_anclado": {
+   "C14": [
+    "s21e_detector_anclado/scripts/s21e_medir.py:12"
+   ],
+   "C15": [
+    "s21e_detector_anclado/scripts/s21e_medir.py:12"
+   ]
+  },
+  "s22b_pluma_vs_nubes": {
+   "C14": [
+    "s22b_pluma_vs_nubes/scripts/s22b_bajar.py:1",
+    "s22b_pluma_vs_nubes/scripts/s22b_medir.py:98"
+   ],
+   "C15": [
+    "s22b_pluma_vs_nubes/scripts/s22b_bajar.py:1",
+    "s22b_pluma_vs_nubes/scripts/s22b_medir.py:98"
+   ]
+  },
+  "s22d_fondo_2025": {
+   "C14": [
+    "s22d_fondo_2025/scripts/s22d_bajar_2025.py:1"
+   ],
+   "C15": [
+    "s22d_fondo_2025/scripts/s22d_bajar_2025.py:1"
+   ]
+  },
+  "s23_fondo_2025": {
+   "C14": [
+    "s23_fondo_2025/scripts/s23_medir.py:34",
+    "s23_fondo_2025/scripts/s23b_confirmar.py:8"
+   ],
+   "C15": [
+    "s23_fondo_2025/scripts/s23_medir.py:34",
+    "s23_fondo_2025/scripts/s23b_confirmar.py:8"
+   ]
+  },
+  "s25b_fondo_2024": {
+   "C14": [
+    "s25b_fondo_2024/scripts/s25b_bajar_2024.py:1",
+    "s25b_fondo_2024/scripts/s25b_bajar_2024.py:12",
+    "s25b_fondo_2024/scripts/s25b_medir.py:120"
+   ],
+   "C15": [
+    "s25b_fondo_2024/scripts/s25b_bajar_2024.py:1",
+    "s25b_fondo_2024/scripts/s25b_medir.py:254"
+   ]
+  },
+  "s26b_noche_crater": {
+   "C14": [
+    "s26b_noche_crater/scripts/s26b_fisica.py:8",
+    "s26b_noche_crater/scripts/s26b_fisica.py:63"
+   ],
+   "C15": [
+    "s26b_noche_crater/scripts/s26b_fisica.py:8",
+    "s26b_noche_crater/scripts/s26b_fisica.py:63"
+   ]
+  },
+  "s29b_zona_2024": {
+   "C14": [
+    "s29b_zona_2024/scripts/s29b_cubo.py:49"
+   ]
+  },
+  "s30a_enmienda": {
+   "C14": [
+    "s30a_enmienda/scripts/s30a_confirmar.py:10",
+    "s30a_enmienda/scripts/s30a_confirmar.py:190"
+   ],
+   "C15": [
+    "s30a_enmienda/scripts/s30a_confirmar.py:10",
+    "s30a_enmienda/scripts/s30a_confirmar.py:190"
+   ]
+  },
+  "s31f_luz_reflejada": {
+   "C02": [
+    "s31f_luz_reflejada/scripts/s31f_bajar.py:1",
+    "s31f_luz_reflejada/scripts/s31f_bajar.py:3",
+    "s31f_luz_reflejada/scripts/s31f_bajar.py:6"
+   ],
+   "C05": [
+    "s31f_luz_reflejada/scripts/s31f_bajar.py:1",
+    "s31f_luz_reflejada/scripts/s31f_bajar.py:3",
+    "s31f_luz_reflejada/scripts/s31f_bajar.py:7"
+   ],
+   "C14": [
+    "s31f_luz_reflejada/scripts/s31f_bajar.py:1",
+    "s31f_luz_reflejada/scripts/s31f_bajar.py:11",
+    "s31f_luz_reflejada/scripts/s31f_medir.py:123"
+   ]
+  },
+  "s31i_antuco_dia": {
+   "C03": [
+    "s31i_antuco_dia/scripts/s31i_bajar.py:1",
+    "s31i_antuco_dia/scripts/s31i_lado_a_lado.py:1",
+    "s31i_antuco_dia/scripts/s31i_lado_a_lado.py:42"
+   ],
+   "C05": [
+    "s31i_antuco_dia/scripts/s31i_bajar.py:1",
+    "s31i_antuco_dia/scripts/s31i_lado_a_lado.py:1",
+    "s31i_antuco_dia/scripts/s31i_lado_a_lado.py:40"
+   ]
+  },
+  "s31j_espejo_via_pluma": {
+   "C07": [
+    "s31j_espejo_via_pluma/scripts/s31j_bajar_calor.py:1"
+   ],
+   "C14": [
+    "s31j_espejo_via_pluma/scripts/s31j_bajar_calor.py:1"
+   ]
+  },
+  "s32b_otros_volcanes": {
+   "C14": [
+    "s32b_otros_volcanes/scripts/s32b_bajar_l1b.py:1"
+   ],
+   "C15": [
+    "s32b_otros_volcanes/scripts/s32b_bajar_l1b.py:2"
+   ]
+  },
+  "s32c_chillan_congelado": {
+   "C14": [
+    "s32c_chillan_congelado/scripts/s32c_bajar_l1b.py:3"
+   ],
+   "C15": [
+    "s32c_chillan_congelado/scripts/s32c_bajar_l1b.py:3"
+   ]
+  },
+  "temporal_h13": {
+   "C10": [
+    "temporal_h13/scripts/fetch_h13.py:3"
+   ],
+   "C11": [
+    "temporal_h13/scripts/fetch_h13.py:3"
+   ],
+   "C14": [
+    "temporal_h13/scripts/fetch_h13.py:3"
+   ],
+   "C15": [
+    "temporal_h13/scripts/fetch_h13.py:3"
+   ]
+  },
+  "vaac_londres": {
+   "C10": [
+    "vaac_londres/scripts/analisis.py:94",
+    "vaac_londres/scripts/analisis.py:95",
+    "vaac_londres/scripts/analisis.py:97"
+   ],
+   "C11": [
+    "vaac_londres/scripts/analisis.py:41",
+    "vaac_londres/scripts/analisis.py:212",
+    "vaac_londres/scripts/fetch_c13.py:4"
+   ],
+   "C13": [
+    "vaac_londres/scripts/analisis.py:4",
+    "vaac_londres/scripts/analisis.py:42",
+    "vaac_londres/scripts/analisis.py:157"
+   ],
+   "C14": [
+    "vaac_londres/scripts/analisis.py:4",
+    "vaac_londres/scripts/analisis.py:7",
+    "vaac_londres/scripts/analisis.py:41"
+   ],
+   "C15": [
+    "vaac_londres/scripts/analisis.py:41",
+    "vaac_londres/scripts/fetch_c13.py:4",
+    "vaac_londres/scripts/rutas.py:4"
+   ]
+  },
+  "vrp_nocturno": {
+   "C07": [
+    "vrp_nocturno/scripts/vn_bajar.py:1"
+   ],
+   "C14": [
+    "vrp_nocturno/scripts/vn_bajar.py:1"
+   ]
+  }
+ }
+}

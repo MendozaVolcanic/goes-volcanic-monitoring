@@ -1,0 +1,12 @@
+noche 03-09 UTC n 961 F (2 seguidos) 0.203 S<=U 0.307
+   quitando un corrimiento de 0.1 K: S+d<=U 0.124
+   quitando un corrimiento de 0.2 K: S+d<=U 0.039
+   quitando un corrimiento de 0.24 K: S+d<=U 0.03
+   quitando un corrimiento de 0.3 K: S+d<=U 0.015
+   mediana S-U 0.064
+tarde 15-21 UTC n 587 F (2 seguidos) 0.061 S<=U 0.123
+   quitando un corrimiento de 0.1 K: S+d<=U 0.083
+   quitando un corrimiento de 0.2 K: S+d<=U 0.058
+   quitando un corrimiento de 0.24 K: S+d<=U 0.046
+   quitando un corrimiento de 0.3 K: S+d<=U 0.041
+   mediana S-U 0.381

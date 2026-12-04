@@ -1,0 +1,8 @@
+clases en CL: Counter({'': 4866, 'N': 3863, 'otro': 531, 'P': 100})
+2026-11-12 todo el dia: {'N': 127, 'otro': 12, '': 5} | franja 16:50-21:00: {'N': 26}
+   union: disparos en la franja 1 de 18 evaluados; horas con disparo: ['17:30']
+2026-11-13 todo el dia: {'N': 117, '': 6, 'otro': 21} | franja 16:50-21:00: {'N': 9, 'otro': 15, '': 2}
+   union: disparos en la franja 5 de 22 evaluados; horas con disparo: ['17:50', '18:00', '18:40', '18:50', '19:40']
+dias sin P: 55 | de ellos con algun cuadro 'otro': 8
+(dia, cuadros 'otro' en el dia, cuadros 'otro' en la franja 16:50-21:00): [(np.str_('2026-10-27'), 52, 0), (np.str_('2026-11-12'), 12, 0), (np.str_('2026-11-13'), 21, 15), (np.str_('2026-11-15'), 2, 0), (np.str_('2026-11-16'), 69, 0), (np.str_('2026-11-18'), 12, 0), (np.str_('2026-11-22'), 30, 14), (np.str_('2026-11-24'), 11, 0)]
+dias sin P y sin ninguna clase (sin catalogo VOLCAT): 31 [np.str_('2026-09-21'), np.str_('2026-09-22'), np.str_('2026-09-23')] ... [np.str_('2026-10-19'), np.str_('2026-11-20'), np.str_('2026-11-21')]

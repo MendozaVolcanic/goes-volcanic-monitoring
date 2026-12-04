@@ -4,6 +4,12 @@ Criterio `criterio_2026-12-02.md`, commit `8efee25`, empujado antes de calcular 
 `scripts/s34c_medir.py` (commit `8a0fb22`), resultado `resultados/s34c_resultado.json` (commit `72ec3c4`), log en
 `D:\goes_notas\s34\s34c_medir.log`. Una sola corrida, 158 s.
 
+**Corrección del 04-12-2026 (por día).** El "rango 0,00" de este documento cuenta cuadros de 10 minutos, y la unidad es
+el día. Los cuadros de 2026 sin VOLCAT vienen de **sólo 7 días**: estar bajo todos da p = 0,125, que es el mínimo
+posible con 7 días. Contra los 45 días evaluables de 2025, el 25-10 da p = 0,065 (2 días tienen algún cuadro tan bajo) y
+el 08-11 da p = 0,022 (ninguno). Compatible con señal en el píxel de la pluma, **no probada**.
+(`docs/own_volcat/s35a_sensibilidad/scripts/s35a_dias_ref.py`, `resultados/s35a_dias_ref.json`.)
+
 ## 1. Qué se preguntó y por qué
 
 S34a mostró que el anillo de S23b no tiene dato en el píxel de la pluma las dos mañanas con verdad fina: el 25-10 lo

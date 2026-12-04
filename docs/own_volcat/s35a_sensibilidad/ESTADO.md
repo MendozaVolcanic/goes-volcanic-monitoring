@@ -5,6 +5,19 @@ Criterio `criterio_2026-12-03.md` (`a8f7645`), empujado antes de consultar pasad
 resultado `resultados/s35a_medida_2026-12-03.json`, log `D:\goes_notas\s35\s35a\medir.log`. El rótulo final sale al
 juntar 6 eventos evaluables o el 31-01-2027 (criterio §4); hoy hay **0 evaluables**.
 
+**Corrección del 04-12-2026 (por día).** El "rango 0,00" de este documento cuenta cuadros de 10 minutos, y la unidad es
+el día. Los cuadros de 2026 sin VOLCAT vienen de **sólo 7 días**: estar bajo todos da p = 0,125, que es el mínimo
+posible con 7 días. Contra los 45 días evaluables de 2025, el 25-10 da p = 0,065 (2 días tienen algún cuadro tan bajo) y
+el 08-11 da p = 0,022 (ninguno). Compatible con señal en el píxel de la pluma, **no probada**.
+(`docs/own_volcat/s35a_sensibilidad/scripts/s35a_dias_ref.py`, `resultados/s35a_dias_ref.json`.)
+
+**Otros dos límites vistos al cerrar.** (1) CONFIRMADO en las figuras: las referencias compuestas están contaminadas,
+porque la pluma es diaria. La del 27-11 usa la del 25-11 (con bocanada) y la del 28-11 usa la del 27-11 (con pluma).
+Una referencia con pluma esconde pluma; el SIN PÍXEL del 27-11 puede deberse en parte a eso y no sólo al deshielo
+(SOSPECHA). (2) `s35a_fino_l8.py` no redirige la caché: guardó reflectancias de referencia en `D:\goes_notas\s20b\`
+(sólo agregó archivos). Además, la enmienda 1 dice "antes de consultar" pasadas posteriores al 30-11: el catálogo del
+03-12 ya cubría esas fechas, sólo metadatos, y no listó ninguna.
+
 ## 1. Qué se pregunta
 
 No si una regla encuentra la pluma (eso falló de S22 a S34d), sino si el píxel de GOES a 2 km donde una imagen de 10 a

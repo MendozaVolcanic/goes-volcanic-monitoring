@@ -1,6 +1,27 @@
 # S36a: repetición fuera de muestra de S35e. Estado al 06-12-2026
 
-**Sin rótulo: la medida es una sola, desde el 01-02-2027.** Lo que hay hoy:
+**Sin rótulo. El poder en A no llega: por el criterio §6, B no se mide hasta una enmienda escrita (decisión de Nicolás).**
+
+## Lo que dio la ventana A (06-12-2026, `s36a_poder.json`, commiteado antes de tocar B)
+
+| Qué | Verano A (25-11-2025 a 31-01-2026) | Primavera 2025 de S35e |
+|---|---|---|
+| Paso 0, Chillán: días con viento / fuera del SE | 66 / 23 (pasa) | 60 / 21 |
+| Paso 0, Antuco y Longaví | 65 / 23 y 65 / 19 | |
+| Días evaluables | 58 | 45 |
+| Línea base (b), viento de otro día: fracción de p ≤ 0,05 | 0,055 | 0,055 |
+| Línea base (c), viento constante: p | 1 | 1 |
+| Poder a 0,25 / 0,5 / 1 K | 0,19 / **0,34** / **0,74** | 0,32 / 0,72 / 1,00 |
+| D del día: media y desviación (K) | +0,20 y 0,32 | +0,03 y 0,15 |
+| Desviación del nulo de T (K) | 0,029 | 0,014 |
+
+**Por qué.** En verano la diferencia entre el lado a sotavento y el de barlovento varía el doble de un día a otro
+(desviación 0,32 contra 0,15 K) y además el sotavento queda, en promedio, 0,2 K más tibio. La pluma sintética mueve T lo
+mismo que en primavera (unos −0,05 K por cada 0,5 K), pero el ruido del nulo es el doble. La sospecha, no medida, son
+las nubes de convección de tarde sobre la cordillera, que la compuerta FD ≤ 0,5 deja pasar en parte. Con poder 0,74 a
+1 K, el instrumento no ve con seguridad ni una pluma fuerte: §6 del criterio dice que B no se mide hasta una enmienda.
+
+Lo que había hoy antes de eso:
 
 | Paso (criterio §4) | Estado | Dónde |
 |---|---|---|
@@ -9,7 +30,7 @@
 | 2. Código | `s36a_bajar.py`, `s36a_medir.py` | `scripts/` |
 | 2. Línea base roja de código | **PASA**: A y G idénticos a S35e en los tres volcanes; T, p y días iguales en las seis pruebas | `resultados/s36a_reproducir.json` |
 | 3. Ventana A (25-11-2025 al 31-01-2026) | bajándose (L1b, ACMF y GFS) | `D:\goes_notas\s36\s36a\A`, `...\gfs` |
-| 3. Paso 0, líneas base y poder en A | pendiente: cuando A esté completa | `s36a_medir.py paso0 A`, `armar A`, `poder` |
+| 3. Paso 0, líneas base y poder en A | hechos: paso 0 pasa, líneas base en verde, **poder 0,34 a 0,5 K y 0,74 a 1 K: no llega** | `resultados/s36a_paso0_A.json`, `s36a_armar_A.json`, `s36a_poder.json` |
 | 4. Ventana B (25-11-2026 al 31-01-2027) | GFS bajado hasta hoy; L1b y ACMF por bajar a medida que salen, **sin abrir** | `D:\goes_notas\s36\s36a\B` |
 | 5. Medida | desde el 01-02-2027 | `s36a_medir.py armar B` y `medir` (el código se niega antes) |
 

@@ -1,0 +1,121 @@
+{
+ "granulo": "HLS.L30.T19HBV.2026338T143439.v2.0",
+ "dia": "2026-12-04",
+ "hora_utc": "14:34:39",
+ "nube_catalogo_hls": 0,
+ "fmask_nube_sombra_2_15km": 1.0,
+ "fmask_nube_sombra_0_5km": 1.0,
+ "sol_elevacion": 60.1,
+ "sol_azimut": 69.3,
+ "referencias": [
+  [
+   "S2B_19HBV_20261203_0_L2A",
+   1771833
+  ],
+  [
+   "S2C_19HBV_20261128_0_L2A",
+   5056
+  ],
+  [
+   "S2A_19HBV_20261127_0_L2A",
+   0
+  ],
+  [
+   "S2C_19HBV_20261125_0_L2A",
+   0
+  ]
+ ],
+ "frac_nieve_ref_0_5km": 0.274,
+ "celdas_mascara": 54677,
+ "area_mascara_km2": 49.209,
+ "area_mascara_0_6km_km2": 26.692,
+ "celdas_erosion_3": 20948,
+ "fmask_nube_sombra_mascara": 1.0,
+ "forma": {
+  "area_km2": 49.209,
+  "largo_km_p2_p98": 21.87,
+  "ancho_km_p2_p98": 7.68,
+  "azimut_eje_grados_0_180": 122.7,
+  "azimut_centroide_desde_crater": 333.6,
+  "dist_centroide_km": 4.12,
+  "dist_max_km": 15.07,
+  "dist_min_km": 0.34
+ },
+ "altura_sombra": {
+  "valida": false,
+  "d_m": 300.0,
+  "mediana_rojo_rel": 0.612,
+  "angulo_eje_sombra": 53.4,
+  "h_sobre_terreno_m": 523,
+  "cota_sombra_m": 2224,
+  "H_m": 2747,
+  "azimut_sombra": 249.3
+ },
+ "componentes": 158,
+ "componentes_mas_cercanos": [
+  {
+   "celdas": 24,
+   "area_km2": 0.022,
+   "dist_min_km": 0.34,
+   "azimut_centroide": 17.4
+  },
+  {
+   "celdas": 44903,
+   "area_km2": 40.413,
+   "dist_min_km": 0.47,
+   "azimut_centroide": 323.8
+  },
+  {
+   "celdas": 7,
+   "area_km2": 0.006,
+   "dist_min_km": 0.52,
+   "azimut_centroide": 273.4
+  },
+  {
+   "celdas": 2392,
+   "area_km2": 2.153,
+   "dist_min_km": 1.08,
+   "azimut_centroide": 39.6
+  },
+  {
+   "celdas": 140,
+   "area_km2": 0.126,
+   "dist_min_km": 1.2,
+   "azimut_centroide": 60.4
+  },
+  {
+   "celdas": 18,
+   "area_km2": 0.016,
+   "dist_min_km": 1.47,
+   "azimut_centroide": 271.7
+  },
+  {
+   "celdas": 5,
+   "area_km2": 0.004,
+   "dist_min_km": 1.78,
+   "azimut_centroide": 264.9
+  },
+  {
+   "celdas": 16,
+   "area_km2": 0.014,
+   "dist_min_km": 2.05,
+   "azimut_centroide": 21.2
+  },
+  {
+   "celdas": 23,
+   "area_km2": 0.021,
+   "dist_min_km": 2.34,
+   "azimut_centroide": 281.0
+  },
+  {
+   "celdas": 14,
+   "area_km2": 0.013,
+   "dist_min_km": 2.75,
+   "azimut_centroide": 59.6
+  }
+ ],
+ "s21a1_sirve": false,
+ "s21a1_motivo": "paso 1: cumbre o disco con nube",
+ "s35a_paso1_pasa": false,
+ "evento": false
+}

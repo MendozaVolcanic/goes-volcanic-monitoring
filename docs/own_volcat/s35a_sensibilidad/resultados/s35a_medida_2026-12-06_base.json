@@ -1,0 +1,117 @@
+{
+ "criterio": "criterio_2026-12-03.md (a8f7645)",
+ "rotulos": "rotulos_2026-12-03.md (869bc4a)",
+ "enmiendas": "ninguna",
+ "eventos": {
+  "2026-11-25": {
+   "rotulo": "BOCANADA",
+   "hora_pasada": "14:43:10",
+   "H_m": 4000.0,
+   "fuente_H": "fija 4.000 m (sombra no válida)",
+   "f_max_fuera_del_bloque": 0.028,
+   "pixeles_f_ge_002": 7,
+   "f_bloque_crater": 0.372,
+   "pixel_H-1km": [
+    [
+     40,
+     46
+    ],
+    0.05
+   ],
+   "pixel_H+1km": [
+    null,
+    0.01
+   ],
+   "estado": "SIN PÍXEL"
+  },
+  "2026-11-27": {
+   "rotulo": "PLUMA VISIBLE",
+   "hora_pasada": "14:43:15",
+   "H_m": 4000.0,
+   "fuente_H": "fija 4.000 m (sombra no válida)",
+   "f_max_fuera_del_bloque": 0.016,
+   "pixeles_f_ge_002": 2,
+   "f_bloque_crater": 0.076,
+   "pixel_H-1km": [
+    null,
+    0.016
+   ],
+   "pixel_H+1km": [
+    null,
+    0.016
+   ],
+   "estado": "SIN PÍXEL"
+  },
+  "2026-11-28": {
+   "rotulo": "PLUMA VISIBLE",
+   "hora_pasada": "14:53:05",
+   "H_m": 4000.0,
+   "fuente_H": "fija 4.000 m (sombra no válida)",
+   "f_max_fuera_del_bloque": 0.003,
+   "pixeles_f_ge_002": 0,
+   "f_bloque_crater": 0.001,
+   "pixel_H-1km": [
+    null,
+    0.002
+   ],
+   "pixel_H+1km": [
+    null,
+    0.002
+   ],
+   "estado": "SIN PÍXEL"
+  }
+ },
+ "retro": {
+  "2026-10-25": {
+   "compuerta": true,
+   "A": -1.08178,
+   "acm_pixel": 0,
+   "evaluable": true,
+   "R": 0.0,
+   "n_ref": 57,
+   "n_controles": 35,
+   "p_e": 0.02857142857142857,
+   "rango_controles_mediana": 0.543859649122807,
+   "control_positivo_1K": 0.8857142857142857,
+   "acierto": true,
+   "pixel": [
+    43,
+    44
+   ],
+   "f": 0.181,
+   "H_m": 4267.2,
+   "cuadro": "14:30"
+  },
+  "2026-11-08": {
+   "compuerta": true,
+   "A": -1.06773,
+   "acm_pixel": 0,
+   "evaluable": true,
+   "R": 0.0,
+   "n_ref": 54,
+   "n_controles": 33,
+   "p_e": 0.18181818181818182,
+   "rango_controles_mediana": 0.37037037037037035,
+   "control_positivo_1K": 0.9696969696969697,
+   "acierto": true,
+   "pixel": [
+    44,
+    46
+   ],
+   "f": 0.427,
+   "H_m": 4735.0,
+   "cuadro": "14:40"
+  }
+ },
+ "linea_base_roja": {
+  "pixel_f_y_A_de_S20b_y_S34c": true
+ },
+ "acumulado": {
+  "E": 0,
+  "K": 0,
+  "suma_p_e": 0.0,
+  "p_poisson_binomial": null,
+  "nota": "parcial: el rótulo sale al juntar 6 eventos evaluables o el 31-01-2027 (criterio §4)"
+ },
+ "segundos": 729
+}

@@ -1,4 +1,58 @@
-# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 03-12-2026 (sin rótulo)
+# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 06-12-2026 (sin rótulo, 0 eventos)
+
+## Lo de S35 (06-12-2026), arriba; lo anterior queda abajo como registro
+
+**Tres enmiendas, escritas y empujadas antes de mirar ninguna pasada posterior al 30-11, programadas y con su línea
+base roja en verde.**
+
+| Enmienda | Qué cambia | Commit |
+|---|---|---|
+| 1 (03-12, Nicolás) | máscara de S20b unida a una sin nieve (pluma sobre roca) | `b7ff79a` |
+| 2 (06-12, pedida en el prompt de S35) | (a) R por **día** contra los 45 días de 2025 (antes, cuadros de 7 días de 2026); (b) referencia de la máscara = **mediana** por celda del día − 10 al día + 10, celdas con menos de 3 valores sin referencia, paso 2 a los 12 días de la pasada; control de suelo en 2025 | `62e7425` |
+| 3 (06-12, Claude; confirmada por Nicolás el mismo día) | la parte de S20b de la máscara también sólo con componentes que nacen a 6 km o menos | `4c8ea74` |
+
+**Por qué la 3.** Con la mediana, el retro del 08-11 marcó 3,8 km² de bordes de nieve en deshielo a 6 a 15 km al NE
+(no son pluma: iba al S) que en una pluma tenue podían quedarse con el píxel con verdad.
+`figuras/fino_2026-11-08_e12_color.png`.
+
+**Línea base roja** (todo en verde):
+1. Sin enmiendas, `s35a_medir.py --sin-enmiendas` reproduce **exacta** la medida del 03-12
+   (`resultados/s35a_medida_2026-12-06_base.json`, `scripts/s35a_comparar_base.py`). La máscara vieja del 25, 27 y
+   28-11 sale idéntica celda por celda (`fino_*_base.json`; la lista de referencias suma ahora la pasada del 03-12, que
+   cambia la nieve de referencia del 28-11 y no la máscara: es la dependencia de la fecha que corrige la enmienda 2).
+2. R por día de los retro: 25-10 en (43, 44), k = 2 de n = 45 (R 0,044, acierto); 08-11 en (44, 46), 0 de 45 (R 0,00,
+   acierto). p_e por día: 0,00 y 0,03 (por cuadro eran 0,03 y 0,18). Control positivo por día: 0,63 y 0,82.
+3. Mediana sintética: limpia con 2 de 5 contaminadas, contaminada con 3 de 5, sin referencia con 2 despejados.
+4. Control de suelo 2025 (Sentinel-2B 25-11-2025, decide): máscara sin nieve **0,0 km²** a 6 km o menos: pasa. El de
+   2026 que fijaba la enmienda 1 resultó ser la Sentinel-2C del **08-11**, mañana con pluma conocida: marca 2,0 km² al
+   S del cráter, donde S20b ubicó la pluma. No decide (la enmienda 2 ya lo preveía).
+5. Retro 08-11 con las tres enmiendas: nada más allá de 6 km y 1,94 km² de pluma a 2 a 4 km al S (mínimo 1,5).
+
+**Lo que la mediana cambió en el 08-11** (informativo): la pluma del S ya no cae en la parte de S20b (la mediana no
+ve nieve bajo ella) y la recoge la parte sin nieve; la unión a 0 a 6 km queda en 2,4 km² (la original tenía 3,2).
+
+**Pasadas posteriores al 30-11** (`resultados/rotulos_2026-12-06.md`, commiteado antes de leer GOES; no se leyó GOES
+de ningún día posterior al 30-11):
+
+| Pasada | Paso 1 | Estado |
+|---|---|---|
+| Sentinel-2B 03-12 14:53 | nube o sombra 0,023 a 0 a 5 km | candidata; paso 2 desde el **15-12** |
+| Landsat 9 04-12 14:34 | Fmask 1,00 | descartada; tampoco sirve para la prueba de 100 m (S21a1) |
+| Sentinel-2C 05-12 14:43 | SCL 0,69 | descartada |
+
+**Eventos evaluables: 0.** Retro de la enmienda 1 (25, 27, 28-11): paso 2 desde el 07, 09 y 10-12.
+
+**Costo de la espera de 12 días.** Una pasada del 20-01-2027 o posterior no alcanza a tener su paso 2 antes del plazo
+(31-01-2027); se corre ese día con lo que haya, como dice la enmienda 2.
+
+**Próximos pasos.** Desde el 15-12: `s35a_fino_s2.py S2B_19HBV_20261203_0_L2A` (paso 2 con las enmiendas), rótulo en
+las figuras `_enm`, commit y push, y recién entonces agregarla a `EVENTOS_E12` de `s35a_medir.py` (con la carpeta GOES
+de `H23_DIR=D:\goes_notas\s35\s35a\goes`) y medir. Cada semana: `s35a_catalogo.py` y paso 1 de las nuevas. Desde el
+07-12, los retro de la enmienda 1. Landsat 8 del 12-12 para la prueba de 100 m.
+
+---
+
+# Estado al 03-12-2026 (registro)
 
 Criterio `criterio_2026-12-03.md` (`a8f7645`), empujado antes de consultar pasadas nuevas. Rótulos de las pasadas
 `resultados/rotulos_2026-12-03.md` (`869bc4a`), empujados antes de leer GOES. Medida `scripts/s35a_medir.py`,

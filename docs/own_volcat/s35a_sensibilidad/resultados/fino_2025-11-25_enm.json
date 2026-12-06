@@ -1,0 +1,97 @@
+{
+ "objetivo": "S2B_19HBV_20251125_0_L2A",
+ "dia": "2025-11-25",
+ "hora_utc": "14:43:04",
+ "nube_catalogo": 0.096443,
+ "paso1_scl_nube_sombra_0_5km": 0.0085,
+ "paso1_pasa": true,
+ "enmiendas": "1, 2 y 3",
+ "celdas_s20b": 9,
+ "celdas_sin_nieve": 0,
+ "area_sin_nieve_0_6km_km2": 0.0,
+ "frac_sin_referencia_0_6km": 0.0,
+ "referencias": [
+  [
+   "LC09_L2SP_233085_20251115_02_T1+LC09_L2SP_233086_20251115_02_T1",
+   993948
+  ],
+  [
+   "S2A_19HBV_20251115_1_L2A",
+   1084484
+  ],
+  [
+   "S2B_19HBV_20251115_0_L2A",
+   677791
+  ],
+  [
+   "S2B_19HBV_20251118_0_L2A",
+   1775093
+  ],
+  [
+   "S2C_19HBV_20251120_0_L2A",
+   799832
+  ],
+  [
+   "LC08_L2SP_233085_20251123_02_T1+LC08_L2SP_233086_20251123_02_T1",
+   1626018
+  ],
+  [
+   "S2C_19HBV_20251123_0_L2A",
+   1776889
+  ],
+  [
+   "S2C_19HBV_20251130_0_L2A",
+   354667
+  ],
+  [
+   "LC09_L2SP_233085_20251201_02_T1+LC09_L2SP_233086_20251201_02_T1",
+   1717345
+  ],
+  [
+   "S2A_19HBV_20251202_0_L2A",
+   993250
+  ],
+  [
+   "S2C_19HBV_20251203_0_L2A",
+   1776889
+  ],
+  [
+   "S2A_19HBV_20251205_1_L2A",
+   1776888
+  ],
+  [
+   "S2B_19HBV_20251205_0_L2A",
+   1068711
+  ]
+ ],
+ "frac_nieve_ref_0_5km": 0.167,
+ "frac_nieve_ref_0_15km": 0.06,
+ "celdas_mascara": 9,
+ "area_mascara_km2": 0.008,
+ "area_mascara_0_6km_km2": 0.008,
+ "forma": {
+  "area_km2": 0.008,
+  "largo_km_p2_p98": 0.17,
+  "ancho_km_p2_p98": 0.07,
+  "azimut_eje_grados_0_180": 6.2,
+  "azimut_centroide_desde_crater": 9.4,
+  "dist_centroide_km": 1.39,
+  "dist_max_km": 1.49,
+  "dist_min_km": 1.31
+ },
+ "altura_sombra": {
+  "valida": false,
+  "motivo": "sin celdas de sombra"
+ },
+ "componentes": 1,
+ "componentes_mas_cercanos": [
+  {
+   "celdas": 9,
+   "area_km2": 0.008,
+   "dist_min_km": 1.31,
+   "azimut_centroide": 9.4
+  }
+ ],
+ "evento": null,
+ "motivo": "pasos 1 y 2 hechos; falta el rótulo leído en las figuras (paso 3)"
+}

@@ -7,7 +7,14 @@ cuadros de 2026 sin VOLCAT) que los otros píxeles cerca del cráter en el mismo
 (p_e), así que lo que mueve a todo el entorno ese día (estación, nieve, nube regional) no cuenta como acierto.
 Reusa sin cambiarlos: s34c_medir (A_p, base de 2025, corrección regional), s20b_comun y s20b_preparar (paralaje, f).
 
-Uso: python -I -B s35a_medir.py   (escribe resultados/s35a_medida_<fecha>.json; registro en D:\goes_notas\s35\s35a\medir.log)
+Enmiendas 1, 2 y 3 (por defecto, desde el 06-12; enmienda_1_2026-12-03.md, enmienda_2_2026-12-06.md y enmienda_3_2026-12-06.md): el rango decide
+por DÍA contra los días de 2025 (por_dia de s35a_dias_ref.py: mínimo de A_p del día a ±60 min, R = k / n; controles con
+20 días o más), y la máscara es la _enm de s35a_fino_s2.py (S20b unida a la sin nieve, las dos a 6 km o menos, referencia por mediana). El R por
+cuadro y por día contra 2026 sin VOLCAT se informan y no deciden. El 25, el 27 y el 28-11 pasan a retro.
+Con --sin-enmiendas hace exactamente lo de la primera medida (línea base roja 1) y escribe con sufijo _base.
+
+Uso: python -I -B s35a_medir.py [--sin-enmiendas]
+     (escribe resultados/s35a_medida_<fecha>[_base].json; registro en D:\goes_notas\s35\s35a\logs)
 """
 import json
 import math
@@ -35,7 +42,7 @@ Z, B, M, H24, C29 = S.Z, S.B, S.M, S.H24, S.C29
 H_DEF, F_PIX, F_EXCL, R_ACIERTO, W_REF = 4000.0, 0.05, 0.02, 0.10, 6
 BLOQUE_CENTRO = (42, 46)
 FINO = r"D:\goes_notas\s35\s35a\fino"
-EVENTOS = {   # los tres eventos de rotulos_2026-12-03.md
+EVENTOS_V1 = {   # los tres eventos de rotulos_2026-12-03.md; con las enmiendas pasan a retro (enmienda 1)
     "2026-11-25": {"rotulo": "BOCANADA", "id": "S2C_19HBV_20261125_0_L2A", "fuente": "e84", "hora": "14:43:10",
                    "goes": r"D:\goes_notas\s23\s23b"},
     "2026-11-27": {"rotulo": "PLUMA VISIBLE", "id": "S2A_19HBV_20261127_0_L2A", "fuente": "e84", "hora": "14:43:15",
@@ -43,6 +50,12 @@ EVENTOS = {   # los tres eventos de rotulos_2026-12-03.md
     "2026-11-28": {"rotulo": "PLUMA VISIBLE", "id": "S2C_19HBV_20261128_0_L2A", "fuente": "e84", "hora": "14:53:05",
                    "goes": r"D:\goes_notas\s35\s35a\goes"},
 }
+# Eventos que cuentan con las enmiendas: sólo pasadas posteriores al 30-11 con rótulo commiteado antes de leer GOES.
+# Se agregan aquí al rotularlas (rótulo, id, fuente, hora UTC de la pasada, carpeta GOES).
+EVENTOS_E12 = {}
+SUF_ENM = "_enm"      # máscaras y fino con las enmiendas 1, 2 y 3 (s35a_referencia.SUF)
+DIAS_REF_MIN = 20     # enmienda 2: un control entra con 20 días de 2025 o más
+S35A_DIAS = {"2026-10-25": (2, 45), "2026-11-08": (0, 45)}   # s35a_dias_ref.json: (k, n) por día contra 2025
 RETRO = {     # las dos mañanas ya vistas (S20b): no cuentan
     "2026-10-25": {"id": "LC08_L2SP_233085_20261025_02_T1", "fuente": "pc", "hora": "14:34:31", "pixel": (43, 44),
                    "f_s20b": 0.18},
@@ -117,10 +130,21 @@ def poisson_binomial_cola(ps, k):
     return float(dist[k:].sum())
 
 
-def main():
+def minimos_por_dia(A, EV, dias, s, j):
+    """Mínimo de A del píxel j en los cuadros evaluables de cada día a ±60 min del slot s (por_dia de s35a_dias_ref)."""
+    zs = [z for z in range(144) if M.dslot(z, s) <= W_REF]
+    v = A[np.ix_(list(dias), zs, [j])][:, :, 0]
+    ok = EV[np.ix_(list(dias), zs)] & np.isfinite(v)
+    m = np.where(ok, v, np.inf).min(1)
+    return m[np.isfinite(m)]
+
+
+def main(enmiendas=True):
     t0 = time.time()
     out = {"criterio": "criterio_2026-12-03.md (a8f7645)", "rotulos": "rotulos_2026-12-03.md (869bc4a)",
+           "enmiendas": "1, 2 y 3 (enmienda_1_2026-12-03.md, enmienda_2_2026-12-06.md, enmienda_3_2026-12-06.md)" if enmiendas else "ninguna",
            "eventos": {}, "retro": {}}
+    EVENTOS = EVENTOS_E12 if enmiendas else EVENTOS_V1
     # ---------- 2025: base y corrección regional (lo de S34c) ----------
     btd25 = np.load(Z._npy("r25_btd"), mmap_mode="r")
     acm25 = np.load(Z._npy("r25_acm"))
@@ -132,7 +156,13 @@ def main():
     btd25 = np.asarray(btd25)
     bctrl = Z.base(btd25, USA25, Z.CTRL)
     X25 = np.ascontiguousarray(btd25[:, :, PIX])
-    bx = Z.base(X25, USA25, np.arange(len(PIX)))
+    IP = np.arange(len(PIX))
+    bx = Z.base(X25, USA25, IP)
+    if enmiendas:      # A_p de 2025 de cada día con la base sin ese día (lo de s35a_dias_ref.py)
+        _, DIN25 = Z.nubes(acm25, est25)
+        A25 = (X25 - np.array([Z.base(X25, USA25, IP, excl=d) for d in range(Z.NR)])
+               - S.regional_px(btd25, DIN25, bctrl, PIX))
+        EV25 = G25 & (np.isfinite(A25[:, :, :S.NC]).sum(2) >= S.MIN_PIX)
     del btd25, X25
     # ---------- 2026 del desarrollo: referencias ----------
     est26 = np.load(Z.ESTAT26)
@@ -154,6 +184,8 @@ def main():
         if not (G_d[s] and np.isfinite(A_d[s, j])):
             fila["evaluable"] = False
             return fila
+        if enmiendas:
+            return medir_dia(A_d, s, j, ctrl, fila)
         r_ref = refs(j, s)
         fila.update({"evaluable": True, "R": rango(A_d[s, j], r_ref), "n_ref": int(r_ref.size)})
         rc, pos = [], []
@@ -165,6 +197,32 @@ def main():
                 continue
             rc.append(rango(A_d[s, c], rr))
             pos.append(rango(A_d[s, c] - 1.0, rr))
+        rc, pos = np.array(rc), np.array(pos)
+        fila.update({"n_controles": int(rc.size), "p_e": float((rc <= R_ACIERTO).mean()) if rc.size else None,
+                     "rango_controles_mediana": float(np.median(rc)) if rc.size else None,
+                     "control_positivo_1K": float((pos <= R_ACIERTO).mean()) if pos.size else None,
+                     "acierto": fila["R"] is not None and fila["R"] <= R_ACIERTO})
+        return fila
+
+    def medir_dia(A_d, s, j, ctrl, fila):
+        a = A_d[s, j]
+        m25 = minimos_por_dia(A25, EV25, range(Z.NR), s, j)
+        k, n = int((m25 <= a).sum()), int(m25.size)
+        r_cuadro = refs(j, s)
+        m26 = minimos_por_dia(A26, EV26, sinv, s, j)
+        fila.update({"evaluable": True, "R": k / n if n else None, "k_dias": k, "n_dias": n,
+                     "p_por_dia": round((k + 1) / (n + 1), 3),
+                     "no_decide_R_cuadros_2026_sin_VOLCAT": rango(a, r_cuadro), "no_decide_n_cuadros": int(r_cuadro.size),
+                     "no_decide_R_dias_2026_sin_VOLCAT": rango(a, m26), "no_decide_n_dias_2026": int(m26.size)})
+        rc, pos = [], []
+        for c in ctrl:
+            if not np.isfinite(A_d[s, c]):
+                continue
+            mc = minimos_por_dia(A25, EV25, range(Z.NR), s, c)
+            if mc.size < DIAS_REF_MIN:
+                continue
+            rc.append(rango(A_d[s, c], mc))
+            pos.append(rango(A_d[s, c] - 1.0, mc))
         rc, pos = np.array(rc), np.array(pos)
         fila.update({"n_controles": int(rc.size), "p_e": float((rc <= R_ACIERTO).mean()) if rc.size else None,
                      "rango_controles_mediana": float(np.median(rc)) if rc.size else None,
@@ -186,19 +244,30 @@ def main():
         s_dec = M.slot("14:30" if dia == "2026-10-25" else "14:40")       # el cuadro que decidió en S20b
         fila = medir(A26[d], G26[d], acm26[d], s_dec, j, ctrl)
         assert abs(fila["A"] - S34C_A[f"{dia} {M.hhmm(s_dec)}"]) < 1e-3, fila
+        if enmiendas:      # línea base roja 2 de la enmienda 2: el (k, n) por día de s35a_dias_ref.json
+            assert (fila["k_dias"], fila["n_dias"]) == S35A_DIAS[dia], (dia, fila["k_dias"], fila["n_dias"])
         fila.update({"pixel": list(pv), "f": round(fmax, 3), "H_m": H, "cuadro": M.hhmm(s_dec)})
         out["retro"][dia] = fila
         print("RETRO", dia, json.dumps(fila, ensure_ascii=False), flush=True)
     out["linea_base_roja"] = {"pixel_f_y_A_de_S20b_y_S34c": True}
+    if enmiendas:
+        out["linea_base_roja"]["k_n_por_dia_de_s35a_dias_ref"] = True
     print("línea base roja OK", flush=True)
 
-    # ---------- eventos ----------
+    # ---------- eventos (y, con las enmiendas, los retro de la enmienda 1) ----------
     filas_ok = []
-    for dia, e in EVENTOS.items():
-        fino = json.load(open(os.path.join(RES, f"fino_{dia}.json"), encoding="utf-8"))
+    lista = [(d, e, False) for d, e in EVENTOS.items()]
+    if enmiendas:
+        lista = [(d, e, True) for d, e in EVENTOS_V1.items()] + lista
+    for dia, e, es_retro in lista:
+        suf = SUF_ENM if enmiendas else ""
+        if not os.path.exists(os.path.join(FINO, f"mascara_{dia}{suf}.npz")):
+            print("falta la máscara", dia, suf, "(correr s35a_fino_s2.py)", flush=True)
+            continue
+        fino = json.load(open(os.path.join(RES, f"fino_{dia}{suf}.json"), encoding="utf-8"))
         alt = fino.get("altura_sombra") or {}
         H, fuente_h = (float(alt["H_m"]), "sombra") if alt.get("valida") else (H_DEF, "fija 4.000 m (sombra no válida)")
-        pl = np.load(os.path.join(FINO, f"mascara_{dia}.npz"))["pluma"]
+        pl = np.load(os.path.join(FINO, f"mascara_{dia}{suf}.npz"))["pluma"]
         it = item(e["fuente"], e["id"])
         fs = fraccion(pl, H, it)
         j, fmax, ctrl = pixel_y_controles(fs["H"])
@@ -209,9 +278,12 @@ def main():
         for k in ("H-1km", "H+1km"):
             jj, ff, _ = pixel_y_controles(fs[k])
             fila[f"pixel_{k}"] = (list(map(int, RC[jj])) if jj is not None else None, round(ff, 3))
+        destino = out.setdefault("retro_enmienda_1", {}) if es_retro else out["eventos"]
+        if es_retro:
+            fila["no_cuenta"] = "retro: la enmienda 1 se pensó mirando sus figuras"
         if j is None:
             fila["estado"] = "SIN PÍXEL"
-            out["eventos"][dia] = fila
+            destino[dia] = fila
             print("EVENTO", dia, json.dumps(fila, ensure_ascii=False), flush=True)
             continue
         pv = tuple(int(x) for x in RC[j])
@@ -226,9 +298,9 @@ def main():
         if len(cs) > 1:
             fila["otro_cuadro"] = {"cuadro": cs[1]["cuadro"], **medir(A_d[0], G_d[0], acm[0], M.slot(cs[1]["cuadro"]), j, ctrl)}
         fila["estado"] = "EVALUABLE" if fila["decide"]["evaluable"] else "SIN DATO"
-        if fila["decide"]["evaluable"]:
+        if fila["decide"]["evaluable"] and not es_retro:
             filas_ok.append(fila["decide"])
-        out["eventos"][dia] = fila
+        destino[dia] = fila
         print("EVENTO", dia, json.dumps(fila, ensure_ascii=False), flush=True)
 
     E = len(filas_ok)
@@ -239,10 +311,11 @@ def main():
                         "nota": "parcial: el rótulo sale al juntar 6 eventos evaluables o el 31-01-2027 (criterio §4)"}
     print("ACUMULADO", out["acumulado"], flush=True)
     out["segundos"] = round(time.time() - t0)
-    with open(os.path.join(RES, f"s35a_medida_{datetime.now():%Y-%m-%d}.json"), "w", encoding="utf-8") as fh:
+    suf = "" if enmiendas else "_base"
+    with open(os.path.join(RES, f"s35a_medida_{datetime.now():%Y-%m-%d}{suf}.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
     print("listo", out["segundos"], "s", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    main(enmiendas="--sin-enmiendas" not in sys.argv[1:])

@@ -261,8 +261,10 @@ class Escena:
         self.t_sobre = np.exp(-acc / self.mu_s)
         self.Bc = lbl.planck(nu, np.array(self.Tc))
 
-    def _Lb(self, eps, Ts):
+    def _Lb(self, eps, Ts, solo_sat=False):
         Lsfc = eps * lbl.planck(self.G.nu, np.array(Ts)) + (1 - eps) * self.Ldn_sfc
+        if solo_sat:                                   # sólo el ángulo del satélite (cielo despejado, gas)
+            return self.Lb_aire[-1] + self.tb[-1] * Lsfc
         return self.Lb_aire + self.tb * Lsfc[None, :]
 
     def banda(self, b, L):
@@ -273,8 +275,8 @@ class Escena:
         """Radiancias de banda de cielo despejado. eps: dict banda -> emisividad."""
         out = {}
         for b in BANDAS:
-            Lb = self._Lb(eps[b], Ts)
-            out[b] = self.banda(b, self.t_sobre * Lb[-1] + self.Lup_sobre)
+            Lb = self._Lb(eps[b], Ts, solo_sat=True)
+            out[b] = self.banda(b, self.t_sobre * Lb + self.Lup_sobre)
         return out
 
     def con_capa(self, eps, Ts, filas_por_banda, nus_por_banda):
@@ -300,7 +302,7 @@ class Escena:
         tdir = np.exp(-tau_gas[None, :] / self.mu[-1])
         out = {}
         for b in BANDAS:
-            Lb = self._Lb(eps[b], Ts)[-1]
+            Lb = self._Lb(eps[b], Ts, solo_sat=True)
             Ltop = tdir[0] * Lb + (1 - tdir[0]) * self.Bc
             out[b] = self.banda(b, self.t_sobre * Ltop + self.Lup_sobre)
         return out

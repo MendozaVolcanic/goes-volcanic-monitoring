@@ -36,7 +36,8 @@ fusionar. Planilla del OVDAS: no volvió (sigue vacía).
 | Landsat 9 del 04-12, prueba de 100 m | no sirve (Fmask 100 % de nube) | `resultados/fino_2026-12-04.json` |
 | Vía 3 al 05-12 | 2 CON (02 y 03-12), 0 SIN, 6 fuera | `docs/own_volcat/s34b_tarde_por_dia/ESTADO.md` §0 |
 | S35c, mapa de vías no probadas | terminado, PR 158 sin fusionar | `docs/own_volcat/s35c_mapa_vias/INFORME.md` (rama `claude/s35c-mapa-vias-e6ae61`) |
-| S35d, literatura externa de plumas tenues | en curso, PR 159 | rama `claude/s35d-literatura-de4d93` |
+| S35d, literatura externa de plumas tenues | terminado, PR 159 sin fusionar | rama `claude/s35d-literatura-de4d93` |
+| **S35e, vía V2 (rotación con el viento)** | criterio empujado (`a95a853`, decisión de Nicolás del 06-12); **paso 0 pasa** (Chillán 2026: 63 días de viento, 16 fuera del SE; 2025: 60 y 21); sin medir | `docs/own_volcat/s35e_rotacion_viento/ESTADO.md` |
 
 ### b. Línea base roja de las enmiendas (todo exacto o dentro de su tolerancia)
 
@@ -52,9 +53,9 @@ fusionar. Planilla del OVDAS: no volvió (sigue vacía).
 ### c. Decisiones que esperan a Nicolás
 
 1. ~~**Enmienda 3** (decidida por Claude para no frenar la tarea).~~ **Decidido por Nicolás el 06-12: se mantiene.**
-2. **Primera vía nueva del mapa S35c** (PR 158): recomienda pre-registrar la rotación de la señal con el viento (V2),
-   cuyo primer paso sólo cuenta días con viento fuera del SE sin bajar nada; en paralelo, el corrimiento antes de la
-   erupción (V1) y el límite propio por simulación con C13 (V6).
+2. ~~Primera vía nueva del mapa S35c.~~ **Decidido el 06-12: V2, rotación con el viento** (S35e, criterio
+   `a95a853`, paso 0 pasa). Quedan en el mapa V1 (corrimiento antes de la erupción) y V6 (límite por simulación con C13),
+   y en la literatura S35d el fondo móvil del mismo año.
 3. Siguen de S34: entregar la planilla de 31 horas al OVDAS, fusionar el PR 157 (con el 156), correo v7 a Pavolonis,
    quitar los worktrees ya fusionados.
 

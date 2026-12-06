@@ -51,8 +51,7 @@ fusionar. Planilla del OVDAS: no volvió (sigue vacía).
 
 ### c. Decisiones que esperan a Nicolás
 
-1. **Enmienda 3** (decidida por Claude para no frenar la tarea). Recomiendo mantenerla: sólo quita componentes que
-   empiezan lejos del cráter, la misma regla que Nicolás aprobó para la parte sin nieve.
+1. ~~**Enmienda 3** (decidida por Claude para no frenar la tarea).~~ **Decidido por Nicolás el 06-12: se mantiene.**
 2. **Primera vía nueva del mapa S35c** (PR 158): recomienda pre-registrar la rotación de la señal con el viento (V2),
    cuyo primer paso sólo cuenta días con viento fuera del SE sin bajar nada; en paralelo, el corrimiento antes de la
    erupción (V1) y el límite propio por simulación con C13 (V6).

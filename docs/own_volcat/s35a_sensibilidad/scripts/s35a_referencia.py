@@ -27,9 +27,17 @@ import s20b_preparar as P  # noqa: E402
 
 BANDAS = ("green", "red", "swir16", "swir22")
 SUF = "_enm"                                       # salidas con las enmiendas 1, 2 y 3
+ESPERA_DIAS = 12                                   # enmienda 2: el paso 2 corre 12 días después de la pasada
 MIN_CLAROS = 3                                     # enmienda 2: menos de 3 valores despejados = sin referencia
 # enmienda 1: umbrales fijados por la física, no calculados sobre ninguna pasada
 SN_DROJO_MIN, SN_SW1_MIN, SN_NDSI_MAX, SN_DMAX_KM = 0.15, 0.20, 0.40, 6.0
+
+
+def paso2_desde(dia):
+    """Primer día en que se puede correr el paso 2 (10 días de ventana más 2 de publicación) y si ya llegó."""
+    from datetime import date
+    d = datetime.strptime(dia, "%Y-%m-%d").date() + timedelta(days=ESPERA_DIAS)
+    return d.isoformat(), date.today() >= d
 
 
 def stac(url, body, intentos=4):

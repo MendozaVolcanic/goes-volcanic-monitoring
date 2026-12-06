@@ -1,0 +1,314 @@
+{
+ "aviso": "POST HOC: no cambia el rótulo de S35e",
+ "pruebas": {
+  "chillan 2026": {
+   "p_criterio": 0.032396760323967606,
+   "por_cuadrante": {
+    "NE": {
+     "n": 6,
+     "c_medio_K": -0.0296,
+     "error_tipico_K": 0.0549
+    },
+    "SE": {
+     "n": 16,
+     "c_medio_K": 0.0046,
+     "error_tipico_K": 0.0196
+    },
+    "SO": {
+     "n": 1,
+     "c_medio_K": -0.1648,
+     "error_tipico_K": null
+    },
+    "NO": {
+     "n": 5,
+     "c_medio_K": -0.2571,
+     "error_tipico_K": 0.0548
+    }
+   },
+   "p_sin_dias_hacia_el_O": 0.2868
+  },
+  "antuco 2026": {
+   "p_criterio": 0.8021197880211979,
+   "por_cuadrante": {
+    "NE": {
+     "n": 6,
+     "c_medio_K": 0.1,
+     "error_tipico_K": 0.0397
+    },
+    "SE": {
+     "n": 17,
+     "c_medio_K": 0.0445,
+     "error_tipico_K": 0.0318
+    },
+    "SO": {
+     "n": 3,
+     "c_medio_K": 0.1235,
+     "error_tipico_K": 0.1421
+    },
+    "NO": {
+     "n": 4,
+     "c_medio_K": -0.1388,
+     "error_tipico_K": 0.0862
+    }
+   },
+   "p_sin_dias_hacia_el_O": 0.7768
+  },
+  "longavi 2026": {
+   "p_criterio": 0.7233276672332767,
+   "por_cuadrante": {
+    "NE": {
+     "n": 3,
+     "c_medio_K": 0.1738,
+     "error_tipico_K": 0.0584
+    },
+    "SE": {
+     "n": 27,
+     "c_medio_K": 0.0037,
+     "error_tipico_K": 0.0238
+    },
+    "SO": {
+     "n": 1,
+     "c_medio_K": -0.022,
+     "error_tipico_K": null
+    },
+    "NO": {
+     "n": 3,
+     "c_medio_K": 0.1262,
+     "error_tipico_K": 0.0969
+    }
+   },
+   "p_sin_dias_hacia_el_O": 0.6652
+  },
+  "chillan 2025": {
+   "p_criterio": 0.38346165383461656,
+   "por_cuadrante": {
+    "NE": {
+     "n": 17,
+     "c_medio_K": 0.0232,
+     "error_tipico_K": 0.0239
+    },
+    "SE": {
+     "n": 27,
+     "c_medio_K": -0.0149,
+     "error_tipico_K": 0.015
+    },
+    "SO": {
+     "n": 0,
+     "c_medio_K": null,
+     "error_tipico_K": null
+    },
+    "NO": {
+     "n": 1,
+     "c_medio_K": -0.0651,
+     "error_tipico_K": null
+    }
+   },
+   "p_sin_dias_hacia_el_O": 0.3879
+  },
+  "antuco 2025": {
+   "p_criterio": 0.0211978802119788,
+   "por_cuadrante": {
+    "NE": {
+     "n": 20,
+     "c_medio_K": -0.0129,
+     "error_tipico_K": 0.0223
+    },
+    "SE": {
+     "n": 23,
+     "c_medio_K": -0.0264,
+     "error_tipico_K": 0.0226
+    },
+    "SO": {
+     "n": 2,
+     "c_medio_K": -0.3127,
+     "error_tipico_K": 0.0034
+    },
+    "NO": {
+     "n": 1,
+     "c_medio_K": -0.2863,
+     "error_tipico_K": null
+    }
+   },
+   "p_sin_dias_hacia_el_O": 0.096
+  },
+  "longavi 2025": {
+   "p_criterio": 0.43945605439456054,
+   "por_cuadrante": {
+    "NE": {
+     "n": 14,
+     "c_medio_K": 0.0262,
+     "error_tipico_K": 0.0314
+    },
+    "SE": {
+     "n": 33,
+     "c_medio_K": -0.0025,
+     "error_tipico_K": 0.0107
+    },
+    "SO": {
+     "n": 0,
+     "c_medio_K": null,
+     "error_tipico_K": null
+    },
+    "NO": {
+     "n": 1,
+     "c_medio_K": -0.1252,
+     "error_tipico_K": null
+    }
+   },
+   "p_sin_dias_hacia_el_O": 0.4372
+  }
+ },
+ "por_fecha": {
+  "2026": [
+   {
+    "dia": "2026-10-15",
+    "chillan": [
+     -0.165,
+     200.2
+    ],
+    "antuco": [
+     -0.051,
+     206.2
+    ],
+    "longavi": [
+     -0.022,
+     187.9
+    ]
+   },
+   {
+    "dia": "2026-10-16",
+    "chillan": [
+     -0.074,
+     170.3
+    ],
+    "antuco": [
+     0.016,
+     188.6
+    ],
+    "longavi": [
+     -0.058,
+     144.4
+    ]
+   },
+   {
+    "dia": "2026-10-24",
+    "chillan": [
+     -0.407,
+     270.8
+    ],
+    "antuco": [
+     0.405,
+     235.7
+    ],
+    "longavi": null
+   },
+   {
+    "dia": "2026-10-27",
+    "chillan": [
+     -0.31,
+     350.1
+    ],
+    "antuco": [
+     -0.038,
+     355.4
+    ],
+    "longavi": [
+     0.102,
+     350.4
+    ]
+   },
+   {
+    "dia": "2026-10-28",
+    "chillan": [
+     -0.14,
+     340.1
+    ],
+    "antuco": [
+     -0.061,
+     351.3
+    ],
+    "longavi": [
+     0.305,
+     317.8
+    ]
+   },
+   {
+    "dia": "2026-11-06",
+    "chillan": [
+     -0.121,
+     304.8
+    ],
+    "antuco": [
+     -0.397,
+     307.7
+    ],
+    "longavi": [
+     -0.018,
+     162.9
+    ]
+   },
+   {
+    "dia": "2026-11-07",
+    "chillan": [
+     -0.307,
+     325.1
+    ],
+    "antuco": [
+     -0.059,
+     324.4
+    ],
+    "longavi": [
+     -0.028,
+     337.9
+    ]
+   }
+  ],
+  "2025": [
+   {
+    "dia": "2025-11-01",
+    "chillan": [
+     -0.065,
+     336.5
+    ],
+    "antuco": [
+     -0.286,
+     352.3
+    ],
+    "longavi": [
+     -0.125,
+     319.2
+    ]
+   },
+   {
+    "dia": "2025-11-09",
+    "chillan": [
+     -0.251,
+     179.0
+    ],
+    "antuco": [
+     -0.316,
+     182.4
+    ],
+    "longavi": [
+     -0.084,
+     173.1
+    ]
+   },
+   {
+    "dia": "2025-11-14",
+    "chillan": [
+     0.031,
+     178.2
+    ],
+    "antuco": [
+     -0.309,
+     181.9
+    ],
+    "longavi": [
+     0.013,
+     172.4
+    ]
+   }
+  ]
+ }
+}

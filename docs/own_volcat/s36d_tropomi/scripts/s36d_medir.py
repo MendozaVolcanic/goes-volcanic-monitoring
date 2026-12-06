@@ -46,6 +46,7 @@ V_MIN = 3.0
 NIVELES = (650.0, 600.0, 550.0)
 VENTANA_S35E = ("2026-09-21", "2026-11-24")
 OCHO = np.ones((3, 3), bool)
+QA_MIN = 50                        # qa_value guardado como 0-100: > 50 es > 0,5 (Readme p. 5); el post hoc lo cambia
 
 
 def km(lat, lon, p):
@@ -84,7 +85,7 @@ def cargar_uno(f):
         return []
     col = z["vcd7"].astype("float64")
     col[(np.abs(col) > 1e10)] = np.nan
-    ok = (z["qa"] > 50) & np.isfinite(col)
+    ok = (z["qa"] > QA_MIN) & np.isfinite(col)
     return [{"nombre": os.path.basename(f), "lat": z["lat"].astype("float64"), "lon": z["lon"].astype("float64"),
              "col": col, "ok": ok, "vza": z["vza"].astype("float64"), "cf": z["cf"].astype("float64"),
              "tutc": z["time_utc"], "grupo": grupo(os.path.basename(f), str(z["procesador"]))}]
@@ -202,7 +203,7 @@ def poisson_binomial_cola(k, ps):
     return float(dist[k:].sum())
 
 
-def main():
+def main(salida="s36d_resultado.json"):
     gr = cargar()
     print(len(gr), "pasos con la caja")
     ctr = controles()
@@ -297,7 +298,8 @@ def main():
                                "pasa": lb_pasa, "planchon_por_grupo": pl_total},
            "resumen": res, "lectura": lectura, "dias_chillan": filas}
     os.makedirs(RES, exist_ok=True)
-    json.dump(out, open(os.path.join(RES, "s36d_resultado.json"), "w", encoding="utf-8"), ensure_ascii=False,
+    out["qa_min"] = QA_MIN / 100.0
+    json.dump(out, open(os.path.join(RES, salida), "w", encoding="utf-8"), ensure_ascii=False,
               indent=1, default=lambda o: None if o is None else float(o))
     print(json.dumps(res, ensure_ascii=False, indent=1))
     print("LECTURA:", lectura)

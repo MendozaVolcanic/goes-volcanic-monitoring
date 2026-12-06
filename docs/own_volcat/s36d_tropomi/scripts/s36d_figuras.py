@@ -24,12 +24,16 @@ import s36d_medir as M  # noqa: E402
 
 RES = os.path.join(os.path.dirname(AQUI), "resultados")
 FIG = os.path.join(os.path.dirname(AQUI), "figuras")
-R = json.load(open(os.path.join(RES, "s36d_resultado.json"), encoding="utf-8"))
+ENTRADA = sys.argv[1] if len(sys.argv) > 1 else "s36d_resultado.json"
+R = json.load(open(os.path.join(RES, ENTRADA), encoding="utf-8"))
+M.QA_MIN = int(round(R.get("qa_min", 0.5) * 100))
+SUF = "" if ENTRADA == "s36d_resultado.json" else "_" + ENTRADA.replace("s36d_", "").replace(".json", "")
+ETQ = f" (qa_value > {R.get('qa_min', 0.5):.1f}" + (", post hoc)" if SUF else ", criterio)")
 
 
 def mapa_z(ax, nombre_orbita, p, titulo, rumbo=None, gfs=None):
-    f = [x for x in os.listdir(M.L2) if x.startswith("S5P_OFFL_L2__SO2____" + nombre_orbita[:15])][0]
-    g = [x for x in M.cargar_uno(os.path.join(M.L2, f))][0]
+    f = [x for x in os.listdir(M.L2) if ("____" + nombre_orbita[:15]) in x][0]
+    g = M.cargar_uno(os.path.join(M.L2, f))[0]
     d, dx, dy = M.km(g["lat"], g["lon"], p)
     fondo = (d >= M.R_FONDO[0]) & (d <= M.R_FONDO[1]) & g["ok"]
     for e in M.EMISORES.values():
@@ -61,10 +65,11 @@ def panel(dias, p, archivo, sup):
         return
     nc = min(5, n)
     nf = math.ceil(n / nc)
-    fig, axs = plt.subplots(nf, nc, figsize=(2.6 * nc, 2.7 * nf + 0.5), squeeze=False)
+    fig, axs = plt.subplots(nf, nc, figsize=(2.6 * nc + 1.0, 2.8 * nf + 0.6), squeeze=False,
+                            layout="constrained")
     sc = None
     for ax, r in zip(axs.ravel(), dias):
-        t = f"{r['dia'][6:8]}-{r['dia'][4:6]}-{r['dia'][:4]}  S={r['S']:.0f} (umbral {r['S95']:.0f})"
+        t = f"{r['dia'][6:8]}-{r['dia'][4:6]}-{r['dia'][:4]}\nS {r['S']:.0f}, umbral {r['S95']:.0f}"
         sc = mapa_z(ax, r["orbita"], p, t, r.get("rumbo"), r.get("gfs_rumbo"))
     for ax in axs.ravel()[n:]:
         ax.axis("off")
@@ -77,11 +82,11 @@ def panel(dias, p, archivo, sup):
 def main():
     os.makedirs(FIG, exist_ok=True)
     ch = [r for r in R["dias_chillan"] if r.get("pluma")]
-    panel(ch[:20], M.CHILLAN, "s36d_dias_pluma.png",
-          "Chillán: días con S sobre el umbral. Negra: rumbo TROPOMI; azul: GFS 650-550 hPa; km desde el cráter")
+    panel(ch[:20], M.CHILLAN, f"s36d_dias_pluma{SUF}.png",
+          "Chillán: días con S sobre el umbral" + ETQ + ". Negra: rumbo TROPOMI; azul: GFS 650-550 hPa; km")
     pl = [r for r in R["linea_base_roja"]["dias_planchon_detalle"] if r.get("evaluable")]
-    panel(pl[:20], M.PLANCHON, "s36d_planchon.png",
-          "Planchón-Peteroa, días que MOUNTS detecta (línea base roja); km desde el cráter")
+    panel(pl[:20], M.PLANCHON, f"s36d_planchon{SUF}.png",
+          "Planchón-Peteroa, días que MOUNTS detecta" + ETQ + "; km desde el cráter")
     fig, ax = plt.subplots(figsize=(9, 3))
     for anio, col in (("2025", "tab:gray"), ("2026", "tab:red")):
         rs = [r for r in R["dias_chillan"] if r["dia"].startswith(anio) and r["evaluable"]]
@@ -94,7 +99,8 @@ def main():
     ax.set_ylabel("S (suma de z del objeto)")
     ax.legend(fontsize=7)
     fig.tight_layout()
-    fig.savefig(os.path.join(FIG, "s36d_serie.png"), dpi=130)
+    ax.set_title("S por día en Chillán" + ETQ, fontsize=8)
+    fig.savefig(os.path.join(FIG, f"s36d_serie{SUF}.png"), dpi=130)
     plt.close(fig)
     print("figuras en", FIG)
 

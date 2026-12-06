@@ -1,0 +1,61 @@
+{
+ "enmienda": "enmienda_2_2026-12-06.md",
+ "aviso": "sólo poder y líneas base; ningún p observado",
+ "opciones": {
+  "F0-G5": {
+   "dias_evaluables": 58,
+   "b_frac_p_le_005": 0.055,
+   "c_p": 1.0,
+   "poder_05K": 0.344,
+   "poder_1K": 0.75,
+   "elegible": false
+  },
+  "F0-G2": {
+   "dias_evaluables": 53,
+   "b_frac_p_le_005": 0.055,
+   "c_p": 1.0,
+   "poder_05K": 0.238,
+   "poder_1K": 0.636,
+   "elegible": false
+  },
+  "F2-G5": {
+   "dias_evaluables": 58,
+   "b_frac_p_le_005": 0.03,
+   "c_p": 1.0,
+   "poder_05K": 0.48,
+   "poder_1K": 0.866,
+   "elegible": true
+  },
+  "F2-G2": {
+   "dias_evaluables": 52,
+   "b_frac_p_le_005": 0.045,
+   "c_p": 1.0,
+   "poder_05K": 0.222,
+   "poder_1K": 0.616,
+   "elegible": false
+  },
+  "F1-G5": {
+   "dias_evaluables": 58,
+   "b_frac_p_le_005": 0.035,
+   "c_p": 1.0,
+   "poder_05K": 0.49,
+   "poder_1K": 0.916,
+   "elegible": true
+  },
+  "F1-G2": {
+   "dias_evaluables": 51,
+   "b_frac_p_le_005": 0.015,
+   "c_p": 1.0,
+   "poder_05K": 0.534,
+   "poder_1K": 0.902,
+   "elegible": false
+  }
+ },
+ "elegida": "F2-G5",
+ "decision": "se mide B con F2-G5",
+ "decision_previa": {
+  "poder_05K": 0.48,
+  "instrumento_vivo_1K": true,
+  "se_mide_B": true
+ }
+}

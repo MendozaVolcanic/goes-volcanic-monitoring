@@ -127,7 +127,7 @@ def armar_cubo():
             t = datetime.strptime(str(z["t"])[:19], "%Y-%m-%dT%H:%M:%S")
             meta.append((str(z["plat"]), t.isoformat()))
             for k, _ in C.CAMPOS_GRILLA:
-                campos[k].append(z[f"{volcan}_{k}"])
+                campos[k].append(C.decodificar(k, z[f"{volcan}_{k}"]))
         arr = {k: np.stack(v) for k, v in campos.items()}
         np.savez_compressed(os.path.join(C.TRABAJO, f"cubo_{volcan}.npz"), meta=np.array(meta), **arr)
         print(volcan, len(meta), "pasadas grilladas", flush=True)
@@ -296,6 +296,7 @@ def correr(volcan, anio, rng, excluir=()):
     ev, _ = resumen(M, dias, excluir)
     filas = np.flatnonzero(np.isfinite(M).any(1))
     T, p, Ts = prueba(M, NPERM, rng, filas)
+    np.savez_compressed(os.path.join(C.TRABAJO, f"nulo_{volcan}_{anio}.npz"), T=T, Ts=Ts, M=M)
     return {"volcan": volcan, "anio": anio, "dias_evaluables": int(ev.sum()), "pasadas": int(sum(len(v) for v in
             idx.values())), "T": float(T), "nulo_media": float(np.nanmean(Ts)), "nulo_sd": float(np.nanstd(Ts)),
             "efecto": float(T - np.nanmean(Ts)), "z": float((T - np.nanmean(Ts)) / np.nanstd(Ts)), "p": p,
@@ -376,6 +377,11 @@ def poder():
 def medir():
     rng = np.random.default_rng(SEMILLA)
     pod = json.load(open(os.path.join(RES, "s36e_poder.json"), encoding="utf-8"))
+    lb = json.load(open(os.path.join(RES, "s36e_lineabase.json"), encoding="utf-8"))
+    if not lb["pasa_todo"]:
+        raise SystemExit("línea base roja (a, b o e) no pasa: criterio §9, no se mide sin enmienda")
+    if not pod["instrumento_vivo"]:
+        raise SystemExit("poder con δ = 1,0 K bajo 0,8: criterio §6, no se mide 2026 sin enmienda")
     res = {}
     for volcan, anio in (("chillan", "2026"), ("chillan", "2025"), ("antuco", "2026"), ("longavi", "2026"),
                          ("antuco", "2025"), ("longavi", "2025")):
@@ -402,8 +408,41 @@ def medir():
     print("RÓTULO:", rot)
 
 
+def fino():
+    """§7, informativo: las pasadas usables del 25-10 y del 08-11-2026; A′ medio en el sector 180-225°, 3-15 km,
+    contra las 12 rotaciones de 30° del mismo sector en la misma pasada (rango 1 = la más fría)."""
+    meta, c = cargar_cubo("chillan")
+    u, info = utiles(meta, c)
+    A, reg_ok = anomalia(meta, c, u)
+    out = {}
+    for fecha in ("2026-10-25", "2026-11-08"):
+        filas = []
+        for i, (plat, t) in enumerate(meta):
+            if f"{t:%Y-%m-%d}" != fecha:
+                continue
+            r, az = geometria_pasada(c, i)
+            vals = []
+            for k in range(12):
+                a0 = (180.0 + 30.0 * k) % 360
+                m = (r >= 3) & (r <= 15) & np.isfinite(A[i]) & (angdif(az, a0 + 22.5) <= 22.5)
+                vals.append(float(A[i][m].mean()) if m.sum() >= 30 else np.nan)
+            rango = int(1 + np.sum(np.array(vals[1:]) < vals[0])) if np.isfinite(vals[0]) else None
+            th, V = viento("2026", datetime(t.year, t.month, t.day), t.hour + t.minute / 60.0, "chillan")
+            filas.append({"plat": plat, "hora": f"{t:%H:%M}", "usable": bool(u[i] and reg_ok[i]),
+                          "vza": float(info["vza"][i]), "fraccion_nube_anillo": float(info["fnube"][i]),
+                          "viento_hacia": float(th), "V": float(V), "sector_180_225": vals[0], "rango_de_12": rango,
+                          "rotaciones": vals})
+            np.save(os.path.join(C.TRABAJO, f"fino_A_{fecha}_{plat}_{t:%H%M}.npy"), A[i])
+        out[fecha] = filas
+        print(fecha, [{k: v for k, v in f.items() if k != "rotaciones"} for f in filas], flush=True)
+    with open(os.path.join(RES, "s36e_fino.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+
+
 if __name__ == "__main__":
     os.makedirs(RES, exist_ok=True)
+    if "--fino" in sys.argv:
+        fino()
     t0 = time.time()
     if "--cubo" in sys.argv:
         armar_cubo()

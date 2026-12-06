@@ -20,7 +20,76 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. Cierre de S34, 2026-12-04 (los detectores sobre las dos mañanas con verdad fina quedan cerrados; sigue viva sólo la prueba de sensibilidad S35a, con 0 eventos y su enmienda 1 por programar; corrección: el píxel de la pluma es compatible con señal, no está probado)
+## 0. S35, 2026-12-06 (enmiendas 2 y 3 de S35a escritas antes de mirar pasadas nuevas, programadas y con línea base roja en verde; 0 eventos: la Sentinel-2B del 03-12 es candidata y su máscara se arma desde el 15-12; vía 3 con 2 CON y 0 SIN; dos sesiones paralelas a pedido de Nicolás: mapa de vías no probadas, PR 158, y literatura externa, PR 159)
+
+Rama `claude/s35-enmienda2-5c1e7a` (parte de `claude/s34-umbral-dia-7e89c9`, PR 157, que trae el 156), PR propio sin
+fusionar. Planilla del OVDAS: no volvió (sigue vacía).
+
+### a. Todo en una pantalla
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| S35a, enmienda 2 (R por día contra 45 días de 2025; referencia de la máscara por mediana, paso 2 a los 12 días; control de suelo en 2025) | escrita y empujada **antes** de mirar pasadas nuevas, programada, línea base roja en verde | `62e7425`; `docs/own_volcat/s35a_sensibilidad/enmienda_2_2026-12-06.md` |
+| S35a, enmienda 3 (la parte S20b de la máscara también nace a 6 km o menos) | escrita y empujada antes de mirar pasadas nuevas, programada, en verde | `4c8ea74`; `enmienda_3_2026-12-06.md` |
+| S35a, pasadas 03 a 05-12 | 03-12 **candidata** (paso 2 desde el 15-12); 04 y 05-12 nubladas | `resultados/rotulos_2026-12-06.md` (antes de leer GOES) |
+| S35a, eventos evaluables | **0** | `resultados/s35a_medida_2026-12-06.json` |
+| Landsat 9 del 04-12, prueba de 100 m | no sirve (Fmask 100 % de nube) | `resultados/fino_2026-12-04.json` |
+| Vía 3 al 05-12 | 2 CON (02 y 03-12), 0 SIN, 6 fuera | `docs/own_volcat/s34b_tarde_por_dia/ESTADO.md` §0 |
+| S35c, mapa de vías no probadas | terminado, PR 158 sin fusionar | `docs/own_volcat/s35c_mapa_vias/INFORME.md` (rama `claude/s35c-mapa-vias-e6ae61`) |
+| S35d, literatura externa de plumas tenues | en curso, PR 159 | rama `claude/s35d-literatura-de4d93` |
+
+### b. Línea base roja de las enmiendas (todo exacto o dentro de su tolerancia)
+
+1. Con las enmiendas apagadas, `s35a_medir.py --sin-enmiendas` reproduce **exacta** la medida del 03-12 (campo por
+   campo, `scripts/s35a_comparar_base.py`); la máscara vieja del 25, 27 y 28-11 sale idéntica celda por celda.
+2. R por día de los retro: 25-10, 2 de 45 días (R 0,044, acierto); 08-11, 0 de 45 (R 0,00, acierto). El nulo por día es
+   más exigente: p_e 0,00 y 0,03 (por cuadro eran 0,03 y 0,18), control positivo 0,63 y 0,82.
+3. Mediana sintética: limpia con 2 de 5 pasadas contaminadas, contaminada con 3 de 5.
+4. Control de suelo de 2025 (decide): 0,0 km² de máscara sin nieve a 6 km o menos. El de 2026 que fijaba la enmienda 1
+   resultó ser la mañana del 08-11, con pluma conocida: no podía decidir.
+5. Retro 08-11 con las tres enmiendas: 1,94 km² de pluma a 2 a 4 km al S y nada más allá de 6 km.
+
+### c. Decisiones que esperan a Nicolás
+
+1. **Enmienda 3** (decidida por Claude para no frenar la tarea). Recomiendo mantenerla: sólo quita componentes que
+   empiezan lejos del cráter, la misma regla que Nicolás aprobó para la parte sin nieve.
+2. **Primera vía nueva del mapa S35c** (PR 158): recomienda pre-registrar la rotación de la señal con el viento (V2),
+   cuyo primer paso sólo cuenta días con viento fuera del SE sin bajar nada; en paralelo, el corrimiento antes de la
+   erupción (V1) y el límite propio por simulación con C13 (V6).
+3. Siguen de S34: entregar la planilla de 31 horas al OVDAS, fusionar el PR 157 (con el 156), correo v7 a Pavolonis,
+   quitar los worktrees ya fusionados.
+
+### d. Lo aprendido
+
+- **Una referencia "la pasada más cercana" depende del día en que se corre**: el 28-11 cambió su nieve de referencia
+  apenas apareció la pasada del 03-12. Por eso la enmienda 2 fija cuándo se corre (12 días después).
+- **Cambiar la referencia mueve la pluma entre las partes de la máscara**: con la mediana, la pluma del 08-11 pasó de
+  la parte "sobre nieve" a la "sin nieve". Revisar la unión por anillos de distancia, no sólo el total.
+- **Un control "sin pluma" en 2026 no existe**: el que fijaba la enmienda 1 cayó en la mañana con verdad del 08-11.
+- **SSEC entrega menos cuadros de Chillán desde el 01-12** (de unos 140 a 69 a 105 por día): la vía 3 pierde días SIN.
+
+### e. Próximos pasos
+
+Desde el 07, 09 y 10-12: retro de la enmienda 1 (25, 27 y 28-11) con `s35a_fino_s2.py`. Desde el **15-12**: paso 2 de
+la Sentinel-2B del 03-12, rótulo, commit y push, y recién entonces `EVENTOS_E12` y `s35a_medir.py`. Cada semana:
+`s35a_catalogo.py`, paso 1 de las nuevas, cosecha y `s34b_contar.py`. Landsat 8 del 12-12 para la prueba de 100 m.
+
+### f. Prompt para S36
+
+```
+Sesión S36 del proyecto Goes. Retoma con /retomar: verifica rama y remoto (STATUS.md "## 0.", rama
+claude/s35-enmienda2-5c1e7a) y lee docs/own_volcat/s35a_sensibilidad/ESTADO.md y sus enmiendas 1 a 3.
+1. Si la planilla del OVDAS volvió, léela primero (docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md §4).
+2. Si Nicolás eligió una vía del mapa S35c (PR 158) o de la literatura S35d (PR 159): criterio escrito y empujado
+   antes de medir.
+3. S35a: desde la fecha que diga paso2_desde, s35a_fino_s2.py de cada candidata (03-12 desde el 15-12), rótulo
+   commiteado antes de leer GOES, EVENTOS_E12 y s35a_medir.py. Retro de la enmienda 1 cuando se pueda.
+4. Cada semana: s35a_catalogo.py, s33_cosechar_chillan_desde.py --desde 2026-11-28, s34b_contar.py <último día completo>.
+Reglas: GOES-19 L1b de S3; nada de VIIRS; nada de SSEC al repo; no tocar D:rp-trabajo, la carpeta principal ni el
+dashboard; piso de D: 6,5 GB; español de Chile sin guiones largos; commit por archivo, rama propia, PR sin fusionar.
+```
+
+## 0-prev51. Cierre de S34, 2026-12-04 (los detectores sobre las dos mañanas con verdad fina quedan cerrados; sigue viva sólo la prueba de sensibilidad S35a, con 0 eventos y su enmienda 1 por programar; corrección: el píxel de la pluma es compatible con señal, no está probado)
 
 ### a. Todo en una pantalla
 

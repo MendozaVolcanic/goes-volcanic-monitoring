@@ -1,0 +1,8 @@
+c1: 96 filas
+c2: 40 filas
+c3: 29 filas
+c4: 30 filas
+filas: 195
+causas Q4: [('pocos días o eventos', 49), ('controles contaminados', 31), ('nubes', 21), ('diseño que no puede ganar o perder', 12), ('pluma bajo la resolución', 7), ('piso del nulo', 5), ('dependencia entre cuadros', 3)]
+meta: {'pluma': 61, 'reproducir VOLCAT': 86, 'otra': 48}
+verdad: {'volcat': 81, 'reav': 10, 'ovdas': 9, 'camara': 2, 'vaac': 4, 'landsat': 6, 'sentinel': 4, 'ninguna': 14, 'igp': 2}

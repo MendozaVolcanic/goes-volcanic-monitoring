@@ -1,0 +1,7 @@
+S25a zona | los 55 dias sin P: trios 157410, decidibles 8782, CONFIRMA falso 548 (0.0624); dias que mas participan: [(np.str_('2026-11-13'), 548), (np.str_('2026-10-01'), 56), (np.str_('2026-10-11'), 56), (np.str_('2026-11-05'), 56)]
+S25a zona | sin 12-11 ni 13-11: trios 140556, decidibles 5587, CONFIRMA falso 0 (0.0000); dias que mas participan: []
+S26a union | los 55 dias sin P: trios 157410, decidibles 8782, CONFIRMA falso 475 (0.0541); dias que mas participan: [(np.str_('2026-11-13'), 475), (np.str_('2026-10-11'), 48), (np.str_('2026-11-05'), 48), (np.str_('2026-11-06'), 48)]
+S26a union | sin 12-11 ni 13-11: trios 140556, decidibles 5587, CONFIRMA falso 0 (0.0000); dias que mas participan: []
+
+A4, por dias: 2026 de dia 6 de 6 dias con todo al SE; 2025 de dia 3 de 7. Fisher una cola: SignificanceResult(statistic=inf, pvalue=np.float64(0.04895104895104895))
+A4, de noche: 2026 5 de 6 dias con todo al SE; 2025 7 de 10: SignificanceResult(statistic=np.float64(2.142857142857143), pvalue=np.float64(0.510989010989011))

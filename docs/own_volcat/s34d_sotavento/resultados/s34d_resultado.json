@@ -1,0 +1,293 @@
+{
+ "criterio": "criterio_2026-12-02.md (6b0d6d4)",
+ "sector_grados": 45.0,
+ "v_min": 3.0,
+ "niveles_hPa": [
+  650.0,
+  600.0,
+  550.0
+ ],
+ "linea_base_roja": {
+  "viento_convencion_y_grilla": true,
+  "FA25_modo_s34c": {
+   "FA25": 0.2553191489361702,
+   "dias_on": 12,
+   "dias_ev": 47
+  },
+  "verdad_A_U_s34c": true
+ },
+ "evaluables": {
+  "2025_cuadros_franja_compuerta": 1829,
+  "2025_cuadros_franja_evaluados": 1162,
+  "2025_viento_debil_frac": 0.07217058501913615,
+  "2025_pix_sector_mediana": 11.0,
+  "2026_cuadros_franja_evaluados": 422
+ },
+ "barrido": [
+  {
+   "q": 0.1,
+   "FA25": 0.11428571428571428,
+   "dias_on": 4,
+   "dias_ev": 35,
+   "wilson95": [
+    0.045,
+    0.26
+   ]
+  },
+  {
+   "q": 0.25,
+   "FA25": 0.11428571428571428,
+   "dias_on": 4,
+   "dias_ev": 35,
+   "wilson95": [
+    0.045,
+    0.26
+   ]
+  },
+  {
+   "q": 0.5,
+   "FA25": 0.11428571428571428,
+   "dias_on": 4,
+   "dias_ev": 35,
+   "wilson95": [
+    0.045,
+    0.26
+   ]
+  },
+  {
+   "q": 1.0,
+   "FA25": 0.2,
+   "dias_on": 7,
+   "dias_ev": 35,
+   "wilson95": [
+    0.1,
+    0.359
+   ]
+  },
+  {
+   "q": 2.0,
+   "FA25": 0.2,
+   "dias_on": 7,
+   "dias_ev": 35,
+   "wilson95": [
+    0.1,
+    0.359
+   ]
+  },
+  {
+   "q": 3.0,
+   "FA25": 0.34285714285714286,
+   "dias_on": 12,
+   "dias_ev": 35,
+   "wilson95": [
+    0.208,
+    0.508
+   ]
+  },
+  {
+   "q": 5.0,
+   "FA25": 0.4857142857142857,
+   "dias_on": 17,
+   "dias_ev": 35,
+   "wilson95": [
+    0.33,
+    0.644
+   ]
+  }
+ ],
+ "rotulo": "NO SIRVE",
+ "verdad": [
+  {
+   "cuadro": "2026-10-25 14:20",
+   "rumbo_sotavento": 155.2,
+   "rapidez_ms": 2.15,
+   "pixel_verdad": [
+    43,
+    44
+   ],
+   "acimut_pixel_verdad": 224.1,
+   "pixel_verdad_en_sector": false,
+   "acm_pixel_verdad": 1,
+   "pixel_verdad_usable": false,
+   "pix_sector": 9,
+   "pix_usables": 1,
+   "evaluado": false,
+   "por_que_no": [
+    "viento débil o sin GFS",
+    "pocos píxeles usables"
+   ],
+   "alcanzado": false,
+   "A_pixel_verdad": -1.11455,
+   "U_pixel_verdad": -0.63891
+  },
+  {
+   "cuadro": "2026-10-25 14:30",
+   "rumbo_sotavento": 155.1,
+   "rapidez_ms": 2.32,
+   "pixel_verdad": [
+    43,
+    44
+   ],
+   "acimut_pixel_verdad": 224.1,
+   "pixel_verdad_en_sector": false,
+   "acm_pixel_verdad": 0,
+   "pixel_verdad_usable": false,
+   "pix_sector": 9,
+   "pix_usables": 1,
+   "evaluado": false,
+   "por_que_no": [
+    "viento débil o sin GFS",
+    "pocos píxeles usables"
+   ],
+   "alcanzado": false,
+   "A_pixel_verdad": -1.08178,
+   "U_pixel_verdad": -0.63886
+  },
+  {
+   "cuadro": "2026-11-08 14:40",
+   "rumbo_sotavento": 158.5,
+   "rapidez_ms": 3.12,
+   "pixel_verdad": [
+    44,
+    46
+   ],
+   "acimut_pixel_verdad": 181.1,
+   "pixel_verdad_en_sector": true,
+   "acm_pixel_verdad": 0,
+   "pixel_verdad_usable": true,
+   "pix_sector": 9,
+   "pix_usables": 3,
+   "evaluado": false,
+   "por_que_no": [
+    "pocos píxeles usables"
+   ],
+   "alcanzado": false,
+   "A_pixel_verdad": -1.06773,
+   "U_pixel_verdad": -0.92734
+  },
+  {
+   "cuadro": "2026-11-08 14:50",
+   "rumbo_sotavento": 158.7,
+   "rapidez_ms": 3.21,
+   "pixel_verdad": [
+    44,
+    46
+   ],
+   "acimut_pixel_verdad": 181.1,
+   "pixel_verdad_en_sector": true,
+   "acm_pixel_verdad": 0,
+   "pixel_verdad_usable": true,
+   "pix_sector": 9,
+   "pix_usables": 3,
+   "evaluado": false,
+   "por_que_no": [
+    "pocos píxeles usables"
+   ],
+   "alcanzado": false,
+   "A_pixel_verdad": -1.60974,
+   "U_pixel_verdad": -0.92761
+  }
+ ],
+ "C2": {
+  "C2": 0.0,
+  "dias_on": 0,
+  "dias_ev": 2,
+  "por_dia": {
+   "2026-10-20": [
+    0,
+    0
+   ],
+   "2026-10-21": [
+    0,
+    0
+   ],
+   "2026-10-23": [
+    2,
+    1
+   ],
+   "2026-10-26": [
+    0,
+    0
+   ],
+   "2026-10-30": [
+    0,
+    0
+   ],
+   "2026-10-31": [
+    0,
+    0
+   ],
+   "2026-11-01": [
+    0,
+    0
+   ],
+   "2026-11-02": [
+    0,
+    0
+   ],
+   "2026-11-03": [
+    0,
+    0
+   ],
+   "2026-11-04": [
+    44,
+    0
+   ],
+   "2026-11-05": [
+    10,
+    0
+   ],
+   "2026-11-06": [
+    3,
+    0
+   ],
+   "2026-11-09": [
+    0,
+    0
+   ],
+   "2026-11-17": [
+    0,
+    0
+   ],
+   "2026-11-19": [
+    0,
+    0
+   ],
+   "2026-11-23": [
+    0,
+    0
+   ]
+  }
+ },
+ "C2c_corrimiento_quitado": {
+  "C2": 0.0,
+  "dias_on": 0,
+  "dias_ev": 2
+ },
+ "rotulo_2026": "2026 COMO 2025",
+ "volcat_descriptivo": {
+  "P_evaluados": 39,
+  "P_alcanzados": 6,
+  "N_cerca": 134,
+  "N_alcanzados": 10,
+  "fisher_p": 0.11959533794869456
+ },
+ "poder": {
+  "pares": 200,
+  "pares_posibles": 1078,
+  "0.0": 0.025,
+  "0.5": 0.06,
+  "1.0": 0.3
+ },
+ "FA24": {
+  "FA24": 0.0,
+  "dias_on": 0,
+  "dias_ev": 10,
+  "wilson95": [
+   -0.0,
+   0.278
+  ],
+  "horas_GFS_faltantes": 0
+ },
+ "segundos": 173
+}

@@ -1,0 +1,98 @@
+{
+ "objetivo": "S2A_19HBV_20261127_0_L2A",
+ "dia": "2026-11-27",
+ "hora_utc": "14:43:15",
+ "nube_catalogo": 0.582671,
+ "paso1_scl_nube_sombra_0_5km": 0.199,
+ "paso1_pasa": true,
+ "referencias": [
+  [
+   "S2C_19HBV_20261125_0_L2A",
+   1060649
+  ],
+  [
+   "S2B_19HBV_20261123_0_L2A",
+   289244
+  ],
+  [
+   "LC09_L2SP_233085_20261118_02_T1",
+   122100
+  ],
+  [
+   "S2C_19HBV_20261128_0_L2A",
+   247694
+  ]
+ ],
+ "frac_nieve_ref_0_5km": 0.355,
+ "frac_nieve_ref_0_15km": 0.104,
+ "celdas_mascara": 655,
+ "area_mascara_km2": 0.59,
+ "area_mascara_0_6km_km2": 0.544,
+ "forma": {
+  "area_km2": 0.59,
+  "largo_km_p2_p98": 7.41,
+  "ancho_km_p2_p98": 0.82,
+  "azimut_eje_grados_0_180": 61.9,
+  "azimut_centroide_desde_crater": 61.8,
+  "dist_centroide_km": 1.89,
+  "dist_max_km": 14.05,
+  "dist_min_km": 0.37
+ },
+ "altura_sombra": {
+  "valida": false,
+  "d_m": 450.0,
+  "mediana_rojo_rel": 0.366,
+  "angulo_eje_sombra": 3.3,
+  "h_sobre_terreno_m": 823,
+  "cota_sombra_m": 2724,
+  "H_m": 3546,
+  "azimut_sombra": 245.2
+ },
+ "componentes": 7,
+ "componentes_mas_cercanos": [
+  {
+   "celdas": 493,
+   "area_km2": 0.444,
+   "dist_min_km": 0.37,
+   "azimut_centroide": 62.1
+  },
+  {
+   "celdas": 8,
+   "area_km2": 0.007,
+   "dist_min_km": 0.6,
+   "azimut_centroide": 97.6
+  },
+  {
+   "celdas": 103,
+   "area_km2": 0.093,
+   "dist_min_km": 3.42,
+   "azimut_centroide": 58.4
+  },
+  {
+   "celdas": 30,
+   "area_km2": 0.027,
+   "dist_min_km": 6.36,
+   "azimut_centroide": 59.5
+  },
+  {
+   "celdas": 10,
+   "area_km2": 0.009,
+   "dist_min_km": 7.89,
+   "azimut_centroide": 49.3
+  },
+  {
+   "celdas": 6,
+   "area_km2": 0.005,
+   "dist_min_km": 8.78,
+   "azimut_centroide": 107.4
+  },
+  {
+   "celdas": 5,
+   "area_km2": 0.004,
+   "dist_min_km": 13.96,
+   "azimut_centroide": 64.9
+  }
+ ],
+ "evento": null,
+ "motivo": "pasos 1 y 2 hechos; falta el rótulo leído en las figuras (paso 3)"
+}

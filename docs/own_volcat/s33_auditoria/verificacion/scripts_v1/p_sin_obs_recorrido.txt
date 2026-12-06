@@ -1,0 +1,7 @@
+P por dia [ 8  1 11]
+S23b fondo 2025 solo fondo: p=4.01e-03 R=0.50 validas=42891 ge=171 posibles=226920
+S23b fondo 2024 solo fondo: p=3.94e-05 R=0.50 validas=25403 ge=0 posibles=226920
+S25a fondo 2025 solo fondo: p=2.80e-04 R=0.70 validas=121511 ge=33 posibles=226920
+S25a fondo 2024 solo fondo: p=9.73e-03 R=0.70 validas=95152 ge=925 posibles=226920
+S26a fondo 2025 solo fondo: p=8.23e-06 R=0.85 validas=121511 ge=0 posibles=226920
+S26a fondo 2024 solo fondo: p=1.05e-05 R=0.85 validas=95152 ge=0 posibles=226920

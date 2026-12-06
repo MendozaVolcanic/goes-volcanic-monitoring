@@ -1,0 +1,13 @@
+cota DEM: {'43,46': 2639.1186440677966, '43,47': 2662.698275862069, '41,46': 2474.5208333333335}
+noche 03-09 UTC | 21-09 a 21-10 | 43,46 | n=231 | BT11-T(4,5km) mediana +5.8 K (p10 +1.7, p90 +9.0) | fraccion BT11<T4,5 0.08 | BT11 266.3 | T4,5 260.0 | BTD +0.56
+noche 03-09 UTC | 21-09 a 21-10 | 43,47 | n=231 | BT11-T(4,5km) mediana +5.5 K (p10 +1.2, p90 +8.5) | fraccion BT11<T4,5 0.08 | BT11 265.5 | T4,5 260.0 | BTD +0.61
+noche 03-09 UTC | 21-09 a 21-10 | 41,46 | n=231 | BT11-T(4,5km) mediana +5.5 K (p10 +1.7, p90 +8.5) | fraccion BT11<T4,5 0.04 | BT11 265.7 | T4,5 260.0 | BTD +0.76
+noche 03-09 UTC | 22-10 a 21-11 | 43,46 | n=448 | BT11-T(4,5km) mediana +3.2 K (p10 +0.7, p90 +7.1) | fraccion BT11<T4,5 0.06 | BT11 270.2 | T4,5 266.9 | BTD +0.39
+noche 03-09 UTC | 22-10 a 21-11 | 43,47 | n=448 | BT11-T(4,5km) mediana +2.4 K (p10 -0.7, p90 +6.4) | fraccion BT11<T4,5 0.15 | BT11 269.2 | T4,5 266.9 | BTD +0.43
+noche 03-09 UTC | 22-10 a 21-11 | 41,46 | n=448 | BT11-T(4,5km) mediana +2.8 K (p10 -1.4, p90 +7.3) | fraccion BT11<T4,5 0.18 | BT11 269.4 | T4,5 266.9 | BTD +0.68
+tarde 15-21 UTC | 21-09 a 21-10 | 43,46 | n=68 | BT11-T(4,5km) mediana +10.6 K (p10 +3.3, p90 +15.9) | fraccion BT11<T4,5 0.03 | BT11 272.4 | T4,5 261.9 | BTD +1.00
+tarde 15-21 UTC | 21-09 a 21-10 | 43,47 | n=68 | BT11-T(4,5km) mediana +11.1 K (p10 +1.4, p90 +14.7) | fraccion BT11<T4,5 0.04 | BT11 272.9 | T4,5 261.9 | BTD +1.12
+tarde 15-21 UTC | 21-09 a 21-10 | 41,46 | n=68 | BT11-T(4,5km) mediana +10.4 K (p10 +1.6, p90 +14.5) | fraccion BT11<T4,5 0.01 | BT11 272.4 | T4,5 261.9 | BTD +1.08
+tarde 15-21 UTC | 22-10 a 21-11 | 43,46 | n=338 | BT11-T(4,5km) mediana +14.0 K (p10 +11.6, p90 +18.2) | fraccion BT11<T4,5 0.00 | BT11 280.7 | T4,5 267.6 | BTD +0.91
+tarde 15-21 UTC | 22-10 a 21-11 | 43,47 | n=338 | BT11-T(4,5km) mediana +11.1 K (p10 +9.1, p90 +13.0) | fraccion BT11<T4,5 0.01 | BT11 277.8 | T4,5 267.6 | BTD +1.10
+tarde 15-21 UTC | 22-10 a 21-11 | 41,46 | n=338 | BT11-T(4,5km) mediana +8.0 K (p10 +4.6, p90 +10.7) | fraccion BT11<T4,5 0.01 | BT11 275.6 | T4,5 267.6 | BTD +1.08

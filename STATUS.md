@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-11-30 (S32c, bloque "## 0." abajo; S32b queda como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-04 (cierre de S34, bloque "## 0." abajo; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,177 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S32c, 2026-11-30 (el espejo de VOLCAT de S32b, congelado con la configuración que dio PARCIAL en Popocatépetl, probado en Nevados de Chillán: NO REPRODUCE; acierta 19 % de los cuadros en que VOLCAT dibujó la pluma, se enciende en 30 % de los que no, y sobre todo de noche, cuando VOLCAT nunca dibuja Chillán)
+## 0. Cierre de S34, 2026-12-04 (los detectores sobre las dos mañanas con verdad fina quedan cerrados; sigue viva sólo la prueba de sensibilidad S35a, con 0 eventos y su enmienda 1 por programar; corrección: el píxel de la pluma es compatible con señal, no está probado)
+
+### a. Todo en una pantalla
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| Vía 3b, umbral de la zona | terminada: INÚTIL, NO SE DISTINGUE DE 2026 | `docs/own_volcat/s34a_umbral_verdad_fina/INFORME.md` |
+| S34c, píxel crudo de la corona | terminada: NO SIRVE (falsa alarma de 2025 en 12 de 47 días) | `docs/own_volcat/s34c_pixel_crudo/INFORME.md` |
+| S34d, píxel de sotavento | terminada: NO SIRVE (4 de 35 días) y ciega en la verdad | `docs/own_volcat/s34d_sotavento/INFORME.md` |
+| Vía 3, tarde por día | a medias: 1 CON, 0 SIN, 4 fuera al 02-12; faltan 6 y 6 | `docs/own_volcat/s34b_tarde_por_dia/ESTADO.md` |
+| S35a, sensibilidad | a medias: 3 pasadas, las 3 SIN PÍXEL; enmienda 1 escrita **sin programar** | `docs/own_volcat/s35a_sensibilidad/ESTADO.md` |
+| PR 156 (S33) y 157 (S34, contiene al 156) | abiertos, fusionables, pruebas en verde | rama `claude/s34-umbral-dia-7e89c9` |
+| Procesos corriendo | ninguno | revisado el 04-12 |
+
+### b. Decisiones que esperan a Nicolás
+
+1. **Entregar la planilla de 31 horas al OVDAS.** Recomiendo sí: es la única verdad que puede juzgar todo lo demás.
+2. **Fusionar el PR 157**, que trae también el 156. Recomiendo sí: sólo documentos y scripts de investigación.
+3. **Correo v7 a Pavolonis** (sin enviar). Recomiendo enviarlo: la regla de nacimiento de VOLCAT no es pública.
+4. **Quitar 35 worktrees ya fusionados** (6,1 GB; limpios y con su historia en el remoto). Recomiendo sí.
+
+### c. Lo aprendido
+
+- **Un rango contra cuadros no es evidencia por día** (regla general del workspace, reincidencia de S28b): "bajo 57
+  cuadros" eran 7 días. Contar los días de referencia antes de escribir "bajo todos".
+- **Cada protección contra falsas alarmas dejó sin dato el píxel de la pluma** (borde de nube, pareo por BT11, sector
+  despejado): revisar la cobertura en la verdad antes de medir la falsa alarma.
+- Las capas de ángulos de HLS (SZA, SAA) traen el norte sin el falso norte del hemisferio sur: usar la
+  georreferencia de B04.
+
+### d. Problemas abiertos e hipótesis
+
+- **CONFIRMADO:** la referencia de la máscara fina contiene pluma (la del 27-11 usa el 25-11; la del 28-11 usa el
+  27-11), porque Chillán emite a diario. La enmienda 1 no lo corrige: decidirlo **antes** de programarla.
+- **CONFIRMADO:** R de S35a cuenta cuadros de 7 días. Falta una enmienda 2 que lo lleve a días (2025 aporta 45).
+- **SOSPECHA:** la ACMF llama nube a la propia pluma (6 de 9 píxeles del sector el 08-11 en S34d).
+
+### e. Cerrado, no rehacer
+
+- Reglas nuevas sobre el 25-10 y el 08-11 (Nicolás, 03-12): FA25 0,372 (S34a), 0,255 (S34c) y 0,114 (S34d).
+- Landsat 8 del 26-11 para la prueba de 100 m: descartada por la regla de S21a1 (29 celdas, mínimo 100).
+
+### f. Prompt para S35
+
+```
+Sesión S35 del proyecto Goes. Retoma con /retomar: verifica la rama y el remoto antes de creerle al traspaso (STATUS.md,
+bloque "## 0."), y lee docs/own_volcat/s35a_sensibilidad/ESTADO.md, su criterio y su enmienda 1.
+1. Si la planilla del OVDAS volvió, léela primero con docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md §4.
+2. Antes de mirar cualquier pasada fina posterior al 30-11: escribe y empuja la enmienda 2 de S35a (R por día, no por
+   cuadro; referencia de la máscara sin pluma), programa las enmiendas 1 y 2 y pasa su línea base roja.
+3. Recién entonces: s35a_catalogo.py, pasos 1 y 2 de cada pasada (la Landsat 9 del 04-12 también con la regla de S21a1),
+   rótulo commiteado antes de leer GOES, y s35a_medir.py.
+4. Cada semana: s33_cosechar_chillan_desde.py --desde 2026-11-28 y s34b_contar.py <último día completo>.
+Reglas: GOES-19 L1b de S3; nada de VIIRS; nada de SSEC al repo; no tocar D:\vrp-trabajo, la carpeta principal ni el
+dashboard; piso de D: 6,5 GB; español de Chile sin guiones largos; commit por archivo, rama propia, PR sin fusionar.
+Si no alcanza: deja escrita y empujada la enmienda 2 y cierra con /cierre.
+```
+
+## 0-prev50. S34, 2026-12-02 y 03 (vía 3b de S33: bajar el umbral de la zona no arregla el 0 de 4 de la verdad fina, INÚTIL y NO SE DISTINGUE DE 2026; el anillo no tiene dato en el píxel de la pluma porque lo borra, por borde de nube el 25-10 y por falta de pares de BT11 el 08-11; vía 3 escrita y sin medir: 0 días CON y 0 SIN desde el 28-11, y las tardes sin VOLCAT casi nunca son evaluables; S34c, el píxel crudo de la corona: NO SIRVE por falsa alarma en 2025, aunque ve las dos mañanas con verdad fina en el píxel de la pluma; S34d, el píxel de sotavento despejado: NO SIRVE por poco y ciego en los cuatro cuadros con verdad; el 03-12, S35a cambia la pregunta a sensibilidad en el píxel que ubica una pasada fina: retro con R 0,00, pero las tres pasadas nuevas quedan SIN PÍXEL porque la máscara de verdad fina sólo ve pluma sobre nieve)
+
+Rama `claude/s34-umbral-dia-7e89c9` (parte de la rama de S33, PR 156 sin fusionar), PR propio sin fusionar.
+
+- **Vía 3b** (`docs/own_volcat/s34a_umbral_verdad_fina/INFORME.md`, criterio `ec2094e` antes de medir): la zona S25a
+  alcanza los 4 cuadros con verdad fina (25-10 14:20 y 14:30, 08-11 14:40 y 14:50 UTC) recién al percentil 17,5 de 2025,
+  que enciende 16 de 43 mañanas de 2025: **INÚTIL**, **2026 COMO 2025** (3 de 6 mañanas de 2026 sin VOLCAT), **NO SE
+  DISTINGUE DE 2026** (los 4 cuadros en el rango 0,24 a 0,49 de las mañanas de 2026 sin VOLCAT). Sin el corrimiento de
+  0,2 K (901) no se alcanza ninguno. La pluma está en el píxel del anillo, no sobre la zona. Línea base roja exacta.
+- **Anillo en el píxel de la pluma: SIN DATO** los dos días. Post hoc: el 25-10 el píxel (43, 44) tiene M1 crudo de −1,17
+  y −1,40 K (percentil 1 a 2 de 2025, 2,5 a 8 de 2026 sin VOLCAT) pero el anillo lo borra por estar junto a "nube
+  dinámica" de la ACMF; el 08-11 la bocanada enfría (44, 46) a 282 a 284 K y quedan 13 a 18 controles a ±0,5 K (mínimo
+  20), así que M1 no existe. **Las dos protecciones del anillo contra falsas alarmas lo dejan ciego justo en la pluma.**
+- **Vía 3** (`docs/own_volcat/s34b_tarde_por_dia/`, criterio `70d12a4` antes de contar): unión S26a de 16:50 a 21:00 UTC,
+  día CON (P en la franja) contra día SIN (ni P ni "otro" en el día), sólo desde el 28-11, permutación por días con
+  placebo de 2025, gatillo 6 y 6, medida única hasta D\*. Conteo del 28-11 al 01-12: **0 CON, 0 SIN, 4 fuera** (tres
+  con "otro", uno con un P de mañana). Poder previo con días ya vistos: 0,58 con 5 y 5, 0,78 con 6 y 6 (α 0,05). Pero
+  en el desarrollo sólo **2 de 16** días sin VOLCAT tienen la tarde evaluable: lo más probable es NO DECIDIBLE al
+  31-01-2027. El día con VOLCAT es, sobre todo, una tarde despejada (la confusión de fondo de 902).
+  **Enmienda 1** (`02908fb`, decisión de Nicolás del 02-12, empujada antes de recontar): SIN acepta "otro" fuera de la
+  franja. Recuento: los 4 días siguen fuera. En el desarrollo el pozo SIN pasa de 2 a 4 tardes evaluables; poder 0,57
+  con 5 y 5.
+- **Cosecha VOLCAT de Chillán**: al día hasta el 02-12 a mediodía (73 cuadros nuevos, 2 errores en todo el manifiesto).
+- **Planilla del OVDAS**: no volvió (sigue vacía). **D:** quedó en 6,6 GB libres, justo sobre el piso de 6,5; algo
+  más escribe en D: (la cosecha sólo bajó 73 PNG).
+
+**Decisiones de Nicolás** (con recomendación):
+1. Entregar la planilla de 31 horas al OVDAS (sigue de S33). Recomiendo sí: es la única verdad que puede juzgar todo.
+2. ~~Vía 3: enmendar SIN para aceptar "otro" fuera de la franja.~~ **Decidido el 02-12: sí** (enmienda 1, `02908fb`).
+3. ~~¿Abrir la vía "píxel crudo"?~~ **Decidido el 02-12: sí**, criterio S34c (`8efee25`) empujado antes de calcular.
+   **Medido el 02-12: NO SIRVE** (`docs/own_volcat/s34c_pixel_crudo/INFORME.md`). La cantidad de la zona S25a en los 42
+   píxeles de 4 a 10 km del cráter, sin máscara de borde ni pareo por BT11: aun al percentil 0,1 de 2025 se enciende
+   12 de 47 días diurnos de 2025 (FA25 0,255; FA24 0,463), así que no hay q con falsa alarma ≤ 0,10. Informativo a
+   q = 0,1: **los 4 cuadros con verdad fina se alcanzan en el píxel de la pluma**, cada uno por debajo de todos los
+   cuadros del mismo píxel en los días de 2026 sin VOLCAT (rango 0,00), incluido el 08-11 que el anillo no podía ver;
+   2026 COMO 2025 (3 de 6); VOLCAT P 35/93 contra N 140/649 (Fisher p 0,0008, descriptivo). Línea base roja exacta,
+   control positivo cumple. Lo que falla es la especificidad de 42 píxeles por 49 cuadros, no el píxel de la pluma.
+4. ~~¿Abrir una vía nueva sobre el píxel de la pluma?~~ **Decidido el 02-12: sí** (yo recomendaba esperar la planilla).
+   Criterio S34d (`6b0d6d4`) empujado antes de abrir el viento de las mañanas con verdad. **Medido el 02-12: NO SIRVE**
+   (`docs/own_volcat/s34d_sotavento/INFORME.md`). A_p sólo en el cuarto de la corona a sotavento del GFS (650 a 550 hPa,
+   ±45°, ≥ 3 m/s) y en píxeles despejados por ACMF: la falsa alarma de 2025 baja de 0,255 a 4 de 35 días (0,114, Wilson
+   0,045 a 0,26), justo sobre 0,10; FA24 0 de 10. Lo central: **los 4 cuadros con verdad quedan sin evaluar**. El 25-10
+   el GFS da 2,2 m/s hacia el SSE y la pluma va al SO (69° fuera); el 08-11 la pluma cae en el sector y su píxel está
+   despejado, pero sólo 3 de 9 píxeles del sector son usables. Tercera protección contra falsas alarmas que deja ciega a
+   la pluma. Línea base roja exacta (reproduce S34c), control positivo cumple.
+5. ~~¿Seguir afinando reglas sobre las dos mañanas con verdad?~~ **Decidido el 03-12: no**; en su lugar, la prueba de
+   sensibilidad S35a.
+6. **S35a** (`docs/own_volcat/s35a_sensibilidad/ESTADO.md`, criterio `a8f7645` antes de consultar pasadas; rótulos
+   `869bc4a` antes de leer GOES): ¿el píxel de GOES donde una pasada fina (Sentinel-2, Landsat) ubica la pluma está más
+   bajo de lo que suele (A_p de S34c contra 2026 sin VOLCAT) que los otros píxeles del entorno en el mismo cuadro? Nulo
+   del mismo cuadro (p_e), Poisson-binomial, rótulo al juntar 6 eventos o el 31-01-2027. Línea base roja exacta: los
+   dos retro dan R 0,00 (controles en la mitad, control positivo 0,89 y 0,97). Pasadas 25 a 30-11: 25-11 BOCANADA, 27 y
+   28-11 PLUMA VISIBLE, 26-11 NO DECIDIBLE, 30-11 nublada; **los tres eventos quedan SIN PÍXEL** (f máxima fuera del
+   cráter 0,028, 0,016 y 0,003): la máscara de S20b sólo ve pluma sobre nieve y la pluma del 27 y del 28-11 iba sobre
+   suelo sin nieve. **Enmienda 1 decidida el 03-12** (`enmienda_1_2026-12-03.md`, empujada antes de mirar pasadas nuevas): máscara
+   sin nieve unida a la de S20b; el 25, 27 y 28-11 pasan a retro. Falta programarla y medir su línea base roja.
+7. **Landsat 8 del 26-11** (pendiente de S31g): publicada sólo en HLS; la regla de S21a1, programada aquí para HLS, la
+   descarta para la prueba de 100 m (29 celdas tras erosionar, 46 % de nube Fmask en la máscara, a más de 6 km). La
+   siguiente del path 233 es Landsat 9 el 04-12.
+8. **Vía 3** al 02-12: 1 CON (el 02-12), 0 SIN, 4 fuera. Cosecha VOLCAT al día al 03-12.
+9. `docs/paper/REGISTRO_PAPER.md` §10 nuevo: lo que se sabe de detectar plumas tenues con IR de 2 km.
+
+**Prompt para S35**: "Sesión S35 del proyecto Goes. Retoma con /retomar (lee `docs/own_volcat/s35a_sensibilidad/ESTADO.md`
+y `docs/own_volcat/s34d_sotavento/INFORME.md`). Si la planilla del OVDAS volvió, léela con la regla de
+`docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md` §4 antes que nada. Programa la enmienda 1 de S35a (`enmienda_1_2026-12-03.md`) en `s35a_fino_s2.py` y `s35a_medir.py`, con
+su línea base roja, antes de mirar ninguna pasada nueva. Después, cada semana: `s35a_catalogo.py`,
+pasos 1 y 2 de cada pasada (Landsat 9 del 04-12 incluida, con la regla de S21a1 para la prueba de 100 m), rótulo y
+commit antes de GOES, y `s35a_medir.py`; `s33_cosechar_chillan_desde.py --desde 2026-11-28` y `s34b_contar.py <último
+día completo>`. No abrir reglas nuevas sobre el 25-10 y el 08-11. Piso de D: 6,5 GB."
+
+## 0-prev49. S33, 2026-12-01 (auditoría de todo el programa: lo probado es "no reproducimos a VOLCAT con la diferencia 11 menos 12 µm a 2 km", no "GOES no ve la pluma de Chillán"; cinco supuestos repetidos sin probar, bandas y verdades nunca usadas, varios cierres rebajados; lista de 31 horas para las cámaras del OVDAS lista para entregar)
+
+Informe: `docs/own_volcat/s33_auditoria/INFORME.md` (primero para geólogo, vías con costo en §8). Rama
+`claude/s33-auditoria-1d44bf`, PR sin fusionar. Plan pre-registrado `c69ee52`, base `origin/main` `976efa4`.
+
+- **Auditoría**: cuatro censos por período (Opus 5.5) con 74 hallazgos (5 de gravedad 5, 26 de 4) y dos verificadores
+  Fable de contexto limpio: 11 afirmaciones, 6 CONFIRMADAS y 5 EN PARTE, ninguna refutada; 10 hallazgos nuevos.
+- **Supuestos repetidos sin probar**: día sin VOLCAT = día sin pluma; la huella de VOLCAT es la pluma; 2025 tranquilo y
+  con la misma superficie; la pluma es ceniza típica que enfría (β 0,7, también de noche); una sola cantidad (BTD 11-12).
+- **Nunca usado**: 6,2, 6,9, 9,6 y 13,3 µm en ningún detector; 7,3, 8,4 y 10,3 µm nunca contra un fondo tranquilo; 3,9
+  µm reflejado contra fondo limpio; GOES-18 como segunda vista; fondo de ene a jun de 2026; REAV/RAV de 2025; cámaras.
+- **Cifras nuevas verificadas**: la cumbre en 2026 es la de 2025 corrida 0,2 K a toda hora (explica todo el exceso
+  nocturno; no distingue pluma de nieve o depósito); con sólo 2025 en el nulo, zona y unión de S32a habrían dado
+  CONFIRMA (el rótulo NO CONFIRMA se mantiene, su lectura cae); la unión no dispara en los 4 cuadros con verdad fina
+  (marca −0,46 a −0,61 K, umbral −0,88 K); de tarde la unión se asocia por día con VOLCAT (902, post hoc).
+- **Cierres rebajados** (marcas en este archivo, texto viejo conservado): "ni el IR ni la luz reflejada separan:
+  CONFIRMADO" y "no repetir depósito ni nieve" pasan a NO DECIDIBLE. Otros DÉBIL, en el informe §7.
+- **S33b, lista para el OVDAS**: criterio `384b343` antes del sorteo; 31 horas ciegas (10 unión sin VOLCAT, 9 VOLCAT,
+  12 ninguno), `docs/own_volcat/s33b_lista_ovdas/PLANILLA_OVDAS.csv`; clave sellada en D:. La entrega Nicolás.
+- **Correo v7 a Pavolonis** (sólo borrador, no se envió): Sabancaya con gas contra Reventador y Fuego, Chillán sin
+  noche, lista de volcanes activos, "Time Trend Count". En la carpeta de notas de la sesión que lanzó S33.
+- **Cosecha VOLCAT**: Sabancaya, Reventador y Fuego del 14-11 al 01-12 completos; pasada completa (Sangay,
+  Popocatépetl, Santa María) corriendo al cierre; Chillán del 29-11 al 01-12 (361 cuadros) con
+  `docs/own_volcat/s33_auditoria/sintesis/scripts/s33_cosechar_chillan_desde.py`, que hay que correr cada semana.
+
+**Decisiones de Nicolás** (con recomendación):
+1. Entregar la planilla de 31 horas al OVDAS. Recomiendo sí: es la primera verdad propia y decide casi todo lo demás.
+2. Buscar REAV/RAV de oct-nov 2025 de Chillán. Recomiendo sí: es la base de S23 en adelante.
+3. Revisar y enviar el correo v7. Recomiendo sí, después de completar cargo y datos.
+4. ¿El nacimiento de la pluma puede venir de cámaras o REAV (detector híbrido)? S31j y S32a lo recomiendan y choca con
+   la decisión del 24-11. Recomiendo mantener "detecta GOES" y usar las cámaras sólo para juzgar, hasta tener la
+   planilla de vuelta.
+5. ¿VIIRS como comprobación de tarde (no como detector)? La regla del 13-09 se tomó para el dashboard. Recomiendo
+   preguntarlo, sin cambiar nada hasta su respuesta.
+
+**Prompt para S34**: "Sesión S34 del proyecto Goes. Retoma con /retomar desde origin/main (fusionado o no el PR de S33,
+lee `docs/own_volcat/s33_auditoria/INFORME.md` §8). Corre `s33_cosechar_chillan_desde.py` para guardar VOLCAT de
+Chillán. Luego, con criterio escrito y empujado antes de medir: (3b) qué umbral fijado en 2025 alcanza los 4 cuadros
+con verdad fina y cuánta falsa alarma cuesta en 2025; y prepara el criterio de la prueba por día de tarde (902), sin
+medirla hasta tener al menos 5 días con y 5 sin VOLCAT posteriores al 27-11. Si Nicolás devolvió la planilla del OVDAS,
+léela con la regla de `docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md` §4 antes que nada."
+
+## 0-prev48. S32c, 2026-11-30 (el espejo de VOLCAT de S32b, congelado con la configuración que dio PARCIAL en Popocatépetl, probado en Nevados de Chillán: NO REPRODUCE; acierta 19 % de los cuadros en que VOLCAT dibujó la pluma, se enciende en 30 % de los que no, y sobre todo de noche, cuando VOLCAT nunca dibuja Chillán)
 
 Informe: `docs/own_volcat/s32c_chillan_congelado/INFORME.md`. Rama `claude/s32c-chillan-congelado` (parte de la de
 S32b, PR 154), PR sin fusionar. Criterio `f47c5b3` y enmienda 1 `a4b079f`, antes de calcular el espejo.
@@ -172,6 +342,7 @@ nacimiento desde otra medida (cámaras del OVDAS o REAV) y podría usar el segui
 
 - **CONFIRMADO (desarrollo):** el anillo coincide con VOLCAT en hora y rumbo, marca a 22 a 33 km, y ese lugar dispara
   solo sin pluma por la dispersión de los píxeles altos de cordillera (PR 144, 145).
+- **[S33, 01-12-2026: REBAJADO a NO DECIDIBLE. Descansa en un SIN PODER (S31f) y dos NO DECIDIBLE (S31e, S31h), no en un negativo; verificado en `docs/own_volcat/s33_auditoria/verificacion/V2.md` B5. Texto original abajo.]**
 - **CONFIRMADO (desarrollo):** ni el IR de 2 km (S31c, S31e, S31h) ni la luz reflejada (S31f) separan la pluma junto al
   cráter con lo que hay.
 - **SIN DATO:** si un espejo de la vía pluma (calor + objeto débil anclado + seguimiento H28) reproduce los cuadros de
@@ -1427,6 +1598,7 @@ MendozaVolcanic/goes-volcanic-monitoring, deploy sólo HF) como COORDINADORA. Us
 
 ### d. Problemas abiertos e hipótesis
 
+- **[S33, 01-12-2026: REBAJADO. La prueba D3 no ve un corrimiento fijo de 0,3 K o menos, y la cumbre 2026 es la de 2025 corrida 0,2 K a toda hora (también de tarde, -0,20 K en el propio S27a); depósito y nieve quedan NO DECIDIBLE, no descartados. `docs/own_volcat/s33_auditoria/verificacion/V1.md` A1 y 901. Texto original abajo.]**
 - **CONFIRMADO:** lo que dispara de noche en 2026 no es un depósito (no dura la noche, no se ve de día) ni un salto
   regional (Antuco baja, Longaví sube poco).
 - **SOSPECHA:** en noviembre, pluma o pulsos que no se alejan del cráter (cumbre aparente); en septiembre, nube sobre
@@ -1436,6 +1608,7 @@ MendozaVolcanic/goes-volcanic-monitoring, deploy sólo HF) como COORDINADORA. Us
 ### e. Prompt para la próxima sesión
 
 El de S26a (`0-prev22` §e) sigue vigente (confirmaciones en días nuevos), con las lecturas de S26b, S27b y S27a. Sobre la
+  **[S33, 01-12-2026: el "no repetir depósito ni nieve" de abajo cae; ver la marca anterior.]**
 noche: no repetir depósito ni nieve; si se rehace la prueba de viento, nulo con más resolución y umbral alcanzable,
 escrito antes. Lo que más decide ahora son las cámaras del OVDAS en las noches de §b.
 

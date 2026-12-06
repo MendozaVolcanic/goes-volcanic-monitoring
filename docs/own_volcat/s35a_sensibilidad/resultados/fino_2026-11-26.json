@@ -1,0 +1,119 @@
+{
+ "granulo": "HLS.L30.T19HBV.2026330T143436.v2.0",
+ "dia": "2026-11-26",
+ "hora_utc": "14:34:36",
+ "nube_catalogo_hls": 0,
+ "fmask_nube_sombra_2_15km": 0.0129,
+ "fmask_nube_sombra_0_5km": 0.0505,
+ "sol_elevacion": 59.9,
+ "sol_azimut": 66.4,
+ "referencias": [
+  [
+   "S2C_19HBV_20261125_0_L2A",
+   1060649
+  ],
+  [
+   "S2B_19HBV_20261123_0_L2A",
+   289244
+  ],
+  [
+   "LC09_L2SP_233085_20261118_02_T1",
+   122100
+  ],
+  [
+   "S2A_19HBV_20261127_0_L2A",
+   6044
+  ],
+  [
+   "S2C_19HBV_20261128_0_L2A",
+   242874
+  ]
+ ],
+ "frac_nieve_ref_0_5km": 0.355,
+ "celdas_mascara": 715,
+ "area_mascara_km2": 0.644,
+ "area_mascara_0_6km_km2": 0.0,
+ "celdas_erosion_3": 29,
+ "fmask_nube_sombra_mascara": 0.4587,
+ "forma": {
+  "area_km2": 0.643,
+  "largo_km_p2_p98": 3.05,
+  "ancho_km_p2_p98": 0.88,
+  "azimut_eje_grados_0_180": 128.1,
+  "azimut_centroide_desde_crater": 112.0,
+  "dist_centroide_km": 8.23,
+  "dist_max_km": 10.26,
+  "dist_min_km": 7.05
+ },
+ "altura_sombra": {
+  "valida": false,
+  "motivo": "sin celdas de sombra"
+ },
+ "componentes": 11,
+ "componentes_mas_cercanos": [
+  {
+   "celdas": 144,
+   "area_km2": 0.13,
+   "dist_min_km": 7.04,
+   "azimut_centroide": 109.7
+  },
+  {
+   "celdas": 13,
+   "area_km2": 0.012,
+   "dist_min_km": 7.27,
+   "azimut_centroide": 108.0
+  },
+  {
+   "celdas": 7,
+   "area_km2": 0.006,
+   "dist_min_km": 7.47,
+   "azimut_centroide": 112.4
+  },
+  {
+   "celdas": 6,
+   "area_km2": 0.005,
+   "dist_min_km": 7.58,
+   "azimut_centroide": 111.4
+  },
+  {
+   "celdas": 6,
+   "area_km2": 0.005,
+   "dist_min_km": 7.62,
+   "azimut_centroide": 112.7
+  },
+  {
+   "celdas": 402,
+   "area_km2": 0.362,
+   "dist_min_km": 7.66,
+   "azimut_centroide": 112.0
+  },
+  {
+   "celdas": 7,
+   "area_km2": 0.006,
+   "dist_min_km": 7.69,
+   "azimut_centroide": 113.2
+  },
+  {
+   "celdas": 10,
+   "area_km2": 0.009,
+   "dist_min_km": 7.8,
+   "azimut_centroide": 109.0
+  },
+  {
+   "celdas": 16,
+   "area_km2": 0.014,
+   "dist_min_km": 8.53,
+   "azimut_centroide": 113.0
+  },
+  {
+   "celdas": 7,
+   "area_km2": 0.006,
+   "dist_min_km": 8.85,
+   "azimut_centroide": 121.7
+  }
+ ],
+ "s21a1_sirve": false,
+ "s21a1_motivo": "paso 3: 29 celdas erosionadas (< 100); paso 3: Fmask marca nube o sombra en la máscara; paso 3: la máscara empieza a más de 6 km del cráter",
+ "s35a_paso1_pasa": true,
+ "evento": null
+}

@@ -1,0 +1,11 @@
+columnas k_a ejemplo {'4'}
+00a12 todas SE 18 de 20 0.9
+00a12 P SE 1 de 1 1.0
+00a12 N SE 4 de 6 0.67
+00a12 otro SE 3 de 3 1.0
+00a12 sin SE 10 de 10 1.0
+12a24 todas SE 32 de 32 1.0
+12a24 P SE 15 de 15 1.0
+12a24 N SE 1 de 1 1.0
+12a24 otro SE 13 de 13 1.0
+12a24 sin SE 3 de 3 1.0

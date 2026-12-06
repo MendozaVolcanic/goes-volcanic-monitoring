@@ -1,0 +1,17 @@
+== S31j (espejo de la vía pluma), s31j_por_cuadro.csv
+clases: {'(vacía)': 4866, 'N': 3863, 'otro': 531, 'P': 100}
+  2026-10-25 14:20 clase otro evaluable 1 calor 1 publicado 0 sin_compuerta 0
+  2026-10-25 14:30 clase otro evaluable 1 calor 1 publicado 0 sin_compuerta 0
+  2026-11-08 14:40 clase otro evaluable 1 calor 1 publicado 0 sin_compuerta 0
+  2026-11-08 14:50 clase otro evaluable 1 calor 1 publicado 0 sin_compuerta 0
+== S32c (espejo congelado), s32c_por_cuadro.csv
+días en la tabla: 2026-10-30 a 2026-11-28 ( 30 )
+  2026-11-08_14-40 espejo_P 1 espejo_nace 1 volcat N
+  2026-11-08_14-50 espejo_P 1 espejo_nace 1 volcat N
+08-11: cuadros 144 | clase N 118 | N con espejo_P=1: 99 | P: 24 | P con espejo_P=1: 16
+== S26a (detector congelado: anillo a, zona z), D:\goes_notas\s26\s26a\tabla_2026.csv
+clases: {'(vacía)': 4866, 'N': 3863, 'otro': 531, 'P': 100}
+  2026-10-25 14:20 clase otro | anillo ev 0 F 0 S  U -0.5145 | zona ev 1 F 0 S -0.57367 U -0.88399
+  2026-10-25 14:30 clase otro | anillo ev 0 F 0 S  U -0.51878 | zona ev 1 F 0 S -0.45512 U -0.88325
+  2026-11-08 14:40 clase otro | anillo ev 1 F 0 S -0.45819 U -0.53593 | zona ev 1 F 0 S -0.60847 U -0.90673
+  2026-11-08 14:50 clase otro | anillo ev 1 F 0 S -0.39056 U -0.5341 | zona ev 1 F 0 S -0.59803 U -0.93781

@@ -1,0 +1,72 @@
+{
+ "criterio": "criterio_2026-12-02.md (70d12a4) con enmienda_1_2026-12-02.md (02908fb)",
+ "hasta": "2026-12-01",
+ "por_dia": {
+  "2026-11-28": {
+   "clase_dia": "fuera",
+   "motivo": "13 'otro' en la franja",
+   "cuadros_volcat": 143,
+   "dia": {
+    "P": 0,
+    "N": 123,
+    "otro": 20
+   },
+   "franja": {
+    "P": 0,
+    "N": 13,
+    "otro": 13
+   }
+  },
+  "2026-11-29": {
+   "clase_dia": "fuera",
+   "motivo": "6 'otro' en la franja",
+   "cuadros_volcat": 140,
+   "dia": {
+    "P": 0,
+    "N": 112,
+    "otro": 28
+   },
+   "franja": {
+    "P": 0,
+    "N": 19,
+    "otro": 6
+   }
+  },
+  "2026-11-30": {
+   "clase_dia": "fuera",
+   "motivo": "P sólo fuera de la franja",
+   "cuadros_volcat": 131,
+   "dia": {
+    "P": 1,
+    "N": 121,
+    "otro": 9
+   },
+   "franja": {
+    "P": 0,
+    "N": 22,
+    "otro": 0
+   }
+  },
+  "2026-12-01": {
+   "clase_dia": "fuera",
+   "motivo": "10 'otro' en la franja",
+   "cuadros_volcat": 105,
+   "dia": {
+    "P": 0,
+    "N": 53,
+    "otro": 52
+   },
+   "franja": {
+    "P": 0,
+    "N": 6,
+    "otro": 10
+   }
+  }
+ },
+ "totales": {
+  "CON": 0,
+  "SIN": 0,
+  "fuera": 4
+ },
+ "nota": "gatillo (§5) además exige la compuerta del anillo en 6 cuadros de la franja (ACMF); no evaluada aquí"
+}

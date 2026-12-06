@@ -262,3 +262,25 @@ resolución** — porque en resolución no hay margen físico que ganar sobre el
   pero le quita la señal al método de altura por advección. No es universalmente mejor.
 - La **latencia** (~13 min) está limitada por cuándo aparece el archivo en S3, no por
   la cadencia: subir la cadencia no baja la latencia.
+
+## 10. Detección de plumas tenues con IR de 2 km: lo que se sabe (S22 a S35a, nov-dic 2026)
+
+Caso: la pluma diaria de Nevados de Chillán (oct-nov 2026), de 1 a 2 km sobre el cráter, tenue, que VOLCAT (SSEC)
+publica muchas tardes. Todo en `docs/own_volcat/`, con criterio escrito y empujado antes de cada medida.
+
+- **Detectar sin saber dónde está: no se logra con la diferencia 11 menos 12 µm a 2 km.** Ninguna regla propia
+  reproduce lo que publica VOLCAT ni pasa una falsa alarma de 0,10 por día en 2025 (año base sin esta pluma) y a la vez
+  alcanza las mañanas con verdad fina (S22 a S34d). El patrón se repitió tres veces seguidas: cada protección contra
+  falsas alarmas (máscara de borde de nube, pareo por BT11, sector a sotavento con cielo despejado) deja sin dato
+  justo el píxel de la pluma, porque las mañanas con pluma son mañanas con nube o viento flojo cerca del cráter
+  (S34a, S34c, S34d).
+- **Sensibilidad en el lugar conocido: compatible con señal, sin probar.** Cuando una imagen fina (Landsat 8 el
+  25-10, Sentinel-2C el 08-11) ubica la pluma, el píxel de 2 km de ese lugar (BTD propia contra su costumbre de 2025,
+  f de 0,18 y 0,43) queda bajo los 7 días de referencia de 2026 sin VOLCAT (p = 0,125 por día, el piso con 7 días) y
+  contra 45 días de 2025 da p = 0,065 y 0,022. Son dos casos y la medida nació de mirarlos.
+- **La prueba prospectiva (S35a)** congela esa medida y la aplica a cada pasada fina nueva hasta el 31-01-2027, con
+  nulo del mismo cuadro (Poisson-binomial). Primera tanda (25 a 30-11): 0 eventos evaluables; la máscara de verdad
+  fina de S20b sólo ve pluma sobre nieve y con el deshielo deja de verla. Pendiente: decidir si se enmienda.
+- **Lectura para el paper:** con reglas de umbral sobre la diferencia 11 menos 12 µm a 2 km no se aísla esta pluma sin
+  falsas alarmas. Si el píxel correcto lleva señal es una pregunta abierta, que S35a pone a prueba. La brecha con VOLCAT
+  está en su regla de nacimiento y seguimiento de objetos, no publicada.

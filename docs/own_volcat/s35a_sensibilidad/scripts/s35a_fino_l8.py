@@ -162,8 +162,14 @@ def main():
     with open(os.path.join(RES, f"fino_{DIA}.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
     print(json.dumps({k: v for k, v in out.items() if k != "referencias"}, ensure_ascii=False, indent=1))
-    if out["s35a_paso1_pasa"]:
+    desde, listo = R.paso2_desde(DIA)
+    if out["s35a_paso1_pasa"] and listo:
         enmiendas(bo, d, sun_az, sun_el, dem, out)
+    elif out["s35a_paso1_pasa"]:
+        with open(os.path.join(RES, f"fino_{DIA}{R.SUF}.json"), "w", encoding="utf-8") as fh:
+            json.dump({"granulo": GRAN, "dia": DIA, "hora_utc": HORA, "paso1_pasa": True, "evento": None,
+                       "motivo": f"paso 1 pasa; el paso 2 espera a las referencias posteriores (enmienda 2): desde el {desde}",
+                       "paso2_desde": desde}, fh, ensure_ascii=False, indent=1)
 
 
 def enmiendas(bo, d, sun_az, sun_el, dem, viejo):

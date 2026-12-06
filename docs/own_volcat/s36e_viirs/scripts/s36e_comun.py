@@ -281,3 +281,26 @@ def grillar(o, volcan):
         a[val] = o[campo].ravel()[src]
         g[nombre] = a.reshape(N, N)
     return g
+
+
+# Guardado compacto de la grilla (enteros de 16 bits, escala fija): el valor = entero * escala + base; -32768 = vacío.
+# 0,01 K de paso en BT agrega unos 0,003 K de ruido de cuantización, muy por debajo del NEdT (0,07 K).
+ESCALA = {"bt15": (0.01, 200.0), "bt16": (0.01, 200.0), "r5": (1e-4, 0.0), "r10": (1e-4, 0.0), "h": (1.0, 0.0),
+          "vza": (0.01, 0.0), "vaz": (0.01, 0.0)}
+
+
+def codificar(k, a):
+    e, b = ESCALA[k]
+    out = np.full(a.shape, -32768, np.int16)
+    m = np.isfinite(a)
+    out[m] = np.clip(np.round((a[m] - b) / e), -32767, 32767).astype(np.int16)
+    return out
+
+
+def decodificar(k, a):
+    if a.dtype != np.int16:
+        return a.astype(np.float32)
+    e, b = ESCALA[k]
+    out = a.astype(np.float32) * e + b
+    out[a == -32768] = np.nan
+    return out

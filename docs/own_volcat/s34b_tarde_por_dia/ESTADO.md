@@ -12,6 +12,23 @@ desarrollo el pozo SIN pasa de 16 a 19 días por clase y de 2 a 4 con la tarde e
 previo queda en 0,57 con 5 y 5, 0,78 con 6 y 6 y 0,94 con 8 y 8 (α 0,05), `resultados/s34b_poder_previo_enmienda1.json`.
 Las secciones 1 a 3 de abajo son el estado con la regla original y quedan como registro.
 
+
+## 0. Conteo semanal al 05-12-2026 (S35, cosecha del 06-12)
+
+`scripts/s34b_contar.py 2026-12-05`, `resultados/s34b_conteo_2026-12-05.json`. Con la enmienda 1.
+
+| Día | Clase | Por qué | En la franja (P / N / otro) |
+|---|---|---|---|
+| 28-11 a 01-12 | fuera | como antes | |
+| 02-12 | **CON** | 3 P en la franja | 3 / 4 / 11 |
+| 03-12 | **CON** | 2 P en la franja | 2 / 10 / 6 |
+| 04-12 | fuera | VOLCAT en sólo 12 de 26 cuadros de la franja (mínimo 21) | 0 / 12 / 0 |
+| 05-12 | fuera | un P fuera de la franja | 0 / 13 / 0 |
+
+**2 CON, 0 SIN, 6 fuera.** El 04-12 habría sido el primer SIN, pero SSEC tiene pocos cuadros desde el 01-12 (105, 96,
+102, 80 y 69 por día contra unos 140 en noviembre): si la falta de cuadros sigue, la vía junta días CON y casi ningún
+SIN, y el gatillo de 6 y 6 se aleja.
+
 ## 1. Conteo de VOLCAT del 28-11 al 01-12 (sin GOES ni detector)
 
 `scripts/s34b_contar.py 2026-12-01`, regla de S22b sobre los PNG de la cosecha. Salidas

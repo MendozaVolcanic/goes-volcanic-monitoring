@@ -63,6 +63,8 @@ def geometria(sitio):
     i, j = np.unravel_index(np.argmin(dist), dist.shape)
     bl = np.zeros_like(dist, bool)
     bl[i - 1:i + 2, j - 1:j + 2] = True
+    if sitio == "chillan":          # el bloque del cráter de S34c, centrado en el píxel del cráter (42, 46) de S20b
+        bl = M.BLOQUE.copy()
     dist, bl = dist.ravel(), bl.ravel()
     pix = np.flatnonzero((dist > R_IN) & (dist <= R_OUT) & ~bl)
     if sitio == "chillan":

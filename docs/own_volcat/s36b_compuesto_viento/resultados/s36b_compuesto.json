@@ -1,0 +1,1473 @@
+{
+ "aviso": "POST HOC descriptivo: no decide nada ni cambia el rótulo de S35e",
+ "criterio": "../criterio.md (a971ec4)",
+ "linea_base_roja": {
+  "1_reproduce_S35e": {
+   "chillan 2026": {
+    "max_dif_K": 3.646268992296697e-08,
+    "mismos_NaN": true
+   },
+   "chillan 2025": {
+    "max_dif_K": 1.843987662564217e-08,
+    "mismos_NaN": true
+   },
+   "antuco 2026": {
+    "max_dif_K": 8.9996955554561e-08,
+    "mismos_NaN": true
+   },
+   "longavi 2026": {
+    "max_dif_K": 5.4618856715205055e-08,
+    "mismos_NaN": true
+   },
+   "antuco 2025": {
+    "max_dif_K": 4.459882219087774e-08,
+    "mismos_NaN": true
+   }
+  },
+  "2_viento_constante_c_max_abs_K": 1.7763568394002505e-15,
+  "3_plantilla_en_eje": {
+   "c_eje_4_12": -0.3136,
+   "c_min_fuera_del_eje_4_12": 0.0018,
+   "pasa": true
+  }
+ },
+ "escala_figuras_K": 0.3,
+ "sectores_phi": [
+  0.0,
+  30.0,
+  60.0,
+  90.0,
+  120.0,
+  150.0,
+  180.0,
+  -150.0,
+  -120.0,
+  -90.0,
+  -60.0,
+  -30.0
+ ],
+ "anillos_km": [
+  4.0,
+  8.0,
+  12.0,
+  16.0,
+  20.0
+ ],
+ "grupos": {
+  "plantilla exacta": {
+   "grupo": "plantilla exacta",
+   "n_dias": 45,
+   "forma": {
+    "m": -0.3136,
+    "phi_min": 0.0,
+    "W": 30.0,
+    "R_in": -0.3136,
+    "R_out": 0.0,
+    "decae": true,
+    "E_eje": -0.3136,
+    "barlovento": 0.0068,
+    "R_por_anillo_en_phi_min": [
+     -0.4102,
+     -0.217,
+     -0.07,
+     0.0
+    ],
+    "R_por_anillo_en_eje": [
+     -0.4102,
+     -0.217,
+     -0.07,
+     0.0
+    ]
+   },
+   "P": [
+    -0.3136,
+    0.0473,
+    0.0326,
+    0.0169,
+    0.0085,
+    0.0035,
+    0.0018,
+    0.0078,
+    0.0337,
+    0.0515,
+    0.0535,
+    0.0728
+   ],
+   "regla_forma": "pluma",
+   "lectura": "FORMA DE PLUMA"
+  },
+  "plantilla 30": {
+   "grupo": "plantilla 30",
+   "n_dias": 45,
+   "forma": {
+    "m": -0.0925,
+    "phi_min": 0.0,
+    "W": 30.0,
+    "R_in": -0.0925,
+    "R_out": 0.0,
+    "decae": true,
+    "E_eje": -0.0925,
+    "barlovento": 0.0068,
+    "R_por_anillo_en_phi_min": [
+     -0.1096,
+     -0.0753,
+     -0.0242,
+     0.0
+    ],
+    "R_por_anillo_en_eje": [
+     -0.1096,
+     -0.0753,
+     -0.0242,
+     0.0
+    ]
+   },
+   "P": [
+    -0.0925,
+    -0.0399,
+    0.0141,
+    0.02,
+    0.0109,
+    0.0045,
+    0.0019,
+    0.0082,
+    0.0272,
+    0.0396,
+    0.0438,
+    -0.0445
+   ],
+   "regla_forma": "pluma",
+   "lectura": "FORMA DE PLUMA"
+  },
+  "chillan 2026 O": {
+   "grupo": "chillan 2026 O",
+   "n_dias": 6,
+   "fechas": [
+    "2026-10-15",
+    "2026-10-24",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-11-06",
+    "2026-11-07"
+   ],
+   "c_cuarto_medio_K": -0.2417,
+   "forma": {
+    "m": -0.1274,
+    "phi_min": -30.0,
+    "W": 90.0,
+    "R_in": -0.1274,
+    "R_out": -0.1881,
+    "decae": false,
+    "E_eje": -0.0146,
+    "barlovento": 0.0699,
+    "R_por_anillo_en_phi_min": [
+     -0.0368,
+     -0.218,
+     -0.1887,
+     -0.1881
+    ],
+    "R_por_anillo_en_eje": [
+     0.063,
+     -0.0921,
+     -0.1838,
+     -0.1053
+    ]
+   },
+   "P": [
+    -0.0146,
+    -0.0891,
+    0.0803,
+    0.1579,
+    0.172,
+    0.0665,
+    0.0315,
+    0.0023,
+    -0.0001,
+    -0.0987,
+    -0.0981,
+    -0.1274
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": 0.461,
+    "P_cota_km": [
+     -0.0819,
+     -0.1654,
+     -0.0645,
+     0.133,
+     0.3423,
+     0.3456,
+     0.076,
+     -0.154,
+     -0.1577,
+     -0.063,
+     -0.121,
+     -0.1589
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.175,
+    "m_mediana": -0.1009,
+    "frac_m_le_observado": 0.205,
+    "frac_forma_pluma_sin_legibilidad": 0.17,
+    "frac_forma_sector_sin_legibilidad": 0.825
+   },
+   "regla_forma": "sector",
+   "lectura": "SIN FORMA LEGIBLE (aviso: más del 10 % de los mapas al azar tienen forma de pluma; la clasificación no discrimina)"
+  },
+  "chillan 2026 SE": {
+   "grupo": "chillan 2026 SE",
+   "n_dias": 16,
+   "fechas": [
+    "2026-09-25",
+    "2026-09-27",
+    "2026-10-01",
+    "2026-10-03",
+    "2026-10-16",
+    "2026-10-17",
+    "2026-10-18",
+    "2026-10-26",
+    "2026-10-31",
+    "2026-11-02",
+    "2026-11-05",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-14",
+    "2026-11-18",
+    "2026-11-22"
+   ],
+   "c_cuarto_medio_K": 0.0046,
+   "forma": {
+    "m": -0.0485,
+    "phi_min": 90.0,
+    "W": 30.0,
+    "R_in": -0.0485,
+    "R_out": -0.0046,
+    "decae": true,
+    "E_eje": -0.037,
+    "barlovento": 0.0023,
+    "R_por_anillo_en_phi_min": [
+     -0.0202,
+     -0.0768,
+     -0.0304,
+     -0.0046
+    ],
+    "R_por_anillo_en_eje": [
+     -0.0551,
+     -0.019,
+     0.0118,
+     -0.0088
+    ]
+   },
+   "P": [
+    -0.037,
+    0.0353,
+    0.0418,
+    -0.0485,
+    0.0328,
+    -0.0286,
+    -0.0191,
+    0.0034,
+    0.0386,
+    -0.0254,
+    -0.0024,
+    -0.0278
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": 0.081,
+    "P_cota_km": [
+     0.1017,
+     0.0541,
+     -0.0196,
+     -0.0646,
+     -0.0829,
+     -0.0602,
+     0.0341,
+     0.1348,
+     -0.0716,
+     -0.0455,
+     -0.0588,
+     0.0273
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.1196,
+    "m_mediana": -0.0729,
+    "frac_m_le_observado": 0.83,
+    "frac_forma_pluma_sin_legibilidad": 0.24,
+    "frac_forma_sector_sin_legibilidad": 0.745
+   },
+   "regla_forma": "sector",
+   "lectura": "SIN FORMA LEGIBLE (aviso: más del 10 % de los mapas al azar tienen forma de pluma; la clasificación no discrimina)"
+  },
+  "chillan 2026 todos": {
+   "grupo": "chillan 2026 todos",
+   "n_dias": 28,
+   "fechas": [
+    "2026-09-21",
+    "2026-09-25",
+    "2026-09-27",
+    "2026-10-01",
+    "2026-10-03",
+    "2026-10-15",
+    "2026-10-16",
+    "2026-10-17",
+    "2026-10-18",
+    "2026-10-24",
+    "2026-10-26",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-31",
+    "2026-11-02",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-07",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-18",
+    "2026-11-22",
+    "2026-11-24"
+   ],
+   "c_cuarto_medio_K": -0.0555,
+   "forma": {
+    "m": -0.048,
+    "phi_min": -30.0,
+    "W": 60.0,
+    "R_in": -0.048,
+    "R_out": -0.0331,
+    "decae": false,
+    "E_eje": -0.0261,
+    "barlovento": 0.012,
+    "R_por_anillo_en_phi_min": [
+     -0.0222,
+     -0.0738,
+     -0.0656,
+     -0.0331
+    ],
+    "R_por_anillo_en_eje": [
+     -0.0299,
+     -0.0223,
+     -0.0552,
+     -0.0386
+    ]
+   },
+   "P": [
+    -0.0261,
+    -0.0103,
+    0.0498,
+    0.0415,
+    0.0734,
+    0.0024,
+    -0.0169,
+    -0.0142,
+    -0.007,
+    -0.0471,
+    -0.0171,
+    -0.048
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": 0.14,
+    "P_cota_km": [
+     -0.024,
+     0.0392,
+     0.0793,
+     0.0762,
+     0.045,
+     -0.0191,
+     -0.0599,
+     -0.0447,
+     -0.0128,
+     0.0269,
+     -0.0752,
+     -0.0825
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.081,
+    "m_mediana": -0.0495,
+    "frac_m_le_observado": 0.53,
+    "frac_forma_pluma_sin_legibilidad": 0.19,
+    "frac_forma_sector_sin_legibilidad": 0.745
+   },
+   "regla_forma": "intermedia",
+   "lectura": "SIN FORMA LEGIBLE (aviso: más del 10 % de los mapas al azar tienen forma de pluma; la clasificación no discrimina)"
+  },
+  "chillan 2025 O": {
+   "grupo": "chillan 2025 O",
+   "n_dias": 1,
+   "fechas": [
+    "2025-11-01"
+   ],
+   "c_cuarto_medio_K": -0.0651,
+   "forma": {
+    "m": -0.1248,
+    "phi_min": -30.0,
+    "W": 30.0,
+    "R_in": -0.1248,
+    "R_out": -0.0568,
+    "decae": true,
+    "E_eje": -0.0163,
+    "barlovento": 0.0282,
+    "R_por_anillo_en_phi_min": [
+     -0.2271,
+     -0.0225,
+     0.0476,
+     -0.0568
+    ],
+    "R_por_anillo_en_eje": [
+     null,
+     -0.0163,
+     0.0103,
+     -0.0178
+    ]
+   },
+   "P": [
+    -0.0163,
+    0.0466,
+    0.1419,
+    0.0534,
+    0.1096,
+    -0.0363,
+    -0.0137,
+    0.0004,
+    -0.0432,
+    -0.0579,
+    0.0716,
+    -0.1248
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": null,
+    "P_cota_km": [
+     0.1715,
+     -0.2437,
+     -0.2149,
+     -0.0329,
+     0.4226,
+     0.5981,
+     0.1786,
+     -0.1232,
+     -0.325,
+     -0.3541,
+     -0.2068,
+     0.0586
+    ]
+   },
+   "lectura": "no se lee (menos de 4 días)"
+  },
+  "chillan 2025 SE": {
+   "grupo": "chillan 2025 SE",
+   "n_dias": 27,
+   "fechas": [
+    "2025-09-23",
+    "2025-09-24",
+    "2025-09-25",
+    "2025-09-29",
+    "2025-10-01",
+    "2025-10-02",
+    "2025-10-10",
+    "2025-10-13",
+    "2025-10-14",
+    "2025-10-15",
+    "2025-10-16",
+    "2025-10-19",
+    "2025-10-20",
+    "2025-10-21",
+    "2025-10-22",
+    "2025-10-27",
+    "2025-10-29",
+    "2025-10-30",
+    "2025-11-02",
+    "2025-11-04",
+    "2025-11-05",
+    "2025-11-08",
+    "2025-11-09",
+    "2025-11-10",
+    "2025-11-13",
+    "2025-11-14",
+    "2025-11-15"
+   ],
+   "c_cuarto_medio_K": -0.0149,
+   "forma": {
+    "m": -0.0544,
+    "phi_min": -120.0,
+    "W": 30.0,
+    "R_in": -0.0544,
+    "R_out": 0.0381,
+    "decae": true,
+    "E_eje": -0.0287,
+    "barlovento": -0.0007,
+    "R_por_anillo_en_phi_min": [
+     -0.1142,
+     0.0053,
+     0.0156,
+     0.0381
+    ],
+    "R_por_anillo_en_eje": [
+     -0.0292,
+     -0.0283,
+     0.0068,
+     0.0167
+    ]
+   },
+   "P": [
+    -0.0287,
+    -0.0529,
+    0.0096,
+    -0.0004,
+    -0.0252,
+    -0.0009,
+    0.0022,
+    0.0266,
+    -0.0544,
+    -0.0028,
+    0.0334,
+    0.0365
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": 0.398,
+    "P_cota_km": [
+     0.1248,
+     0.0418,
+     -0.1086,
+     -0.1487,
+     -0.1046,
+     0.0056,
+     0.09,
+     0.1731,
+     0.0086,
+     -0.1103,
+     -0.0352,
+     0.0423
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.0602,
+    "m_mediana": -0.0358,
+    "frac_m_le_observado": 0.105,
+    "frac_forma_pluma_sin_legibilidad": 0.165,
+    "frac_forma_sector_sin_legibilidad": 0.81
+   },
+   "regla_forma": "sector",
+   "lectura": "SIN FORMA LEGIBLE (aviso: más del 10 % de los mapas al azar tienen forma de pluma; la clasificación no discrimina)"
+  },
+  "chillan 2025 todos": {
+   "grupo": "chillan 2025 todos",
+   "n_dias": 45,
+   "fechas": [
+    "2025-09-22",
+    "2025-09-23",
+    "2025-09-24",
+    "2025-09-25",
+    "2025-09-27",
+    "2025-09-29",
+    "2025-09-30",
+    "2025-10-01",
+    "2025-10-02",
+    "2025-10-06",
+    "2025-10-07",
+    "2025-10-08",
+    "2025-10-10",
+    "2025-10-11",
+    "2025-10-12",
+    "2025-10-13",
+    "2025-10-14",
+    "2025-10-15",
+    "2025-10-16",
+    "2025-10-17",
+    "2025-10-19",
+    "2025-10-20",
+    "2025-10-21",
+    "2025-10-22",
+    "2025-10-25",
+    "2025-10-26",
+    "2025-10-27",
+    "2025-10-28",
+    "2025-10-29",
+    "2025-10-30",
+    "2025-11-01",
+    "2025-11-02",
+    "2025-11-04",
+    "2025-11-05",
+    "2025-11-08",
+    "2025-11-09",
+    "2025-11-10",
+    "2025-11-13",
+    "2025-11-14",
+    "2025-11-15",
+    "2025-11-16",
+    "2025-11-17",
+    "2025-11-18",
+    "2025-11-19",
+    "2025-11-20"
+   ],
+   "c_cuarto_medio_K": -0.0016,
+   "forma": {
+    "m": -0.04,
+    "phi_min": 30.0,
+    "W": 60.0,
+    "R_in": -0.04,
+    "R_out": 0.0247,
+    "decae": true,
+    "E_eje": -0.0256,
+    "barlovento": -0.0044,
+    "R_por_anillo_en_phi_min": [
+     -0.0582,
+     -0.0218,
+     0.02,
+     0.0247
+    ],
+    "R_por_anillo_en_eje": [
+     -0.0338,
+     -0.0175,
+     -0.0055,
+     0.0291
+    ]
+   },
+   "P": [
+    -0.0256,
+    -0.04,
+    0.0303,
+    0.0227,
+    0.0081,
+    -0.0144,
+    -0.0125,
+    -0.0092,
+    -0.0332,
+    0.0054,
+    0.0404,
+    0.0209
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": -0.083,
+    "P_cota_km": [
+     -0.0323,
+     0.0106,
+     0.0409,
+     0.0481,
+     0.0257,
+     -0.0126,
+     -0.0569,
+     -0.0218,
+     0.0039,
+     0.0234,
+     0.0015,
+     -0.0459
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.0579,
+    "m_mediana": -0.0297,
+    "frac_m_le_observado": 0.235,
+    "frac_forma_pluma_sin_legibilidad": 0.16,
+    "frac_forma_sector_sin_legibilidad": 0.815
+   },
+   "regla_forma": "pluma",
+   "lectura": "SIN FORMA LEGIBLE (aviso: más del 10 % de los mapas al azar tienen forma de pluma; la clasificación no discrimina)"
+  },
+  "antuco 2026 O": {
+   "grupo": "antuco 2026 O",
+   "n_dias": 7,
+   "fechas": [
+    "2026-10-15",
+    "2026-10-16",
+    "2026-10-24",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-11-06",
+    "2026-11-07"
+   ],
+   "c_cuarto_medio_K": -0.0264,
+   "forma": {
+    "m": -0.2584,
+    "phi_min": -30.0,
+    "W": 120.0,
+    "R_in": -0.2584,
+    "R_out": -0.075,
+    "decae": true,
+    "E_eje": -0.1343,
+    "barlovento": 0.0528,
+    "R_por_anillo_en_phi_min": [
+     -0.2602,
+     -0.2567,
+     0.0557,
+     -0.075
+    ],
+    "R_por_anillo_en_eje": [
+     -0.1602,
+     -0.1083,
+     0.1325,
+     0.211
+    ]
+   },
+   "P": [
+    -0.1343,
+    0.0609,
+    0.1239,
+    0.1539,
+    0.1587,
+    0.0966,
+    0.2129,
+    0.1165,
+    -0.0227,
+    -0.1414,
+    -0.1634,
+    -0.2584
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": -0.108,
+    "P_cota_km": [
+     0.1645,
+     0.1349,
+     -0.2517,
+     -0.5144,
+     -0.4439,
+     -0.2149,
+     0.0113,
+     0.2374,
+     0.3491,
+     0.3311,
+     0.1673,
+     0.0497
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.1529,
+    "m_mediana": -0.0901,
+    "frac_m_le_observado": 0.0,
+    "frac_forma_pluma_sin_legibilidad": 0.165,
+    "frac_forma_sector_sin_legibilidad": 0.755
+   },
+   "regla_forma": "intermedia",
+   "lectura": "INTERMEDIA (aviso: más del 10 % de los mapas al azar tienen forma de pluma; la clasificación no discrimina)"
+  },
+  "antuco 2026 SE": {
+   "grupo": "antuco 2026 SE",
+   "n_dias": 17,
+   "fechas": [
+    "2026-09-25",
+    "2026-09-26",
+    "2026-09-27",
+    "2026-10-03",
+    "2026-10-04",
+    "2026-10-17",
+    "2026-10-18",
+    "2026-10-26",
+    "2026-10-30",
+    "2026-10-31",
+    "2026-11-02",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-14",
+    "2026-11-18",
+    "2026-11-22",
+    "2026-11-23"
+   ],
+   "c_cuarto_medio_K": 0.0445,
+   "forma": {
+    "m": -0.0965,
+    "phi_min": 180.0,
+    "W": 30.0,
+    "R_in": -0.0965,
+    "R_out": -0.068,
+    "decae": false,
+    "E_eje": 0.008,
+    "barlovento": -0.0065,
+    "R_por_anillo_en_phi_min": [
+     -0.0789,
+     -0.1141,
+     -0.0933,
+     -0.068
+    ],
+    "R_por_anillo_en_eje": [
+     0.0096,
+     0.0063,
+     -0.015,
+     -0.1018
+    ]
+   },
+   "P": [
+    0.008,
+    -0.0293,
+    -0.0485,
+    -0.0081,
+    -0.0394,
+    0.0337,
+    -0.0965,
+    0.0277,
+    0.0236,
+    0.0455,
+    0.0772,
+    0.1009
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": -0.052,
+    "P_cota_km": [
+     -0.0647,
+     -0.092,
+     -0.0117,
+     0.1357,
+     0.2477,
+     0.0406,
+     -0.1367,
+     -0.0606,
+     -0.0512,
+     -0.0576,
+     -0.0076,
+     -0.0097
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.1652,
+    "m_mediana": -0.0955,
+    "frac_m_le_observado": 0.475,
+    "frac_forma_pluma_sin_legibilidad": 0.115,
+    "frac_forma_sector_sin_legibilidad": 0.835
+   },
+   "regla_forma": "sector",
+   "lectura": "SIN FORMA LEGIBLE (aviso: más del 10 % de los mapas al azar tienen forma de pluma; la clasificación no discrimina)"
+  },
+  "antuco 2026 todos": {
+   "grupo": "antuco 2026 todos",
+   "n_dias": 30,
+   "fechas": [
+    "2026-09-21",
+    "2026-09-25",
+    "2026-09-26",
+    "2026-09-27",
+    "2026-10-03",
+    "2026-10-04",
+    "2026-10-15",
+    "2026-10-16",
+    "2026-10-17",
+    "2026-10-18",
+    "2026-10-24",
+    "2026-10-26",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-30",
+    "2026-10-31",
+    "2026-11-02",
+    "2026-11-04",
+    "2026-11-06",
+    "2026-11-07",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-18",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24"
+   ],
+   "c_cuarto_medio_K": 0.039,
+   "forma": {
+    "m": -0.0365,
+    "phi_min": -90.0,
+    "W": 60.0,
+    "R_in": -0.0365,
+    "R_out": -0.0412,
+    "decae": false,
+    "E_eje": 0.0058,
+    "barlovento": -0.0048,
+    "R_por_anillo_en_phi_min": [
+     -0.0196,
+     -0.0535,
+     -0.0349,
+     -0.0412
+    ],
+    "R_por_anillo_en_eje": [
+     0.0058,
+     0.0057,
+     0.0435,
+     -0.0091
+    ]
+   },
+   "P": [
+    0.0058,
+    0.0196,
+    0.0282,
+    0.0598,
+    0.0201,
+    0.0358,
+    -0.0088,
+    0.0004,
+    -0.0313,
+    -0.0365,
+    -0.013,
+    0.0121
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": 0.021,
+    "P_cota_km": [
+     -0.0181,
+     -0.063,
+     -0.1315,
+     -0.1154,
+     0.0304,
+     0.0829,
+     0.0406,
+     0.062,
+     0.0572,
+     0.043,
+     0.0244,
+     -0.0102
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.1089,
+    "m_mediana": -0.063,
+    "frac_m_le_observado": 0.945,
+    "frac_forma_pluma_sin_legibilidad": 0.1,
+    "frac_forma_sector_sin_legibilidad": 0.83
+   },
+   "regla_forma": "sector",
+   "lectura": "SIN FORMA LEGIBLE"
+  },
+  "longavi 2026 O": {
+   "grupo": "longavi 2026 O",
+   "n_dias": 4,
+   "fechas": [
+    "2026-10-15",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-11-07"
+   ],
+   "c_cuarto_medio_K": 0.0892,
+   "forma": {
+    "m": -0.1526,
+    "phi_min": -90.0,
+    "W": 60.0,
+    "R_in": -0.1526,
+    "R_out": 0.0126,
+    "decae": true,
+    "E_eje": 0.0184,
+    "barlovento": -0.0051,
+    "R_por_anillo_en_phi_min": [
+     -0.0983,
+     -0.2068,
+     -0.1348,
+     0.0126
+    ],
+    "R_por_anillo_en_eje": [
+     0.0166,
+     0.0201,
+     -0.0477,
+     0.2453
+    ]
+   },
+   "P": [
+    0.0184,
+    0.064,
+    -0.0388,
+    0.1109,
+    0.1693,
+    0.0298,
+    -0.0508,
+    0.0336,
+    -0.0205,
+    -0.1526,
+    -0.0804,
+    0.0794
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": 0.011,
+    "P_cota_km": [
+     -0.1612,
+     -0.3919,
+     -0.2685,
+     0.2422,
+     0.3147,
+     0.2851,
+     0.3108,
+     0.3034,
+     0.1056,
+     -0.2252,
+     -0.2446,
+     -0.2232
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.1355,
+    "m_mediana": -0.0877,
+    "frac_m_le_observado": 0.01,
+    "frac_forma_pluma_sin_legibilidad": 0.09,
+    "frac_forma_sector_sin_legibilidad": 0.865
+   },
+   "regla_forma": "sector",
+   "lectura": "FORMA DE SECTOR (meteorología)"
+  },
+  "longavi 2026 SE": {
+   "grupo": "longavi 2026 SE",
+   "n_dias": 27,
+   "fechas": [
+    "2026-09-22",
+    "2026-09-25",
+    "2026-09-27",
+    "2026-10-01",
+    "2026-10-02",
+    "2026-10-03",
+    "2026-10-04",
+    "2026-10-07",
+    "2026-10-08",
+    "2026-10-11",
+    "2026-10-14",
+    "2026-10-16",
+    "2026-10-17",
+    "2026-10-23",
+    "2026-10-29",
+    "2026-10-31",
+    "2026-11-02",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-20",
+    "2026-11-22",
+    "2026-11-23"
+   ],
+   "c_cuarto_medio_K": 0.0037,
+   "forma": {
+    "m": -0.0661,
+    "phi_min": 150.0,
+    "W": 30.0,
+    "R_in": -0.0661,
+    "R_out": -0.0006,
+    "decae": true,
+    "E_eje": 0.0118,
+    "barlovento": -0.0014,
+    "R_por_anillo_en_phi_min": [
+     -0.0362,
+     -0.096,
+     -0.0324,
+     -0.0006
+    ],
+    "R_por_anillo_en_eje": [
+     0.03,
+     -0.0063,
+     -0.0106,
+     0.005
+    ]
+   },
+   "P": [
+    0.0118,
+    0.0049,
+    -0.0238,
+    0.0051,
+    0.0156,
+    -0.0661,
+    -0.0001,
+    -0.0134,
+    0.0105,
+    0.0198,
+    0.0043,
+    -0.0175
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": 0.363,
+    "P_cota_km": [
+     0.0228,
+     0.0064,
+     0.057,
+     0.0521,
+     -0.0363,
+     -0.0608,
+     -0.0175,
+     -0.012,
+     -0.0187,
+     -0.0213,
+     -0.0166,
+     0.0304
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.0691,
+    "m_mediana": -0.0433,
+    "frac_m_le_observado": 0.08,
+    "frac_forma_pluma_sin_legibilidad": 0.12,
+    "frac_forma_sector_sin_legibilidad": 0.845
+   },
+   "regla_forma": "sector",
+   "lectura": "SIN FORMA LEGIBLE (aviso: más del 10 % de los mapas al azar tienen forma de pluma; la clasificación no discrimina)"
+  },
+  "longavi 2026 todos": {
+   "grupo": "longavi 2026 todos",
+   "n_dias": 34,
+   "fechas": [
+    "2026-09-21",
+    "2026-09-22",
+    "2026-09-25",
+    "2026-09-27",
+    "2026-10-01",
+    "2026-10-02",
+    "2026-10-03",
+    "2026-10-04",
+    "2026-10-07",
+    "2026-10-08",
+    "2026-10-11",
+    "2026-10-14",
+    "2026-10-15",
+    "2026-10-16",
+    "2026-10-17",
+    "2026-10-23",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-31",
+    "2026-11-02",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-07",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-20",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24"
+   ],
+   "c_cuarto_medio_K": 0.0287,
+   "forma": {
+    "m": -0.044,
+    "phi_min": 150.0,
+    "W": 30.0,
+    "R_in": -0.044,
+    "R_out": -0.0339,
+    "decae": false,
+    "E_eje": 0.0206,
+    "barlovento": -0.0049,
+    "R_por_anillo_en_phi_min": [
+     -0.01,
+     -0.0779,
+     -0.0306,
+     -0.0339
+    ],
+    "R_por_anillo_en_eje": [
+     0.039,
+     0.0023,
+     0.014,
+     0.0644
+    ]
+   },
+   "P": [
+    0.0206,
+    0.0245,
+    -0.0087,
+    0.0317,
+    0.0486,
+    -0.044,
+    -0.0008,
+    -0.0224,
+    -0.02,
+    -0.0399,
+    -0.0147,
+    0.0005
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": 0.068,
+    "P_cota_km": [
+     -0.0138,
+     -0.0301,
+     0.0222,
+     0.0997,
+     0.0554,
+     0.0051,
+     0.0062,
+     0.0035,
+     -0.0023,
+     -0.0609,
+     -0.0616,
+     -0.0291
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.0702,
+    "m_mediana": -0.0393,
+    "frac_m_le_observado": 0.375,
+    "frac_forma_pluma_sin_legibilidad": 0.075,
+    "frac_forma_sector_sin_legibilidad": 0.875
+   },
+   "regla_forma": "sector",
+   "lectura": "SIN FORMA LEGIBLE"
+  },
+  "antuco 2025 O": {
+   "grupo": "antuco 2025 O",
+   "n_dias": 3,
+   "fechas": [
+    "2025-11-01",
+    "2025-11-09",
+    "2025-11-14"
+   ],
+   "c_cuarto_medio_K": -0.3039,
+   "forma": {
+    "m": -0.2761,
+    "phi_min": 0.0,
+    "W": 60.0,
+    "R_in": -0.2761,
+    "R_out": -0.4007,
+    "decae": false,
+    "E_eje": -0.2761,
+    "barlovento": 0.1069,
+    "R_por_anillo_en_phi_min": [
+     -0.383,
+     -0.1692,
+     -0.1946,
+     -0.4007
+    ],
+    "R_por_anillo_en_eje": [
+     -0.383,
+     -0.1692,
+     -0.1946,
+     -0.4007
+    ]
+   },
+   "P": [
+    -0.2761,
+    -0.2711,
+    -0.1027,
+    -0.0012,
+    0.0521,
+    0.1276,
+    0.0055,
+    0.001,
+    0.1654,
+    0.1566,
+    0.1406,
+    -0.0972
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": 0.181,
+    "P_cota_km": [
+     0.2434,
+     0.2663,
+     0.248,
+     -0.255,
+     -0.5356,
+     -0.3834,
+     -0.1595,
+     0.0497,
+     0.2885,
+     0.207,
+     0.0154,
+     0.048
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.2262,
+    "m_mediana": -0.1485,
+    "frac_m_le_observado": 0.005,
+    "frac_forma_pluma_sin_legibilidad": 0.09,
+    "frac_forma_sector_sin_legibilidad": 0.825
+   },
+   "regla_forma": "sector",
+   "lectura": "no se lee (menos de 4 días)"
+  },
+  "antuco 2026 fechas O de Chillán": {
+   "grupo": "antuco 2026 fechas O de Chillán",
+   "n_dias": 6,
+   "fechas": [
+    "2026-10-15",
+    "2026-10-24",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-11-06",
+    "2026-11-07"
+   ],
+   "c_cuarto_medio_K": -0.0335,
+   "forma": {
+    "m": -0.2788,
+    "phi_min": -30.0,
+    "W": 120.0,
+    "R_in": -0.2788,
+    "R_out": 0.0388,
+    "decae": true,
+    "E_eje": -0.1565,
+    "barlovento": 0.0565,
+    "R_por_anillo_en_phi_min": [
+     -0.2981,
+     -0.2595,
+     0.0677,
+     0.0388
+    ],
+    "R_por_anillo_en_eje": [
+     -0.1978,
+     -0.1153,
+     0.1305,
+     0.1718
+    ]
+   },
+   "P": [
+    -0.1565,
+    0.0887,
+    0.1589,
+    0.1888,
+    0.1864,
+    0.1488,
+    0.2243,
+    0.0823,
+    -0.0594,
+    -0.156,
+    -0.1757,
+    -0.2788
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": -0.094,
+    "P_cota_km": [
+     0.1346,
+     0.0695,
+     -0.3254,
+     -0.5445,
+     -0.4357,
+     -0.2024,
+     0.0314,
+     0.2801,
+     0.4056,
+     0.3869,
+     0.1914,
+     0.0347
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.1869,
+    "m_mediana": -0.1006,
+    "frac_m_le_observado": 0.0,
+    "frac_forma_pluma_sin_legibilidad": 0.23,
+    "frac_forma_sector_sin_legibilidad": 0.705
+   },
+   "regla_forma": "intermedia",
+   "lectura": "INTERMEDIA (aviso: más del 10 % de los mapas al azar tienen forma de pluma; la clasificación no discrimina)"
+  },
+  "longavi 2026 fechas O de Chillán": {
+   "grupo": "longavi 2026 fechas O de Chillán",
+   "n_dias": 5,
+   "fechas": [
+    "2026-10-15",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-11-06",
+    "2026-11-07"
+   ],
+   "c_cuarto_medio_K": 0.0678,
+   "forma": {
+    "m": -0.1238,
+    "phi_min": -90.0,
+    "W": 60.0,
+    "R_in": -0.1238,
+    "R_out": 0.0042,
+    "decae": true,
+    "E_eje": -0.0471,
+    "barlovento": -0.002,
+    "R_por_anillo_en_phi_min": [
+     -0.1059,
+     -0.1416,
+     -0.1037,
+     0.0042
+    ],
+    "R_por_anillo_en_eje": [
+     -0.0707,
+     -0.0235,
+     -0.0541,
+     0.1318
+    ]
+   },
+   "P": [
+    -0.0471,
+    0.0656,
+    -0.0251,
+    0.0913,
+    0.145,
+    0.0064,
+    -0.0177,
+    -0.0087,
+    0.0116,
+    -0.1238,
+    -0.075,
+    0.061
+   ],
+   "relieve": {
+    "r_mapa_c_vs_cota": 0.005,
+    "P_cota_km": [
+     -0.1605,
+     -0.2842,
+     -0.2162,
+     0.169,
+     0.2129,
+     0.2263,
+     0.249,
+     0.2831,
+     0.0861,
+     -0.1702,
+     -0.1617,
+     -0.1723
+    ]
+   },
+   "azar": {
+    "reasignaciones": 200,
+    "m_percentil_5": -0.1396,
+    "m_mediana": -0.0749,
+    "frac_m_le_observado": 0.105,
+    "frac_forma_pluma_sin_legibilidad": 0.085,
+    "frac_forma_sector_sin_legibilidad": 0.895
+   },
+   "regla_forma": "sector",
+   "lectura": "SIN FORMA LEGIBLE"
+  },
+  "chillan 2025 todos + pluma 0,5 K": {
+   "grupo": "chillan 2025 todos + pluma 0,5 K",
+   "n_dias": 45,
+   "regla_forma": "pluma",
+   "forma": {
+    "m": -0.3392,
+    "phi_min": 0.0,
+    "W": 30.0,
+    "R_in": -0.3392,
+    "R_out": 0.0291,
+    "decae": true,
+    "E_eje": -0.3392,
+    "barlovento": 0.0024,
+    "R_por_anillo_en_phi_min": [
+     -0.444,
+     -0.2345,
+     -0.0755,
+     0.0291
+    ],
+    "R_por_anillo_en_eje": [
+     -0.444,
+     -0.2345,
+     -0.0755,
+     0.0291
+    ]
+   }
+  }
+ },
+ "figuras": [
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\nifty-moore-866fc5\\docs\\own_volcat\\s36b_compuesto_viento\\figuras\\s36b_fig1_mapas_grupos.png",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\nifty-moore-866fc5\\docs\\own_volcat\\s36b_compuesto_viento\\figuras\\s36b_fig2_plantillas_informativos.png",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\nifty-moore-866fc5\\docs\\own_volcat\\s36b_compuesto_viento\\figuras\\s36b_fig3_perfil_angular.png",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\nifty-moore-866fc5\\docs\\own_volcat\\s36b_compuesto_viento\\figuras\\s36b_fig4_relieve.png"
+ ],
+ "segundos": 345
+}

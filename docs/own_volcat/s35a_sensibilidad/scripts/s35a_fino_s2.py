@@ -82,9 +82,14 @@ def main(obj_id, enmiendas=True, sufijo=None):
     frac = float(np.isin(scl[v5], [3, 8, 9, 10]).mean()) if v5.any() else 1.0
     out = {"objetivo": obj_id, "dia": dia, "hora_utc": hora, "nube_catalogo": p.get("eo:cloud_cover"),
            "paso1_scl_nube_sombra_0_5km": round(frac, 4), "paso1_pasa": frac <= SCL_MAX_0_5}
+    desde, listo = R.paso2_desde(dia)
     if frac > SCL_MAX_0_5:
         out["evento"] = False
         out["motivo"] = "paso 1: cumbre con nube o sombra"
+    elif enmiendas and not listo:
+        out["evento"] = None
+        out["motivo"] = f"paso 1 pasa; el paso 2 espera a las referencias posteriores (enmienda 2): desde el {desde}"
+        out["paso2_desde"] = desde
     else:
         dem = np.load(os.path.join(r"D:\goes_notas\s20b", "dem_local.npy")).astype(float)
         bo = bandas(it)

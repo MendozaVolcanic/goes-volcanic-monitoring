@@ -9,7 +9,7 @@ base roja en verde.**
 |---|---|---|
 | 1 (03-12, Nicolás) | máscara de S20b unida a una sin nieve (pluma sobre roca) | `b7ff79a` |
 | 2 (06-12, pedida en el prompt de S35) | (a) R por **día** contra los 45 días de 2025 (antes, cuadros de 7 días de 2026); (b) referencia de la máscara = **mediana** por celda del día − 10 al día + 10, celdas con menos de 3 valores sin referencia, paso 2 a los 12 días de la pasada; control de suelo en 2025 | `62e7425` |
-| 3 (06-12, Claude, revocable) | la parte de S20b de la máscara también sólo con componentes que nacen a 6 km o menos | `4c8ea74` |
+| 3 (06-12, Claude; confirmada por Nicolás el mismo día) | la parte de S20b de la máscara también sólo con componentes que nacen a 6 km o menos | `4c8ea74` |
 
 **Por qué la 3.** Con la mediana, el retro del 08-11 marcó 3,8 km² de bordes de nieve en deshielo a 6 a 15 km al NE
 (no son pluma: iba al S) que en una pluma tenue podían quedarse con el píxel con verdad.

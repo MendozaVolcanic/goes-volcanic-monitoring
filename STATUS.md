@@ -37,7 +37,7 @@ fusionar. Planilla del OVDAS: no volvió (sigue vacía).
 | Vía 3 al 05-12 | 2 CON (02 y 03-12), 0 SIN, 6 fuera | `docs/own_volcat/s34b_tarde_por_dia/ESTADO.md` §0 |
 | S35c, mapa de vías no probadas | terminado, PR 158 sin fusionar | `docs/own_volcat/s35c_mapa_vias/INFORME.md` (rama `claude/s35c-mapa-vias-e6ae61`) |
 | S35d, literatura externa de plumas tenues | terminado, PR 159 sin fusionar | rama `claude/s35d-literatura-de4d93` |
-| **S35e, vía V2 (rotación con el viento)** | criterio empujado (`a95a853`, decisión de Nicolás del 06-12); **paso 0 pasa** (Chillán 2026: 63 días de viento, 16 fuera del SE; 2025: 60 y 21); sin medir | `docs/own_volcat/s35e_rotacion_viento/ESTADO.md` |
+| **S35e, vía V2 (rotación con el viento)** | **SIGUE AL VIENTO**, evidencia moderada: Chillán 2026 p 0,032 (28 días, unas 2 desviaciones del nulo), y no en Chillán 2025 (0,38), Antuco 2026 (0,80) ni Longaví 2026 (0,72); Antuco 2025, informativo, p 0,021. Poder 0,72 a 0,5 K, escrito antes. Primera señal de la pluma en GOES-19 sin VOLCAT; falta repetirla fuera de muestra | `docs/own_volcat/s35e_rotacion_viento/INFORME.md` |
 
 ### b. Línea base roja de las enmiendas (todo exacto o dentro de su tolerancia)
 
@@ -51,6 +51,10 @@ fusionar. Planilla del OVDAS: no volvió (sigue vacía).
 5. Retro 08-11 con las tres enmiendas: 1,94 km² de pluma a 2 a 4 km al S y nada más allá de 6 km.
 
 ### c. Decisiones que esperan a Nicolás
+
+0. **Repetir S35e fuera de muestra** (diciembre de 2026 y enero de 2027, misma regla sin cambios, criterio de
+   confirmación escrito antes; menos de 2 GB de cubos y GFS). Recomiendo sí: es lo único que puede pasar de evidencia
+   moderada a firme, y en verano puede haber más rumbos.
 
 1. ~~**Enmienda 3** (decidida por Claude para no frenar la tarea).~~ **Decidido por Nicolás el 06-12: se mantiene.**
 2. ~~Primera vía nueva del mapa S35c.~~ **Decidido el 06-12: V2, rotación con el viento** (S35e, criterio
@@ -70,7 +74,7 @@ fusionar. Planilla del OVDAS: no volvió (sigue vacía).
 
 ### e. Próximos pasos
 
-Desde el 07, 09 y 10-12: retro de la enmienda 1 (25, 27 y 28-11) con `s35a_fino_s2.py`. Desde el **15-12**: paso 2 de
+S35e: si Nicolás lo aprueba, criterio de confirmación y bajada de diciembre a enero. Desde el 07, 09 y 10-12: retro de la enmienda 1 (25, 27 y 28-11) con `s35a_fino_s2.py`. Desde el **15-12**: paso 2 de
 la Sentinel-2B del 03-12, rótulo, commit y push, y recién entonces `EVENTOS_E12` y `s35a_medir.py`. Cada semana:
 `s35a_catalogo.py`, paso 1 de las nuevas, cosecha y `s34b_contar.py`. Landsat 8 del 12-12 para la prueba de 100 m.
 

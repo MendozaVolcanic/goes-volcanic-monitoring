@@ -1,6 +1,27 @@
 # S36a: repetición fuera de muestra de S35e. Estado al 06-12-2026
 
-**Sin rótulo. El poder en A no llega: por el criterio §6, B no se mide hasta una enmienda escrita (decisión de Nicolás).**
+**Sin rótulo. Enmienda 2 hecha: se mide B el 01-02-2027 con la franja de 10 a 15 h de Chile (F2-G5).**
+
+## Enmienda 2 (06-12-2026, `enmienda_2_2026-12-06.md`, elección en `resultados/s36a_eleccion.json`)
+
+Nicolás pidió la enmienda después de que el poder con la regla original no llegara. Seis opciones fijas, elegidas sólo
+por poder con pluma sintética en A, sin mirar ningún p observado y sin abrir B:
+
+| Opción | Franja (hora de Chile) | Compuerta | Días | (b) | Poder 0,5 K | Poder 1 K | Elegible |
+|---|---|---|---|---|---|---|---|
+| F0-G5 (original) | 10 a 18 h | FD ≤ 0,5 | 58 | 0,055 | 0,34 | 0,75 | no |
+| F0-G2 | 10 a 18 h | FD ≤ 0,2 | 53 | 0,055 | 0,24 | 0,64 | no |
+| **F2-G5** | **10 a 15 h** | **FD ≤ 0,5** | **58** | **0,030** | **0,48** | **0,87** | **sí, elegida** |
+| F2-G2 | 10 a 15 h | FD ≤ 0,2 | 52 | 0,045 | 0,22 | 0,62 | no |
+| F1-G5 | 10 a 13 h | FD ≤ 0,5 | 58 | 0,035 | 0,49 | 0,92 | sí (empata con F2-G5 dentro de 0,02; gana la más parecida a la original) |
+| F1-G2 | 10 a 13 h | FD ≤ 0,2 | 51 | 0,015 | 0,53 | 0,90 | no: (b) bajo 0,02 |
+
+**Cómo se lee.** Cortar la tarde, cuando crece la convección, sube el poder; pedir el anillo más despejado lo baja,
+porque quita días sin bajar el ruido. Con F2-G5 el poder a 0,5 K queda en 0,48, todavía bajo 0,5: si B no rechaza, el
+rótulo será SIN PODER (criterio §6), no NO SE REPITE. La repetición ya no usa exactamente la regla de S35e (franja más
+corta); un CONFIRMA se leerá como "reaparece con la regla adaptada al verano".
+
+Antes de la enmienda:
 
 ## Lo que dio la ventana A (06-12-2026, `s36a_poder.json`, commiteado antes de tocar B)
 

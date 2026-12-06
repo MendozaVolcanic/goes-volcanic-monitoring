@@ -12,7 +12,9 @@ Modos (en orden, criterio §4):
                B sólo desde el 01-02-2027 (o con todos sus días): ceguera del criterio §4.4.
   paso0 A|B    sólo viento (no lee GOES): días con viento suficiente y fuera del SE.
   poder        líneas base (b) y (c) y poder a 0,25, 0,5 y 1 K en Chillán A (S35e §6 sin cambios).
-  medir        rótulo principal (§6) y lecturas secundarias S1 y S2 (enmienda 1). Una sola vez.
+  elegir       enmienda 2: poder y líneas base de las seis opciones de franja y compuerta en Chillán A, sin p
+               observados; escribe la opción elegida (o SIN PODER).
+  medir        rótulo principal (§6) y lecturas secundarias S1 y S2 (enmienda 1), con la opción elegida. Una sola vez.
 Uso: python -I -B s36a_medir.py <modo> [A|B]
 """
 import json
@@ -39,6 +41,11 @@ VENT = {"A": (datetime(2025, 11, 25), 68), "B": (datetime(2026, 11, 25), 68)}
 B_DESDE = datetime(2027, 2, 1)
 SE = (90.0, 180.0)
 NPERM_S1, SEMILLA_S1 = 10000, 0
+# Enmienda 2: franjas como índices dentro de E.FRANJA (slots 78 a 126 = 13:00 a 21:00 UTC) y umbrales de FD
+FRANJAS = {"F0": slice(0, 49), "F1": slice(0, 19), "F2": slice(0, 31)}     # hasta 21:00, 16:00 y 18:00 UTC
+COMPUERTAS = {"G5": 0.5, "G2": 0.2}
+ORDEN = ["F0-G5", "F0-G2", "F2-G5", "F2-G2", "F1-G5", "F1-G2"]             # parecido a la regla original
+ELECCION = os.path.join(RES, "s36a_eleccion.json")
 
 
 def base_2025(sitio, btd25, acm25, est25):
@@ -52,11 +59,11 @@ def base_2025(sitio, btd25, acm25, est25):
 
 
 def armar_ventana(g, bctrl, bx, btdW, acmW, estW):
-    """La rama 2026 de s35e_medir.armar, sin cambios, sobre otra ventana."""
+    """La rama 2026 de s35e_medir.armar, sin cambios, sobre otra ventana. Devuelve además FD (enmienda 2)."""
     FDW, DINW = E.nubes(acmW, estW, g["anillo"], g["ctrl"])
     GW = FDW <= B.G_MAX
     AW = btdW[:, :, g["pix"]] - bx - E.regional(btdW, DINW, bctrl, g["ctrl"], g["pix"])
-    return AW[:, E.FRANJA], GW[:, E.FRANJA]
+    return AW[:, E.FRANJA], GW[:, E.FRANJA], FDW[:, E.FRANJA]
 
 
 def cubos_2025():
@@ -77,7 +84,7 @@ def reproducir():
     ok = True
     for sitio in E.SITIOS:
         g, bctrl, bx = base_2025(sitio, btd25, acm25, est25)
-        A, G = armar_ventana(g, bctrl, bx, btd26, acm26, est26)
+        A, G, _ = armar_ventana(g, bctrl, bx, btd26, acm26, est26)
         z = np.load(os.path.join(E.CACHE, f"{sitio}_2026.npz"))
         igualA = bool(np.array_equal(A.astype("float32"), z["A"], equal_nan=True))
         igualG = bool(np.array_equal(G, z["G"]))
@@ -118,9 +125,9 @@ def armar(v):
     out = {"ventana": v, "desde": f"{t0d:%Y-%m-%d}", "dias": nd, "instrumento": inst, "volcanes": {}}
     for sitio, (la, lo) in E.SITIOS.items():
         g, bctrl, bx = base_2025(sitio, btd25, acm25, est25)
-        A, G = armar_ventana(g, bctrl, bx, btdW, acmW, estW)
+        A, G, FD = armar_ventana(g, bctrl, bx, btdW, acmW, estW)
         TH, SP, falt = P0.viento_sitio(GFS_DIR, t0d, nd, la, lo)
-        np.savez_compressed(os.path.join(RAIZ, f"{sitio}_{v}.npz"), A=A.astype("float32"), G=G,
+        np.savez_compressed(os.path.join(RAIZ, f"{sitio}_{v}.npz"), A=A.astype("float32"), G=G, FD=FD,
                             TH=TH[:, E.FRANJA], SP=SP[:, E.FRANJA], az=g["az"], dist=g["dist"], pix=g["pix"])
         out["volcanes"][sitio] = {"horas_gfs_faltantes": int(falt), "pixeles": int(len(g["pix"]))}
         print(sitio, v, "armado", out["volcanes"][sitio], f"{time.time() - t0:.0f} s", flush=True)
@@ -152,9 +159,60 @@ def paso0(v):
         json.dump(out, fh, ensure_ascii=False, indent=1)
 
 
-def cargar(sitio, v):
+def cargar(sitio, v, op="F0-G5"):
+    """A, G, TH, SP, az, dist de la ventana con la opción de franja y compuerta (enmienda 2). F0-G5 es la de S35e."""
     z = np.load(os.path.join(RAIZ, f"{sitio}_{v}.npz"))
-    return z["A"], z["G"], z["TH"], z["SP"], z["az"], z["dist"]
+    fr, gt = op.split("-")
+    s = FRANJAS[fr]
+    G = z["G"] if gt == "G5" else (z["FD"] <= COMPUERTAS[gt])
+    return z["A"][:, s], G[:, s], z["TH"][:, s], z["SP"][:, s], z["az"], z["dist"]
+
+
+def poder_opcion(op, rng):
+    """Enmienda 2: lo mismo que poder() para una opción, sin escribir ningún p observado."""
+    A, G, TH, SP, az, dist = cargar("chillan", "A", op)
+    M = E.matriz(A, G, TH, SP, az)
+    dias = int(np.isfinite(np.diag(M)).sum())
+    ps = [E.prueba(M, E.NPERM_BOOT, rng, obs=rng.permutation(M.shape[0]))[1] for _ in range(E.N_UNIF)]
+    b = float(np.mean(np.array(ps) <= 0.05))
+    c = E.prueba(E.matriz(A, G, np.full_like(TH, 135.0), np.full_like(SP, 10.0), az), 2000, rng)[1]
+    pod = {}
+    for delta in (0.5, 1.0):
+        mask = (E.angdif(az[None, None, :], np.where(np.isfinite(TH), TH, -999.0)[:, :, None]) <= E.ANCHO_INY) \
+            & (dist[None, None, :] <= E.R_INY) & (np.isfinite(TH) & (SP >= E.V_MIN))[:, :, None]
+        Mi = E.matriz(A - delta * mask, G, TH, SP, az)
+        n = Mi.shape[0]
+        ex = sum(E.prueba(Mi[np.ix_(idx, idx)], E.NPERM_BOOT, rng)[1] <= 0.05
+                 for idx in (rng.integers(0, n, n) for _ in range(E.N_BOOT)))
+        pod[str(delta)] = ex / E.N_BOOT
+    return {"dias_evaluables": dias, "b_frac_p_le_005": b, "c_p": float(c), "poder_05K": pod["0.5"],
+            "poder_1K": pod["1.0"]}
+
+
+def elegir():
+    if os.path.exists(ELECCION):
+        sys.exit("la elección ya está hecha: no se repite (enmienda 2)")
+    rng = np.random.default_rng(E.SEMILLA)
+    tabla = {}
+    for op in ORDEN:
+        tabla[op] = poder_opcion(op, rng)
+        e = tabla[op]
+        e["elegible"] = e["poder_1K"] >= 0.8 and 0.02 <= e["b_frac_p_le_005"] <= 0.09 and e["c_p"] == 1.0
+        print(op, e, flush=True)
+    eleg = [op for op in ORDEN if tabla[op]["elegible"]]
+    if not eleg:
+        gana = None
+    else:
+        mejor = max(tabla[op]["poder_05K"] for op in eleg)
+        gana = next(op for op in ORDEN if op in eleg and tabla[op]["poder_05K"] >= mejor - 0.02)
+    out = {"enmienda": "enmienda_2_2026-12-06.md", "aviso": "sólo poder y líneas base; ningún p observado",
+           "opciones": tabla, "elegida": gana,
+           "decision": "SIN PODER (verano): B no se mide" if gana is None else f"se mide B con {gana}"}
+    if gana is not None:
+        out["decision_previa"] = {"poder_05K": tabla[gana]["poder_05K"], "instrumento_vivo_1K": True, "se_mide_B": True}
+    print("ELEGIDA:", gana, flush=True)
+    with open(ELECCION, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, ensure_ascii=False, indent=1)
 
 
 def poder():
@@ -204,17 +262,18 @@ def s1(c, rng):
 def medir():
     if datetime.utcnow() < B_DESDE:
         sys.exit("ceguera (criterio §4.5): la medida es desde el 01-02-2027")
-    pod = json.load(open(os.path.join(RES, "s36a_poder.json"), encoding="utf-8"))
-    if not pod["decision_previa"]["se_mide_B"]:
-        sys.exit("el poder a 1 K en A no llega a 0,8: no se mide B hasta una enmienda")
+    pod = json.load(open(ELECCION, encoding="utf-8"))        # enmienda 2: el poder de la opción elegida
+    op = pod["elegida"]
+    if op is None:
+        sys.exit("enmienda 2: ninguna opción llegó a 0,8 a 1 K; S36a cerrada SIN PODER (verano), B no se mide")
     rng = np.random.default_rng(E.SEMILLA + 1)
-    out = {"criterio": "s36a criterio_2026-12-06.md y enmienda_1_2026-12-06.md", "poder": pod["decision_previa"],
+    out = {"criterio": "s36a criterio_2026-12-06.md, enmiendas 1 y 2", "opcion": op, "poder": pod["decision_previa"],
            "pruebas": {}, "secundarias": {}}
     cs = {}
     for v in ("B", "A"):
         cs[v] = {}
         for sitio in E.SITIOS:
-            A, G, TH, SP, az, _ = cargar(sitio, v)
+            A, G, TH, SP, az, _ = cargar(sitio, v, op)
             Mx = E.matriz(A, G, TH, SP, az)
             T, p, n = E.prueba(Mx, E.NPERM, rng)
             cs[v][sitio] = contribucion(Mx)
@@ -273,6 +332,8 @@ if __name__ == "__main__":
         paso0(v)
     elif modo == "poder":
         poder()
+    elif modo == "elegir":
+        elegir()
     elif modo == "medir":
         medir()
     else:

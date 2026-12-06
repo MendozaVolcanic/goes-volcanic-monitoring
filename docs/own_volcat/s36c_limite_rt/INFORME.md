@@ -78,11 +78,11 @@ Ceniza de radio efectivo 3 µm. Los rangos son σg 1,5 / σg 2,096. Corona = pí
 
 | Caso | Por cuadro (2 σ) | 5 días | 28 días | 60 días |
 |---|---|---|---|---|
-| Ceniza, C14 − C15, primavera, f = 1 | 0,28 / 0,38 g/m2 | 0,14 / 0,19 | ≤ 0,05 / 0,09 | ≤ 0,05 |
+| Ceniza, C14 − C15, primavera, f = 1 | 0,28 / 0,38 g/m2 | 0,14 / 0,19 | 0,07 / 0,09 | ≤ 0,05 |
 | Ceniza, C14 − C15, primavera, f = 0,3 | > 1 / > 1 | 0,52 / 0,66 | 0,23 / 0,29 | 0,10 / 0,13 |
 | Ceniza, C14 − C15, verano, f = 0,3 | > 1 / > 1 | 0,48 / 0,62 | 0,22 / 0,27 | 0,10 / 0,12 |
-| Ceniza, C11 − C14, primavera, f = 0,3 | 0,62 / 0,96 | 0,27 / 0,41 | 0,06 / 0,09 | ≤ 0,05 |
-| SO2, C11 − C14, primavera, f = 1 | 0,74 g/m2 (≈ 26 DU) | 0,34 | 0,08 | ≤ 0,05 |
+| Ceniza, C11 − C14, primavera, f = 0,3 | 0,62 / 0,96 | 0,27 / 0,41 | 0,13 / 0,20 | 0,06 / 0,09 |
+| SO2, C11 − C14, primavera, f = 1 | 0,74 g/m2 (≈ 26 DU) | 0,34 | 0,18 | 0,08 |
 | SO2, C11 − C14, primavera, f = 0,3 | > 1 (> 35 DU) | > 1 | 0,59 | 0,25 |
 | SO2, C14 − C15 o C13 − C15 | invisible (0,000 K) | | | |
 | Agua 10 µm, C14 − C15, primavera, f = 1 | > 1 (y de signo opuesto) | > 1 | 0,61 | 0,25 |

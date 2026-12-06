@@ -27,7 +27,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(os.path.dirname(AQUI), "resultados")
 BASE = r"D:\goes_notas\s36\s36d"
-L2 = os.path.join(BASE, "l2")
+L2 = os.environ.get("S36D_L2", os.path.join(BASE, "l2"))     # ver s36d_bajar.py
 GFS_DIRS = [r"D:\goes_notas\s27\s27a\gfs", r"D:\goes_notas\s36\s36d\gfs"]
 DU = 4.4615e-4                     # mol/m2 por unidad Dobson (1 DU = 2,69e16 moléculas/cm2, Readme p. 6)
 

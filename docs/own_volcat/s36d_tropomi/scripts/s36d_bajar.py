@@ -22,7 +22,9 @@ import numpy as np
 
 sys.stdout.reconfigure(encoding="utf-8")
 BASE = r"D:\goes_notas\s36\s36d"
-L2 = os.path.join(BASE, "l2")
+# D: quedó bajo su piso de 6,5 GB por otro proyecto (06-12-2026, 19:50); los recortes (~0,3 MB por órbita) pueden ir a
+# otra carpeta con S36D_L2, con piso de 2 GB en ese disco.
+L2 = os.environ.get("S36D_L2", os.path.join(BASE, "l2"))
 LISTA = os.path.join(BASE, "orbitas.json")
 CAJA = (-40.5, -32.0, -75.5, -67.5)          # lat min, lat max, lon min, lon max
 BBOX_CMR = "-71.6,-37.1,-70.3,-35.0"         # cubre Chillán y Planchón-Peteroa
@@ -76,9 +78,11 @@ def recortar(o, fs):
     salida = os.path.join(L2, o["nombre"].replace(".nc", ".npz"))
     if os.path.exists(salida):
         return "cache"
-    libre = shutil.disk_usage("D:\\").free / 1e9
-    if libre < MIN_LIBRE_GB:
-        raise RuntimeError(f"D: con {libre:.1f} GB libres, bajo {MIN_LIBRE_GB}")
+    disco = os.path.splitdrive(L2)[0] + "\\"
+    piso = MIN_LIBRE_GB if disco.upper().startswith("D") else 2.0
+    libre = shutil.disk_usage(disco).free / 1e9
+    if libre < piso:
+        raise RuntimeError(f"{disco} con {libre:.1f} GB libres, bajo {piso}")
     p = ruta_s3(o["nombre"], fs)
     if p is None:
         return "no_en_aws"

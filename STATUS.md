@@ -20,77 +20,95 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S35, 2026-12-06 (enmiendas 2 y 3 de S35a escritas antes de mirar pasadas nuevas, programadas y con línea base roja en verde; 0 eventos: la Sentinel-2B del 03-12 es candidata y su máscara se arma desde el 15-12; vía 3 con 2 CON y 0 SIN; dos sesiones paralelas a pedido de Nicolás: mapa de vías no probadas, PR 158, y literatura externa, PR 159)
+## 0. Cierre de S35, 2026-12-06 (S35e, rotación con el viento: SIGUE AL VIENTO con evidencia moderada, la primera señal de la pluma de Chillán en GOES-19 sin VOLCAT; enmiendas 2 y 3 de S35a programadas con línea base roja en verde y 0 eventos; mapa de vías, PR 158, y literatura externa, PR 159)
 
-Rama `claude/s35-enmienda2-5c1e7a` (parte de `claude/s34-umbral-dia-7e89c9`, PR 157, que trae el 156), PR propio sin
-fusionar. Planilla del OVDAS: no volvió (sigue vacía).
+Rama `claude/s35-enmienda2-5c1e7a` (parte de `claude/s34-umbral-dia-7e89c9`, PR 157, que trae el 156), **PR 160** sin
+fusionar. Planilla del OVDAS: no volvió (sigue vacía). Estado fijado sin trabajo en vuelo: ningún proceso propio
+corriendo; S35c y S35d terminadas.
 
 ### a. Todo en una pantalla
 
 | Qué | Estado | Evidencia |
 |---|---|---|
-| S35a, enmienda 2 (R por día contra 45 días de 2025; referencia de la máscara por mediana, paso 2 a los 12 días; control de suelo en 2025) | escrita y empujada **antes** de mirar pasadas nuevas, programada, línea base roja en verde | `62e7425`; `docs/own_volcat/s35a_sensibilidad/enmienda_2_2026-12-06.md` |
-| S35a, enmienda 3 (la parte S20b de la máscara también nace a 6 km o menos) | escrita y empujada antes de mirar pasadas nuevas, programada, en verde | `4c8ea74`; `enmienda_3_2026-12-06.md` |
-| S35a, pasadas 03 a 05-12 | 03-12 **candidata** (paso 2 desde el 15-12); 04 y 05-12 nubladas | `resultados/rotulos_2026-12-06.md` (antes de leer GOES) |
+| **S35e, vía V2 (rotación con el viento)** | **SIGUE AL VIENTO**, evidencia moderada: Chillán 2026 p 0,032 (28 días, −0,055 K, unas 2 desviaciones del nulo); controles que deciden no rechazan (Chillán 2025 0,38; Antuco 2026 0,80; Longaví 2026 0,72); Antuco 2025, informativo, p 0,021. Poder 0,72 a 0,5 K escrito antes | `docs/own_volcat/s35e_rotacion_viento/INFORME.md`; criterio `a95a853`, poder `98d4971` |
+| S35a, enmienda 2 (R por día contra 45 días de 2025; referencia de la máscara por mediana, paso 2 a los 12 días; control de suelo en 2025) | empujada **antes** de mirar pasadas nuevas, programada, en verde | `62e7425`; `docs/own_volcat/s35a_sensibilidad/enmienda_2_2026-12-06.md` |
+| S35a, enmienda 3 (la parte S20b de la máscara también nace a 6 km o menos) | empujada antes de mirar pasadas nuevas, programada, en verde; **confirmada por Nicolás** | `4c8ea74`; `enmienda_3_2026-12-06.md` |
+| S35a, pasadas 03 a 05-12 | 03-12 **candidata** (paso 2 desde el 15-12); 04 y 05-12 nubladas | `docs/own_volcat/s35a_sensibilidad/resultados/rotulos_2026-12-06.md` |
 | S35a, eventos evaluables | **0** | `resultados/s35a_medida_2026-12-06.json` |
 | Landsat 9 del 04-12, prueba de 100 m | no sirve (Fmask 100 % de nube) | `resultados/fino_2026-12-04.json` |
 | Vía 3 al 05-12 | 2 CON (02 y 03-12), 0 SIN, 6 fuera | `docs/own_volcat/s34b_tarde_por_dia/ESTADO.md` §0 |
-| S35c, mapa de vías no probadas | terminado, PR 158 sin fusionar | `docs/own_volcat/s35c_mapa_vias/INFORME.md` (rama `claude/s35c-mapa-vias-e6ae61`) |
-| S35d, literatura externa de plumas tenues | terminado, PR 159 sin fusionar | rama `claude/s35d-literatura-de4d93` |
-| **S35e, vía V2 (rotación con el viento)** | **SIGUE AL VIENTO**, evidencia moderada: Chillán 2026 p 0,032 (28 días, unas 2 desviaciones del nulo), y no en Chillán 2025 (0,38), Antuco 2026 (0,80) ni Longaví 2026 (0,72); Antuco 2025, informativo, p 0,021. Poder 0,72 a 0,5 K, escrito antes. Primera señal de la pluma en GOES-19 sin VOLCAT; falta repetirla fuera de muestra | `docs/own_volcat/s35e_rotacion_viento/INFORME.md` |
+| S35c, mapa de vías no probadas | terminado, **PR 158** sin fusionar | rama `claude/s35c-mapa-vias-e6ae61` |
+| S35d, literatura externa | terminado, **PR 159** sin fusionar (48 fuentes con DOI; dos cifras sin recontrastar: Scollo 2020 y el conteo del VAAC de Tokio) | rama `claude/s35d-literatura-de4d93` |
+| PR 156, 157 y 160 | abiertos, fusionables | 160 contiene a 157 y 156 |
+| Procesos corriendo | ninguno | revisado al cerrar |
 
-### b. Línea base roja de las enmiendas (todo exacto o dentro de su tolerancia)
+**Líneas base rojas de la sesión** (todas en verde): S35a sin enmiendas reproduce exacta la medida del 03-12; R por día
+de los retro 2 de 45 y 0 de 45; mediana sintética; control de suelo de 2025 en 0,0 km²; retro 08-11 con 1,94 km² de
+pluma al S. S35e: A_p igual a S34c en 42 de 42 píxeles (0,0 K), viento de otro día al azar 5,5 % de p ≤ 0,05, viento
+constante p = 1.
 
-1. Con las enmiendas apagadas, `s35a_medir.py --sin-enmiendas` reproduce **exacta** la medida del 03-12 (campo por
-   campo, `scripts/s35a_comparar_base.py`); la máscara vieja del 25, 27 y 28-11 sale idéntica celda por celda.
-2. R por día de los retro: 25-10, 2 de 45 días (R 0,044, acierto); 08-11, 0 de 45 (R 0,00, acierto). El nulo por día es
-   más exigente: p_e 0,00 y 0,03 (por cuadro eran 0,03 y 0,18), control positivo 0,63 y 0,82.
-3. Mediana sintética: limpia con 2 de 5 pasadas contaminadas, contaminada con 3 de 5.
-4. Control de suelo de 2025 (decide): 0,0 km² de máscara sin nieve a 6 km o menos. El de 2026 que fijaba la enmienda 1
-   resultó ser la mañana del 08-11, con pluma conocida: no podía decidir.
-5. Retro 08-11 con las tres enmiendas: 1,94 km² de pluma a 2 a 4 km al S y nada más allá de 6 km.
+### b. Decisiones que esperan a Nicolás
 
-### c. Decisiones que esperan a Nicolás
+| # | Pregunta | Opciones | Recomendación |
+|---|---|---|---|
+| 1 | ¿Repetir S35e fuera de muestra? | sí, dic-2026 y ene-2027 con la misma regla sin cambios y criterio de confirmación escrito antes (menos de 2 GB de cubos GOES y GFS) / no | **Sí**: es lo único que pasa la señal de moderada a firme; en verano puede haber más rumbos y no hay nieve |
+| 2 | ¿Abrir otra vía en paralelo? | V1 corrimiento antes de la erupción, V6 límite por simulación con C13 (mapa S35c), fondo móvil del mismo año (literatura S35d) | **Esperar** a la repetición de S35e; si la confirma, V6 da el poder de un detector |
+| 3 | Planilla de 31 horas al OVDAS (de S33) | entregar / no | Sí: es la única verdad independiente |
+| 4 | Fusionar PR 160 (trae 157 y 156), 158 y 159 | sí / no | Sí: sólo documentos y scripts de investigación |
+| 5 | Correo v7 a Pavolonis (de S33) | enviar / no | Enviar |
+| 6 | Quitar worktrees ya fusionados (de S34) | sí / no | Sí |
 
-0. **Repetir S35e fuera de muestra** (diciembre de 2026 y enero de 2027, misma regla sin cambios, criterio de
-   confirmación escrito antes; menos de 2 GB de cubos y GFS). Recomiendo sí: es lo único que puede pasar de evidencia
-   moderada a firme, y en verano puede haber más rumbos.
+Decidido en esta sesión: enmienda 3 se mantiene (Nicolás, 06-12); primera vía nueva = V2 (Nicolás, 06-12).
 
-1. ~~**Enmienda 3** (decidida por Claude para no frenar la tarea).~~ **Decidido por Nicolás el 06-12: se mantiene.**
-2. ~~Primera vía nueva del mapa S35c.~~ **Decidido el 06-12: V2, rotación con el viento** (S35e, criterio
-   `a95a853`, paso 0 pasa). Quedan en el mapa V1 (corrimiento antes de la erupción) y V6 (límite por simulación con C13),
-   y en la literatura S35d el fondo móvil del mismo año.
-3. Siguen de S34: entregar la planilla de 31 horas al OVDAS, fusionar el PR 157 (con el 156), correo v7 a Pavolonis,
-   quitar los worktrees ya fusionados.
+### c. Lo aprendido
 
-### d. Lo aprendido
+- **Regla general del workspace: cuando un fenómeno persiste todos los días y arruina los controles "sin fenómeno",
+  usar la persistencia a favor con un nulo que permute la covariable física (aquí, el viento) entre días del mismo
+  año.** Todo sesgo fijo (terreno, nieve, calibración) queda igual en lo observado y en el nulo; lo que gira con la
+  covariable se juzga con controles que tienen la misma covariable y no el fenómeno. Con eso salió la primera señal
+  tras trece sesiones sin ella.
+- **Regla general: una referencia "la pasada más cercana" depende del día en que se corre** (el 28-11 cambió de nieve
+  de referencia al aparecer la del 03-12). Fijar por escrito cuándo se corre.
+- Propio del proyecto: con la mediana, la pluma del 08-11 pasó de la parte "sobre nieve" a la "sin nieve" de la
+  máscara; revisar la unión por anillos de distancia. El bloque del cráter de Chillán es (42, 46), no el píxel más
+  cercano a la coordenada (41, 46): la línea base roja de S35e lo atrapó.
+- Propio del proyecto: un control "sin pluma" en 2026 no existe (el de la enmienda 1 cayó en la mañana con verdad del
+  08-11). Una pasada Landsat puede venir en dos escenas del mismo minuto: en una mediana cuenta una vez.
 
-- **Una referencia "la pasada más cercana" depende del día en que se corre**: el 28-11 cambió su nieve de referencia
-  apenas apareció la pasada del 03-12. Por eso la enmienda 2 fija cuándo se corre (12 días después).
-- **Cambiar la referencia mueve la pluma entre las partes de la máscara**: con la mediana, la pluma del 08-11 pasó de
-  la parte "sobre nieve" a la "sin nieve". Revisar la unión por anillos de distancia, no sólo el total.
-- **Un control "sin pluma" en 2026 no existe**: el que fijaba la enmienda 1 cayó en la mañana con verdad del 08-11.
-- **SSEC entrega menos cuadros de Chillán desde el 01-12** (de unos 140 a 69 a 105 por día): la vía 3 pierde días SIN.
+### d. Problemas abiertos e hipótesis
 
-### e. Próximos pasos
+- **CONFIRMADO:** un control informativo de S35e (Antuco 2025) dio p 0,021, al mismo nivel que Chillán 2026: el
+  sotavento meteorológico de una cumbre puede producir esta señal en algún año.
+- **CONFIRMADO:** SSEC entrega menos cuadros VOLCAT de Chillán desde el 01-12 (de unos 140 a 69 a 105 por día); la vía
+  3 pierde días SIN (el 04-12 quedó fuera por 12 de 26 cuadros).
+- **SOSPECHA:** el efecto de Chillán 2026 (−0,055 K) equivale a una pluma de 0,5 a 0,6 K a sotavento (comparado con la
+  inyección en 2025, post hoc); no medido directamente.
+- **SOSPECHA:** en verano habrá más días con viento hacia el O (lo dice el mapa S35c; no contado).
 
-S35e: si Nicolás lo aprueba, criterio de confirmación y bajada de diciembre a enero. Desde el 07, 09 y 10-12: retro de la enmienda 1 (25, 27 y 28-11) con `s35a_fino_s2.py`. Desde el **15-12**: paso 2 de
-la Sentinel-2B del 03-12, rótulo, commit y push, y recién entonces `EVENTOS_E12` y `s35a_medir.py`. Cada semana:
-`s35a_catalogo.py`, paso 1 de las nuevas, cosecha y `s34b_contar.py`. Landsat 8 del 12-12 para la prueba de 100 m.
+### e. Cerrado, no rehacer
+
+- Enmiendas 2 y 3 de S35a: escritas, programadas y en verde; no se cambian antes del próximo evento.
+- S35e paso 0 (63 días de viento en 2026, 16 fuera del SE; 2025: 60 y 21), su poder (0,32; 0,72; 1,00 a 0,25, 0,5 y
+  1 K) y su medida sobre 21-09 a 24-11: no se rehacen; la repetición es con días nuevos.
+- Landsat 9 del 04-12: no sirve para la prueba de 100 m ni para S35a (Fmask 100 %). Sentinel-2C del 05-12: nublada.
+- Reglas nuevas sobre el 25-10 y el 08-11 (decisión del 03-12); S35e los excluyó.
 
 ### f. Prompt para S36
 
 ```
-Sesión S36 del proyecto Goes. Retoma con /retomar: verifica rama y remoto (STATUS.md "## 0.", rama
-claude/s35-enmienda2-5c1e7a) y lee docs/own_volcat/s35a_sensibilidad/ESTADO.md y sus enmiendas 1 a 3.
+Sesión S36 del proyecto Goes. Retoma con /retomar: verifica rama y remoto antes de creerle al traspaso (STATUS.md
+"## 0.", rama claude/s35-enmienda2-5c1e7a, PR 160) y lee docs/own_volcat/s35e_rotacion_viento/INFORME.md y
+docs/own_volcat/s35a_sensibilidad/ESTADO.md.
 1. Si la planilla del OVDAS volvió, léela primero (docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md §4).
-2. Si Nicolás eligió una vía del mapa S35c (PR 158) o de la literatura S35d (PR 159): criterio escrito y empujado
-   antes de medir.
-3. S35a: desde la fecha que diga paso2_desde, s35a_fino_s2.py de cada candidata (03-12 desde el 15-12), rótulo
-   commiteado antes de leer GOES, EVENTOS_E12 y s35a_medir.py. Retro de la enmienda 1 cuando se pueda.
+2. Si Nicolás aprueba repetir S35e fuera de muestra: escribe y empuja el criterio de confirmación (la misma regla del
+   criterio_2026-12-06.md, sin cambios, con días desde el 25-11) ANTES de bajar nada; luego baja cubos GOES-19 L1b
+   (C14, C15, ACMF) y GFS de esos días, poder con los días nuevos de 2025 si hace falta, y mide.
+3. S35a: desde la fecha de paso2_desde, s35a_fino_s2.py de cada candidata (03-12 desde el 15-12), rótulo commiteado
+   antes de leer GOES, EVENTOS_E12 y s35a_medir.py. Retros de la enmienda 1 desde el 07, 09 y 10-12.
 4. Cada semana: s35a_catalogo.py, s33_cosechar_chillan_desde.py --desde 2026-11-28, s34b_contar.py <último día completo>.
-Reglas: GOES-19 L1b de S3; nada de VIIRS; nada de SSEC al repo; no tocar D:rp-trabajo, la carpeta principal ni el
-dashboard; piso de D: 6,5 GB; español de Chile sin guiones largos; commit por archivo, rama propia, PR sin fusionar.
+Reglas: criterio escrito y empujado antes de medir; GOES-19 L1b de S3; nada de VIIRS; nada de SSEC al repo; no tocar
+D:\vrp-trabajo, la carpeta principal ni el dashboard; piso de D: 6,5 GB; español de Chile sin voseo ni guiones largos;
+commit por archivo, rama propia, PR sin fusionar. Si no alcanza: deja escrito y empujado el criterio y cierra con /cierre.
 ```
 
 ## 0-prev51. Cierre de S34, 2026-12-04 (los detectores sobre las dos mañanas con verdad fina quedan cerrados; sigue viva sólo la prueba de sensibilidad S35a, con 0 eventos y su enmienda 1 por programar; corrección: el píxel de la pluma es compatible con señal, no está probado)

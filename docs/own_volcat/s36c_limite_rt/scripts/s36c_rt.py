@@ -166,7 +166,10 @@ def capa(tau, w, Pp, Pm, mu, wq, dt0=1e-6):
     dt = tau / 2 ** N
     a = (w * dt / (2 * mu))[:, None]
     R = a * (wq[None, :] * Pm)
-    T = np.diag(np.exp(-dt / mu)) + a * (wq[None, :] * Pp)
+    # Atenuación y dispersión, ambas a primer orden en dt. Con exp(-dt/mu) en la diagonal y la dispersión lineal, la
+    # capa inicial no conserva energía en los ángulos rasantes (mu = 0,005) y la duplicación acumula el error (1e-4
+    # con w = 1, R3 versión 1); a primer orden las dos, el error queda en 1e-10.
+    T = np.diag(1.0 - dt / mu) + a * (wq[None, :] * Pp)
     eye = np.eye(n)
     for _ in range(N):
         TA = T @ np.linalg.inv(eye - R @ R)

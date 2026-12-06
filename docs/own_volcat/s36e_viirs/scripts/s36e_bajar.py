@@ -77,7 +77,7 @@ def una(p):
                 for v in C.VOLCANES:
                     g = C.grillar(o, v)
                     if g is not None:
-                        guardar.update({f"{v}_{k}": a for k, a in g.items()})
+                        guardar.update({f"{v}_{k}": C.codificar(k, a) for k, a in g.items()})
                 np.savez_compressed(dest, **guardar)
                 if any(d in os.path.basename(dest) for d in CRUDOS_DIA):
                     np.savez_compressed(dest.replace("_dia.npz", "_dia_crudo.npz"), **o, **meta)

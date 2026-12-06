@@ -62,6 +62,25 @@ def r1():
     json.dump(out, open(os.path.join(RES, "s36c_base_roja_r1.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
+SG_REF = float(np.exp(0.74))     # enmienda 2: ATBD VolAsh 2012 p. 51, ancho 0,74 de Wen y Rose 1994 en unidades de ln
+
+
+def r1v3():
+    """Enmienda 2: ceniza con el ancho de la referencia (sg = e^0,74) decide; 1,35 (lectura literal) y 2,0 informan."""
+    obj = OBJ["ceniza"][1]
+    out = {"prueba": "R1 version 3 (enmienda 2): ceniza 2 um, SEVIRI MSG-2, sg de la referencia", "tolerancia": TOL,
+           "sg_referencia": SG_REF, "casos": {}}
+    for sg in (SG_REF, float(np.exp(abs(np.log(0.74)))), 2.0):
+        b = betas("ceniza", 2.0, sg)
+        dif = {k: b[k] - obj[k] for k in obj}
+        pasa = all(abs(v) <= TOL for v in dif.values())
+        out["casos"][f"sg{sg:.3f}"] = {"beta": b, "objetivo": obj, "diferencia": dif, "pasa": pasa, "decide": sg == SG_REF}
+        print(f"sg {sg:.3f}", {k: round(v, 3) for k, v in b.items()}, "pasa" if pasa else "FALLA", flush=True)
+    out["rotulo"] = "PASA" if out["casos"][f"sg{SG_REF:.3f}"]["pasa"] else "FALLA"
+    print("R1v3", out["rotulo"], flush=True)
+    json.dump(out, open(os.path.join(RES, "s36c_base_roja_r1v3.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 def perfil_prueba():
     import glob
     f = sorted(glob.glob(r"D:\goes_cache\h13\gfs\gfs_20261023*.npz"))[0]
@@ -164,4 +183,4 @@ def r3():
 
 
 if __name__ == "__main__":
-    {"r1": r1, "r2": r2, "r3": r3}[sys.argv[1]]()
+    {"r1": r1, "r1v3": r1v3, "r2": r2, "r3": r3}[sys.argv[1]]()

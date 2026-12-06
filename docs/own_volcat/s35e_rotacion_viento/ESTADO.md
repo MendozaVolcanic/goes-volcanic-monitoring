@@ -1,4 +1,4 @@
-# S35e (vía V2): ¿la señal de la cumbre gira con el viento? Estado al 06-12-2026 (sin medir)
+# S35e (vía V2): ¿la señal de la cumbre gira con el viento? Estado al 06-12-2026: SIGUE AL VIENTO (evidencia moderada)
 
 Criterio `criterio_2026-12-06.md` (`a95a853`), empujado antes de contar viento o calcular nada. Decisión de Nicolás
 del 06-12, sobre la recomendación del mapa S35c (PR 158).
@@ -16,11 +16,12 @@ viento de 3 m/s o más en la capa de 650 a 550 hPa, y su rumbo medio de sotavent
 | Longaví 2026 | 63 | 9 | SE 35, E 9, S 13, NE 2, SO 1, N 2, NO 1 |
 
 El mínimo era 25 días y 8 fuera del SE en Chillán, los dos años. Los rumbos van sobre todo del NE al S (unos 135°
-de abanico); casi no hay viento hacia el O. Ninguna hora GFS faltante en los dos años.
+de abanico); casi no hay viento hacia el O. Ninguna hora GFS f## Medida: hecha (informe `INFORME.md`)
 
-## Lo que falta, en orden (criterio §6 a §8)
+Línea base roja y poder commiteados antes de medir 2026 (`98d4971`): (a) exacta en 42 de 42 píxeles, (b) 5,5 %, (c)
+p = 1; poder 0,72 a 0,5 K y 1,00 a 1 K. **Rótulo: SIGUE AL VIENTO**: Chillán 2026 p 0,032 (28 días), Chillán 2025
+0,38, Antuco 2026 0,80, Longaví 2026 0,72. Informativo: Antuco 2025 p 0,021, al mismo nivel que Chillán 2026 (post hoc,
+−2,09 contra −2,05 desviaciones del nulo). Sacando un día a la vez, p26 va de 0,016 a 0,059.
 
-1. Programar la cantidad (A_p de S34c en la corona de 4 a 20 km, posición corregida por paralaje a 4,5 km, cuartos a
-   sotavento y barlovento) para Chillán y las dos cumbres de control, y su línea base roja (§8).
-2. Control positivo y poder en 2025 (pluma sintética de 0,25, 0,5 y 1,0 K), **antes** de calcular T de 2026.
-3. Recién entonces T y p de Chillán 2026, 2025, Antuco y Longaví, y el rótulo.
+**Siguiente**: repetir la misma regla, sin cambios, en diciembre de 2026 y enero de 2027 (bajar cubos y GFS; criterio
+de confirmación escrito antes).

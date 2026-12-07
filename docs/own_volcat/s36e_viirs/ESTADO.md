@@ -18,3 +18,4 @@
 - **Siguiente (decisión de Nicolás o S36)**: enmienda 2 con una franja de 3 km a lo largo del viento, error de rumbo de
   ±30° en la pluma sintética y remuestreo de 33 días; poder calculado una sola vez antes de abrir los otros 31 días de
   2026. Ver INFORME §6.
+- **07-12, S36f**: T1 (sector fijo SSE) no abre 2026 (poder 0,08 a 1 K, línea base (ii) falla); T2 (cuña ±15°, error de rumbo 30°) SIN PODER: Chillán 2026 efecto −0,087 K, p 0,128, controles en cero. Ver INFORME_S36f.md.

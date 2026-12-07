@@ -822,6 +822,24 @@ informes anteriores queda superada por esta revisión.
 
 Plan vigente: `docs/own_volcat/PLAN_2026-11-21_LUT_VOLCAT.md`.
 
+> **Salvedad del 07-12-2026 (S37, propaga la rebaja de la auditoría S33, verificación B2 en
+> `s33_auditoria/verificacion/V2.md:81-104`, y el mapa S35c §2 fila 10).** La lista de abajo se escribió del 17 al 20-11.
+> El 23-11, S20c mostró que casi todos sus controles "sin pluma" caían en días con el volcán activo (paso 2: 45 de 46;
+> H3: 34 de 37; β73: 42 de 49; Londres: 38 de 45; H13: 62 de 72), y el 24-11 Nicolás dijo que Chillán tiene pluma a
+> diario desde julio. Por eso **cinco de los diez ítems no tienen negativo válido**: β(12/11) (descansa en H3),
+> β(7,3/11) (β73), la prueba de Londres y su Test 3 original (Londres y H12), la bandera CF y el atajo de SO₂ (H11) y el
+> cambio entre cuadros (H13). La verificación B1 (`V2.md:76`) suma un sexto, **la banda de 8,5 µm sola**: para 8,5 y
+> 7,3 µm ni siquiera hubo la repetición sin poder de S20c, que sólo repitió 11 y 12 µm. Lo mismo vale para la fila H1
+> de §4 en su apoyo del paso 2 (su otro apoyo, la pluma nocturna del 29-10, no depende de controles). Esto **no** las
+> vuelve vías recomendadas: β(7,3/11) tiene un argumento propio en contra que no depende de los controles (C10 mide la
+> humedad de la troposfera media, `beta73/INFORME_beta73.md:27-29`), el 8,4 µm baja igual sobre suelo silicatado
+> (`vaac_londres/INFORME.md` §5, punto 1) y H13 usó un diseño que cancela una pluma persistente (S35c §9). Quiere decir
+> que, para esos seis, "están medidos" se lee "se midieron contra controles con pluma": su resultado es SIN NEGATIVO, no
+> NO SIRVE. Los otros cuatro (bajar el umbral BTD, anomalía de fondo, calor o rayos como gatillo del momento, SECO
+> propio con variables públicas) quedan como estaban, con una sospecha sobre la anomalía de fondo: las falsas alarmas
+> que la hundieron el 17-11 caen el 12 y el 13-11, días en que el registro de eventos de VOLCAT tiene marcas de ceniza
+> (hallazgo 102 de S33, SOSPECHA a nivel de cuadro). Texto original, sin cambios:
+
 Pasos que **no** conviene repetir: bajar el umbral BTD, anomalía de fondo, β(12/11) con temperatura de
 referencia fija, la banda de 8,5 µm sola, β(7,3/11), la prueba tolerante del VAAC de Londres en la versión de
 Falconieri y su Test 3 original con el cielo modelado sin corregir el terreno, el calor del cráter o los rayos

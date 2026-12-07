@@ -53,6 +53,8 @@ rótulo final de S35a (31-01-2027) quedan para una sesión con Nicolás.
 | PR 161 a 166 | **fusionados** en main el 07-12 (merge commit), en orden; las seis ramas son ancestro de `origin/main` | `d052118`, `150b74e`, `cf3b790`, `7fbd82c`, `de6eb67`, `173b2e1` |
 | Worktrees de S36b a S36e | quitados tras `git status` limpio, `git cherry` en 0 y rama igual al remoto; unos 770 MB liberados en C:. Queda el de S36 (`s36-8b360a`) | `git worktree list` |
 | Qué llena D: (medido el 07-12) | `goes_notas` 26,7 GB; `vrp-trabajo` 13,9 GB (`temporales` 11,7 GB: s195 2,4, s206 2,1, s213-audit 1,6, s214 2,3, de VRP Chile); `auditoria_2026-12-06` 1,4 GB; `tmp_poketapas` y `Herramientas\realesrgan` ya vacíos (la baja del 06-12 a 2,7 GB fue transitoria). Lo grande y viejo es personal: `Archivos de programa` 26,7 GB, `Comprimidos` 24,2 GB. Nada se tocó | medición de esta sesión |
+| Lista "no conviene repetir" de `POR_QUE_VOLCAT_VE_Y_NOSOTROS_NO.md` §6 (vía 10 de S33) | salvedad escrita arriba de la lista, texto viejo conservado: 6 de 10 ítems (β(12/11), β(7,3/11), Londres y Test 3, CF y SO₂, cambio entre cuadros, 8,5 µm sola) se midieron contra controles con pluma: SIN NEGATIVO, no NO SIRVE | `4f7d418` |
+| Fondos "sin pluma" contra documentos oficiales (supuesto S-3, vía 2 de S33) | **oct-nov 2025: sin documento** (los RAV de Ñuble v1 a v10 de 2025 existieron y Wayback no los guardó); **oct-nov 2024 (S25b): el OVDAS anotó columna de gas y/o piroclastos en 12 de 62 días, de 20 a 140 m, sin ceniza** (no cambia S25b: una columna así no toca la BTD de un píxel de 2 km); 2026: primera columna piroclástica documentada el 15-06 (REAV, a amarilla), sismicidad de fluidos en alza desde fines de febrero | `docs/own_volcat/s37_rnvv_fondo/INFORME.md` |
 
 ### b. Decisiones
 
@@ -64,6 +66,7 @@ y correo v7 a Pavolonis **en pausa**. Siguen abiertas:
 | 1 | ¿Pausar vías satelitales nuevas hasta el 01-02-2027? Nicolás preguntó antes si se probó con los días en que VOLCAT sí vio Chillán (respuesta en §c) | Pausar; la única vía viva sobre días con VOLCAT es la vía 3, ya en curso |
 | 2 | Limpiar temporales viejos de VRP Chile en `D:\vrp-trabajo\temporales` (s195, s206, unos 4,5 GB) | Que lo decida una sesión de VRP Chile, no Goes |
 | 3 | Mover `C:\Users\nmend\goes_s36d_l2` (unos 70 MB) a D: | Sí, cuando convenga; no apura |
+| 4 | Pedir al SERNAGEOMIN los RAV de Ñuble de oct-nov 2025 y ene-jun 2026 (no están en Wayback) | Sí, cuando retomes lo del OVDAS: es lo único que respalda o tumba el fondo de 2025 |
 
 ### c. Lo aprendido
 

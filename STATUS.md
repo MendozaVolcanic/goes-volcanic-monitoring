@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-04 (cierre de S34, bloque "## 0." abajo; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-06 (cierre de S36, bloque "## 0." abajo; S35 queda como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,120 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. Cierre de S35, 2026-12-06 (S35e, rotación con el viento: SIGUE AL VIENTO con evidencia moderada, la primera señal de la pluma de Chillán en GOES-19 sin VOLCAT; enmiendas 2 y 3 de S35a programadas con línea base roja en verde y 0 eventos; mapa de vías, PR 158, y literatura externa, PR 159)
+## 0. Cierre de S36, 2026-12-06 (la señal de S35e no se sostiene como pluma: sale de 6 días con viento hacia el O, no tiene forma de pluma y Antuco sin pluma muestra más; la repetición en verano quedó pre-registrada y ciega, se mide una vez desde el 01-02-2027; TROPOMI no ve la pluma; VIIRS es factible pero sin poder; el límite físico de GOES a 2 km quedó calculado)
+
+Rama `claude/s36-8b360a`, **PR 162** sin fusionar (trae también los 15 commits de S35e del **PR 161**, que quedaron
+fuera de main porque el PR 160 se fusionó a las 06:09 y ellos se empujaron entre 06:11 y 07:31). Planilla del OVDAS:
+no volvió. **Estado fijado con trabajo en curso**: la bajada ciega de la ventana B de S36a (`s36a_bajar.py l1b B`,
+`acm B`, `gfs B`) seguía corriendo al cerrar (1.288 cuadros L1b al momento); sólo escribe en `D:\goes_notas\s36\s36a\B`,
+es reanudable y no toca el repo. Las sesiones hijas S36b a S36f terminaron.
+
+### a. Todo en una pantalla
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| PR 161: commits de S35e que quedaron fuera de main | abierto, fusionable; **fusionar antes que el 162** | rama `claude/s35-enmienda2-5c1e7a` (`b7b4ea5`) |
+| Post hoc S36 sobre S35e (no decide) | la señal SIGUE AL VIENTO sale de 6 días con viento hacia el O (sin ellos p 0,29); 16 días al SE en +0,005 ± 0,020 K; esas fechas Chillán −0,22 K contra Antuco −0,03 y Longaví +0,05 (6 de 7) | `docs/own_volcat/s35e_rotacion_viento/POSTHOC_S36.md`, `resultados/s36_posthoc_dias_oeste.json` |
+| **S36a**, repetición fuera de muestra de S35e | criterio `4786442`, enmienda 1 `3ac8213` (S1 contra vecinas el mismo día, S2 días al SE), enmienda 2 `686152d` (franja y compuerta por poder en A); línea base roja de código PASA (cubos y p idénticos a S35e); ventana A completa (99,93 % L1b); paso 0 de A pasa (Chillán 66 días, 23 fuera del SE); poder regla original 0,34 / 0,75; **elegida F2-G5 (10 a 15 h de Chile): 0,48 a 0,5 K y 0,87 a 1 K**; **B ciega, medida única desde el 01-02-2027** | `docs/own_volcat/s36a_repeticion_viento/ESTADO.md`, `resultados/s36a_eleccion.json` (`8c6fa9d`) |
+| S36b, compuesto en coordenadas del viento (post hoc) | la señal de los días hacia el O **no tiene forma de pluma** (crece con la distancia), no se separa del azar con 6 días, y Antuco sin pluma tiene un lóbulo más fuerte (−0,26 a −0,28 K) | **PR 163**, rama `claude/s36b-compuesto-viento` (`2396a6d`) |
+| S36c, límite por transferencia radiativa (vía V6) | por cuadro no se ve una pluma de f 0,3 ni con 1 g/m2; con 28 días desde 0,23 a 0,29 g/m2; ruido 0,42 K por cuadro (píxel de cordillera); C13 no gana; el verano no sube la señal típica; 0,5 K de S35e sólo calza con ceniza de 0,6 a 0,85 g/m2 (f 0,3). R1 con σg 1,5 FALLA; σg 2,096 del ATBD ABI de ceniza (2012, pp. 50-51) PASA | **PR 164**, rama `claude/s36c-limite-rt` (`89a9a2f`) |
+| S36d, TROPOMI como rumbo diario | **NO ALCANZA**: 4 de 57 días sobre el umbral, el azar da 2,9 (p 0,32); píxeles sueltos | **PR 165**, rama `claude/s36d-tropomi` (`411a25c`); recortes L2 en `C:\Users\nmend\goes_s36d_l2` (~70 MB, en C: por falta de espacio en D:) |
+| S36e, VIIRS (pedido por Nicolás el 06-12) | factible (M15 y M16 a 750 m, unas 2 pasadas de tarde útiles, georreferencia en verde); rotación con el viento **SIN PODER (diseño)**: 0,59 a 1 K; post hoc frío al S y SE en los dos días con verdad fina | **PR 166**, rama `claude/s36e-viirs` (`940a4c0`) |
+| S36f, VIIRS por sector fijo y cuña angosta | T1 sector fijo: sin poder y línea base falló, no abrió 2026; T2 cuña ±15°: **SIN PODER** (Chillán 2026 −0,087 K, p 0,13; controles en cero) | PR 166 |
+| S35a | 0 eventos; retros de la enmienda 1 desde el 07, 09 y 10-12; 03-12 desde el 15-12 | `docs/own_volcat/s35a_sensibilidad/ESTADO.md` |
+| Worktrees fusionados (s33, s34, s35c, s35d) | quitados tras `git status` limpio y `git cherry` en 0 | `git worktree list` |
+| Bajada ciega de B | **corriendo al cerrar** | `D:\goes_notas\s36\s36a\l1b_B.log` |
+
+### b. Decisiones que esperan a Nicolás
+
+| # | Pregunta | Opciones | Recomendación |
+|---|---|---|---|
+| 1 | Fusionar PR 161, 162, 163, 164, 165 y 166 | sí / no | **Sí, en ese orden** (161 antes que 162; 163 a 166 parten de ramas que traen commits de S35e o S36). Sólo documentos y scripts de investigación |
+| 2 | ¿Seguir buscando la pluma diaria de Chillán con satélites? | seguir con GOES, VIIRS o TROPOMI / pausar y apostar por las cámaras del OVDAS | **Pausar las vías satelitales nuevas** hasta el 01-02-2027 (medida de S36a) y **entregar la planilla de 31 horas al OVDAS**: cinco vías de hoy dieron sin poder o sin forma de pluma, y la única verdad diaria independiente son las cámaras |
+| 3 | Planilla de 31 horas al OVDAS (de S33) | entregar / no | Sí |
+| 4 | Correo v7 a Pavolonis (de S33) | enviar / no | Enviar: la regla de nacimiento de VOLCAT (ASHPLUMEPUFF) no es pública y es justo lo que falta |
+| 5 | Revisar qué llena D: (bajó a 2,7 GB libres el 06-12 por escrituras fuera de Goes: `D:\vrp-trabajo\temporales\s214*`, `D:\tmp_poketapas`, `D:\Herramientas\realesrgan`, sin medir) | revisar / no | Revisar: S36e quedó detenida por eso un rato y la bajada de B depende del piso de 6,5 GB |
+| 6 | Mover `C:\Users\nmend\goes_s36d_l2` a D: | sí / no | Sí, cuando D: tenga espacio |
+
+Decidido en esta sesión (Nicolás, 06-12): repetir S35e fuera de muestra; escribir la enmienda 2; probar VIIRS como
+investigación (levanta para `docs/` la regla "nada de VIIRS" del 13-09; el dashboard sigue sin VIIRS); reintentar
+TROPOMI.
+
+### c. Lo aprendido
+
+- **Regla general del workspace: el poder de una prueba depende de la estación, no sólo del número de días.** El
+  verano de 2025-26 tuvo más días (58 contra 45) y menos poder (0,34 contra 0,72 a 0,5 K), porque la diferencia diaria
+  sotavento menos barlovento varió el doble (0,32 contra 0,15 K), probablemente por la convección de tarde. Antes de
+  repetir una prueba en otra estación, medir el poder en esa estación con datos sin el fenómeno.
+- **Regla general: elegir una variante por poder con señal sintética en datos sin el fenómeno no infla la falsa alarma
+  de la ventana ciega**, siempre que no se mire ningún p observado y la ventana de prueba siga cerrada. Así se salvó
+  S36a sin romper el pre-registro (enmienda 2).
+- **Regla general: un p que sale de pocos días de una situación meteorológica rara tiene que compararse con las vecinas
+  el mismo día**, no sólo con otro año: el post hoc de S36 lo mostró y quedó como S1 de S36a.
+- **Regla general: un píxel más fino no sirve si después se promedia sobre un sector ancho** (S36e: la pluma ocupa el
+  11 % del cuarto de ±45° y el cuarto baja casi lo mismo en VIIRS que en GOES).
+- **Regla general de git: un PR fusionado mientras la rama sigue recibiendo commits deja esos commits fuera de main**
+  sin aviso (PR 160 contra S35e). Al retomar, comprobar con `git merge-base --is-ancestor HEAD origin/main`.
+- Propio del proyecto: con viento al SE la pluma pasa sobre cordillera alta y nevada (poco contraste térmico); es la
+  explicación posible, **sin probar**, de que los días al SE no muestren nada (S2 de S36a la pone a prueba).
+- Propio del proyecto: σg de la ceniza para simular VOLCAT = 2,096 (lognormal de ancho 0,74, ATBD ABI Volcanic Ash
+  v3.0, 2012, pp. 50-51); con σg 1,5 (Kylling, Piontek) no se reproduce Pavolonis 2010 Tabla 2.
+- **Respuesta a la pregunta de Nicolás del 06-12** ("¿por qué tanta incertidumbre, por qué no funciona ni con más
+  ceniza, qué pasó con otros satélites?"), para que no viva sólo en la conversación: la pluma diaria está en el límite
+  físico de un píxel IR de 2 km (cubre a lo más un tercio del píxel; poco contraste térmico con una cumbre de 3,2 km a
+  menudo nevada; el agua de la pluma sube la diferencia 11 menos 12 y cancela en parte a la ceniza; el ruido es la
+  cordillera, 0,42 K por cuadro). En erupciones grandes (Calbuco 2015, Puyehue 2011) el método funciona; para plumas
+  diarias de 1 a 2 km nadie publica un detector geoestacionario (S35d: Cotopaxi 62 de 168 en GOES-16, Sakurajima con
+  aprendizaje automático y cámaras). VOLCAT sostiene a Chillán por seguimiento entre cuadros (56 de 60 cuadros, H28) y
+  con probabilidad publicada menor al 20 % (S16), no por una señal espectral fuerte; su regla de nacimiento no es
+  pública. Reflejada de GOES: sin poder por la nieve (S31f); TROPOMI: no ve el SO2 (S36d); VIIRS: factible y sin poder
+  (S36e, S36f). La vía con futuro para la pluma diaria son las cámaras del OVDAS y la alta resolución como verdad.
+
+### d. Problemas abiertos e hipótesis
+
+- **CONFIRMADO:** el poder de S36a con la opción elegida a 0,5 K es 0,48 (< 0,5): si B no rechaza, el rótulo será SIN
+  PODER, no NO SE REPITE (`s36a_eleccion.json`).
+- **CONFIRMADO:** la señal de S35e depende de 6 días con viento hacia el O; en S36b no tiene forma de pluma.
+- **CONFIRMADO:** D: bajó a 2,7 GB libres el 06-12 por escrituras fuera de Goes; S36 ocupa unos 370 MB en
+  `D:\goes_notas\s36`.
+- **SOSPECHA:** el ruido de verano viene de la convección de tarde (cortar la tarde sube el poder, pero no se midió la
+  nubosidad convectiva).
+- **SOSPECHA:** el frío al S y SE del cráter en VIIRS los días 25-10 y 08-11 es la pluma (post hoc, 4 pasadas; S36f
+  no pudo probarlo).
+- **SIN RESPUESTA:** la consulta a VRP Chile (sesión S213) sobre cómo bajar VIIRS no fue contestada; S36e lo resolvió
+  sola.
+
+### e. Cerrado, no rehacer
+
+- S36a: criterio, enmiendas 1 y 2, línea base de código, ventana A, paso 0, poder y elección (F2-G5): no se rehacen ni se
+  agregan opciones (la enmienda 2 lo prohíbe). B sólo se baja y se cuenta hasta el 01-02-2027.
+- TROPOMI como rumbo diario: NO ALCANZA (4 de 57 días, azar 2,9). No reintentar con el mismo producto.
+- VIIRS rotación con el viento por cuarto (poder 0,59 a 1 K) y cuña angosta (p 0,13, sin poder): cerrados como SIN
+  PODER; el sector fijo no tuvo línea base.
+- C13 menos C15 no mejora a C14 menos C15 para esta pluma (S36c, razón señal a ruido 0,85 a 1,14).
+- Compuerta estricta (FD ≤ 0,2): empeora en las tres franjas (quita días sin bajar ruido).
+
+### f. Prompt para S37
+
+```
+Sesión S37 del proyecto Goes. Retoma con /retomar: verifica rama y remoto antes de creerle al traspaso (STATUS.md
+"## 0.", rama claude/s36-8b360a, PR 161 a 166) y comprueba con git merge-base --is-ancestor si lo de S35e y S36 ya
+está en main. Lee docs/own_volcat/s36a_repeticion_viento/ESTADO.md y docs/own_volcat/s35a_sensibilidad/ESTADO.md.
+1. Si la planilla del OVDAS volvió, léela primero (docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md §4).
+2. S36a, cada semana hasta el 31-01-2027: python -I s36a_bajar.py l1b B, acm B y gfs B (desde
+   docs/own_volcat/s36a_repeticion_viento/scripts; sólo bajan y cuentan; NO abrir nada de B) y
+   python -I -B s36a_medir.py paso0 B. La medida (armar B y medir) es una sola vez desde el 01-02-2027.
+3. S35a: retros de la enmienda 1 (25, 27 y 28-11) desde el 07, 09 y 10-12; 03-12 desde el 15-12 con s35a_fino_s2.py,
+   rótulo commiteado antes de leer GOES, EVENTOS_E12 y s35a_medir.py.
+4. Cada semana: s35a_catalogo.py, s33_cosechar_chillan_desde.py --desde 2026-11-28, s34b_contar.py <último día completo>.
+5. No abrir vías satelitales nuevas sin decisión de Nicolás (decisión 2 del traspaso).
+Reglas: criterio escrito y empujado antes de medir; GOES-19 L1b de S3; VIIRS sólo como investigación en docs/ (nunca
+el dashboard); nada de SSEC al repo; no tocar D:\vrp-trabajo, la carpeta principal ni el dashboard; piso de D: 6,5 GB;
+español de Chile sin voseo ni guiones largos; commit por archivo, rama propia, PR sin fusionar. Si no alcanza: deja
+escrito y empujado lo hecho y cierra con /cierre.
+```
+
+## 0-prev52. Cierre de S35, 2026-12-06 (S35e, rotación con el viento: SIGUE AL VIENTO con evidencia moderada, la primera señal de la pluma de Chillán en GOES-19 sin VOLCAT; enmiendas 2 y 3 de S35a programadas con línea base roja en verde y 0 eventos; mapa de vías, PR 158, y literatura externa, PR 159)
 
 Rama `claude/s35-enmienda2-5c1e7a` (parte de `claude/s34-umbral-dia-7e89c9`, PR 157, que trae el 156), **PR 160** sin
 fusionar. Planilla del OVDAS: no volvió (sigue vacía). Estado fijado sin trabajo en vuelo: ningún proceso propio

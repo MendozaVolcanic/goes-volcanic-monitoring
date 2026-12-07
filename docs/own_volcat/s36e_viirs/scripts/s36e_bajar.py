@@ -80,7 +80,7 @@ def una(p):
                         guardar.update({f"{v}_{k}": C.codificar(k, a) for k, a in g.items()})
                 np.savez_compressed(dest, **guardar)
                 if any(d in os.path.basename(dest) for d in CRUDOS_DIA):
-                    np.savez_compressed(dest.replace("_dia.npz", "_dia_crudo.npz"), **o, **meta)
+                    np.savez_compressed(dest.replace("_dia.npz", "_dia_crudo.npz"), **{**o, **meta})
             else:
                 x, y = C.aeqd("chillan").transform(o["lon"], o["lat"])
                 m = np.hypot(x, y) <= RADIO_NOCHE_KM

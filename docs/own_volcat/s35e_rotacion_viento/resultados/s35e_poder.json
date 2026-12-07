@@ -1,0 +1,65 @@
+{
+ "criterio": "criterio_2026-12-06.md (a95a853)",
+ "geometria": {
+  "chillan": {
+   "pixeles_corona_4_20": 200,
+   "anillo": 837,
+   "controles": 6728
+  },
+  "antuco": {
+   "pixeles_corona_4_20": 203,
+   "anillo": 831,
+   "controles": 5893
+  },
+  "longavi": {
+   "pixeles_corona_4_20": 205,
+   "anillo": 851,
+   "controles": 5714
+  }
+ },
+ "linea_base_roja": {
+  "usa25_igual": true,
+  "a_A_igual_S34c": {
+   "pixeles_comunes": 42,
+   "de_S34c": 42,
+   "max_dif_K": 0.0,
+   "mismos_NaN": true,
+   "pasa": true
+  },
+  "b_viento_de_otro_dia": {
+   "reasignaciones": 200,
+   "frac_p_le_005": 0.055,
+   "frac_p_le_050": 0.5
+  },
+  "c_viento_constante_SE": {
+   "p": 1.0
+  }
+ },
+ "poder_chillan_2025": {
+  "0.25": {
+   "T_inyectado": 0.003846283629405801,
+   "p_muestra_completa": 0.1060893910608939,
+   "dias": 45,
+   "poder": 0.32
+  },
+  "0.5": {
+   "T_inyectado": -0.020082987297804524,
+   "p_muestra_completa": 0.016198380161983803,
+   "dias": 45,
+   "poder": 0.716
+  },
+  "1.0": {
+   "T_inyectado": -0.06794152915222519,
+   "p_muestra_completa": 9.999000099990002e-05,
+   "dias": 45,
+   "poder": 0.996
+  }
+ },
+ "decision_previa": {
+  "poder_05K": 0.716,
+  "instrumento_vivo_1K": true,
+  "se_mide_2026": true,
+  "si_2026_no_rechaza": "NO DECIDIBLE"
+ },
+ "segundos": 795
+}

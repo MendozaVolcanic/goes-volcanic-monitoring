@@ -1,0 +1,54 @@
+{
+ "aviso": "POST HOC: no cambia el rótulo del criterio",
+ "pruebas": {
+  "chillan 2026": {
+   "T": -0.0046,
+   "media_nulo": 0.0508,
+   "sd_nulo": 0.027,
+   "efecto_K": -0.0554,
+   "efecto_en_sd": -2.05
+  },
+  "chillan 2025": {
+   "T": 0.0278,
+   "media_nulo": 0.0317,
+   "sd_nulo": 0.0144,
+   "efecto_K": -0.0039,
+   "efecto_en_sd": -0.27
+  },
+  "antuco 2026": {
+   "T": 0.0835,
+   "media_nulo": 0.044,
+   "sd_nulo": 0.042,
+   "efecto_K": 0.0394,
+   "efecto_en_sd": 0.94
+  },
+  "antuco 2025": {
+   "T": 0.0283,
+   "media_nulo": 0.067,
+   "sd_nulo": 0.0185,
+   "efecto_K": -0.0387,
+   "efecto_en_sd": -2.09
+  },
+  "longavi 2026": {
+   "T": 0.0723,
+   "media_nulo": 0.0541,
+   "sd_nulo": 0.0301,
+   "efecto_K": 0.0182,
+   "efecto_en_sd": 0.6
+  },
+  "longavi 2025": {
+   "T": 0.0576,
+   "media_nulo": 0.0599,
+   "sd_nulo": 0.0171,
+   "efecto_K": -0.0022,
+   "efecto_en_sd": -0.13
+  }
+ },
+ "chillan_2026_sacando_un_dia": {
+  "p_min": 0.0162,
+  "p_mediana": 0.035,
+  "p_max": 0.0587,
+  "dias_que_lo_llevan_sobre_005": 1,
+  "de": 28
+ }
+}

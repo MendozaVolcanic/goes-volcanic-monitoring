@@ -57,12 +57,12 @@ Lo que había hoy antes de eso:
 
 ## Qué sigue, en orden
 
-1. Cuando termine la bajada de A (`s36a_bajar.py contar A`: 9.792 cuadros L1b y ACMF, 272 horas GFS):
-   `python -I -B s36a_medir.py armar A`, `paso0 A`, `poder`. Commitear `s36a_poder.json` **antes** de tocar B.
-2. Cada semana: `python -I s36a_bajar.py l1b B`, `acm B` y `gfs B` (reanudables; sólo bajan y cuentan) y
-   `paso0 B` (sólo viento).
-3. Desde el 01-02-2027: `contar B` (todos los días), `paso0 B`; si Chillán no llega a 25 días con viento y 8 fuera del
-   SE en A o en B, alargar las dos ventanas al 28-02 (criterio §5) y esperar; si llega, `armar B` y `medir`, una vez.
+1. Hecho el 06-12: ventana A completa (`armar A`, `paso0 A`, `poder`, `elegir`). La elección (F2-G5) está commiteada.
+2. Cada semana hasta el 31-01-2027: `python -I s36a_bajar.py l1b B`, `acm B` y `gfs B` (reanudables; sólo bajan y
+   cuentan; piso de D: 6,5 GB) y `python -I -B s36a_medir.py paso0 B` (sólo viento). Primera bajada de B: 06-12.
+3. Desde el 01-02-2027: `contar B` (todos los días presentes), `paso0 B`; si Chillán no llega a 25 días con viento y
+   8 fuera del SE en A o en B, alargar las dos ventanas al 28-02 (criterio §5); si llega, `armar B` y `medir`, una vez,
+   con la opción elegida.
 
 ## Lo que hay que saber
 

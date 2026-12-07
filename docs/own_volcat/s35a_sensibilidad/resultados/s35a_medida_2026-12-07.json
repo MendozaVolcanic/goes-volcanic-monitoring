@@ -1,0 +1,93 @@
+{
+ "criterio": "criterio_2026-12-03.md (a8f7645)",
+ "rotulos": "rotulos_2026-12-03.md (869bc4a)",
+ "enmiendas": "1, 2 y 3 (enmienda_1_2026-12-03.md, enmienda_2_2026-12-06.md, enmienda_3_2026-12-06.md)",
+ "eventos": {},
+ "retro": {
+  "2026-10-25": {
+   "compuerta": true,
+   "A": -1.08178,
+   "acm_pixel": 0,
+   "evaluable": true,
+   "R": 0.044444444444444446,
+   "k_dias": 2,
+   "n_dias": 45,
+   "p_por_dia": 0.065,
+   "no_decide_R_cuadros_2026_sin_VOLCAT": 0.0,
+   "no_decide_n_cuadros": 57,
+   "no_decide_R_dias_2026_sin_VOLCAT": 0.0,
+   "no_decide_n_dias_2026": 7,
+   "n_controles": 35,
+   "p_e": 0.0,
+   "rango_controles_mediana": 0.9333333333333333,
+   "control_positivo_1K": 0.6285714285714286,
+   "acierto": true,
+   "pixel": [
+    43,
+    44
+   ],
+   "f": 0.181,
+   "H_m": 4267.2,
+   "cuadro": "14:30"
+  },
+  "2026-11-08": {
+   "compuerta": true,
+   "A": -1.06773,
+   "acm_pixel": 0,
+   "evaluable": true,
+   "R": 0.0,
+   "k_dias": 0,
+   "n_dias": 45,
+   "p_por_dia": 0.022,
+   "no_decide_R_cuadros_2026_sin_VOLCAT": 0.0,
+   "no_decide_n_cuadros": 54,
+   "no_decide_R_dias_2026_sin_VOLCAT": 0.0,
+   "no_decide_n_dias_2026": 7,
+   "n_controles": 33,
+   "p_e": 0.030303030303030304,
+   "rango_controles_mediana": 0.7777777777777778,
+   "control_positivo_1K": 0.8181818181818182,
+   "acierto": true,
+   "pixel": [
+    44,
+    46
+   ],
+   "f": 0.427,
+   "H_m": 4735.0,
+   "cuadro": "14:40"
+  }
+ },
+ "linea_base_roja": {
+  "pixel_f_y_A_de_S20b_y_S34c": true,
+  "k_n_por_dia_de_s35a_dias_ref": true
+ },
+ "retro_enmienda_1": {
+  "2026-11-25": {
+   "rotulo": "BOCANADA",
+   "hora_pasada": "14:43:10",
+   "H_m": 4000.0,
+   "fuente_H": "fija 4.000 m (sombra no válida)",
+   "f_max_fuera_del_bloque": 0.0,
+   "pixeles_f_ge_002": 5,
+   "f_bloque_crater": 0.325,
+   "pixel_H-1km": [
+    null,
+    0.032
+   ],
+   "pixel_H+1km": [
+    null,
+    0.0
+   ],
+   "no_cuenta": "retro: la enmienda 1 se pensó mirando sus figuras",
+   "estado": "SIN PÍXEL"
+  }
+ },
+ "acumulado": {
+  "E": 0,
+  "K": 0,
+  "suma_p_e": 0.0,
+  "p_poisson_binomial": null,
+  "nota": "parcial: el rótulo sale al juntar 6 eventos evaluables o el 31-01-2027 (criterio §4)"
+ },
+ "segundos": 148
+}

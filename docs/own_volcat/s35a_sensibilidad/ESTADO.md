@@ -1,4 +1,18 @@
-# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 06-12-2026 (sin rótulo, 0 eventos)
+# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 07-12-2026 (sin rótulo, 0 eventos)
+
+## Lo de S37 (07-12-2026)
+
+- **Retro de la enmienda 1, 25-11** (no cuenta): paso 2 con las enmiendas (`fino_2026-11-25_enm.json`, máscara
+  1,93 km² a 6 km o menos), rótulo **BOCANADA** commiteado antes de leer GOES (`resultados/rotulos_2026-12-07.md`,
+  `a62c0cd`), medida `resultados/s35a_medida_2026-12-07.json`: **SIN PÍXEL**, igual que en la primera medida. La
+  bocanada queda entera sobre el bloque de 3 × 3 píxeles del cráter (f 0,33 en el bloque, que la regla excluye) y
+  fuera de él ningún píxel llega a f 0,05 (máximo 0,0; con la pluma 1 km más baja, 0,03). Es lo esperable para una
+  bocanada pegada al cráter: con píxeles de 2 km, lo que no se aleja más de 1 a 2 km queda en el píxel del cráter.
+  Los retro del 25-10 y del 08-11 dieron lo mismo que el 06-12 (línea base roja OK).
+- **Catálogo** (`resultados/catalogo_2026-12-07.json`, sólo metadatos): no hay pasadas de mañana nuevas después del
+  05-12 (las dos Landsat 9 del 06-12, path 119, son nocturnas). Próxima candidata: Landsat 8 del 12-12.
+- Eventos evaluables: siguen en **0**. Faltan los retro del 27-11 (desde el 09-12) y del 28-11 (desde el 10-12), y el
+  paso 2 de la del 03-12 (desde el 15-12).
 
 ## Lo de S35 (06-12-2026), arriba; lo anterior queda abajo como registro
 

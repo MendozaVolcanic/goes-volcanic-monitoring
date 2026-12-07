@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-06 (cierre de S36, bloque "## 0." abajo; S35 queda como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-07 (S37, rutina semanal, bloque "## 0." abajo; S36 queda como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,93 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. Cierre de S36, 2026-12-06 (la señal de S35e no se sostiene como pluma: sale de 6 días con viento hacia el O, no tiene forma de pluma y Antuco sin pluma muestra más; la repetición en verano quedó pre-registrada y ciega, se mide una vez desde el 01-02-2027; TROPOMI no ve la pluma; VIIRS es factible pero sin poder; el límite físico de GOES a 2 km quedó calculado)
+## 0. S37, 2026-12-07 (PR 161 a 167 fusionados y la rutina programada hasta el 01-02-2027; además: semana 1 de B de S36a bajada a ciegas, con 1 de 12 días con viento fuera del SE; retro del 25-11 de S35a con las enmiendas SIN PÍXEL como antes; primer día SIN de la vía 3)
+
+Rama `claude/s37-rutina-c5458c`, **PR 167**, que Nicolás pidió fusionar junto con los PR 161 a 166 (fusionados el
+07-12 en ese orden; el 167 se fusiona al cerrar con este bloque). Planilla del OVDAS: no volvió (las 31 filas siguen
+vacías). Ningún proceso propio corriendo al cerrar. D: con 12,7 GB libres. **Lo que sigue ya está programado**
+(tareas locales de la app, en modo automático, rama rodante `claude/volcat-rutina` con su propio PR sin fusionar):
+
+| Tarea | Cuándo | Qué hace |
+|---|---|---|
+| `goes-s35a-retro-2711` | 09-12-2026 08:00 | paso 2, rótulo empujado antes de medir y medida del retro del 27-11 |
+| `goes-s35a-retro-2811` | 10-12-2026 08:00 | lo mismo con el 28-11 |
+| `goes-s35a-evento-0312` | 15-12-2026 08:00 | el 03-12, primer evento que cuenta: paso 2, rótulo, bajada GOES de 14 y 15 UTC, entrada en `EVENTOS_E12`, medida |
+| `goes-volcat-rutina-lunes` | lunes 08:00 hasta el 01-02-2027 | bajada ciega y paso 0 de B (nunca `armar B` ni `medir`), catálogo y pasos de S35a, cosecha VOLCAT y conteo de la vía 3 |
+
+Las instrucciones de cada una están en `C:\Users\nmend\.claude\scheduled-tasks\<tarea>\SKILL.md`. Corren con la app
+abierta y el computador encendido; si estaba cerrada, corren al abrirla. La medida única de S36a (01-02-2027) y el
+rótulo final de S35a (31-01-2027) quedan para una sesión con Nicolás.
+
+### a. Todo en una pantalla
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| Retomar | rama de S36 igual al remoto (`6ebf027`), **no está en main**; PR 161 a 166 abiertos; en main entraron 158, 159 y 160 | `git merge-base --is-ancestor`, `gh pr list` |
+| S36a, semana 1 de B | 1.752 L1b, 1.751 ACMF (falta `20261203_1730` en S3), 47 h GFS, hasta el 07-12 03:00 UTC; **nada de B abierto** | `docs/own_volcat/s36a_repeticion_viento/ESTADO.md` |
+| S36a, paso 0 de B (sólo viento) | Chillán 12 días con viento, **1 fuera del SE** (en A fueron 23 de 66); Antuco 3, Longaví 0. Si al 31-01 no llega a 8, las dos ventanas se alargan una vez al 28-02 (criterio §5) | `resultados/s36a_paso0_B.json` |
+| S35a, retro 25-11 con las enmiendas | rótulo BOCANADA empujado antes de leer GOES (`a62c0cd`); medida **SIN PÍXEL**, como el 03-12: la bocanada queda en el bloque del cráter (f 0,33), fuera ningún píxel llega a 0,05 | `docs/own_volcat/s35a_sensibilidad/resultados/rotulos_2026-12-07.md`, `s35a_medida_2026-12-07.json` |
+| S35a, catálogo | sin pasadas de mañana nuevas después del 05-12; próxima Landsat 8 del 12-12 | `resultados/catalogo_2026-12-07.json` |
+| S35a, eventos evaluables | **0** | ESTADO de S35a |
+| Vía 3 (S34b) al 06-12 | **primer día SIN** (06-12: VOLCAT en 26 de 26 cuadros de la franja, ningún P); 2 CON, 1 SIN, 6 fuera; gatillo 6 y 6 | `docs/own_volcat/s34b_tarde_por_dia/ESTADO.md` |
+| Cosecha VOLCAT | al día hasta el 07-12; SSEC sigue con menos cuadros (98 el 06-12 contra unos 140 en noviembre) | `D:\goes_notas\s32\s32c\volcat\Chile_Central_2_km\` |
+| PR 161 a 166 | **fusionados** en main el 07-12 (merge commit), en orden; las seis ramas son ancestro de `origin/main` | `d052118`, `150b74e`, `cf3b790`, `7fbd82c`, `de6eb67`, `173b2e1` |
+| Worktrees de S36b a S36e | quitados tras `git status` limpio, `git cherry` en 0 y rama igual al remoto; unos 770 MB liberados en C:. Queda el de S36 (`s36-8b360a`) | `git worktree list` |
+| Qué llena D: (medido el 07-12) | `goes_notas` 26,7 GB; `vrp-trabajo` 13,9 GB (`temporales` 11,7 GB: s195 2,4, s206 2,1, s213-audit 1,6, s214 2,3, de VRP Chile); `auditoria_2026-12-06` 1,4 GB; `tmp_poketapas` y `Herramientas\realesrgan` ya vacíos (la baja del 06-12 a 2,7 GB fue transitoria). Lo grande y viejo es personal: `Archivos de programa` 26,7 GB, `Comprimidos` 24,2 GB. Nada se tocó | medición de esta sesión |
+
+### b. Decisiones
+
+Respondidas por Nicolás el 07-12: fusionar PR 161 a 167 (**hecho**); programar la rutina (**hecho**); planilla del OVDAS
+y correo v7 a Pavolonis **en pausa**. Siguen abiertas:
+
+| # | Pregunta | Recomendación |
+|---|---|---|
+| 1 | ¿Pausar vías satelitales nuevas hasta el 01-02-2027? Nicolás preguntó antes si se probó con los días en que VOLCAT sí vio Chillán (respuesta en §c) | Pausar; la única vía viva sobre días con VOLCAT es la vía 3, ya en curso |
+| 2 | Limpiar temporales viejos de VRP Chile en `D:\vrp-trabajo\temporales` (s195, s206, unos 4,5 GB) | Que lo decida una sesión de VRP Chile, no Goes |
+| 3 | Mover `C:\Users\nmend\goes_s36d_l2` (unos 70 MB) a D: | Sí, cuando convenga; no apura |
+
+### c. Lo aprendido
+
+- Propio del proyecto: una bocanada pegada al cráter (menos de 1,5 km) no puede dar píxel en S35a: con píxeles de 2 km
+  cae entera en el bloque de 3 × 3 del cráter, que la regla excluye. Sólo las plumas que se alejan unos 2 km o más
+  pueden ser evento.
+- Del entorno: el modo de permisos automáticos bloqueó la rutina mientras la última instrucción visible era la de
+  `/retomar` ("no toques nada, espera"); con el sí explícito de Nicolás pasó. En una sesión que debe seguir sola,
+  `/retomar` frena: conviene que el prompt diga "retoma y sigue" sin invocar el comando, o que Nicolás confirme.
+- **Respuesta a Nicolás (07-12): ¿se probó con los días en que VOLCAT sí vio algo en Chillán?** Sí, y es lo que más se
+  probó: en la auditoría S33, 81 de 195 pruebas usaron a VOLCAT como verdad. Tres familias: (1) reproducir a VOLCAT con
+  sus propias tablas (H14, H16, H18 a H20c, H28): sus probabilidades de píxel y de objeto salen bien, pero en Chillán no
+  pasan (objeto P máxima 0,002, H16); VOLCAT lo sostiene por seguimiento entre cuadros (56 de 60 cuadros, H28) y publica
+  probabilidad menor al 20 % (S16). (2) Detectores propios con fondo de 2025 juzgados contra los cuadros con VOLCAT (S22a
+  a S32a): alcanzan una parte (S22a 10 de 13 cuadros del 08-11; S25a 44 de 93) pero disparan igual los días sin VOLCAT,
+  y por día no separan. (3) Espejo de VOLCAT congelado (S32c): no reproduce. La trampa común: VOLCAT dibuja Chillán sólo
+  en unos 10 de 30 días aunque hay pluma a diario, así que "día sin VOLCAT" no es "día sin pluma" y los controles quedan
+  contaminados. Lo único vivo sobre esos días es la **vía 3** (S34b, pre-registrada desde S33, hallazgo 902): de tarde la
+  unión S26a disparó post hoc 0,35 contra 0 los días con VOLCAT; se mide con 6 días CON y 6 SIN posteriores al 27-11
+  (hoy 2 y 1). Fuente: `docs/own_volcat/s33_auditoria/INFORME.md` §1, §4, §7 y §8.
+
+### d. Prompt para S38
+
+```
+Sesión S38 del proyecto Goes. Retoma y sigue (no invoques /retomar: su "no toques nada" frena el modo automático).
+Verifica rama y remoto antes de creerle al traspaso (STATUS.md "## 0."; PR 161 a 167 deberían estar en main) y
+comprueba con git merge-base --is-ancestor qué ya está en main.
+1. La rutina corre sola en tareas programadas (goes-s35a-retro-2711, goes-s35a-retro-2811, goes-s35a-evento-0312,
+   goes-volcat-rutina-lunes; instrucciones en C:\Users\nmend\.claude\scheduled-tasks\<tarea>\SKILL.md). Revisa sus
+   corridas (list_task_runs), la rama claude/volcat-rutina y su PR: que cada rótulo se haya empujado antes de su medida,
+   que nadie haya corrido "armar B" ni "medir" de S36a y que los ESTADO de s35a_sensibilidad, s36a_repeticion_viento y
+   s34b_tarde_por_dia digan lo mismo que los JSON. Lo que falló, hazlo a mano con el mismo procedimiento.
+2. Si la planilla del OVDAS volvió, léela primero (docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md §4).
+3. Pendiente sin tarea: Landsat 8 del 12-12 para la prueba de 100 m (S21a1, S31g §1.1); pasadas Landsat o HLS nuevas
+   de S35a (la tarea semanal sólo las anota).
+4. No abrir vías satelitales nuevas sin decisión de Nicolás. Desde el 31-01-2027: rótulo final de S35a; desde el
+   01-02-2027: medida única de S36a (contar B, paso0 B, armar B y medir, una vez), con Nicolás.
+Reglas: criterio escrito y empujado antes de medir; nada de SSEC al repo; no tocar D:\vrp-trabajo, la carpeta principal
+ni el dashboard; piso de D: 6,5 GB; español de Chile sin voseo ni guiones largos; commit por archivo, rama propia, PR
+sin fusionar.
+```
+
+## 0-prev53. Cierre de S36, 2026-12-06 (la señal de S35e no se sostiene como pluma: sale de 6 días con viento hacia el O, no tiene forma de pluma y Antuco sin pluma muestra más; la repetición en verano quedó pre-registrada y ciega, se mide una vez desde el 01-02-2027; TROPOMI no ve la pluma; VIIRS es factible pero sin poder; el límite físico de GOES a 2 km quedó calculado)
 
 Rama `claude/s36-8b360a`, **PR 162** sin fusionar (trae también los 15 commits de S35e del **PR 161**, que quedaron
 fuera de main porque el PR 160 se fusionó a las 06:09 y ellos se empujaron entre 06:11 y 07:31). Planilla del OVDAS:

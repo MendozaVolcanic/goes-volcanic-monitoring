@@ -1,5 +1,18 @@
 # S34b: prueba por día de tarde. Estado al 02-12-2026 (sin medir)
 
+## Conteo semanal al 06-12-2026 (S37, cosecha del 07-12)
+
+`scripts/s34b_contar.py 2026-12-06`, `resultados/s34b_conteo_2026-12-06.json`. Con la enmienda 1. El CSV de clases
+sólo sumó las 98 filas del 06-12 (ninguna fila anterior cambió).
+
+| Día | Clase | Por qué | En la franja (P / N / otro) |
+|---|---|---|---|
+| 28-11 a 05-12 | como el conteo del 05-12 | 02 y 03-12 CON; los demás fuera | |
+| 06-12 | **SIN** (el primero) | ningún P ni "otro" en el día; VOLCAT en 26 de 26 cuadros de la franja | 0 / 26 / 0 |
+
+**2 CON, 1 SIN, 6 fuera.** SSEC sigue publicando menos cuadros que en noviembre (98 el 06-12 contra unos 140), pero el
+06-12 la franja de tarde estuvo completa. El gatillo (6 y 6) sigue lejos.
+
 Criterio: `criterio_2026-12-02.md`, commit `70d12a4`, empujado antes de contar las clases de los días nuevos y antes de
 bajar GOES de ellos. **Enmienda 1** (`enmienda_1_2026-12-02.md`, commit `02908fb`, decisión de Nicolás del 02-12,
 empujada antes de recontar): el día SIN acepta cuadros "otro" fuera de la franja; sigue exigiendo ningún P en el día,

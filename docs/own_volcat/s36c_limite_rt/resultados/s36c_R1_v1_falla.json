@@ -1,0 +1,39 @@
+{
+ "prueba": "R1 version 1 (criterio.md §5, tal como estaba escrita): beta de Pavolonis 2010 Tabla 2 con SRF del ABI (C11, C14, C15)",
+ "script": "scripts/s36c_r1_v1_abi.py (corrida del 06-12-2026, salida copiada tal cual)",
+ "objetivo": {
+  "ceniza_2um": {
+   "b12_11": 0.564,
+   "b85_11": 0.705
+  },
+  "agua_10um": {
+   "b12_11": 1.21,
+   "b85_11": 0.981
+  }
+ },
+ "tolerancia": 0.05,
+ "resultado": {
+  "ceniza_2um_sg1.5": {
+   "b12_11": 0.504,
+   "b85_11": 0.538,
+   "kext14_m2_g": 0.313
+  },
+  "ceniza_2um_sg2.0": {
+   "b12_11": 0.567,
+   "b85_11": 0.599,
+   "kext14_m2_g": 0.26
+  },
+  "agua_10um_sg1.5": {
+   "b12_11": 1.197,
+   "b85_11": 0.929,
+   "kext14_m2_g": 0.124
+  },
+  "agua_10um_sg2.0": {
+   "b12_11": 1.226,
+   "b85_11": 0.92,
+   "kext14_m2_g": 0.11
+  }
+ },
+ "rotulo": "FALLA (3 de 4 cifras fuera de tolerancia con sg 1,5: ceniza 12/11 -0,060, ceniza 8,5/11 -0,167, agua 8,5/11 -0,052)",
+ "causa_encontrada": "Pavolonis 2010 simula los canales de SEVIRI (8,7, 10,8, 12,0 um; texto de la seccion 3, 'simulate the 8.5-, 11-, and 12-um channels on the Spinning Enhanced Visible and Infrared Imager (SEVIRI)'), no los del ABI. Ver criterio_enmienda1.md."
+}

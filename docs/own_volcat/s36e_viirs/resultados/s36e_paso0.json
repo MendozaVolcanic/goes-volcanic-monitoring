@@ -1,0 +1,73 @@
+{
+ "chillan_2025": {
+  "dias_con_pasada_util": 53,
+  "dias_con_viento": 51,
+  "fuera_del_SE": 16,
+  "por_cuadrante": {
+   "E": 30,
+   "S": 14,
+   "N": 7
+  },
+  "pasadas_utiles": 110
+ },
+ "chillan_2026": {
+  "dias_con_pasada_util": 36,
+  "dias_con_viento": 33,
+  "fuera_del_SE": 10,
+  "por_cuadrante": {
+   "E": 16,
+   "S": 13,
+   "O": 2,
+   "N": 2
+  },
+  "pasadas_utiles": 60
+ },
+ "antuco_2025": {
+  "dias_con_pasada_util": 50,
+  "dias_con_viento": 50,
+  "fuera_del_SE": 18,
+  "por_cuadrante": {
+   "E": 37,
+   "S": 9,
+   "N": 4
+  },
+  "pasadas_utiles": 102
+ },
+ "antuco_2026": {
+  "dias_con_pasada_util": 33,
+  "dias_con_viento": 30,
+  "fuera_del_SE": 11,
+  "por_cuadrante": {
+   "E": 15,
+   "S": 11,
+   "N": 3,
+   "O": 1
+  },
+  "pasadas_utiles": 48
+ },
+ "longavi_2025": {
+  "dias_con_pasada_util": 54,
+  "dias_con_viento": 49,
+  "fuera_del_SE": 13,
+  "por_cuadrante": {
+   "E": 27,
+   "S": 16,
+   "N": 5,
+   "O": 1
+  },
+  "pasadas_utiles": 109
+ },
+ "longavi_2026": {
+  "dias_con_pasada_util": 32,
+  "dias_con_viento": 28,
+  "fuera_del_SE": 6,
+  "por_cuadrante": {
+   "E": 13,
+   "S": 12,
+   "O": 1,
+   "N": 2
+  },
+  "pasadas_utiles": 53
+ },
+ "decision": "PASA"
+}

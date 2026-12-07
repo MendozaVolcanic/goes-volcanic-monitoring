@@ -164,7 +164,48 @@ def linea_b_e():
     return out, bool(sum(v["pasa_b"] for v in con) >= 2), bool(con and all(v["pasa_e"] for v in con))
 
 
+def linea_e2():
+    """Enmienda 1: acimut del sensor contra la dirección en que baja el ángulo cenital, a 20-50° de vista."""
+    c0 = (C.N - 1) // 2
+    k = 3
+    difs, filas = [], []
+    for f in sorted(glob.glob(os.path.join(C.CROP, "*_dia.npz"))):
+        z = np.load(f)
+        if "chillan_vza" not in z.files:
+            continue
+        vza = C.decodificar("vza", z["chillan_vza"])
+        vaz = C.decodificar("vaz", z["chillan_vaz"])
+        v0 = vza[c0, c0]
+        if not 20.0 <= v0 <= 50.0:
+            continue
+        gx = (vza[c0, c0 + k] - vza[c0, c0 - k]) / (2 * k * C.CELDA)
+        gy = (vza[c0 + k, c0] - vza[c0 - k, c0]) / (2 * k * C.CELDA)
+        if not (np.isfinite(gx) and np.isfinite(gy) and np.isfinite(vaz[c0, c0])):
+            continue
+        baja = math.degrees(math.atan2(-gx, -gy)) % 360
+        d = abs((float(vaz[c0, c0]) % 360 - baja + 180) % 360 - 180)
+        difs.append(d)
+        filas.append({"archivo": os.path.basename(f), "vza": round(float(v0), 1), "acimut_sensor": round(float(vaz[c0, c0]) % 360, 1),
+                      "baja_vza_hacia": round(baja, 1), "dif": round(d, 2)})
+    difs = np.array(difs)
+    pasa = bool(len(difs) > 0 and np.median(difs) <= 10.0 and np.mean(difs <= 20.0) >= 0.9)
+    return {"pasadas": len(difs), "mediana_dif": float(np.median(difs)), "frac_hasta_20": float(np.mean(difs <= 20.0)),
+            "max_dif": float(difs.max()), "pasa": pasa, "detalle": filas}
+
+
 def main():
+    if "--e2" in sys.argv:
+        fn = os.path.join(RES, "s36e_lineabase.json")
+        res = json.load(open(fn, encoding="utf-8"))
+        e2 = linea_e2()
+        res["e2_acimut_20_50"] = e2
+        res["pasa_e2"] = e2["pasa"]
+        res["pasa_todo"] = bool(res["pasa_a"] and res["pasa_b"] and e2["pasa"])
+        res["nota"] = "pasa_todo = (a) y (b) y (e2), enmienda_1.md; (e) original evaluada en el nadir, ver enmienda"
+        with open(fn, "w", encoding="utf-8") as f:
+            json.dump(res, f, ensure_ascii=False, indent=1)
+        print("e2", {k: v for k, v in e2.items() if k != "detalle"}, "PASA TODO:", res["pasa_todo"])
+        return
     a = linea_a()
     print("a", {k: v for k, v in a.items() if k != "detalle"}, flush=True)
     b, pasa_b, pasa_e = linea_b_e()

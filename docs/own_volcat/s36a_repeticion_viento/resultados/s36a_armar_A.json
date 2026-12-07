@@ -1,0 +1,30 @@
+{
+ "ventana": "A",
+ "desde": "2025-11-25",
+ "dias": 68,
+ "instrumento": {
+  "cuadros": 9792,
+  "l1b_presentes": 9785,
+  "cobertura_l1b": 0.9992851307189542,
+  "acm_presentes": 9786,
+  "cobertura_acm": 0.9993872549019608,
+  "scan_distinto_descartados": 0,
+  "congelados": 0,
+  "bt11_en_rango": 0.99999988207418,
+  "ultimo_l1b": 9791
+ },
+ "volcanes": {
+  "chillan": {
+   "horas_gfs_faltantes": 0,
+   "pixeles": 200
+  },
+  "antuco": {
+   "horas_gfs_faltantes": 0,
+   "pixeles": 203
+  },
+  "longavi": {
+   "horas_gfs_faltantes": 0,
+   "pixeles": 205
+  }
+ }
+}

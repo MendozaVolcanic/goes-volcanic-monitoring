@@ -1,0 +1,36 @@
+{
+ "criterio": "s36a criterio_2026-12-06.md",
+ "linea_base_roja": {
+  "b_viento_de_otro_dia": {
+   "frac_p_le_005": 0.055
+  },
+  "c_viento_constante_SE": {
+   "p": 1.0
+  }
+ },
+ "poder_chillan_A": {
+  "0.25": {
+   "T_inyectado": 0.18031443585866616,
+   "p_muestra_completa": 0.19768023197680232,
+   "dias": 58,
+   "poder": 0.19
+  },
+  "0.5": {
+   "T_inyectado": 0.15727700316511162,
+   "p_muestra_completa": 0.09099090090990901,
+   "dias": 58,
+   "poder": 0.344
+  },
+  "1.0": {
+   "T_inyectado": 0.11120213777800249,
+   "p_muestra_completa": 0.010698930106989302,
+   "dias": 58,
+   "poder": 0.74
+  }
+ },
+ "decision_previa": {
+  "poder_05K": 0.344,
+  "instrumento_vivo_1K": false,
+  "se_mide_B": false
+ }
+}

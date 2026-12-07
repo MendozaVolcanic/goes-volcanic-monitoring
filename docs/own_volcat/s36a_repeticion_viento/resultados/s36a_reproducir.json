@@ -1,0 +1,54 @@
+{
+ "que": "línea base roja de código: armar_ventana sobre 2026 de S35e",
+ "volcanes": {
+  "chillan": {
+   "A_identico": true,
+   "G_identico": true
+  },
+  "antuco": {
+   "A_identico": true,
+   "G_identico": true
+  },
+  "longavi": {
+   "A_identico": true,
+   "G_identico": true
+  },
+  "medida chillan 2026": {
+   "T": -0.004582464131353019,
+   "p": 0.032396760323967606,
+   "dias": 28,
+   "igual_S35e": true
+  },
+  "medida chillan 2025": {
+   "T": 0.02777555511528525,
+   "p": 0.38346165383461656,
+   "dias": 45,
+   "igual_S35e": true
+  },
+  "medida antuco 2026": {
+   "T": 0.08348250530481315,
+   "p": 0.8021197880211979,
+   "dias": 30,
+   "igual_S35e": true
+  },
+  "medida antuco 2025": {
+   "T": 0.028252430417483317,
+   "p": 0.0211978802119788,
+   "dias": 46,
+   "igual_S35e": true
+  },
+  "medida longavi 2026": {
+   "T": 0.07228218410083427,
+   "p": 0.7233276672332767,
+   "dias": 34,
+   "igual_S35e": true
+  },
+  "medida longavi 2025": {
+   "T": 0.057624703865098936,
+   "p": 0.43945605439456054,
+   "dias": 49,
+   "igual_S35e": true
+  }
+ },
+ "pasa": true
+}

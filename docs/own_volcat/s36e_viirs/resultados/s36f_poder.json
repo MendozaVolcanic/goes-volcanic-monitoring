@@ -1,0 +1,31 @@
+{
+ "t1": {
+  "dias_2025": 53,
+  "G_medio_por_pasada": 0.03257186171593004,
+  "poder_0.5": 0.048,
+  "poder_0.5_solo_anio": 0.074,
+  "poder_0.5_solo_par": 0.32,
+  "corrimiento_E_dia_0.5": -0.01802713021589463,
+  "poder_1.0": 0.084,
+  "poder_1.0_solo_anio": 0.118,
+  "poder_1.0_solo_par": 0.392,
+  "corrimiento_E_dia_1.0": -0.03605426043178926,
+  "lb_i_nulo_frac_p05": 0.04,
+  "lb_ii_par_2025": {
+   "dias": 49,
+   "T": -0.11362987897590124,
+   "p": 0.042495750424957505
+  },
+  "sd_E_dia_2025": 0.22478863162618784,
+  "linea_base_ok": false,
+  "instrumento_vivo": false
+ },
+ "t2": {
+  "dias_2025": 53,
+  "F_diag_medio": 0.23530522718247987,
+  "poder_0.5": 0.39,
+  "poder_1.0": 0.852,
+  "nulo_frac_p05": 0.03,
+  "instrumento_vivo": true
+ }
+}

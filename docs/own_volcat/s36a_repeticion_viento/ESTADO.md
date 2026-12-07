@@ -1,6 +1,22 @@
-# S36a: repetición fuera de muestra de S35e. Estado al 06-12-2026
+# S36a: repetición fuera de muestra de S35e. Estado al 07-12-2026
 
 **Sin rótulo. Enmienda 2 hecha: se mide B el 01-02-2027 con la franja de 10 a 15 h de Chile (F2-G5).**
+
+## Semana 1 de B (07-12-2026, S37): bajada y paso 0, sin abrir nada de B
+
+| Qué | Resultado | Dónde |
+|---|---|---|
+| `s36a_bajar.py l1b B` | 1.752 cuadros (25-11 al 07-12 03:00 UTC), 0 sin dato | `D:\goes_notas\s36\s36a\l1b_B_s37.log` |
+| `s36a_bajar.py acm B` | 1.751 cuadros; falta `20261203_1730` (sin archivo en S3) | `acm_B_s37.log` |
+| `s36a_bajar.py gfs B` | 47 horas (46 ya estaban, 1 nueva) | `gfs_B_s37.log` |
+| `s36a_bajar.py contar B` | 144 cuadros L1b y ACMF por día completo (143 ACMF el 03-12); D: 12,7 GB libres | `contar_B_s37.log` |
+| `s36a_medir.py paso0 B` (sólo viento) | Chillán 12 días con viento, **1 fuera del SE**; Antuco 12 y 3; Longaví 12 y 0 | `resultados/s36a_paso0_B.json` |
+
+**Cómo se lee.** El paso 0 sólo mira el viento GFS: en los primeros 12 días de B el viento empujó casi siempre hacia el
+SE (rumbo cerca de 128°). En A hubo 23 días fuera del SE en 66. El criterio (§5) pide al menos 8 fuera del SE al final
+de la ventana; si al 31-01-2027 no llega, las dos ventanas se alargan una sola vez al 28-02. Todavía es temprano para
+leerlo como problema. `chillan_llega` dice false porque la ventana recién empieza (las 225 horas GFS "faltantes" son
+fechas que aún no ocurren).
 
 ## Enmienda 2 (06-12-2026, `enmienda_2_2026-12-06.md`, elección en `resultados/s36a_eleccion.json`)
 

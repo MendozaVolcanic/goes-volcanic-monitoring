@@ -11,3 +11,10 @@
   día de 2025, unos 55 MB). **Faltan 417**: 63 de día de 2025, 250 de día de 2026 y 104 de noche (unos 0,1 GB). El ciclo
   sigue reintentando cada 3 minutos hasta cerca de las 01:20 UTC; si D: no vuelve sobre 6,5 GB, se relanza con
   `python -I -B scripts/s36e_bajar.py` (salta lo ya bajado). Avisado a S36.
+- **07-12, 00:40 UTC: bajada completa** (620 pasadas, 83 MB de recortes). Línea base roja en verde con la enmienda 1
+  (la prueba (e) del acimut estaba mal escrita: se evaluó en el nadir). Paso 0 PASA. **Poder: 0,18 a 0,5 K y 0,59 a
+  1,0 K: instrumento no vivo por la regla §6, 2026 NO se midió.** Rótulo: SIN PODER (diseño). Informativo: en los dos
+  días con verdad fina VIIRS ve frío al S y SE del cráter que no está en Antuco ni es costumbre de 2025 (post hoc).
+- **Siguiente (decisión de Nicolás o S36)**: enmienda 2 con una franja de 3 km a lo largo del viento, error de rumbo de
+  ±30° en la pluma sintética y remuestreo de 33 días; poder calculado una sola vez antes de abrir los otros 31 días de
+  2026. Ver INFORME §6.

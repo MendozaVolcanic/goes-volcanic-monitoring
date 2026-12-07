@@ -1,0 +1,1098 @@
+{
+ "conteo": {
+  "2025": {
+   "SNPP_NIGHT": {
+    "n": 87,
+    "por_dia": 1.4,
+    "horas_utc": [
+     [
+      "04",
+      16
+     ],
+     [
+      "05",
+      33
+     ],
+     [
+      "06",
+      38
+     ]
+    ],
+    "primera": "2025-09-21T04:42:00.000Z",
+    "ultima": "2025-11-21T05:42:00.000Z"
+   },
+   "SNPP_DAY": {
+    "n": 87,
+    "por_dia": 1.4,
+    "horas_utc": [
+     [
+      "17",
+      18
+     ],
+     [
+      "18",
+      40
+     ],
+     [
+      "19",
+      29
+     ]
+    ],
+    "primera": "2025-09-21T18:42:00.000Z",
+    "ultima": "2025-11-21T19:42:00.000Z"
+   },
+   "N20_NIGHT": {
+    "n": 90,
+    "por_dia": 1.45,
+    "horas_utc": [
+     [
+      "04",
+      19
+     ],
+     [
+      "05",
+      36
+     ],
+     [
+      "06",
+      35
+     ]
+    ],
+    "primera": "2025-09-21T05:06:00.000Z",
+    "ultima": "2025-11-21T06:00:00.000Z"
+   },
+   "N20_DAY": {
+    "n": 88,
+    "por_dia": 1.42,
+    "horas_utc": [
+     [
+      "17",
+      23
+     ],
+     [
+      "18",
+      35
+     ],
+     [
+      "19",
+      30
+     ]
+    ],
+    "primera": "2025-09-21T17:24:00.000Z",
+    "ultima": "2025-11-21T18:24:00.000Z"
+   },
+   "N21_NIGHT": {
+    "n": 85,
+    "por_dia": 1.37,
+    "horas_utc": [
+     [
+      "04",
+      14
+     ],
+     [
+      "05",
+      40
+     ],
+     [
+      "06",
+      31
+     ]
+    ],
+    "primera": "2025-09-21T05:54:00.000Z",
+    "ultima": "2025-11-21T05:12:00.000Z"
+   },
+   "N21_DAY": {
+    "n": 91,
+    "por_dia": 1.47,
+    "horas_utc": [
+     [
+      "17",
+      24
+     ],
+     [
+      "18",
+      35
+     ],
+     [
+      "19",
+      32
+     ]
+    ],
+    "primera": "2025-09-21T18:18:00.000Z",
+    "ultima": "2025-11-21T19:12:00.000Z"
+   }
+  },
+  "2026": {
+   "SNPP_NIGHT": {
+    "n": 57,
+    "por_dia": 0.88,
+    "horas_utc": [
+     [
+      "04",
+      5
+     ],
+     [
+      "05",
+      25
+     ],
+     [
+      "06",
+      22
+     ],
+     [
+      "07",
+      5
+     ]
+    ],
+    "primera": "2026-09-21T05:48:00.000Z",
+    "ultima": "2026-11-01T06:18:00.000Z"
+   },
+   "SNPP_DAY": {
+    "n": 63,
+    "por_dia": 0.97,
+    "horas_utc": [
+     [
+      "17",
+      11
+     ],
+     [
+      "18",
+      24
+     ],
+     [
+      "19",
+      27
+     ],
+     [
+      "20",
+      1
+     ]
+    ],
+    "primera": "2026-09-21T18:06:00.000Z",
+    "ultima": "2026-11-01T18:42:00.000Z"
+   },
+   "N20_NIGHT": {
+    "n": 91,
+    "por_dia": 1.4,
+    "horas_utc": [
+     [
+      "04",
+      12
+     ],
+     [
+      "05",
+      40
+     ],
+     [
+      "06",
+      38
+     ],
+     [
+      "07",
+      1
+     ]
+    ],
+    "primera": "2026-09-21T06:06:00.000Z",
+    "ultima": "2026-11-24T06:06:00.000Z"
+   },
+   "N20_DAY": {
+    "n": 93,
+    "por_dia": 1.43,
+    "horas_utc": [
+     [
+      "17",
+      19
+     ],
+     [
+      "18",
+      38
+     ],
+     [
+      "19",
+      36
+     ]
+    ],
+    "primera": "2026-09-21T18:30:00.000Z",
+    "ultima": "2026-11-24T18:30:00.000Z"
+   },
+   "N21_NIGHT": {
+    "n": 90,
+    "por_dia": 1.38,
+    "horas_utc": [
+     [
+      "04",
+      16
+     ],
+     [
+      "05",
+      41
+     ],
+     [
+      "06",
+      33
+     ]
+    ],
+    "primera": "2026-09-21T05:12:00.000Z",
+    "ultima": "2026-11-24T05:12:00.000Z"
+   },
+   "N21_DAY": {
+    "n": 94,
+    "por_dia": 1.45,
+    "horas_utc": [
+     [
+      "17",
+      25
+     ],
+     [
+      "18",
+      36
+     ],
+     [
+      "19",
+      33
+     ]
+    ],
+    "primera": "2026-09-21T17:30:00.000Z",
+    "ultima": "2026-11-24T19:12:00.000Z"
+   }
+  }
+ },
+ "muestra": [
+  {
+   "plat": "SNPP",
+   "t": "2025-10-01T18:54:00.000Z",
+   "vza": 29.1,
+   "vaz": -103.9,
+   "sza": 46.9,
+   "px_barrido_km": 1.015,
+   "px_paso_km": 0.85,
+   "forma": [
+    353,
+    202
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2025-10-02T18:36:00.000Z",
+   "vza": 0.2,
+   "vaz": 70.5,
+   "sza": 43.7,
+   "px_barrido_km": 0.781,
+   "px_paso_km": 0.751,
+   "forma": [
+    347,
+    248
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2025-10-03T18:18:00.000Z",
+   "vza": 29.9,
+   "vaz": 82.1,
+   "sza": 40.8,
+   "px_barrido_km": 1.07,
+   "px_paso_km": 0.853,
+   "forma": [
+    341,
+    183
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2025-10-04T18:00:00.000Z",
+   "vza": 50.6,
+   "vaz": 84.3,
+   "sza": 38.0,
+   "px_barrido_km": 1.273,
+   "px_paso_km": 1.112,
+   "forma": [
+    342,
+    155
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2025-10-04T19:42:00.000Z",
+   "vza": 65.6,
+   "vaz": -111.1,
+   "sza": 53.7,
+   "px_barrido_km": 1.629,
+   "px_paso_km": 1.554,
+   "forma": [
+    376,
+    183
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2025-10-05T17:42:00.000Z",
+   "vza": 63.8,
+   "vaz": 87.6,
+   "sza": 35.6,
+   "px_barrido_km": 1.193,
+   "px_paso_km": 1.472,
+   "forma": [
+    343,
+    150
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2025-10-05T19:18:00.000Z",
+   "vza": 54.4,
+   "vaz": -107.6,
+   "sza": 50.2,
+   "px_barrido_km": 0.883,
+   "px_paso_km": 1.196,
+   "forma": [
+    233,
+    244
+   ],
+   "toca_borde": true
+  },
+  {
+   "plat": "SNPP",
+   "t": "2025-10-06T19:00:00.000Z",
+   "vza": 37.0,
+   "vaz": -104.8,
+   "sza": 46.8,
+   "px_barrido_km": 0.774,
+   "px_paso_km": 0.918,
+   "forma": [
+    357,
+    223
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2025-10-07T18:42:00.000Z",
+   "vza": 10.3,
+   "vaz": -104.2,
+   "sza": 43.5,
+   "px_barrido_km": 0.823,
+   "px_paso_km": 0.764,
+   "forma": [
+    348,
+    244
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2025-10-01T17:36:00.000Z",
+   "vza": 64.0,
+   "vaz": 87.8,
+   "sza": 36.5,
+   "px_barrido_km": 1.167,
+   "px_paso_km": 1.472,
+   "forma": [
+    342,
+    147
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2025-10-01T19:18:00.000Z",
+   "vza": 54.0,
+   "vaz": -107.8,
+   "sza": 50.3,
+   "px_barrido_km": 0.768,
+   "px_paso_km": 1.172,
+   "forma": [
+    363,
+    265
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2025-10-02T19:00:00.000Z",
+   "vza": 36.3,
+   "vaz": -104.4,
+   "sza": 47.0,
+   "px_barrido_km": 1.201,
+   "px_paso_km": 0.908,
+   "forma": [
+    352,
+    222
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2025-10-03T18:42:00.000Z",
+   "vza": 9.3,
+   "vaz": -104.3,
+   "sza": 43.8,
+   "px_barrido_km": 0.793,
+   "px_paso_km": 0.757,
+   "forma": [
+    193,
+    217
+   ],
+   "toca_borde": true
+  },
+  {
+   "plat": "N20",
+   "t": "2025-10-04T18:18:00.000Z",
+   "vza": 21.8,
+   "vaz": 81.9,
+   "sza": 40.8,
+   "px_barrido_km": 0.907,
+   "px_paso_km": 0.8,
+   "forma": [
+    341,
+    212
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2025-10-05T18:00:00.000Z",
+   "vza": 45.4,
+   "vaz": 84.4,
+   "sza": 38.0,
+   "px_barrido_km": 0.953,
+   "px_paso_km": 1.025,
+   "forma": [
+    341,
+    182
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2025-10-05T19:42:00.000Z",
+   "vza": 68.1,
+   "vaz": -112.1,
+   "sza": 53.9,
+   "px_barrido_km": 2.109,
+   "px_paso_km": 5.128,
+   "forma": [
+    377,
+    136
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2025-10-06T17:42:00.000Z",
+   "vza": 60.4,
+   "vaz": 86.7,
+   "sza": 35.5,
+   "px_barrido_km": 1.197,
+   "px_paso_km": 1.309,
+   "forma": [
+    335,
+    183
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2025-10-06T19:24:00.000Z",
+   "vza": 58.2,
+   "vaz": -108.5,
+   "sza": 50.3,
+   "px_barrido_km": 0.868,
+   "px_paso_km": 1.278,
+   "forma": [
+    364,
+    266
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2025-10-07T17:24:00.000Z",
+   "fuera": true
+  },
+  {
+   "plat": "N20",
+   "t": "2025-10-07T19:06:00.000Z",
+   "vza": 43.0,
+   "vaz": -105.6,
+   "sza": 46.8,
+   "px_barrido_km": 1.029,
+   "px_paso_km": 0.992,
+   "forma": [
+    354,
+    226
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2025-10-01T18:30:00.000Z",
+   "vza": 10.4,
+   "vaz": 78.7,
+   "sza": 42.6,
+   "px_barrido_km": 0.798,
+   "px_paso_km": 0.758,
+   "forma": [
+    343,
+    238
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2025-10-02T18:06:00.000Z",
+   "vza": 37.6,
+   "vaz": 82.2,
+   "sza": 39.8,
+   "px_barrido_km": 0.786,
+   "px_paso_km": 0.919,
+   "forma": [
+    269,
+    188
+   ],
+   "toca_borde": true
+  },
+  {
+   "plat": "N21",
+   "t": "2025-10-03T17:48:00.000Z",
+   "vza": 55.5,
+   "vaz": 85.5,
+   "sza": 37.2,
+   "px_barrido_km": 0.804,
+   "px_paso_km": 1.213,
+   "forma": [
+    335,
+    225
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2025-10-03T19:30:00.000Z",
+   "vza": 62.4,
+   "vaz": -109.9,
+   "sza": 52.3,
+   "px_barrido_km": 1.496,
+   "px_paso_km": 1.407,
+   "forma": [
+    374,
+    219
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2025-10-04T17:30:00.000Z",
+   "vza": 67.0,
+   "vaz": 88.7,
+   "sza": 35.0,
+   "px_barrido_km": 1.574,
+   "px_paso_km": 1.561,
+   "forma": [
+    333,
+    120
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2025-10-04T19:12:00.000Z",
+   "vza": 49.6,
+   "vaz": -107.0,
+   "sza": 48.8,
+   "px_barrido_km": 1.207,
+   "px_paso_km": 1.093,
+   "forma": [
+    355,
+    216
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2025-10-05T18:54:00.000Z",
+   "vza": 29.3,
+   "vaz": -102.9,
+   "sza": 45.4,
+   "px_barrido_km": 1.036,
+   "px_paso_km": 0.846,
+   "forma": [
+    350,
+    201
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2025-10-06T18:36:00.000Z",
+   "vza": 0.3,
+   "vaz": 14.8,
+   "sza": 42.2,
+   "px_barrido_km": 0.779,
+   "px_paso_km": 0.746,
+   "forma": [
+    345,
+    249
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2025-10-07T18:12:00.000Z",
+   "vza": 29.8,
+   "vaz": 82.4,
+   "sza": 39.2,
+   "px_barrido_km": 1.065,
+   "px_paso_km": 0.845,
+   "forma": [
+    163,
+    159
+   ],
+   "toca_borde": true
+  },
+  {
+   "plat": "N21",
+   "t": "2025-10-07T18:18:00.000Z",
+   "vza": 29.7,
+   "vaz": 80.7,
+   "sza": 39.2,
+   "px_barrido_km": 0.972,
+   "px_paso_km": 0.847,
+   "forma": [
+    179,
+    167
+   ],
+   "toca_borde": true
+  },
+  {
+   "plat": "SNPP",
+   "t": "2026-10-01T18:18:00.000Z",
+   "vza": 38.5,
+   "vaz": 83.3,
+   "sza": 41.8,
+   "px_barrido_km": 0.864,
+   "px_paso_km": 0.935,
+   "forma": [
+    165,
+    174
+   ],
+   "toca_borde": true
+  },
+  {
+   "plat": "SNPP",
+   "t": "2026-10-01T18:24:00.000Z",
+   "vza": 38.4,
+   "vaz": 82.2,
+   "sza": 41.8,
+   "px_barrido_km": 0.797,
+   "px_paso_km": 0.929,
+   "forma": [
+    177,
+    174
+   ],
+   "toca_borde": true
+  },
+  {
+   "plat": "SNPP",
+   "t": "2026-10-02T18:00:00.000Z",
+   "vza": 56.0,
+   "vaz": 85.6,
+   "sza": 39.0,
+   "px_barrido_km": 0.748,
+   "px_paso_km": 1.239,
+   "forma": [
+    336,
+    225
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2026-10-02T19:42:00.000Z",
+   "vza": 62.0,
+   "vaz": -109.9,
+   "sza": 54.7,
+   "px_barrido_km": 1.494,
+   "px_paso_km": 1.417,
+   "forma": [
+    367,
+    221
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2026-10-03T17:42:00.000Z",
+   "vza": 67.3,
+   "vaz": 88.8,
+   "sza": 36.6,
+   "px_barrido_km": 1.421,
+   "px_paso_km": 1.621,
+   "forma": [
+    342,
+    116
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2026-10-03T19:24:00.000Z",
+   "vza": 49.0,
+   "vaz": -107.1,
+   "sza": 51.2,
+   "px_barrido_km": 1.381,
+   "px_paso_km": 1.097,
+   "forma": [
+    362,
+    201
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2026-10-04T19:06:00.000Z",
+   "vza": 28.4,
+   "vaz": -103.2,
+   "sza": 47.8,
+   "px_barrido_km": 1.022,
+   "px_paso_km": 0.844,
+   "forma": [
+    353,
+    203
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2026-10-05T18:48:00.000Z",
+   "vza": 1.3,
+   "vaz": 85.2,
+   "sza": 44.5,
+   "px_barrido_km": 0.781,
+   "px_paso_km": 0.751,
+   "forma": [
+    346,
+    248
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2026-10-06T18:30:00.000Z",
+   "vza": 30.7,
+   "vaz": 81.8,
+   "sza": 41.3,
+   "px_barrido_km": 1.033,
+   "px_paso_km": 0.862,
+   "forma": [
+    341,
+    180
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2026-10-07T18:06:00.000Z",
+   "vza": 51.1,
+   "vaz": 84.6,
+   "sza": 38.4,
+   "px_barrido_km": 1.193,
+   "px_paso_km": 1.12,
+   "forma": [
+    337,
+    163
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "SNPP",
+   "t": "2026-10-07T19:48:00.000Z",
+   "vza": 65.2,
+   "vaz": -110.8,
+   "sza": 54.8,
+   "px_barrido_km": 1.567,
+   "px_paso_km": 1.547,
+   "forma": [
+    368,
+    187
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2026-10-01T18:42:00.000Z",
+   "vza": 0.7,
+   "vaz": -72.1,
+   "sza": 44.6,
+   "px_barrido_km": 0.778,
+   "px_paso_km": 0.779,
+   "forma": [
+    345,
+    250
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2026-10-02T18:24:00.000Z",
+   "vza": 29.2,
+   "vaz": 82.5,
+   "sza": 41.6,
+   "px_barrido_km": 0.971,
+   "px_paso_km": 0.848,
+   "forma": [
+    339,
+    186
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2026-10-03T18:00:00.000Z",
+   "vza": 50.2,
+   "vaz": 85.0,
+   "sza": 38.8,
+   "px_barrido_km": 1.192,
+   "px_paso_km": 1.109,
+   "forma": [
+    244,
+    149
+   ],
+   "toca_borde": true
+  },
+  {
+   "plat": "N20",
+   "t": "2026-10-03T19:42:00.000Z",
+   "vza": 65.8,
+   "vaz": -111.1,
+   "sza": 54.6,
+   "px_barrido_km": 1.764,
+   "px_paso_km": 1.568,
+   "forma": [
+    376,
+    182
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2026-10-04T17:42:00.000Z",
+   "vza": 63.5,
+   "vaz": 87.8,
+   "sza": 36.4,
+   "px_barrido_km": 1.016,
+   "px_paso_km": 1.411,
+   "forma": [
+    334,
+    152
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2026-10-04T19:24:00.000Z",
+   "vza": 54.8,
+   "vaz": -108.0,
+   "sza": 51.1,
+   "px_barrido_km": 0.787,
+   "px_paso_km": 1.201,
+   "forma": [
+    363,
+    273
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2026-10-05T19:06:00.000Z",
+   "vza": 37.5,
+   "vaz": -105.1,
+   "sza": 47.6,
+   "px_barrido_km": 0.84,
+   "px_paso_km": 0.925,
+   "forma": [
+    356,
+    226
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2026-10-06T18:48:00.000Z",
+   "vza": 11.0,
+   "vaz": -102.9,
+   "sza": 44.3,
+   "px_barrido_km": 0.806,
+   "px_paso_km": 0.76,
+   "forma": [
+    347,
+    244
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N20",
+   "t": "2026-10-07T18:30:00.000Z",
+   "vza": 20.1,
+   "vaz": 82.2,
+   "sza": 41.2,
+   "px_barrido_km": 0.874,
+   "px_paso_km": 0.794,
+   "forma": [
+    343,
+    217
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2026-10-01T17:42:00.000Z",
+   "vza": 59.4,
+   "vaz": 86.5,
+   "sza": 37.3,
+   "px_barrido_km": 0.892,
+   "px_paso_km": 1.304,
+   "forma": [
+    341,
+    194
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2026-10-01T19:24:00.000Z",
+   "vza": 59.2,
+   "vaz": -108.5,
+   "sza": 51.8,
+   "px_barrido_km": 0.95,
+   "px_paso_km": 1.309,
+   "forma": [
+    371,
+    256
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2026-10-02T17:24:00.000Z",
+   "fuera": true
+  },
+  {
+   "plat": "N21",
+   "t": "2026-10-02T19:06:00.000Z",
+   "vza": 44.5,
+   "vaz": -105.3,
+   "sza": 48.4,
+   "px_barrido_km": 1.118,
+   "px_paso_km": 1.003,
+   "forma": [
+    354,
+    216
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2026-10-03T18:48:00.000Z",
+   "vza": 21.4,
+   "vaz": -102.0,
+   "sza": 45.1,
+   "px_barrido_km": 0.946,
+   "px_paso_km": 0.797,
+   "forma": [
+    348,
+    223
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2026-10-04T18:30:00.000Z",
+   "vza": 9.5,
+   "vaz": 79.9,
+   "sza": 42.0,
+   "px_barrido_km": 0.8,
+   "px_paso_km": 0.756,
+   "forma": [
+    343,
+    241
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2026-10-05T18:12:00.000Z",
+   "vza": 36.8,
+   "vaz": 82.3,
+   "sza": 39.1,
+   "px_barrido_km": 0.77,
+   "px_paso_km": 0.912,
+   "forma": [
+    338,
+    192
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2026-10-06T17:48:00.000Z",
+   "vza": 55.0,
+   "vaz": 85.2,
+   "sza": 36.5,
+   "px_barrido_km": 0.684,
+   "px_paso_km": 1.197,
+   "forma": [
+    335,
+    219
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2026-10-06T19:30:00.000Z",
+   "vza": 62.8,
+   "vaz": -109.7,
+   "sza": 51.8,
+   "px_barrido_km": 1.08,
+   "px_paso_km": 1.409,
+   "forma": [
+    366,
+    214
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2026-10-07T17:30:00.000Z",
+   "vza": 66.6,
+   "vaz": 88.2,
+   "sza": 34.2,
+   "px_barrido_km": 1.702,
+   "px_paso_km": 1.505,
+   "forma": [
+    342,
+    122
+   ],
+   "toca_borde": false
+  },
+  {
+   "plat": "N21",
+   "t": "2026-10-07T19:12:00.000Z",
+   "vza": 50.2,
+   "vaz": -106.3,
+   "sza": 48.3,
+   "px_barrido_km": 1.315,
+   "px_paso_km": 1.104,
+   "forma": [
+    355,
+    223
+   ],
+   "toca_borde": false
+  }
+ ]
+}

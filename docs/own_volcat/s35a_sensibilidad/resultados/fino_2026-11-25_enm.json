@@ -1,0 +1,129 @@
+{
+ "objetivo": "S2C_19HBV_20261125_0_L2A",
+ "dia": "2026-11-25",
+ "hora_utc": "14:43:10",
+ "nube_catalogo": 0.24466,
+ "paso1_scl_nube_sombra_0_5km": 0.0718,
+ "paso1_pasa": true,
+ "enmiendas": "1, 2 y 3",
+ "celdas_s20b": 1970,
+ "celdas_sin_nieve": 173,
+ "area_sin_nieve_0_6km_km2": 0.156,
+ "frac_sin_referencia_0_6km": 0.121,
+ "referencias": [
+  [
+   "LC09_L2SP_233085_20261118_02_T1",
+   382705
+  ],
+  [
+   "S2B_19HBV_20261123_0_L2A",
+   706102
+  ],
+  [
+   "S2A_19HBV_20261127_0_L2A",
+   1061369
+  ],
+  [
+   "S2C_19HBV_20261128_0_L2A",
+   1650597
+  ],
+  [
+   "S2B_19HBV_20261203_0_L2A",
+   1771833
+  ],
+  [
+   "LC09_L2SP_233086_20261204_02_T1",
+   0
+  ]
+ ],
+ "frac_nieve_ref_0_5km": 0.308,
+ "frac_nieve_ref_0_15km": 0.072,
+ "celdas_mascara": 2143,
+ "area_mascara_km2": 1.929,
+ "area_mascara_0_6km_km2": 1.928,
+ "forma": {
+  "area_km2": 1.929,
+  "largo_km_p2_p98": 5.57,
+  "ancho_km_p2_p98": 1.8,
+  "azimut_eje_grados_0_180": 3.6,
+  "azimut_centroide_desde_crater": 359.5,
+  "dist_centroide_km": 1.68,
+  "dist_max_km": 6.01,
+  "dist_min_km": 0.15
+ },
+ "altura_sombra": {
+  "valida": false,
+  "d_m": 450.0,
+  "mediana_rojo_rel": 0.771,
+  "angulo_eje_sombra": 60.8,
+  "h_sobre_terreno_m": 818,
+  "cota_sombra_m": 2236,
+  "H_m": 3055,
+  "azimut_sombra": 244.4
+ },
+ "componentes": 16,
+ "componentes_mas_cercanos": [
+  {
+   "celdas": 1650,
+   "area_km2": 1.485,
+   "dist_min_km": 0.15,
+   "azimut_centroide": 356.6
+  },
+  {
+   "celdas": 13,
+   "area_km2": 0.012,
+   "dist_min_km": 0.9,
+   "azimut_centroide": 286.6
+  },
+  {
+   "celdas": 8,
+   "area_km2": 0.007,
+   "dist_min_km": 1.06,
+   "azimut_centroide": 46.3
+  },
+  {
+   "celdas": 11,
+   "area_km2": 0.01,
+   "dist_min_km": 1.26,
+   "azimut_centroide": 284.3
+  },
+  {
+   "celdas": 5,
+   "area_km2": 0.004,
+   "dist_min_km": 1.44,
+   "azimut_centroide": 273.0
+  },
+  {
+   "celdas": 11,
+   "area_km2": 0.01,
+   "dist_min_km": 1.45,
+   "azimut_centroide": 277.1
+  },
+  {
+   "celdas": 47,
+   "area_km2": 0.042,
+   "dist_min_km": 3.73,
+   "azimut_centroide": 14.6
+  },
+  {
+   "celdas": 67,
+   "area_km2": 0.06,
+   "dist_min_km": 3.83,
+   "azimut_centroide": 10.7
+  },
+  {
+   "celdas": 6,
+   "area_km2": 0.005,
+   "dist_min_km": 4.38,
+   "azimut_centroide": 11.4
+  },
+  {
+   "celdas": 5,
+   "area_km2": 0.004,
+   "dist_min_km": 4.46,
+   "azimut_centroide": 7.9
+  }
+ ],
+ "evento": null,
+ "motivo": "pasos 1 y 2 hechos; falta el rótulo leído en las figuras (paso 3)"
+}

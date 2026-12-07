@@ -1,0 +1,17 @@
+{
+ "chillan": {
+  "pasadas_2025": 110,
+  "sd_celda_mediana_K": 0.7364456623934973,
+  "sd_celda_p90_K": 0.9347549649954584
+ },
+ "antuco": {
+  "pasadas_2025": 102,
+  "sd_celda_mediana_K": 0.7641595697145638,
+  "sd_celda_p90_K": 1.2493383396964515
+ },
+ "longavi": {
+  "pasadas_2025": 109,
+  "sd_celda_mediana_K": 0.7062254795145422,
+  "sd_celda_p90_K": 1.0636767030413505
+ }
+}

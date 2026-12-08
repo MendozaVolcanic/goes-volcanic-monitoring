@@ -107,13 +107,16 @@ def mapa(f, datos, U, ruta):
     meta, c, A = datos
     i = f["i"]
     x, y = M.corregidas(c, i)
+    sin = ~(np.isfinite(x) & np.isfinite(y))          # celdas sin cota o sin ángulo: sin corrección, y sin dato en A′
+    x, y = np.where(sin, M.GX, x), np.where(sin, M.GY, y)
+    Ai = np.where(sin, np.nan, A[i])
     fig, ax = plt.subplots(1, 2, figsize=(10.4, 5.0), constrained_layout=True)
     lim = 25
     bt = c["bt15"][i]
     p0 = ax[0].pcolormesh(M.GX, M.GY, bt, cmap="Greys", vmin=245, vmax=300, shading="nearest")
     fig.colorbar(p0, ax=ax[0], shrink=0.8, label="BT 11 µm (K); oscuro = frío (nube alta)")
     ax[0].set_title("Infrarrojo 11 µm (nubes)", fontsize=10)
-    p1 = ax[1].pcolormesh(x, y, A[i], cmap="RdBu_r", vmin=-2, vmax=2, shading="nearest")
+    p1 = ax[1].pcolormesh(x, y, Ai, cmap="RdBu_r", vmin=-2, vmax=2, shading="nearest")
     fig.colorbar(p1, ax=ax[1], shrink=0.8, label="A′ (K): BTD 11−12 µm menos su costumbre; azul = más frío")
     ax[1].set_title("Diferencia 11 menos 12 µm contra el verano sin pluma", fontsize=10)
     for a in ax:

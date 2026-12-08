@@ -1,0 +1,25 @@
+{
+ "U": -0.9351479444450038,
+ "chillan": {
+  "pasadas_evaluables": 124,
+  "frac_pasadas_marca": 0.056451612903225805,
+  "dias_evaluables": 57,
+  "frac_dias_marca": 0.07017543859649122,
+  "S_mediana": -0.3148597312051873
+ },
+ "antuco": {
+  "pasadas_evaluables": 129,
+  "frac_pasadas_marca": 0.10077519379844961,
+  "dias_evaluables": 59,
+  "frac_dias_marca": 0.15254237288135594,
+  "S_mediana": -0.3555476133032511
+ },
+ "longavi": {
+  "pasadas_evaluables": 124,
+  "frac_pasadas_marca": 0.024193548387096774,
+  "dias_evaluables": 59,
+  "frac_dias_marca": 0.03389830508474576,
+  "S_mediana": -0.24830071705174994
+ },
+ "calculado": "2026-12-08T14:50Z"
+}

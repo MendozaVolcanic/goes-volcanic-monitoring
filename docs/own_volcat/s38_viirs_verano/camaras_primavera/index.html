@@ -1,0 +1,477 @@
+<!DOCTYPE html><html lang=es><meta charset=utf-8><title>VIIRS contra cámaras, Nevados de Chillán</title>
+<style>body{font-family:system-ui,sans-serif;max-width:1100px;margin:auto;padding:1rem;line-height:1.45}table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #ccc;padding:3px 7px}.si{color:#a40000}.nd{color:#777}img{max-width:100%;border:1px solid #ddd;margin:.3rem 0 1.2rem}h2{margin-top:2rem}</style>
+<h1>VIIRS pasada por pasada contra las cámaras del OVDAS, Nevados de Chillán</h1>
+<p>Del 21-09 al 24-11-2026. Regla fijada antes de mirar estas pasadas (criterio_rumbo_primavera_2026-12-08.md §5): en cada pasada se busca, entre 24 rumbos, la cuña de 3 a 20 km del cráter donde la diferencia 11 menos 12 µm queda más fría que el resto de la corona. Si es más fría que el 95 % de las pasadas de la primavera 2025 (sin pluma), la pasada <b>MARCA</b> ese rumbo. Umbral: -1.34 K. Sin pluma, la regla marca 5% de las pasadas y 8% de los días en Chillán, y 6% de las pasadas en Antuco.</p>
+<h2>1. Primero, sólo las horas (para anotar la cámara sin ver el mapa)</h2>
+<p>Para cada hora: ¿pluma sí o no?, ¿hacia dónde?, ¿altura?, ¿nubes sobre el volcán?</p>
+<table><tr><th>Día</th><th>Hora Chile</th><th>Hora UTC</th><th>Satélite</th><th>Cámara: pluma</th><th>Rumbo</th><th>Notas</th></tr>
+<tr><td>21-09</td><td>15:06</td><td>18:06</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>21-09</td><td>15:30</td><td>18:30</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>21-09</td><td>16:12</td><td>19:12</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>22-09</td><td>15:06</td><td>18:06</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>22-09</td><td>15:54</td><td>18:54</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>22-09</td><td>16:30</td><td>19:30</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>23-09</td><td>15:36</td><td>18:36</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>23-09</td><td>16:12</td><td>19:12</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>24-09</td><td>15:18</td><td>18:18</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>24-09</td><td>15:54</td><td>18:54</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>24-09</td><td>16:12</td><td>19:12</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>25-09</td><td>14:54</td><td>17:54</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>25-09</td><td>15:36</td><td>18:36</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>25-09</td><td>15:54</td><td>18:54</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>26-09</td><td>15:12</td><td>18:12</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>26-09</td><td>15:36</td><td>18:36</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>26-09</td><td>16:18</td><td>19:18</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>27-09</td><td>15:18</td><td>18:18</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>27-09</td><td>16:00</td><td>19:00</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>28-09</td><td>15:42</td><td>18:42</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>28-09</td><td>16:18</td><td>19:18</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>29-09</td><td>15:24</td><td>18:24</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>29-09</td><td>16:00</td><td>19:00</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>29-09</td><td>16:18</td><td>19:18</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>30-09</td><td>15:06</td><td>18:06</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>30-09</td><td>15:42</td><td>18:42</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>30-09</td><td>16:00</td><td>19:00</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>01-10</td><td>15:18</td><td>18:18</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>01-10</td><td>15:24</td><td>18:24</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>01-10</td><td>15:42</td><td>18:42</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>02-10</td><td>15:24</td><td>18:24</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>02-10</td><td>16:06</td><td>19:06</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>03-10</td><td>15:00</td><td>18:00</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>03-10</td><td>15:48</td><td>18:48</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>03-10</td><td>16:24</td><td>19:24</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>04-10</td><td>15:30</td><td>18:30</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>04-10</td><td>16:06</td><td>19:06</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>04-10</td><td>16:24</td><td>19:24</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>05-10</td><td>15:12</td><td>18:12</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>05-10</td><td>15:48</td><td>18:48</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>05-10</td><td>16:06</td><td>19:06</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>06-10</td><td>14:48</td><td>17:48</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>06-10</td><td>15:30</td><td>18:30</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>06-10</td><td>15:48</td><td>18:48</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>07-10</td><td>15:06</td><td>18:06</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>07-10</td><td>15:30</td><td>18:30</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>07-10</td><td>16:12</td><td>19:12</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>08-10</td><td>15:12</td><td>18:12</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>08-10</td><td>15:54</td><td>18:54</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>08-10</td><td>16:30</td><td>19:30</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>09-10</td><td>15:36</td><td>18:36</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>09-10</td><td>16:12</td><td>19:12</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>10-10</td><td>15:18</td><td>18:18</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>10-10</td><td>15:54</td><td>18:54</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>10-10</td><td>16:12</td><td>19:12</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>11-10</td><td>14:54</td><td>17:54</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>11-10</td><td>15:36</td><td>18:36</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>11-10</td><td>15:54</td><td>18:54</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>12-10</td><td>15:12</td><td>18:12</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>12-10</td><td>15:36</td><td>18:36</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>13-10</td><td>15:18</td><td>18:18</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>13-10</td><td>16:00</td><td>19:00</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>14-10</td><td>15:42</td><td>18:42</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>14-10</td><td>16:18</td><td>19:18</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>15-10</td><td>15:24</td><td>18:24</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>15-10</td><td>16:00</td><td>19:00</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>15-10</td><td>16:18</td><td>19:18</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>16-10</td><td>15:06</td><td>18:06</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>16-10</td><td>15:42</td><td>18:42</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>16-10</td><td>16:00</td><td>19:00</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>17-10</td><td>15:24</td><td>18:24</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>17-10</td><td>15:42</td><td>18:42</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>18-10</td><td>15:24</td><td>18:24</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>18-10</td><td>16:06</td><td>19:06</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>19-10</td><td>15:06</td><td>18:06</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>19-10</td><td>15:48</td><td>18:48</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>19-10</td><td>16:24</td><td>19:24</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>20-10</td><td>15:30</td><td>18:30</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>20-10</td><td>16:06</td><td>19:06</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>20-10</td><td>16:24</td><td>19:24</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>21-10</td><td>15:12</td><td>18:12</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>21-10</td><td>15:48</td><td>18:48</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>21-10</td><td>16:06</td><td>19:06</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>22-10</td><td>14:48</td><td>17:48</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>22-10</td><td>15:30</td><td>18:30</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>22-10</td><td>15:48</td><td>18:48</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>23-10</td><td>15:06</td><td>18:06</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>23-10</td><td>15:30</td><td>18:30</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>23-10</td><td>16:12</td><td>19:12</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>24-10</td><td>15:12</td><td>18:12</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>24-10</td><td>15:54</td><td>18:54</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>24-10</td><td>16:30</td><td>19:30</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>25-10 <b>(verdad fina)</b></td><td>15:36</td><td>18:36</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>25-10 <b>(verdad fina)</b></td><td>16:12</td><td>19:12</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>26-10</td><td>15:18</td><td>18:18</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>26-10</td><td>15:54</td><td>18:54</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>26-10</td><td>16:12</td><td>19:12</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>27-10</td><td>14:54</td><td>17:54</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>27-10</td><td>15:36</td><td>18:36</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>27-10</td><td>15:54</td><td>18:54</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>28-10</td><td>15:12</td><td>18:12</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>28-10</td><td>15:36</td><td>18:36</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>28-10</td><td>16:18</td><td>19:18</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>29-10</td><td>15:18</td><td>18:18</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>29-10</td><td>16:00</td><td>19:00</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>30-10</td><td>15:42</td><td>18:42</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>30-10</td><td>16:18</td><td>19:18</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>31-10</td><td>15:24</td><td>18:24</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>31-10</td><td>16:00</td><td>19:00</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>31-10</td><td>16:18</td><td>19:18</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>01-11</td><td>15:00</td><td>18:00</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>01-11</td><td>15:42</td><td>18:42</td><td>SNPP</td><td></td><td></td><td></td></tr>
+<tr><td>01-11</td><td>16:00</td><td>19:00</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>02-11</td><td>15:42</td><td>18:42</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>03-11</td><td>15:24</td><td>18:24</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>03-11</td><td>16:06</td><td>19:06</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>04-11</td><td>15:06</td><td>18:06</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>04-11</td><td>15:48</td><td>18:48</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>05-11</td><td>15:30</td><td>18:30</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>05-11</td><td>16:24</td><td>19:24</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>06-11</td><td>15:12</td><td>18:12</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>06-11</td><td>16:06</td><td>19:06</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>07-11</td><td>14:48</td><td>17:48</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>07-11</td><td>15:48</td><td>18:48</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>08-11 <b>(verdad fina)</b></td><td>15:30</td><td>18:30</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>08-11 <b>(verdad fina)</b></td><td>16:12</td><td>19:12</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>09-11</td><td>15:12</td><td>18:12</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>09-11</td><td>15:54</td><td>18:54</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>10-11</td><td>15:36</td><td>18:36</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>11-11</td><td>15:18</td><td>18:18</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>11-11</td><td>16:12</td><td>19:12</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>12-11</td><td>14:54</td><td>17:54</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>12-11</td><td>15:54</td><td>18:54</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>13-11</td><td>15:36</td><td>18:36</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>13-11</td><td>16:18</td><td>19:18</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>14-11</td><td>15:18</td><td>18:18</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>14-11</td><td>16:00</td><td>19:00</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>15-11</td><td>15:42</td><td>18:42</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>16-11</td><td>15:24</td><td>18:24</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>16-11</td><td>16:18</td><td>19:18</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>17-11</td><td>15:00</td><td>18:00</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>17-11</td><td>16:00</td><td>19:00</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>18-11</td><td>15:42</td><td>18:42</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>19-11</td><td>15:24</td><td>18:24</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>19-11</td><td>16:06</td><td>19:06</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>20-11</td><td>15:06</td><td>18:06</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>20-11</td><td>15:48</td><td>18:48</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>21-11</td><td>15:30</td><td>18:30</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>21-11</td><td>16:24</td><td>19:24</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>22-11</td><td>15:12</td><td>18:12</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>22-11</td><td>16:06</td><td>19:06</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>23-11</td><td>15:48</td><td>18:48</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>24-11</td><td>15:30</td><td>18:30</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>24-11</td><td>16:12</td><td>19:12</td><td>N21</td><td></td><td></td><td></td></tr>
+</table>
+<h2>2. Lo que marcó VIIRS</h2>
+<p>Rumbo = hacia dónde iría la pluma (0° N, 90° E, 180° S, 270° O). Antuco: la misma regla en el control sin pluma, a la misma hora.</p>
+<table><tr><th>Día</th><th>Hora Chile</th><th>Hora UTC</th><th>Satélite</th><th>VIIRS</th><th>Viento GFS</th><th>Antuco</th></tr>
+<tr><td>21-09</td><td>15:06</td><td>18:06</td><td>SNPP</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 52° (NE), 20 m/s</td><td>no evaluable</td></tr>
+<tr><td>21-09</td><td>15:30</td><td>18:30</td><td>N20</td><td>no marca</td><td>hacia 53° (NE), 19 m/s</td><td>no marca</td></tr>
+<tr><td>21-09</td><td>16:12</td><td>19:12</td><td>N21</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 54° (NE), 19 m/s</td><td>no marca</td></tr>
+<tr><td>22-09</td><td>15:06</td><td>18:06</td><td>N20</td><td>no marca</td><td>hacia 88° (E), 17 m/s</td><td>no evaluable</td></tr>
+<tr><td>22-09</td><td>15:54</td><td>18:54</td><td>N21</td><td>no marca</td><td>hacia 91° (E), 18 m/s</td><td>no evaluable</td></tr>
+<tr><td>22-09</td><td>16:30</td><td>19:30</td><td>SNPP</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 93° (E), 18 m/s</td><td>no evaluable</td></tr>
+<tr><td>23-09</td><td>15:36</td><td>18:36</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (100%)</span></td><td>hacia 111° (E), 26 m/s</td><td>no evaluable</td></tr>
+<tr><td>23-09</td><td>16:12</td><td>19:12</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (100%)</span></td><td>hacia 111° (E), 27 m/s</td><td>no evaluable</td></tr>
+<tr><td>24-09</td><td>15:18</td><td>18:18</td><td>N21</td><td>no marca</td><td>hacia 114° (SE), 33 m/s</td><td>no evaluable</td></tr>
+<tr><td>24-09</td><td>15:54</td><td>18:54</td><td>SNPP</td><td>no marca</td><td>hacia 113° (SE), 33 m/s</td><td>no evaluable</td></tr>
+<tr><td>24-09</td><td>16:12</td><td>19:12</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (35%)</span></td><td>hacia 113° (SE), 33 m/s</td><td>no evaluable</td></tr>
+<tr><td>25-09</td><td>14:54</td><td>17:54</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (99%)</span></td><td>hacia 114° (SE), 24 m/s</td><td>no evaluable</td></tr>
+<tr><td>25-09</td><td>15:36</td><td>18:36</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (87%)</span></td><td>hacia 114° (SE), 23 m/s</td><td>no evaluable</td></tr>
+<tr><td>25-09</td><td>15:54</td><td>18:54</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (57%)</span></td><td>hacia 114° (SE), 23 m/s</td><td>no evaluable</td></tr>
+<tr><td>26-09</td><td>15:12</td><td>18:12</td><td>SNPP</td><td>no marca</td><td>hacia 131° (SE), 23 m/s</td><td>no marca</td></tr>
+<tr><td>26-09</td><td>15:36</td><td>18:36</td><td>N20</td><td>no marca</td><td>hacia 132° (SE), 23 m/s</td><td>no marca</td></tr>
+<tr><td>26-09</td><td>16:18</td><td>19:18</td><td>N21</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 133° (SE), 22 m/s</td><td>no evaluable</td></tr>
+<tr><td>27-09</td><td>15:18</td><td>18:18</td><td>N20</td><td>no marca</td><td>hacia 137° (SE), 20 m/s</td><td>no marca</td></tr>
+<tr><td>27-09</td><td>16:00</td><td>19:00</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (39%)</span></td><td>hacia 135° (SE), 20 m/s</td><td>no evaluable</td></tr>
+<tr><td>28-09</td><td>15:42</td><td>18:42</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (32%)</span></td><td>hacia 142° (SE), 17 m/s</td><td>no evaluable</td></tr>
+<tr><td>28-09</td><td>16:18</td><td>19:18</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (39%)</span></td><td>hacia 141° (SE), 16 m/s</td><td>no evaluable</td></tr>
+<tr><td>29-09</td><td>15:24</td><td>18:24</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (62%)</span></td><td>hacia 141° (SE), 16 m/s</td><td>no evaluable</td></tr>
+<tr><td>29-09</td><td>16:00</td><td>19:00</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (48%)</span></td><td>hacia 140° (SE), 17 m/s</td><td>no evaluable</td></tr>
+<tr><td>29-09</td><td>16:18</td><td>19:18</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (68%)</span></td><td>hacia 139° (SE), 17 m/s</td><td>no evaluable</td></tr>
+<tr><td>30-09</td><td>15:06</td><td>18:06</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (35%)</span></td><td>hacia 102° (E), 20 m/s</td><td>no evaluable</td></tr>
+<tr><td>30-09</td><td>15:42</td><td>18:42</td><td>SNPP</td><td>no marca</td><td>hacia 99° (E), 20 m/s</td><td>no evaluable</td></tr>
+<tr><td>30-09</td><td>16:00</td><td>19:00</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (38%)</span></td><td>hacia 97° (E), 20 m/s</td><td>no evaluable</td></tr>
+<tr><td>01-10</td><td>15:18</td><td>18:18</td><td>SNPP</td><td><span class=nd>no evaluable: cobertura incompleta</span></td><td>hacia 108° (E), 19 m/s</td><td>no marca</td></tr>
+<tr><td>01-10</td><td>15:24</td><td>18:24</td><td>SNPP</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 108° (E), 19 m/s</td><td></td></tr>
+<tr><td>01-10</td><td>15:42</td><td>18:42</td><td>N20</td><td>no marca</td><td>hacia 109° (E), 19 m/s</td><td>no marca</td></tr>
+<tr><td>02-10</td><td>15:24</td><td>18:24</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (43%)</span></td><td>hacia 130° (SE), 26 m/s</td><td>no marca</td></tr>
+<tr><td>02-10</td><td>16:06</td><td>19:06</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (43%)</span></td><td>hacia 129° (SE), 25 m/s</td><td>no evaluable</td></tr>
+<tr><td>03-10</td><td>15:00</td><td>18:00</td><td>N20</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 112° (E), 24 m/s</td><td>no evaluable</td></tr>
+<tr><td>03-10</td><td>15:48</td><td>18:48</td><td>N21</td><td>no marca</td><td>hacia 110° (E), 24 m/s</td><td>no marca</td></tr>
+<tr><td>03-10</td><td>16:24</td><td>19:24</td><td>SNPP</td><td>no marca</td><td>hacia 109° (E), 24 m/s</td><td>no marca</td></tr>
+<tr><td>04-10</td><td>15:30</td><td>18:30</td><td>N21</td><td>no marca</td><td>hacia 122° (SE), 17 m/s</td><td>no evaluable</td></tr>
+<tr><td>04-10</td><td>16:06</td><td>19:06</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (30%)</span></td><td>hacia 122° (SE), 17 m/s</td><td>no evaluable</td></tr>
+<tr><td>04-10</td><td>16:24</td><td>19:24</td><td>N20</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 122° (SE), 17 m/s</td><td>no evaluable</td></tr>
+<tr><td>05-10</td><td>15:12</td><td>18:12</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (51%)</span></td><td>hacia 148° (SE), 19 m/s</td><td>no evaluable</td></tr>
+<tr><td>05-10</td><td>15:48</td><td>18:48</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (61%)</span></td><td>hacia 146° (SE), 18 m/s</td><td>no evaluable</td></tr>
+<tr><td>05-10</td><td>16:06</td><td>19:06</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (94%)</span></td><td>hacia 144° (SE), 18 m/s</td><td>no evaluable</td></tr>
+<tr><td>06-10</td><td>14:48</td><td>17:48</td><td>N21</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 151° (SE), 19 m/s</td><td>no evaluable</td></tr>
+<tr><td>06-10</td><td>15:30</td><td>18:30</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (94%)</span></td><td>hacia 151° (SE), 20 m/s</td><td>no evaluable</td></tr>
+<tr><td>06-10</td><td>15:48</td><td>18:48</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (88%)</span></td><td>hacia 151° (SE), 20 m/s</td><td>no evaluable</td></tr>
+<tr><td>07-10</td><td>15:06</td><td>18:06</td><td>SNPP</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 165° (S), 16 m/s</td><td>no evaluable</td></tr>
+<tr><td>07-10</td><td>15:30</td><td>18:30</td><td>N20</td><td>no marca</td><td>hacia 166° (S), 16 m/s</td><td>no marca</td></tr>
+<tr><td>07-10</td><td>16:12</td><td>19:12</td><td>N21</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 167° (S), 16 m/s</td><td>no evaluable</td></tr>
+<tr><td>08-10</td><td>15:12</td><td>18:12</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (37%)</span></td><td>hacia 160° (S), 18 m/s</td><td>no evaluable</td></tr>
+<tr><td>08-10</td><td>15:54</td><td>18:54</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (41%)</span></td><td>hacia 161° (S), 18 m/s</td><td>no evaluable</td></tr>
+<tr><td>08-10</td><td>16:30</td><td>19:30</td><td>SNPP</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 162° (S), 18 m/s</td><td>no evaluable</td></tr>
+<tr><td>09-10</td><td>15:36</td><td>18:36</td><td>N21</td><td>no marca</td><td>hacia 157° (SE), 9 m/s</td><td>no evaluable</td></tr>
+<tr><td>09-10</td><td>16:12</td><td>19:12</td><td>SNPP</td><td>no marca</td><td>hacia 154° (SE), 8 m/s</td><td>no evaluable</td></tr>
+<tr><td>10-10</td><td>15:18</td><td>18:18</td><td>N21</td><td>no marca</td><td>hacia 147° (SE), 17 m/s</td><td>MARCA 270°</td></tr>
+<tr><td>10-10</td><td>15:54</td><td>18:54</td><td>SNPP</td><td>no marca</td><td>hacia 147° (SE), 17 m/s</td><td>no marca</td></tr>
+<tr><td>10-10</td><td>16:12</td><td>19:12</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (46%)</span></td><td>hacia 146° (SE), 17 m/s</td><td>no evaluable</td></tr>
+<tr><td>11-10</td><td>14:54</td><td>17:54</td><td>N21</td><td>no marca</td><td>hacia 148° (SE), 15 m/s</td><td>no evaluable</td></tr>
+<tr><td>11-10</td><td>15:36</td><td>18:36</td><td>SNPP</td><td>no marca</td><td>hacia 148° (SE), 15 m/s</td><td>no evaluable</td></tr>
+<tr><td>11-10</td><td>15:54</td><td>18:54</td><td>N20</td><td>no marca</td><td>hacia 148° (SE), 14 m/s</td><td>no evaluable</td></tr>
+<tr><td>12-10</td><td>15:12</td><td>18:12</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (71%)</span></td><td>hacia 192° (S), 9 m/s</td><td>no evaluable</td></tr>
+<tr><td>12-10</td><td>15:36</td><td>18:36</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (58%)</span></td><td>hacia 193° (S), 9 m/s</td><td>no evaluable</td></tr>
+<tr><td>13-10</td><td>15:18</td><td>18:18</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (61%)</span></td><td>hacia 177° (S), 6 m/s</td><td>no evaluable</td></tr>
+<tr><td>13-10</td><td>16:00</td><td>19:00</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (51%)</span></td><td>hacia 176° (S), 7 m/s</td><td>no evaluable</td></tr>
+<tr><td>14-10</td><td>15:42</td><td>18:42</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (31%)</span></td><td>hacia 190° (S), 7 m/s</td><td>no marca</td></tr>
+<tr><td>14-10</td><td>16:18</td><td>19:18</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (39%)</span></td><td>hacia 189° (S), 7 m/s</td><td>no evaluable</td></tr>
+<tr><td>15-10</td><td>15:24</td><td>18:24</td><td>N21</td><td>no marca</td><td>hacia 198° (S), 8 m/s</td><td>no marca</td></tr>
+<tr><td>15-10</td><td>16:00</td><td>19:00</td><td>SNPP</td><td>no marca</td><td>hacia 198° (S), 8 m/s</td><td>no marca</td></tr>
+<tr><td>15-10</td><td>16:18</td><td>19:18</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (47%)</span></td><td>hacia 198° (S), 8 m/s</td><td>no evaluable</td></tr>
+<tr><td>16-10</td><td>15:06</td><td>18:06</td><td>N21</td><td>no marca</td><td>hacia 166° (S), 6 m/s</td><td>no evaluable</td></tr>
+<tr><td>16-10</td><td>15:42</td><td>18:42</td><td>SNPP</td><td>no marca</td><td>hacia 160° (S), 6 m/s</td><td>no marca</td></tr>
+<tr><td>16-10</td><td>16:00</td><td>19:00</td><td>N20</td><td>no marca</td><td>hacia 157° (SE), 6 m/s</td><td>no marca</td></tr>
+<tr><td>17-10</td><td>15:24</td><td>18:24</td><td>SNPP</td><td>no marca</td><td>hacia 113° (SE), 8 m/s</td><td>no evaluable</td></tr>
+<tr><td>17-10</td><td>15:42</td><td>18:42</td><td>N20</td><td>no marca</td><td>hacia 113° (SE), 8 m/s</td><td>no marca</td></tr>
+<tr><td>18-10</td><td>15:24</td><td>18:24</td><td>N20</td><td>no marca</td><td>hacia 149° (SE), 9 m/s</td><td>no marca</td></tr>
+<tr><td>18-10</td><td>16:06</td><td>19:06</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (71%)</span></td><td>hacia 153° (SE), 10 m/s</td><td>no evaluable</td></tr>
+<tr><td>19-10</td><td>15:06</td><td>18:06</td><td>N20</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 143° (SE), 20 m/s</td><td>no evaluable</td></tr>
+<tr><td>19-10</td><td>15:48</td><td>18:48</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (50%)</span></td><td>hacia 143° (SE), 19 m/s</td><td>no evaluable</td></tr>
+<tr><td>19-10</td><td>16:24</td><td>19:24</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (52%)</span></td><td>hacia 142° (SE), 19 m/s</td><td>no evaluable</td></tr>
+<tr><td>20-10</td><td>15:30</td><td>18:30</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (72%)</span></td><td>hacia 161° (S), 22 m/s</td><td>no evaluable</td></tr>
+<tr><td>20-10</td><td>16:06</td><td>19:06</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (88%)</span></td><td>hacia 159° (S), 22 m/s</td><td>no evaluable</td></tr>
+<tr><td>20-10</td><td>16:24</td><td>19:24</td><td>N20</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 158° (S), 21 m/s</td><td>no evaluable</td></tr>
+<tr><td>21-10</td><td>15:12</td><td>18:12</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (81%)</span></td><td>hacia 167° (S), 22 m/s</td><td>no evaluable</td></tr>
+<tr><td>21-10</td><td>15:48</td><td>18:48</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (72%)</span></td><td>hacia 167° (S), 22 m/s</td><td>no evaluable</td></tr>
+<tr><td>21-10</td><td>16:06</td><td>19:06</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (83%)</span></td><td>hacia 167° (S), 22 m/s</td><td>no evaluable</td></tr>
+<tr><td>22-10</td><td>14:48</td><td>17:48</td><td>N21</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 165° (S), 17 m/s</td><td>no evaluable</td></tr>
+<tr><td>22-10</td><td>15:30</td><td>18:30</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (40%)</span></td><td>hacia 166° (S), 17 m/s</td><td>no evaluable</td></tr>
+<tr><td>22-10</td><td>15:48</td><td>18:48</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (51%)</span></td><td>hacia 167° (S), 17 m/s</td><td>no evaluable</td></tr>
+<tr><td>23-10</td><td>15:06</td><td>18:06</td><td>SNPP</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 151° (SE), 12 m/s</td><td>no evaluable</td></tr>
+<tr><td>23-10</td><td>15:30</td><td>18:30</td><td>N20</td><td>no marca</td><td>hacia 152° (SE), 12 m/s</td><td>no marca</td></tr>
+<tr><td>23-10</td><td>16:12</td><td>19:12</td><td>N21</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 155° (SE), 12 m/s</td><td>no evaluable</td></tr>
+<tr><td>24-10</td><td>15:12</td><td>18:12</td><td>N20</td><td>no marca</td><td>hacia 295° (NO), 4 m/s</td><td>no evaluable</td></tr>
+<tr><td>24-10</td><td>15:54</td><td>18:54</td><td>N21</td><td>no marca</td><td>hacia 301° (NO), 4 m/s</td><td>no marca</td></tr>
+<tr><td>24-10</td><td>16:30</td><td>19:30</td><td>SNPP</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 306° (NO), 4 m/s</td><td>no evaluable</td></tr>
+<tr><td>25-10 <b>(verdad fina)</b></td><td>15:36</td><td>18:36</td><td>N21</td><td>no marca</td><td>hacia 149° (SE), 7 m/s</td><td>no marca</td></tr>
+<tr><td>25-10 <b>(verdad fina)</b></td><td>16:12</td><td>19:12</td><td>SNPP</td><td>no marca</td><td>hacia 149° (SE), 7 m/s</td><td>no marca</td></tr>
+<tr><td>26-10</td><td>15:18</td><td>18:18</td><td>N21</td><td>no marca</td><td>hacia 149° (SE), 10 m/s</td><td>no marca</td></tr>
+<tr><td>26-10</td><td>15:54</td><td>18:54</td><td>SNPP</td><td>no marca</td><td>hacia 148° (SE), 9 m/s</td><td>no evaluable</td></tr>
+<tr><td>26-10</td><td>16:12</td><td>19:12</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (34%)</span></td><td>hacia 147° (SE), 9 m/s</td><td>no evaluable</td></tr>
+<tr><td>27-10</td><td>14:54</td><td>17:54</td><td>N21</td><td>no marca</td><td>hacia 351° (N), 6 m/s</td><td>no evaluable</td></tr>
+<tr><td>27-10</td><td>15:36</td><td>18:36</td><td>SNPP</td><td>no marca</td><td>hacia 351° (N), 7 m/s</td><td>no marca</td></tr>
+<tr><td>27-10</td><td>15:54</td><td>18:54</td><td>N20</td><td>no marca</td><td>hacia 350° (N), 7 m/s</td><td>no marca</td></tr>
+<tr><td>28-10</td><td>15:12</td><td>18:12</td><td>SNPP</td><td>no marca</td><td>hacia 354° (N), 3 m/s</td><td>no marca</td></tr>
+<tr><td>28-10</td><td>15:36</td><td>18:36</td><td>N20</td><td>no marca</td><td>hacia 359° (N), 3 m/s</td><td>no marca</td></tr>
+<tr><td>28-10</td><td>16:18</td><td>19:18</td><td>N21</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 8° (N), 3 m/s</td><td>no evaluable</td></tr>
+<tr><td>29-10</td><td>15:18</td><td>18:18</td><td>N20</td><td>no marca</td><td>hacia 77° (E), 6 m/s</td><td>no marca</td></tr>
+<tr><td>29-10</td><td>16:00</td><td>19:00</td><td>N21</td><td>no marca</td><td>hacia 76° (E), 6 m/s</td><td>no marca</td></tr>
+<tr><td>30-10</td><td>15:42</td><td>18:42</td><td>N21</td><td>no marca</td><td>hacia 144° (SE), 10 m/s</td><td>no marca</td></tr>
+<tr><td>30-10</td><td>16:18</td><td>19:18</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (45%)</span></td><td>hacia 146° (SE), 11 m/s</td><td>no evaluable</td></tr>
+<tr><td>31-10</td><td>15:24</td><td>18:24</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (53%)</span></td><td>hacia 152° (SE), 18 m/s</td><td>no evaluable</td></tr>
+<tr><td>31-10</td><td>16:00</td><td>19:00</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (62%)</span></td><td>hacia 151° (SE), 18 m/s</td><td>no evaluable</td></tr>
+<tr><td>31-10</td><td>16:18</td><td>19:18</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (71%)</span></td><td>hacia 150° (SE), 19 m/s</td><td>no evaluable</td></tr>
+<tr><td>01-11</td><td>15:00</td><td>18:00</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (41%)</span></td><td>hacia 129° (SE), 11 m/s</td><td>no evaluable</td></tr>
+<tr><td>01-11</td><td>15:42</td><td>18:42</td><td>SNPP</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (47%)</span></td><td>hacia 128° (SE), 12 m/s</td><td>no evaluable</td></tr>
+<tr><td>01-11</td><td>16:00</td><td>19:00</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (56%)</span></td><td>hacia 128° (SE), 12 m/s</td><td>no evaluable</td></tr>
+<tr><td>02-11</td><td>15:42</td><td>18:42</td><td>N20</td><td>no marca</td><td>hacia 146° (SE), 16 m/s</td><td>no marca</td></tr>
+<tr><td>03-11</td><td>15:24</td><td>18:24</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (42%)</span></td><td>hacia 129° (SE), 25 m/s</td><td>no evaluable</td></tr>
+<tr><td>03-11</td><td>16:06</td><td>19:06</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (46%)</span></td><td>hacia 130° (SE), 25 m/s</td><td>no evaluable</td></tr>
+<tr><td>04-11</td><td>15:06</td><td>18:06</td><td>N20</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 91° (E), 15 m/s</td><td>no evaluable</td></tr>
+<tr><td>04-11</td><td>15:48</td><td>18:48</td><td>N21</td><td>no marca</td><td>hacia 93° (E), 16 m/s</td><td>no marca</td></tr>
+<tr><td>05-11</td><td>15:30</td><td>18:30</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (44%)</span></td><td>hacia 113° (SE), 23 m/s</td><td>no evaluable</td></tr>
+<tr><td>05-11</td><td>16:24</td><td>19:24</td><td>N20</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 112° (E), 23 m/s</td><td>no evaluable</td></tr>
+<tr><td>06-11</td><td>15:12</td><td>18:12</td><td>N21</td><td>no marca</td><td>hacia 268° (O), 3 m/s</td><td>no marca</td></tr>
+<tr><td>06-11</td><td>16:06</td><td>19:06</td><td>N20</td><td>no marca</td><td>hacia 297° (NO), 6 m/s</td><td>no marca</td></tr>
+<tr><td>07-11</td><td>14:48</td><td>17:48</td><td>N21</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 313° (NO), 2 m/s</td><td>no evaluable</td></tr>
+<tr><td>07-11</td><td>15:48</td><td>18:48</td><td>N20</td><td>no marca</td><td>hacia 319° (NO), 1 m/s</td><td>no marca</td></tr>
+<tr><td>08-11 <b>(verdad fina)</b></td><td>15:30</td><td>18:30</td><td>N20</td><td>no marca</td><td>hacia 147° (SE), 6 m/s</td><td>no marca</td></tr>
+<tr><td>08-11 <b>(verdad fina)</b></td><td>16:12</td><td>19:12</td><td>N21</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 146° (SE), 6 m/s</td><td>no marca</td></tr>
+<tr><td>09-11</td><td>15:12</td><td>18:12</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (86%)</span></td><td>hacia 129° (SE), 9 m/s</td><td>no evaluable</td></tr>
+<tr><td>09-11</td><td>15:54</td><td>18:54</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (69%)</span></td><td>hacia 134° (SE), 9 m/s</td><td>no evaluable</td></tr>
+<tr><td>10-11</td><td>15:36</td><td>18:36</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (34%)</span></td><td>hacia 48° (NE), 5 m/s</td><td>no marca</td></tr>
+<tr><td>11-11</td><td>15:18</td><td>18:18</td><td>N21</td><td>no marca</td><td>hacia 134° (SE), 11 m/s</td><td>no marca</td></tr>
+<tr><td>11-11</td><td>16:12</td><td>19:12</td><td>N20</td><td>no marca</td><td>hacia 132° (SE), 12 m/s</td><td>no evaluable</td></tr>
+<tr><td>12-11</td><td>14:54</td><td>17:54</td><td>N21</td><td>no marca</td><td>hacia 106° (E), 12 m/s</td><td>no evaluable</td></tr>
+<tr><td>12-11</td><td>15:54</td><td>18:54</td><td>N20</td><td>no marca</td><td>hacia 107° (E), 12 m/s</td><td>no marca</td></tr>
+<tr><td>13-11</td><td>15:36</td><td>18:36</td><td>N20</td><td>no marca</td><td>hacia 89° (E), 12 m/s</td><td>no marca</td></tr>
+<tr><td>13-11</td><td>16:18</td><td>19:18</td><td>N21</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 90° (E), 12 m/s</td><td>no evaluable</td></tr>
+<tr><td>14-11</td><td>15:18</td><td>18:18</td><td>N20</td><td>no marca</td><td>hacia 163° (S), 8 m/s</td><td>no marca</td></tr>
+<tr><td>14-11</td><td>16:00</td><td>19:00</td><td>N21</td><td>no marca</td><td>hacia 165° (S), 9 m/s</td><td>no marca</td></tr>
+<tr><td>15-11</td><td>15:42</td><td>18:42</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (54%)</span></td><td>hacia 158° (S), 24 m/s</td><td>no evaluable</td></tr>
+<tr><td>16-11</td><td>15:24</td><td>18:24</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (88%)</span></td><td>hacia 127° (SE), 18 m/s</td><td>no evaluable</td></tr>
+<tr><td>16-11</td><td>16:18</td><td>19:18</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (82%)</span></td><td>hacia 124° (SE), 18 m/s</td><td>no evaluable</td></tr>
+<tr><td>17-11</td><td>15:00</td><td>18:00</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (58%)</span></td><td>hacia 143° (SE), 18 m/s</td><td>no evaluable</td></tr>
+<tr><td>17-11</td><td>16:00</td><td>19:00</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (65%)</span></td><td>hacia 142° (SE), 18 m/s</td><td>no evaluable</td></tr>
+<tr><td>18-11</td><td>15:42</td><td>18:42</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (46%)</span></td><td>hacia 124° (SE), 14 m/s</td><td>no evaluable</td></tr>
+<tr><td>19-11</td><td>15:24</td><td>18:24</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (38%)</span></td><td>hacia 143° (SE), 19 m/s</td><td>no evaluable</td></tr>
+<tr><td>19-11</td><td>16:06</td><td>19:06</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (51%)</span></td><td>hacia 141° (SE), 20 m/s</td><td>no evaluable</td></tr>
+<tr><td>20-11</td><td>15:06</td><td>18:06</td><td>N20</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 88° (E), 9 m/s</td><td>no evaluable</td></tr>
+<tr><td>20-11</td><td>15:48</td><td>18:48</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (36%)</span></td><td>hacia 92° (E), 9 m/s</td><td>no evaluable</td></tr>
+<tr><td>21-11</td><td>15:30</td><td>18:30</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (53%)</span></td><td>hacia 90° (E), 10 m/s</td><td>no evaluable</td></tr>
+<tr><td>21-11</td><td>16:24</td><td>19:24</td><td>N20</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 90° (E), 11 m/s</td><td>no evaluable</td></tr>
+<tr><td>22-11</td><td>15:12</td><td>18:12</td><td>N21</td><td>no marca</td><td>hacia 114° (SE), 11 m/s</td><td>no evaluable</td></tr>
+<tr><td>22-11</td><td>16:06</td><td>19:06</td><td>N20</td><td>no marca</td><td>hacia 113° (SE), 11 m/s</td><td>no marca</td></tr>
+<tr><td>23-11</td><td>15:48</td><td>18:48</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (54%)</span></td><td>hacia 101° (E), 12 m/s</td><td>no evaluable</td></tr>
+<tr><td>24-11</td><td>15:30</td><td>18:30</td><td>N20</td><td>no marca</td><td>hacia 70° (E), 9 m/s</td><td>no marca</td></tr>
+<tr><td>24-11</td><td>16:12</td><td>19:12</td><td>N21</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 73° (E), 9 m/s</td><td>no marca</td></tr>
+</table>
+<h2>3. Mapas</h2>
+<p>Izquierda: infrarrojo de 11 µm (gris oscuro = nube fría). Derecha: la diferencia 11 menos 12 µm contra su costumbre de la primavera 2025, sin pluma (azul = más frío, lo que haría una pluma con ceniza), en posición corregida por paralaje a 4,5 km. Círculos a 3 y 20 km; triángulo hueco = cráter; flecha verde = viento GFS a 650-550 hPa; líneas negras = cuña marcada (gris punteado = la más fría, sin llegar al umbral).</p>
+<img src='mapas/SNPP_20260921_1806.png' alt='SNPP 21-09 18:06 UTC'>
+<img src='mapas/N20_20260921_1830.png' alt='N20 21-09 18:30 UTC'>
+<img src='mapas/N21_20260921_1912.png' alt='N21 21-09 19:12 UTC'>
+<img src='mapas/N20_20260922_1806.png' alt='N20 22-09 18:06 UTC'>
+<img src='mapas/N21_20260922_1854.png' alt='N21 22-09 18:54 UTC'>
+<img src='mapas/SNPP_20260922_1930.png' alt='SNPP 22-09 19:30 UTC'>
+<img src='mapas/N21_20260923_1836.png' alt='N21 23-09 18:36 UTC'>
+<img src='mapas/SNPP_20260923_1912.png' alt='SNPP 23-09 19:12 UTC'>
+<img src='mapas/N21_20260924_1818.png' alt='N21 24-09 18:18 UTC'>
+<img src='mapas/SNPP_20260924_1854.png' alt='SNPP 24-09 18:54 UTC'>
+<img src='mapas/N20_20260924_1912.png' alt='N20 24-09 19:12 UTC'>
+<img src='mapas/N21_20260925_1754.png' alt='N21 25-09 17:54 UTC'>
+<img src='mapas/SNPP_20260925_1836.png' alt='SNPP 25-09 18:36 UTC'>
+<img src='mapas/N20_20260925_1854.png' alt='N20 25-09 18:54 UTC'>
+<img src='mapas/SNPP_20260926_1812.png' alt='SNPP 26-09 18:12 UTC'>
+<img src='mapas/N20_20260926_1836.png' alt='N20 26-09 18:36 UTC'>
+<img src='mapas/N21_20260926_1918.png' alt='N21 26-09 19:18 UTC'>
+<img src='mapas/N20_20260927_1818.png' alt='N20 27-09 18:18 UTC'>
+<img src='mapas/N21_20260927_1900.png' alt='N21 27-09 19:00 UTC'>
+<img src='mapas/N21_20260928_1842.png' alt='N21 28-09 18:42 UTC'>
+<img src='mapas/SNPP_20260928_1918.png' alt='SNPP 28-09 19:18 UTC'>
+<img src='mapas/N21_20260929_1824.png' alt='N21 29-09 18:24 UTC'>
+<img src='mapas/SNPP_20260929_1900.png' alt='SNPP 29-09 19:00 UTC'>
+<img src='mapas/N20_20260929_1918.png' alt='N20 29-09 19:18 UTC'>
+<img src='mapas/N21_20260930_1806.png' alt='N21 30-09 18:06 UTC'>
+<img src='mapas/SNPP_20260930_1842.png' alt='SNPP 30-09 18:42 UTC'>
+<img src='mapas/N20_20260930_1900.png' alt='N20 30-09 19:00 UTC'>
+<img src='mapas/SNPP_20261001_1818.png' alt='SNPP 01-10 18:18 UTC'>
+<img src='mapas/SNPP_20261001_1824.png' alt='SNPP 01-10 18:24 UTC'>
+<img src='mapas/N20_20261001_1842.png' alt='N20 01-10 18:42 UTC'>
+<img src='mapas/N20_20261002_1824.png' alt='N20 02-10 18:24 UTC'>
+<img src='mapas/N21_20261002_1906.png' alt='N21 02-10 19:06 UTC'>
+<img src='mapas/N20_20261003_1800.png' alt='N20 03-10 18:00 UTC'>
+<img src='mapas/N21_20261003_1848.png' alt='N21 03-10 18:48 UTC'>
+<img src='mapas/SNPP_20261003_1924.png' alt='SNPP 03-10 19:24 UTC'>
+<img src='mapas/N21_20261004_1830.png' alt='N21 04-10 18:30 UTC'>
+<img src='mapas/SNPP_20261004_1906.png' alt='SNPP 04-10 19:06 UTC'>
+<img src='mapas/N20_20261004_1924.png' alt='N20 04-10 19:24 UTC'>
+<img src='mapas/N21_20261005_1812.png' alt='N21 05-10 18:12 UTC'>
+<img src='mapas/SNPP_20261005_1848.png' alt='SNPP 05-10 18:48 UTC'>
+<img src='mapas/N20_20261005_1906.png' alt='N20 05-10 19:06 UTC'>
+<img src='mapas/N21_20261006_1748.png' alt='N21 06-10 17:48 UTC'>
+<img src='mapas/SNPP_20261006_1830.png' alt='SNPP 06-10 18:30 UTC'>
+<img src='mapas/N20_20261006_1848.png' alt='N20 06-10 18:48 UTC'>
+<img src='mapas/SNPP_20261007_1806.png' alt='SNPP 07-10 18:06 UTC'>
+<img src='mapas/N20_20261007_1830.png' alt='N20 07-10 18:30 UTC'>
+<img src='mapas/N21_20261007_1912.png' alt='N21 07-10 19:12 UTC'>
+<img src='mapas/N20_20261008_1812.png' alt='N20 08-10 18:12 UTC'>
+<img src='mapas/N21_20261008_1854.png' alt='N21 08-10 18:54 UTC'>
+<img src='mapas/SNPP_20261008_1930.png' alt='SNPP 08-10 19:30 UTC'>
+<img src='mapas/N21_20261009_1836.png' alt='N21 09-10 18:36 UTC'>
+<img src='mapas/SNPP_20261009_1912.png' alt='SNPP 09-10 19:12 UTC'>
+<img src='mapas/N21_20261010_1818.png' alt='N21 10-10 18:18 UTC'>
+<img src='mapas/SNPP_20261010_1854.png' alt='SNPP 10-10 18:54 UTC'>
+<img src='mapas/N20_20261010_1912.png' alt='N20 10-10 19:12 UTC'>
+<img src='mapas/N21_20261011_1754.png' alt='N21 11-10 17:54 UTC'>
+<img src='mapas/SNPP_20261011_1836.png' alt='SNPP 11-10 18:36 UTC'>
+<img src='mapas/N20_20261011_1854.png' alt='N20 11-10 18:54 UTC'>
+<img src='mapas/SNPP_20261012_1812.png' alt='SNPP 12-10 18:12 UTC'>
+<img src='mapas/N20_20261012_1836.png' alt='N20 12-10 18:36 UTC'>
+<img src='mapas/N20_20261013_1818.png' alt='N20 13-10 18:18 UTC'>
+<img src='mapas/N21_20261013_1900.png' alt='N21 13-10 19:00 UTC'>
+<img src='mapas/N21_20261014_1842.png' alt='N21 14-10 18:42 UTC'>
+<img src='mapas/SNPP_20261014_1918.png' alt='SNPP 14-10 19:18 UTC'>
+<img src='mapas/N21_20261015_1824.png' alt='N21 15-10 18:24 UTC'>
+<img src='mapas/SNPP_20261015_1900.png' alt='SNPP 15-10 19:00 UTC'>
+<img src='mapas/N20_20261015_1918.png' alt='N20 15-10 19:18 UTC'>
+<img src='mapas/N21_20261016_1806.png' alt='N21 16-10 18:06 UTC'>
+<img src='mapas/SNPP_20261016_1842.png' alt='SNPP 16-10 18:42 UTC'>
+<img src='mapas/N20_20261016_1900.png' alt='N20 16-10 19:00 UTC'>
+<img src='mapas/SNPP_20261017_1824.png' alt='SNPP 17-10 18:24 UTC'>
+<img src='mapas/N20_20261017_1842.png' alt='N20 17-10 18:42 UTC'>
+<img src='mapas/N20_20261018_1824.png' alt='N20 18-10 18:24 UTC'>
+<img src='mapas/N21_20261018_1906.png' alt='N21 18-10 19:06 UTC'>
+<img src='mapas/N20_20261019_1806.png' alt='N20 19-10 18:06 UTC'>
+<img src='mapas/N21_20261019_1848.png' alt='N21 19-10 18:48 UTC'>
+<img src='mapas/SNPP_20261019_1924.png' alt='SNPP 19-10 19:24 UTC'>
+<img src='mapas/N21_20261020_1830.png' alt='N21 20-10 18:30 UTC'>
+<img src='mapas/SNPP_20261020_1906.png' alt='SNPP 20-10 19:06 UTC'>
+<img src='mapas/N20_20261020_1924.png' alt='N20 20-10 19:24 UTC'>
+<img src='mapas/N21_20261021_1812.png' alt='N21 21-10 18:12 UTC'>
+<img src='mapas/SNPP_20261021_1848.png' alt='SNPP 21-10 18:48 UTC'>
+<img src='mapas/N20_20261021_1906.png' alt='N20 21-10 19:06 UTC'>
+<img src='mapas/N21_20261022_1748.png' alt='N21 22-10 17:48 UTC'>
+<img src='mapas/SNPP_20261022_1830.png' alt='SNPP 22-10 18:30 UTC'>
+<img src='mapas/N20_20261022_1848.png' alt='N20 22-10 18:48 UTC'>
+<img src='mapas/SNPP_20261023_1806.png' alt='SNPP 23-10 18:06 UTC'>
+<img src='mapas/N20_20261023_1830.png' alt='N20 23-10 18:30 UTC'>
+<img src='mapas/N21_20261023_1912.png' alt='N21 23-10 19:12 UTC'>
+<img src='mapas/N20_20261024_1812.png' alt='N20 24-10 18:12 UTC'>
+<img src='mapas/N21_20261024_1854.png' alt='N21 24-10 18:54 UTC'>
+<img src='mapas/SNPP_20261024_1930.png' alt='SNPP 24-10 19:30 UTC'>
+<img src='mapas/N21_20261025_1836.png' alt='N21 25-10 18:36 UTC'>
+<img src='mapas/SNPP_20261025_1912.png' alt='SNPP 25-10 19:12 UTC'>
+<img src='mapas/N21_20261026_1818.png' alt='N21 26-10 18:18 UTC'>
+<img src='mapas/SNPP_20261026_1854.png' alt='SNPP 26-10 18:54 UTC'>
+<img src='mapas/N20_20261026_1912.png' alt='N20 26-10 19:12 UTC'>
+<img src='mapas/N21_20261027_1754.png' alt='N21 27-10 17:54 UTC'>
+<img src='mapas/SNPP_20261027_1836.png' alt='SNPP 27-10 18:36 UTC'>
+<img src='mapas/N20_20261027_1854.png' alt='N20 27-10 18:54 UTC'>
+<img src='mapas/SNPP_20261028_1812.png' alt='SNPP 28-10 18:12 UTC'>
+<img src='mapas/N20_20261028_1836.png' alt='N20 28-10 18:36 UTC'>
+<img src='mapas/N21_20261028_1918.png' alt='N21 28-10 19:18 UTC'>
+<img src='mapas/N20_20261029_1818.png' alt='N20 29-10 18:18 UTC'>
+<img src='mapas/N21_20261029_1900.png' alt='N21 29-10 19:00 UTC'>
+<img src='mapas/N21_20261030_1842.png' alt='N21 30-10 18:42 UTC'>
+<img src='mapas/SNPP_20261030_1918.png' alt='SNPP 30-10 19:18 UTC'>
+<img src='mapas/N21_20261031_1824.png' alt='N21 31-10 18:24 UTC'>
+<img src='mapas/SNPP_20261031_1900.png' alt='SNPP 31-10 19:00 UTC'>
+<img src='mapas/N20_20261031_1918.png' alt='N20 31-10 19:18 UTC'>
+<img src='mapas/N21_20261101_1800.png' alt='N21 01-11 18:00 UTC'>
+<img src='mapas/SNPP_20261101_1842.png' alt='SNPP 01-11 18:42 UTC'>
+<img src='mapas/N20_20261101_1900.png' alt='N20 01-11 19:00 UTC'>
+<img src='mapas/N20_20261102_1842.png' alt='N20 02-11 18:42 UTC'>
+<img src='mapas/N20_20261103_1824.png' alt='N20 03-11 18:24 UTC'>
+<img src='mapas/N21_20261103_1906.png' alt='N21 03-11 19:06 UTC'>
+<img src='mapas/N20_20261104_1806.png' alt='N20 04-11 18:06 UTC'>
+<img src='mapas/N21_20261104_1848.png' alt='N21 04-11 18:48 UTC'>
+<img src='mapas/N21_20261105_1830.png' alt='N21 05-11 18:30 UTC'>
+<img src='mapas/N20_20261105_1924.png' alt='N20 05-11 19:24 UTC'>
+<img src='mapas/N21_20261106_1812.png' alt='N21 06-11 18:12 UTC'>
+<img src='mapas/N20_20261106_1906.png' alt='N20 06-11 19:06 UTC'>
+<img src='mapas/N21_20261107_1748.png' alt='N21 07-11 17:48 UTC'>
+<img src='mapas/N20_20261107_1848.png' alt='N20 07-11 18:48 UTC'>
+<img src='mapas/N20_20261108_1830.png' alt='N20 08-11 18:30 UTC'>
+<img src='mapas/N21_20261108_1912.png' alt='N21 08-11 19:12 UTC'>
+<img src='mapas/N20_20261109_1812.png' alt='N20 09-11 18:12 UTC'>
+<img src='mapas/N21_20261109_1854.png' alt='N21 09-11 18:54 UTC'>
+<img src='mapas/N21_20261110_1836.png' alt='N21 10-11 18:36 UTC'>
+<img src='mapas/N21_20261111_1818.png' alt='N21 11-11 18:18 UTC'>
+<img src='mapas/N20_20261111_1912.png' alt='N20 11-11 19:12 UTC'>
+<img src='mapas/N21_20261112_1754.png' alt='N21 12-11 17:54 UTC'>
+<img src='mapas/N20_20261112_1854.png' alt='N20 12-11 18:54 UTC'>
+<img src='mapas/N20_20261113_1836.png' alt='N20 13-11 18:36 UTC'>
+<img src='mapas/N21_20261113_1918.png' alt='N21 13-11 19:18 UTC'>
+<img src='mapas/N20_20261114_1818.png' alt='N20 14-11 18:18 UTC'>
+<img src='mapas/N21_20261114_1900.png' alt='N21 14-11 19:00 UTC'>
+<img src='mapas/N21_20261115_1842.png' alt='N21 15-11 18:42 UTC'>
+<img src='mapas/N21_20261116_1824.png' alt='N21 16-11 18:24 UTC'>
+<img src='mapas/N20_20261116_1918.png' alt='N20 16-11 19:18 UTC'>
+<img src='mapas/N21_20261117_1800.png' alt='N21 17-11 18:00 UTC'>
+<img src='mapas/N20_20261117_1900.png' alt='N20 17-11 19:00 UTC'>
+<img src='mapas/N20_20261118_1842.png' alt='N20 18-11 18:42 UTC'>
+<img src='mapas/N20_20261119_1824.png' alt='N20 19-11 18:24 UTC'>
+<img src='mapas/N21_20261119_1906.png' alt='N21 19-11 19:06 UTC'>
+<img src='mapas/N20_20261120_1806.png' alt='N20 20-11 18:06 UTC'>
+<img src='mapas/N21_20261120_1848.png' alt='N21 20-11 18:48 UTC'>
+<img src='mapas/N21_20261121_1830.png' alt='N21 21-11 18:30 UTC'>
+<img src='mapas/N20_20261121_1924.png' alt='N20 21-11 19:24 UTC'>
+<img src='mapas/N21_20261122_1812.png' alt='N21 22-11 18:12 UTC'>
+<img src='mapas/N20_20261122_1906.png' alt='N20 22-11 19:06 UTC'>
+<img src='mapas/N20_20261123_1848.png' alt='N20 23-11 18:48 UTC'>
+<img src='mapas/N20_20261124_1830.png' alt='N20 24-11 18:30 UTC'>
+<img src='mapas/N21_20261124_1912.png' alt='N21 24-11 19:12 UTC'>
+</html>

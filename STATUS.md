@@ -36,7 +36,8 @@ resguardo) y la rama `claude/volcat-rutina` aún no existe.
 | Línea base de código | verde: `s38_medir.py reproducir` da exacto el `t2` de S36f (4 de 4); por mutación, NO REPRODUCE | `resultados/s38_reproducir.json` |
 | Fase A (verano 2025-26, sin pluma) | **INSTRUMENTO NO VIVO**: poder a 1 K 0,36 con 52 días (pide 0,8); nulo calibrado 0,06; Chillán A p 0,97 con efecto +0,08 K; **Antuco A dispara sin pluma, p 0,026, efecto −0,11 K** | `resultados/s38_poder.json` (`d195361`), `INFORME_A.md` |
 | Por qué cae el poder | no es ruido ni código (mismo código: primavera 0,87, verano 0,28 a n 33): en verano el sotavento parte 0,08 K más tibio que el nulo y la pluma falsa de 1 K no lo vence; S36a vio lo mismo en GOES | `resultados/s38_diag_poder.txt` |
-| Ventana B (verano 2026-27) | bajada a ciegas al 07-12 (13 días, 23 recortes, 6 MB); sin abrir; `armar B` y `medir` bloqueados en el código | `D:\goes_notas\s38\viirs_verano\` |
+| Ventana B (verano 2026-27) | **abierta por decisión de Nicolás (S38b)** para compararla con las cámaras: la repetición ciega de verano queda cancelada | `criterio_camaras_2026-12-08.md` (`6d03b07`) |
+| **S38b: VIIRS pasada por pasada** | umbral fijado sólo sin pluma (−0,94 K; marca 6 % sin pluma); 23 pasadas al 07-12, 15 evaluables, **1 marca: 30-11 16:00 Chile, al SE** (franja fría alargada desde el cráter). Post hoc: la cuña más fría de Chillán **sigue al viento en B** (11 de 12 a menos de 30°, p 0,02) y no en A ni en Antuco B. **Espera la verdad de las cámaras** | `docs/own_volcat/s38_viirs_verano/camaras/index.html`, `INFORME_B_camaras.md` |
 | Jiménez-Escudero et al. 2026 | en `bibliografia.csv` de S35d y ficha con la lectura de S37 (cifras recontrastadas en el PDF: 62,8 / 66,1 / 92,3 %, sin falsa alarma, p. 22) | `docs/own_volcat/s35d_literatura/` |
 
 ### b. Decisiones que esperan a Nicolás
@@ -44,8 +45,8 @@ resguardo) y la rama `claude/volcat-rutina` aún no existe.
 | # | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
 | 1 | Pedir al OVDAS la **serie diaria de altura de columna** (2025 y sep-dic 2026) | pedir / no | **Sí** (sigue siendo lo primero): prueba de dosis y respuesta sin días sin pluma |
-| 2 | Enmienda de la cuña de VIIRS de verano | enmendar / dejar SIN PODER | **No enmendar**: el sesgo de sotavento está en la tarde y VIIRS de día sólo pasa en la tarde; no hay franja que cortar |
-| 3 | Seguir bajando B de VIIRS (a mano en cada sesión, unos 3 MB por semana) | seguir / parar | Seguir sólo si eliges enmendar; si no, parar |
+| 2 | **Anotar las cámaras del OVDAS en las 23 horas de VIIRS** (pluma sí o no, rumbo, nubes; primero la lista de horas, después los mapas) | | Es lo que decide si la regla por pasada y el rumbo con el viento valen algo |
+| 3 | Seguir bajando VIIRS de día cada semana y armar más mapas para las cámaras | seguir / parar | Seguir si la cámara acompaña el 30-11 y el rumbo; sin tarea programada hasta tu sí |
 | 4 | Fusionar el PR 169 (cierre de S37) y el 170 (S38) | fusionar / esperar | Fusionar el 170, que incluye el 169 |
 | 5 a 9 | Las de S37 §b 2 a 6 (3,9 µm de día, contacto con Nieto-Torres, pausar vías nuevas, temporales de VRP, mover `goes_s36d_l2`) | | sin cambios |
 
@@ -75,6 +76,11 @@ resguardo) y la rama `claude/volcat-rutina` aún no existe.
   semilla para "ver si sube".
 - Todo lo de 0-prev55 (S37) §e sigue vigente.
 
+- **S38b (tarde del 08-12):** Nicolás pidió mapas con detecciones para revisar las cámaras. Se abrió B con una regla
+  por pasada fijada antes (umbral del verano sin pluma) y quedó la página `camaras/index.html`. Lección general: con
+  una verdad independiente por pasada (cámaras) no hace falta un nulo de días sin pluma; la regla se fija igual antes
+  de mirar y la verdad se anota sin ver el mapa.
+
 ### f. Prompt para S39
 
 ```
@@ -83,8 +89,9 @@ Sesión S39 del proyecto Goes. No invoques /retomar si debes seguir sola. Verifi
 (cierre de S38) y 0-prev55 (S37). Revisa las corridas de las tareas programadas (list_task_runs de goes-s35a-retro-2711,
 goes-s35a-retro-2811, goes-s35a-evento-0312, goes-volcat-rutina-lunes) y la rama claude/volcat-rutina con su PR: rótulo
 empujado antes de su medida, nadie corrió "armar B" ni "medir" de S36a, ESTADO coherente con los JSON.
-1. Si Nicolás decidió sobre la cuña de VIIRS de verano (STATUS 0 §b.2): enmienda escrita y empujada antes de armar el
-   cubo de B, elegida sólo por poder en A; o dejarla SIN PODER y parar la bajada de B. Sin decisión, no tocar B.
+1. Si Nicolás anotó las cámaras para las horas de docs/own_volcat/s38_viirs_verano/camaras/index.html: contar
+   aciertos, falsas alarmas, pérdidas y rumbos (criterio_camaras §3) y el rumbo contra el viento (post hoc de S38b).
+   Si la cámara acompaña, escribir la regla del rumbo como regla nueva y medirla en días posteriores (VIIRS y GOES).
 2. Si llegó la serie diaria de altura de columna del OVDAS o la planilla, léelas primero
    (docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md §4).
 3. No abrir vías satelitales nuevas sin decisión de Nicolás. Desde el 31-01-2027: rótulo final de S35a; desde el

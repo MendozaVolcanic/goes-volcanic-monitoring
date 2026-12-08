@@ -31,11 +31,11 @@ DOCS = os.path.dirname(AQUI)
 # Dos etapas con la misma regla: verano (S38b, base A, prueba B) y primavera (S38c §5, base 2025, prueba 2026).
 ETAPAS = {
     "verano": dict(modo="verano", base="A", prueba="B", salida="camaras", umbral="s38_umbral.json",
-                   tabla="s38_camaras_B.json", periodo="Del 25-11 al 07-12-2026", base_txt="verano 2025-26",
+                   tabla="s38_camaras_B.json", periodo="Del 25-11 al 07-12-2026", base_txt="del verano 2025-26",
                    criterio="criterio_camaras_2026-12-08.md", destacar=()),
     "primavera": dict(modo="primavera", base="2025", prueba="2026", salida="camaras_primavera",
                       umbral="s38_umbral_primavera.json", tabla="s38_camaras_primavera.json",
-                      periodo="Del 21-09 al 24-11-2026", base_txt="primavera 2025",
+                      periodo="Del 21-09 al 24-11-2026", base_txt="de la primavera de 2025",
                       criterio="criterio_rumbo_primavera_2026-12-08.md §5", destacar=("2026-10-25", "2026-11-08")),
 }
 
@@ -191,7 +191,7 @@ def pagina(filas, U, ctrl, E):
            "<h1>VIIRS pasada por pasada contra las cámaras del OVDAS, Nevados de Chillán</h1>",
            f"<p>{E['periodo']}. Regla fijada antes de mirar estas pasadas ({E['criterio']}): en "
            f"cada pasada se busca, entre 24 rumbos, la cuña de 3 a 20 km del cráter donde la diferencia 11 menos 12 µm "
-           f"queda más fría que el resto de la corona. Si es más fría que el 95 % de las pasadas de la {E['base_txt']} "
+           f"queda más fría que el resto de la corona. Si es más fría que el 95 % de las pasadas {E['base_txt']} "
            f"(sin pluma), la pasada <b>MARCA</b> ese rumbo. Umbral: {U:+.2f} K. Sin pluma, la regla marca "
            f"{ctrl['fa_ch']:.0%} de las pasadas y {ctrl['fa_ch_dia']:.0%} de los días en Chillán, y "
            f"{ctrl['fa_an']:.0%} de las pasadas en Antuco.</p>",
@@ -206,7 +206,7 @@ def pagina(filas, U, ctrl, E):
     out += [fila_html(f, True) for f in filas]
     out += ["</table>", "<h2>3. Mapas</h2>",
             "<p>Izquierda: infrarrojo de 11 µm (gris oscuro = nube fría). Derecha: la diferencia 11 menos 12 µm contra su "
-            f"costumbre de la {E['base_txt']}, sin pluma (azul = más frío, lo que haría una pluma con ceniza), en posición corregida "
+            f"costumbre {E['base_txt']}, sin pluma (azul = más frío, lo que haría una pluma con ceniza), en posición corregida "
             "por paralaje a 4,5 km. Círculos a 3 y 20 km; triángulo hueco = cráter; flecha verde = viento GFS a 650-550 "
             "hPa; líneas negras = cuña marcada (gris punteado = la más fría, sin llegar al umbral).</p>"]
     for f in filas:

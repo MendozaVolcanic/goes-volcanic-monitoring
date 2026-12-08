@@ -20,6 +20,6 @@ esto**: agregarla a la rutina de los lunes necesita el sí de Nicolás (criterio
 ## S38b: B abierto para comparar con las cámaras (decisión de Nicolás, 08-12)
 
 La repetición ciega de la cuña de verano queda **cancelada** (B ya no es ciego). En su lugar, regla por pasada
-(, umbral de A commiteado antes de abrir B): 23 pasadas al 07-12, 15 evaluables, 1 marca
+(`criterio_camaras_2026-12-08.md`, umbral de A commiteado antes de abrir B): 23 pasadas al 07-12, 15 evaluables, 1 marca
 (30-11 16:00 Chile, al SE). Post hoc: la cuña más fría de Chillán sigue al viento en B y no en A. **Espera la verdad de
-Nicolás** con las cámaras: . Informe: .
+Nicolás** con las cámaras: `camaras/index.html`. Informe: `INFORME_B_camaras.md`.

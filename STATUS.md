@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-08 (cierre de S37, bloque "## 0." abajo; S37 del 07-12 queda como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-08 (cierre de S38, bloque "## 0." abajo; el cierre de S37 queda como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,81 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. Cierre de S37, 2026-12-08 (todo en main, rutina programada hasta el 01-02-2027; la cuña de VIIRS de verano quedó aprobada por Nicolás y SIN escribir: es lo primero de S38; los fondos sin pluma no tienen documento para 2025; paper de Popocatépetl leído)
+## 0. Cierre de S38, 2026-12-08 (cuña de VIIRS de verano pre-registrada y su fase A medida: SIN PODER en verano, porque sin pluma el sotavento de Chillán ya sale más tibio y Antuco dispara solo; B bajada a ciegas al 07-12; paper de Popocatépetl en la bibliografía)
+
+Rama `claude/s38-125418` (parte de `claude/s37-cierre`, así que lleva también el commit del cierre de S37), PR 170 sin
+fusionar. PR 169 (cierre de S37) **sigue abierto esperando a Nicolás**; si se fusiona el 170, el 169 queda incluido.
+Sin procesos propios corriendo. Las tareas programadas todavía no tienen corridas con trabajo: la primera es
+`goes-s35a-retro-2711` el 09-12 a las 08:00; `goes-volcat-rutina-lunes` corrió el 07-12 sin hacer nada (como pide su
+resguardo) y la rama `claude/volcat-rutina` aún no existe.
+
+### a. Todo en una pantalla
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| Criterio de la repetición ciega de la cuña de VIIRS (S36f T2) en verano | escrito y empujado antes de bajar datos | `docs/own_volcat/s38_viirs_verano/criterio_2026-12-08.md`, `df26389` |
+| Línea base de código | verde: `s38_medir.py reproducir` da exacto el `t2` de S36f (4 de 4); por mutación, NO REPRODUCE | `resultados/s38_reproducir.json` |
+| Fase A (verano 2025-26, sin pluma) | **INSTRUMENTO NO VIVO**: poder a 1 K 0,36 con 52 días (pide 0,8); nulo calibrado 0,06; Chillán A p 0,97 con efecto +0,08 K; **Antuco A dispara sin pluma, p 0,026, efecto −0,11 K** | `resultados/s38_poder.json` (`d195361`), `INFORME_A.md` |
+| Por qué cae el poder | no es ruido ni código (mismo código: primavera 0,87, verano 0,28 a n 33): en verano el sotavento parte 0,08 K más tibio que el nulo y la pluma falsa de 1 K no lo vence; S36a vio lo mismo en GOES | `resultados/s38_diag_poder.txt` |
+| Ventana B (verano 2026-27) | bajada a ciegas al 07-12 (13 días, 23 recortes, 6 MB); sin abrir; `armar B` y `medir` bloqueados en el código | `D:\goes_notas\s38\viirs_verano\` |
+| Jiménez-Escudero et al. 2026 | en `bibliografia.csv` de S35d y ficha con la lectura de S37 (cifras recontrastadas en el PDF: 62,8 / 66,1 / 92,3 %, sin falsa alarma, p. 22) | `docs/own_volcat/s35d_literatura/` |
+
+### b. Decisiones que esperan a Nicolás
+
+| # | Pregunta | Opciones | Recomendación |
+|---|---|---|---|
+| 1 | Pedir al OVDAS la **serie diaria de altura de columna** (2025 y sep-dic 2026) | pedir / no | **Sí** (sigue siendo lo primero): prueba de dosis y respuesta sin días sin pluma |
+| 2 | Enmienda de la cuña de VIIRS de verano | enmendar / dejar SIN PODER | **No enmendar**: el sesgo de sotavento está en la tarde y VIIRS de día sólo pasa en la tarde; no hay franja que cortar |
+| 3 | Seguir bajando B de VIIRS (a mano en cada sesión, unos 3 MB por semana) | seguir / parar | Seguir sólo si eliges enmendar; si no, parar |
+| 4 | Fusionar el PR 169 (cierre de S37) y el 170 (S38) | fusionar / esperar | Fusionar el 170, que incluye el 169 |
+| 5 a 9 | Las de S37 §b 2 a 6 (3,9 µm de día, contacto con Nieto-Torres, pausar vías nuevas, temporales de VRP, mover `goes_s36d_l2`) | | sin cambios |
+
+### c. Lo aprendido
+
+- Propio del proyecto: **la prueba de sotavento contra barlovento no se traslada de primavera a verano.** En la tarde de
+  verano, sin pluma, el sotavento de Chillán sale más tibio y el de Antuco más frío que con el viento de otro día, en
+  efectos de ±0,1 K, del tamaño de la señal buscada. Toda prueba de ese tipo en verano tiene que medir antes ese sesgo
+  en el volcán y en los controles.
+- Propio del proyecto: **el −0,087 K de S36f ya no es "diez veces cualquier control"**: en verano un control sin pluma
+  llega a −0,11 K. S36f no queda invalidado (en primavera sus controles estaban en cero), pero su lectura se debilita.
+- Regla general: **una espera "hasta que el log diga fin" tiene que distinguir la corrida de una prueba anterior en el
+  mismo log**; la de esta sesión se cumplió con el "fin" de la prueba de 4 pasadas. Esperar al proceso, no al texto.
+- Regla general: un heredoc de bash con Python adentro rompe las rutas de Windows (`\v`, `\b` se vuelven caracteres de
+  control). Para textos con rutas, escribir el script a un archivo y usar cadenas crudas.
+
+### d. Problemas abiertos e hipótesis
+
+- **CONFIRMADO:** en verano 2025-26 sin pluma, Antuco da p 0,026 en la cuña de VIIRS (`s38_poder.json`).
+- **SOSPECHA:** el sesgo de sotavento de la tarde de verano es calentamiento del terreno y convección ordenados por el
+  viento (no medido; GOES y VIIRS lo ven del mismo lado).
+- **SOSPECHA:** S36a (GOES, verano) tendrá el mismo problema en B, aunque su enmienda 2 cortó la tarde (poder 0,48).
+
+### e. Cerrado, no rehacer
+
+- Poder de la cuña de VIIRS en verano con el diseño de S36f: hecho (0,36 a 1 K). No recalcular con otro n ni otra
+  semilla para "ver si sube".
+- Todo lo de 0-prev55 (S37) §e sigue vigente.
+
+### f. Prompt para S39
+
+```
+Sesión S39 del proyecto Goes. No invoques /retomar si debes seguir sola. Verifica a mano: git fetch; git log --oneline
+-3 origin/main; gh pr list --state open (deberían estar el 169 y el 170 si Nicolás no los fusionó); STATUS.md "## 0."
+(cierre de S38) y 0-prev55 (S37). Revisa las corridas de las tareas programadas (list_task_runs de goes-s35a-retro-2711,
+goes-s35a-retro-2811, goes-s35a-evento-0312, goes-volcat-rutina-lunes) y la rama claude/volcat-rutina con su PR: rótulo
+empujado antes de su medida, nadie corrió "armar B" ni "medir" de S36a, ESTADO coherente con los JSON.
+1. Si Nicolás decidió sobre la cuña de VIIRS de verano (STATUS 0 §b.2): enmienda escrita y empujada antes de armar el
+   cubo de B, elegida sólo por poder en A; o dejarla SIN PODER y parar la bajada de B. Sin decisión, no tocar B.
+2. Si llegó la serie diaria de altura de columna del OVDAS o la planilla, léelas primero
+   (docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md §4).
+3. No abrir vías satelitales nuevas sin decisión de Nicolás. Desde el 31-01-2027: rótulo final de S35a; desde el
+   01-02-2027: medida única de S36a (contar B, paso0 B, armar B y medir, una vez), con Nicolás.
+Reglas: criterio escrito y empujado antes de medir; GOES-19 L1b de S3; VIIRS sólo investigación en docs/; nada de SSEC al
+repo; no tocar D:\vrp-trabajo, la carpeta principal ni el dashboard; piso de D: 6,5 GB; español de Chile sin voseo ni
+guiones largos; commit por archivo, rama propia, PR sin fusionar salvo que Nicolás lo pida.
+```
+
+## 0-prev55. Cierre de S37, 2026-12-08 (todo en main, rutina programada hasta el 01-02-2027; la cuña de VIIRS de verano quedó aprobada por Nicolás y SIN escribir: es lo primero de S38; los fondos sin pluma no tienen documento para 2025; paper de Popocatépetl leído)
 
 Rama de cierre `claude/s37-cierre` (desde `origin/main` `18bcf29`). PR 161 a 168 **fusionados** en main por pedido de
 Nicolás (último `ae85cb9`). Sin trabajo en vuelo: ningún proceso propio corriendo; la tarea semanal corrió el 07-12 a

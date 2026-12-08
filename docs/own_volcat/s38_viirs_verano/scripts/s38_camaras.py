@@ -27,7 +27,17 @@ import s38_medir as S  # noqa: E402  (fija la carpeta de trabajo y la costumbre 
 
 M, C = S.M, S.C
 RES = S.RES
-SALIDA = os.path.join(os.path.dirname(AQUI), "camaras")
+DOCS = os.path.dirname(AQUI)
+# Dos etapas con la misma regla: verano (S38b, base A, prueba B) y primavera (S38c §5, base 2025, prueba 2026).
+ETAPAS = {
+    "verano": dict(modo="verano", base="A", prueba="B", salida="camaras", umbral="s38_umbral.json",
+                   tabla="s38_camaras_B.json", periodo="Del 25-11 al 07-12-2026", base_txt="verano 2025-26",
+                   criterio="criterio_camaras_2026-12-08.md", destacar=()),
+    "primavera": dict(modo="primavera", base="2025", prueba="2026", salida="camaras_primavera",
+                      umbral="s38_umbral_primavera.json", tabla="s38_camaras_primavera.json",
+                      periodo="Del 21-09 al 24-11-2026", base_txt="primavera 2025",
+                      criterio="criterio_rumbo_primavera_2026-12-08.md §5", destacar=("2026-10-25", "2026-11-08")),
+}
 
 # ---------- criterio_camaras §1 ----------
 COR = (3.0, 20.0)
@@ -38,9 +48,9 @@ PCTL = 5.0
 CHILE_UTC = -3          # hora de verano de Chile continental (dic-ene)
 
 
-def evaluar(volcan, w):
+def evaluar(volcan, w, modo="verano"):
     """Una fila por pasada de la ventana w: estado, S, rumbo marcado, viento GFS, y lo necesario para el mapa."""
-    S.usar("verano")
+    S.usar(modo)
     meta, c = S.cargar(volcan)
     u, info = M.utiles(meta, c)
     A, reg_ok = S.anomalia(meta, c, u)
@@ -78,9 +88,10 @@ def evaluar(volcan, w):
     return filas, (meta, c, A)
 
 
-def umbral():
+def umbral(etapa="verano"):
+    E = ETAPAS[etapa]
     out = {}
-    ev = {v: [f for f in evaluar(v, "A")[0] if f["estado"] == "EVALUABLE" and np.isfinite(f["S"])] for v in C.VOLCANES}
+    ev = {v: [f for f in evaluar(v, E["base"], E["modo"])[0] if f["estado"] == "EVALUABLE" and np.isfinite(f["S"])] for v in C.VOLCANES}
     U = float(np.percentile([f["S"] for f in ev["chillan"]], PCTL))
     out["U"] = U
     for v, fs in ev.items():
@@ -92,7 +103,7 @@ def umbral():
                   "S_mediana": float(np.median([f["S"] for f in fs]))}
     out["calculado"] = f"{datetime.utcnow():%Y-%m-%dT%H:%MZ}"
     print(json.dumps(out, ensure_ascii=False, indent=1), flush=True)
-    with open(os.path.join(RES, "s38_umbral.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(RES, E["umbral"]), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
 
 
@@ -153,7 +164,7 @@ def mapa(f, datos, U, ruta):
     plt.close(fig)
 
 
-def pagina(filas, U, ctrl):
+def pagina(filas, U, ctrl, E):
     def fila_html(f, con_mapa):
         tc = hora_chile(f["t"])
         if f["estado"] != "EVALUABLE":
@@ -164,7 +175,8 @@ def pagina(filas, U, ctrl):
             ver = "no marca"
         vto = (f"hacia {f['viento_rumbo']:.0f}° ({rumbo_txt(f['viento_rumbo'])}), {f['viento_V']:.0f} m/s"
                if np.isfinite(f["viento_rumbo"]) else "sin dato")
-        base = (f"<td>{f['t']:%d-%m}</td><td>{tc:%H:%M}</td><td>{f['t']:%H:%M}</td><td>{f['plat']}</td>")
+        dest = " <b>(verdad fina)</b>" if f"{f['t']:%Y-%m-%d}" in E["destacar"] else ""
+        base = (f"<td>{f['t']:%d-%m}{dest}</td><td>{tc:%H:%M}</td><td>{f['t']:%H:%M}</td><td>{f['plat']}</td>")
         if not con_mapa:
             return f"<tr>{base}<td></td><td></td><td></td></tr>"
         return (f"<tr>{base}<td>{ver}</td><td>{vto}</td><td>{ctrl.get((f['t'], 'antuco'), '')}</td></tr>")
@@ -177,9 +189,9 @@ def pagina(filas, U, ctrl):
            ".si{color:#a40000}.nd{color:#777}img{max-width:100%;border:1px solid #ddd;margin:.3rem 0 1.2rem}"
            "h2{margin-top:2rem}</style>",
            "<h1>VIIRS pasada por pasada contra las cámaras del OVDAS, Nevados de Chillán</h1>",
-           f"<p>Del 25-11 al 07-12-2026. Regla fijada antes de mirar estas pasadas (criterio_camaras_2026-12-08.md): en "
+           f"<p>{E['periodo']}. Regla fijada antes de mirar estas pasadas ({E['criterio']}): en "
            f"cada pasada se busca, entre 24 rumbos, la cuña de 3 a 20 km del cráter donde la diferencia 11 menos 12 µm "
-           f"queda más fría que el resto de la corona. Si es más fría que el 95 % de las pasadas del verano 2025-26 "
+           f"queda más fría que el resto de la corona. Si es más fría que el 95 % de las pasadas de la {E['base_txt']} "
            f"(sin pluma), la pasada <b>MARCA</b> ese rumbo. Umbral: {U:+.2f} K. Sin pluma, la regla marca "
            f"{ctrl['fa_ch']:.0%} de las pasadas y {ctrl['fa_ch_dia']:.0%} de los días en Chillán, y "
            f"{ctrl['fa_an']:.0%} de las pasadas en Antuco.</p>",
@@ -194,13 +206,13 @@ def pagina(filas, U, ctrl):
     out += [fila_html(f, True) for f in filas]
     out += ["</table>", "<h2>3. Mapas</h2>",
             "<p>Izquierda: infrarrojo de 11 µm (gris oscuro = nube fría). Derecha: la diferencia 11 menos 12 µm contra su "
-            "costumbre del verano sin pluma (azul = más frío, lo que haría una pluma con ceniza), en posición corregida "
+            f"costumbre de la {E['base_txt']}, sin pluma (azul = más frío, lo que haría una pluma con ceniza), en posición corregida "
             "por paralaje a 4,5 km. Círculos a 3 y 20 km; triángulo hueco = cráter; flecha verde = viento GFS a 650-550 "
             "hPa; líneas negras = cuña marcada (gris punteado = la más fría, sin llegar al umbral).</p>"]
     for f in filas:
         out.append(f"<img src='mapas/{f['plat']}_{f['t']:%Y%m%d_%H%M}.png' alt='{f['plat']} {f['t']:%d-%m %H:%M} UTC'>")
     out.append("</html>")
-    with open(os.path.join(SALIDA, "index.html"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(DOCS, E["salida"], "index.html"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(out))
 
 
@@ -208,12 +220,15 @@ def rumbo_txt(th):
     return ["N", "NE", "E", "SE", "S", "SO", "O", "NO"][int(((th + 22.5) % 360) // 45)]
 
 
-def b():
-    U = json.load(open(os.path.join(RES, "s38_umbral.json"), encoding="utf-8"))
-    S.armar("B", camaras=True)
+def b(etapa="verano"):
+    E = ETAPAS[etapa]
+    SALIDA = os.path.join(DOCS, E["salida"])
+    U = json.load(open(os.path.join(RES, E["umbral"]), encoding="utf-8"))
+    if etapa == "verano":
+        S.armar("B", camaras=True)
     os.makedirs(os.path.join(SALIDA, "mapas"), exist_ok=True)
-    filas, datos = evaluar("chillan", "B")
-    an, _ = evaluar("antuco", "B")
+    filas, datos = evaluar("chillan", E["prueba"], E["modo"])
+    an, _ = evaluar("antuco", E["prueba"], E["modo"])
     ctrl = {"fa_ch": U["chillan"]["frac_pasadas_marca"], "fa_ch_dia": U["chillan"]["frac_dias_marca"],
             "fa_an": U["antuco"]["frac_pasadas_marca"]}
     for f in an:
@@ -221,7 +236,7 @@ def b():
                                     f"MARCA {f['rumbo_min']:.0f}°" if f["S"] <= U["U"] else "no marca")
     for f in filas:
         mapa(f, datos, U["U"], os.path.join(SALIDA, "mapas", f"{f['plat']}_{f['t']:%Y%m%d_%H%M}.png"))
-    pagina(filas, U["U"], ctrl)
+    pagina(filas, U["U"], ctrl, E)
     tabla = [{"plat": f["plat"], "t_utc": f"{f['t']:%Y-%m-%dT%H:%M}", "t_chile": f"{hora_chile(f['t']):%Y-%m-%dT%H:%M}",
               "vza": round(f["vza"], 1), "estado": f["estado"], "motivo": f["motivo"],
               "marca": bool(f["estado"] == "EVALUABLE" and f["S"] <= U["U"]),
@@ -230,7 +245,7 @@ def b():
               "viento_rumbo": None if not np.isfinite(f["viento_rumbo"]) else round(f["viento_rumbo"]),
               "viento_V": None if not np.isfinite(f["viento_V"]) else round(f["viento_V"], 1),
               "antuco": ctrl.get((f["t"], "antuco"), "sin pasada")} for f in sorted(filas, key=lambda f: f["t"])]
-    with open(os.path.join(RES, "s38_camaras_B.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(RES, E["tabla"]), "w", encoding="utf-8") as fh:
         json.dump({"U": U["U"], "pasadas": tabla}, fh, ensure_ascii=False, indent=1)
     ev = [x for x in tabla if x["estado"] == "EVALUABLE"]
     print(f"{len(tabla)} pasadas, {len(ev)} evaluables, {sum(x['marca'] for x in ev)} marcan; días que marcan: "
@@ -239,5 +254,6 @@ def b():
 
 if __name__ == "__main__":
     t0 = time.time()
-    {"umbral": umbral, "b": b}[sys.argv[1]]()
+    {"umbral": umbral, "b": b, "umbral_primavera": lambda: umbral("primavera"),
+     "b_primavera": lambda: b("primavera")}[sys.argv[1]]()
     print(f"{time.time() - t0:.0f} s")

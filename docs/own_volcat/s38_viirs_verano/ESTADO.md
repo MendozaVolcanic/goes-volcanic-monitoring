@@ -23,3 +23,11 @@ La repetición ciega de la cuña de verano queda **cancelada** (B ya no es ciego
 (`criterio_camaras_2026-12-08.md`, umbral de A commiteado antes de abrir B): 23 pasadas al 07-12, 15 evaluables, 1 marca
 (30-11 16:00 Chile, al SE). Post hoc: la cuña más fría de Chillán sigue al viento en B y no en A. **Espera la verdad de
 Nicolás** con las cámaras: `camaras/index.html`. Informe: `INFORME_B_camaras.md`.
+
+## S38c: el rumbo frío contra el viento en la primavera (08-12)
+
+Criterio `criterio_rumbo_primavera_2026-12-08.md`, poder 0,94 a 1 K commiteado antes de medir. **NO SEPARA**: Chillán
+2026 sigue al viento (p 0,001), Chillán 2025 no (p 0,93), pero Antuco sin pluma también (2026 p 0,004; 2025 p 0,015).
+Por pasada, ninguna de las 60 pasadas evaluables de la primavera de 2026 llega al umbral (−1,34 K); en los días con
+verdad fina el rumbo acierta (25-10 a 180°, 08-11 a 150°) con −0,4 a −0,55 K. Mapas en `camaras_primavera/index.html`.
+Informe: `INFORME_C_rumbo.md`.

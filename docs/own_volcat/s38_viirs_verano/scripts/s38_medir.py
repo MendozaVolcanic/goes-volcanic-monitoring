@@ -172,15 +172,22 @@ def reproducir():
 
 
 # ---------- cubo ----------
-def armar(w):
+def armar(w, camaras=False):
+    """camaras=True: decisión de Nicolás del 08-12 (criterio_camaras_2026-12-08.md) de abrir B para compararlo con las
+    cámaras del OVDAS; exige el umbral de A commiteado en vez de esperar al 01-02-2027."""
     usar("verano")
     if w == "B":
-        hoy = datetime.utcnow()
-        assert hoy >= MEDIDA_DESDE, "criterio §4.4: el cubo de B no se arma antes de la medida única"
-        assert os.path.exists(os.path.join(RES, "s38_poder.json")), "falta el poder de A (§5)"
-        sucio = subprocess.run(["git", "status", "--porcelain", os.path.join(RES, "s38_poder.json")],
-                               capture_output=True, text=True, cwd=AQUI).stdout.strip()
-        assert not sucio, "s38_poder.json tiene cambios sin commitear"
+        requeridos = ["s38_poder.json"] + (["s38_umbral.json"] if camaras else [])
+        if not camaras:
+            assert datetime.utcnow() >= MEDIDA_DESDE, "criterio §4.4: el cubo de B no se arma antes de la medida única"
+        for r in requeridos:
+            assert os.path.exists(os.path.join(RES, r)), f"falta {r}"
+            sucio = subprocess.run(["git", "status", "--porcelain", os.path.join(RES, r)],
+                                   capture_output=True, text=True, cwd=AQUI).stdout.strip()
+            assert not sucio, f"{r} tiene cambios sin commitear"
+            nuevo = subprocess.run(["git", "log", "--oneline", "-1", "--", os.path.join(RES, r)],
+                                   capture_output=True, text=True, cwd=AQUI).stdout.strip()
+            assert nuevo, f"{r} no está commiteado"
     archivos = sorted(f for f in os.listdir(C.CROP) if f.endswith("_dia.npz"))
     sel = []
     for f in archivos:

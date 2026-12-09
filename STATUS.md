@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-08 (cierre de S38, bloque "## 0." abajo; el cierre de S37 queda como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-09 (S39, bloque "## 0." abajo; el cierre de S38 queda como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,50 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. Cierre de S38, 2026-12-08 y 09 (cuña de VIIRS de verano SIN PODER y cancelada; VIIRS pasada por pasada para las cámaras: 1 marca en verano, 0 en primavera; el lado más frío sigue al viento en Chillán en primavera pero también en Antuco (NO SEPARA), y no lo sigue en invierno (NO SIGUE); paper de Popocatépetl en la bibliografía)
+## 0. S39, 2026-12-09 (revisión de la rutina: el retro del 27-11 cumple las tres reglas; sin notas de cámaras ni serie del OVDAS; **D: quedó con 1,8 GB libres, bajo el piso de 6,5 GB, y la rutina se va a detener sola**)
+
+Rama `claude/s39-be0a82` (parte de `claude/s38-125418`, así que lleva S37 y S38). Sin procesos propios corriendo, sin
+datos bajados en esta sesión. `origin/main` en `eac1bb0` (sólo bots); PR 169, 170 y 171 siguen abiertos.
+
+### a. Todo en una pantalla
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| Retro del 27-11 (tarea `goes-s35a-retro-2711`, 09-12, 11:00 UTC, `succeeded`) | **Cumple las tres reglas.** Rótulo PLUMA VISIBLE en `fbdf9e8` (08:01 Chile) antes de la medida `6688df8` (08:03); el ESTADO repite las cifras del JSON (A −1,24 K, k 1 de 45, p por día 0,043, p_e 0,059 con 34 controles, control positivo 0,91, píxel (42, 48) a 4,2 km, f 0,094; con 14:40 p_e 0,118). `acm_pixel: 1` no figura en el ESTADO, pero el criterio no usa máscara de nube en el píxel: que ACMF marque nube donde pasa la pluma es lo esperable, no un fallo | PR 171, `resultados/s35a_medida_2026-12-09.json`, `rotulos_2026-12-09.md` |
+| S36a ciega | **intacta**: no hay `armar B` ni `medir` en ningún log ni commit, no existe `chillan_B.npz`; sólo `paso0 B` (viento), que el ESTADO permite. Los commits con "armar B" en el mensaje son de S38 (VIIRS), no de S36a | `D:\goes_notas\s36\s36a\`, `git log --all` |
+| Tareas que faltan | `goes-s35a-retro-2811` (10-12 08:00), `goes-s35a-evento-0312` (15-12), `goes-volcat-rutina-lunes` (14-12 en adelante): sin corridas todavía | `list_task_runs` |
+| Notas de cámaras del OVDAS (verano y primavera) | **no llegaron**: no hay archivo nuevo en el repo, en Descargas ni en la carpeta de notas | |
+| Serie diaria de altura de columna o planilla del OVDAS | **no llegaron**: `PLANILLA_OVDAS.csv` sigue en blanco | `docs/own_volcat/s33b_lista_ovdas/PLANILLA_OVDAS.csv` |
+| **Disco D:** | **1,81 GB libres** (C: 18,4 GB). No lo llenó S38 (su VIIRS ocupa 0,33 GB): crecieron carpetas de otros proyectos (`D:\codex-vrp` 2,3 GB y `D:\nt28` a `D:\nt31`, del 08-12). Lo grande del Goes: `D:\goes_notas\s32\s32b\volcat` 6,5 GB (PNG de VOLCAT de otros volcanes, S32b cerrada) y `D:\goes_notas\s16\modo_dia` 5,3 GB (NetCDF y HDF del modo día de Fuego, S16). **No se borró nada** | medición del 09-12 |
+
+### b. Decisiones que esperan a Nicolás
+
+| # | Pregunta | Opciones | Recomendación |
+|---|---|---|---|
+| 0 | **Liberar D:** antes del 10-12 a las 08:00. Con menos de 6,5 GB las tres tareas anotan y terminan sin hacer nada: el retro del 28-11 no se rotula, y el lunes no se baja B de S36a ni se cosecha VOLCAT (los PNG de SSEC no se guardan para siempre; los L1b de S3 sí se pueden bajar después) | mover `D:\goes_notas\s16\modo_dia` (5,3 GB) a C: / borrarlo / liberar en otro proyecto | Mover `modo_dia` a C: (cabe, 18 GB libres) y no borrar nada; los PNG de `s32b\volcat` no se pueden volver a bajar, no tocarlos |
+| 1 en adelante | Todas las de 0-prev56 (S38) §b siguen igual | | |
+
+### c. Lo aprendido
+
+- Propio del proyecto: **el piso de D: protege los datos pero detiene la rutina en silencio**: una tarea programada que
+  "anota y termina" sale `succeeded`. Revisar el disco junto con las corridas, no sólo su estado.
+
+### d. Problemas abiertos e hipótesis
+
+- **CONFIRMADO:** D: con 1,81 GB libres el 09-12 (`Get-PSDrive D`).
+- **SOSPECHA:** si D: no se libera, la tarea del 10-12 termina sin rotular el 28-11 (no medido; lo dice su resguardo).
+
+### e. Cerrado, no rehacer
+
+- Revisión del retro del 27-11 con las tres reglas: hecha (este bloque §a). Todo lo de 0-prev56 §e sigue vigente.
+
+### f. Prompt para S40
+
+Igual al de 0-prev56 §f (S39), cambiando "S39" por "S40" y agregando al principio: "Mide D: (`Get-PSDrive D`); si
+está bajo 6,5 GB, dilo antes que nada. Revisa las corridas del 10-12 (retro 28-11), 14-12 (rutina) y 15-12 (evento
+03-12) con las tres reglas."
+
+## 0-prev56. Cierre de S38, 2026-12-08 y 09 (cuña de VIIRS de verano SIN PODER y cancelada; VIIRS pasada por pasada para las cámaras: 1 marca en verano, 0 en primavera; el lado más frío sigue al viento en Chillán en primavera pero también en Antuco (NO SEPARA), y no lo sigue en invierno (NO SIGUE); paper de Popocatépetl en la bibliografía)
 
 Rama `claude/s38-125418` (parte de `claude/s37-cierre`, así que lleva también el commit del cierre de S37), PR 170 sin
 fusionar. PR 169 (cierre de S37) **sigue abierto esperando a Nicolás**; si se fusiona el 170, el 169 queda incluido.

@@ -44,6 +44,8 @@ RES_S36F = os.path.join(AQUI, "..", "..", "s36e_viirs", "resultados", "s36f_resu
 # ---------- criterio §2, §4 y §5 ----------
 GFS_S36A = r"D:\goes_notas\s36\s36a\gfs"
 VERANO = {"A": (datetime(2025, 11, 25), 68), "B": (datetime(2026, 11, 25), 68)}
+INVIERNO = {"I25": (datetime(2025, 7, 1), 82), "I26": (datetime(2026, 7, 1), 82)}
+GFS_INVIERNO = r"D:\goes_notas\s38\gfs_invierno"
 VERANO_LARGO = {"A": (datetime(2025, 11, 25), 96), "B": (datetime(2026, 11, 25), 96)}   # al 28-02, §4.6
 NS_PODER = (20, 25, 30, 35, 40, 45, 50)
 DELTAS = (0.5, 1.0)
@@ -60,6 +62,11 @@ def usar(modo):
         CONF.update(trabajo=TRABAJO_S36E, cubos=lambda v: [f"cubo_{v}.npz"], base="2025",
                     vent={"2025": (datetime(2025, 9, 21), 62), "2026": (datetime(2026, 9, 21), 65)})
         M.GFS = {"2025": r"D:\goes_notas\s31\s31d\gfs", "2026": r"D:\goes_notas\s27\s27a\gfs"}
+    elif modo == "invierno":       # S38d: criterio_invierno_2026-12-09.md
+        CONF.update(trabajo=TRABAJO_S38, base="I25", vent=INVIERNO,
+                    cubos=lambda v: [f"cubo_{v}_{w}.npz" for w in ("I25", "I26")
+                                     if os.path.exists(os.path.join(TRABAJO_S38, f"cubo_{v}_{w}.npz"))])
+        M.GFS = {"I25": GFS_INVIERNO, "I26": GFS_INVIERNO}
     else:
         largo = os.path.exists(os.path.join(TRABAJO_S38, "ALARGADA_AL_28-02"))
         CONF.update(trabajo=TRABAJO_S38, base="A", vent=VERANO_LARGO if largo else VERANO,
@@ -175,11 +182,14 @@ def reproducir():
 def armar(w, camaras=False):
     """camaras=True: decisión de Nicolás del 08-12 (criterio_camaras_2026-12-08.md) de abrir B para compararlo con las
     cámaras del OVDAS; exige el umbral de A commiteado en vez de esperar al 01-02-2027."""
-    usar("verano")
+    usar("invierno" if w.startswith("I") else "verano")
+    if w == "I26":                 # S38d §4.4: el cubo de la prueba sólo con el poder de I25 commiteado
+        requeridos = ["s38d_poder.json"]
     if w == "B":
         requeridos = ["s38_poder.json"] + (["s38_umbral.json"] if camaras else [])
         if not camaras:
             assert datetime.utcnow() >= MEDIDA_DESDE, "criterio §4.4: el cubo de B no se arma antes de la medida única"
+    if w in ("B", "I26"):
         for r in requeridos:
             assert os.path.exists(os.path.join(RES, r)), f"falta {r}"
             sucio = subprocess.run(["git", "status", "--porcelain", os.path.join(RES, r)],

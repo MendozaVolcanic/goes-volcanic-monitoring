@@ -20,7 +20,7 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. Cierre de S38, 2026-12-08 (cuña de VIIRS de verano SIN PODER y cancelada; VIIRS pasada por pasada abierto para las cámaras: 1 marca en verano, 0 en primavera; el lado más frío sigue al viento en Chillán 2026 pero también en Antuco sin pluma: NO SEPARA; paper de Popocatépetl en la bibliografía)
+## 0. Cierre de S38, 2026-12-08 y 09 (cuña de VIIRS de verano SIN PODER y cancelada; VIIRS pasada por pasada para las cámaras: 1 marca en verano, 0 en primavera; el lado más frío sigue al viento en Chillán en primavera pero también en Antuco (NO SEPARA), y no lo sigue en invierno (NO SIGUE); paper de Popocatépetl en la bibliografía)
 
 Rama `claude/s38-125418` (parte de `claude/s37-cierre`, así que lleva también el commit del cierre de S37), PR 170 sin
 fusionar. PR 169 (cierre de S37) **sigue abierto esperando a Nicolás**; si se fusiona el 170, el 169 queda incluido.
@@ -39,6 +39,7 @@ resguardo) y la rama `claude/volcat-rutina` aún no existe.
 | Ventana B (verano 2026-27) | **abierta por decisión de Nicolás (S38b)** para compararla con las cámaras: la repetición ciega de verano queda cancelada | `criterio_camaras_2026-12-08.md` (`6d03b07`) |
 | **S38b: VIIRS pasada por pasada** | umbral fijado sólo sin pluma (−0,94 K; marca 6 % sin pluma); 23 pasadas al 07-12, 15 evaluables, **1 marca: 30-11 16:00 Chile, al SE** (franja fría alargada desde el cráter). Post hoc: la cuña más fría de Chillán **sigue al viento en B** (11 de 12 a menos de 30°, p 0,02) y no en A ni en Antuco B. **Espera la verdad de las cámaras** | `docs/own_volcat/s38_viirs_verano/camaras/index.html`, `INFORME_B_camaras.md` |
 | **S38c: rumbo frío contra el viento, en la primavera** (fuera de la muestra que lo sugirió) | **NO SEPARA**: Chillán 2026 sigue al viento (p 0,001) y Chillán 2025 sin pluma no (p 0,93), pero Antuco sin pluma también (2026 p 0,004; 2025 p 0,015). Poder 0,94 a 1 K commiteado antes. Por pasada, 0 de 60 pasadas de primavera llegan al umbral (−1,34 K), pero en los días con verdad fina el rumbo acierta (25-10 a 180°, como ECOSTRESS; 08-11 a 150°) | `docs/own_volcat/s38_viirs_verano/INFORME_C_rumbo.md`, `camaras_primavera/index.html` |
+| **S38d: rumbo frío contra el viento, invierno de 2026** (09-12, pedido de Nicolás) | **NO SIGUE**: Chillán I26 p 0,91 con poder 0,98 a 0,5 K (40 días); controles por geografía (Longaví, Chillán 2025; Antuco fuera por 51 km² de agua en la corona, medidos con VIIRS). La señal de primavera no se repite en invierno: o la pluma creció desde septiembre (1 a 2 km desde sep, Nicolás) o lo de primavera no era la pluma | `docs/own_volcat/s38_viirs_verano/INFORME_D_invierno.md` |
 | Jiménez-Escudero et al. 2026 | en `bibliografia.csv` de S35d y ficha con la lectura de S37 (cifras recontrastadas en el PDF: 62,8 / 66,1 / 92,3 %, sin falsa alarma, p. 22) | `docs/own_volcat/s35d_literatura/` |
 
 ### b. Decisiones que esperan a Nicolás
@@ -47,7 +48,7 @@ resguardo) y la rama `claude/volcat-rutina` aún no existe.
 |---|---|---|---|
 | 1 | Pedir al OVDAS la **serie diaria de altura de columna** (2025 y sep-dic 2026) | pedir / no | **Sí** (sigue siendo lo primero): prueba de dosis y respuesta sin días sin pluma |
 | 2a | Anotar también las cámaras en la primavera de 2026 (`camaras_primavera/index.html`, 154 horas, 60 legibles), mirando sobre todo **hacia dónde apunta el lado más frío** | | La magnitud no alcanza por pasada; el rumbo puede llevar información |
-| 2b | Prueba nueva del rumbo con Longaví como control y una regla escrita para controles con agua en la corona (sospecha: la Laguna del Laja junto a Antuco), en días todavía no mirados | sí / no | Sí, después de las cámaras |
+| 2b | (Hecha en S38d, invierno: NO SIGUE.) Repetirla en el resto del verano, con los mismos controles | sí / no | Sólo si las cámaras o la serie de altura del OVDAS apoyan que la señal de primavera es la pluma |
 | 2 | **Anotar las cámaras del OVDAS en las 23 horas de VIIRS** (pluma sí o no, rumbo, nubes; primero la lista de horas, después los mapas) | | Es lo que decide si la regla por pasada y el rumbo con el viento valen algo |
 | 3 | Seguir bajando VIIRS de día cada semana y armar más mapas para las cámaras | seguir / parar | Seguir si la cámara acompaña el 30-11 y el rumbo; sin tarea programada hasta tu sí |
 | 4 | Fusionar el PR 169 (cierre de S37) y el 170 (S38) | fusionar / esperar | Fusionar el 170, que incluye el 169 |
@@ -79,6 +80,9 @@ resguardo) y la rama `claude/volcat-rutina` aún no existe.
   semilla para "ver si sube".
 - Todo lo de 0-prev55 (S37) §e sigue vigente.
 
+- **S38d (09-12):** la regla del rumbo, con controles elegidos por geografía antes de mirar, no se repite en el invierno
+  aunque el poder era de 0,98. Lo que separa "la pluma creció" de "no era la pluma" es la serie diaria de altura del
+  OVDAS (dosis y respuesta), que vuelve a ser lo más útil que se puede pedir.
 - **S38c (noche del 08-12):** un hallazgo post hoc (el lado frío sigue al viento) se llevó a otra estación con regla y
   poder escritos antes: aparece en Chillán 2026 y no en 2025, pero también en Antuco sin pluma. Regla general: un
   control que dispara solo puede deberse a algo del lugar (agua, relieve) que el viento ordena; elegir los controles

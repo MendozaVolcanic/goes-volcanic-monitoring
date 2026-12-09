@@ -1,4 +1,23 @@
-# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 07-12-2026 (sin rótulo, 0 eventos)
+# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 09-12-2026 (sin rótulo, 0 eventos)
+
+## Lo del 09-12-2026 (tarea programada)
+
+- **Retro de la enmienda 1, 27-11** (no cuenta para K ni E): paso 2 con las tres enmiendas
+  (`fino_2026-11-27_enm.json`), rótulo **PLUMA VISIBLE** (sin cambio) commiteado y empujado antes de leer GOES
+  (`resultados/rotulos_2026-12-09.md`, `fbdf9e8`), medida `resultados/s35a_medida_2026-12-09.json`. Línea base roja OK.
+- **En lo físico.** El 27-11 la pluma nace pegada al cráter por el E y se alarga unos 4 km hacia el ENE; con la
+  mediana la máscara recoge también la parte que pasa sobre roca del flanco E (1,45 km², todo a 4,7 km o menos; la
+  primera medida tenía 0,54 km²). A diferencia de la bocanada del 25-11, que quedó entera dentro del bloque de 3 × 3
+  píxeles del cráter, esta pluma se aleja lo bastante como para tener cobertura fuera de él: el píxel (42, 48), a 4,2 km
+  del cráter, la cubre con f 0,094 (0,125 con la pluma 1 km más baja). Es un píxel de 2 km con menos de un décimo de
+  pluma, así que la señal esperada es débil, no nula.
+- **Números.** Estado **EVALUABLE** (cuadro 14:30, 5 min antes de la pasada; también evaluable el 14:40). Compuerta
+  abierta, A = −1,24 K, R = 0,022 (k = 1 de n = 45 días de 2025), p por día 0,043, p_e = 0,059 con 34 controles,
+  control positivo a 1 K 0,91, `acierto: true`. Con el cuadro 14:40: p_e 0,118. Acumulado oficial sigue en E = 0, K = 0
+  (es retro). El 25-11 repite SIN PÍXEL.
+- Falta la máscara del 28-11 (`falta la máscara 2026-11-28 _enm`): su paso 2 y su rótulo van el **10-12**, y la medida
+  después del rótulo.
+
 
 ## Lo de S37 (07-12-2026)
 

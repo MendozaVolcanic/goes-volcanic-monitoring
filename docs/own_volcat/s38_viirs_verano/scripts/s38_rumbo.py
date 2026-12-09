@@ -153,7 +153,89 @@ def medir():
         json.dump(out, fh, ensure_ascii=False, indent=1)
 
 
+# ---------- S38d: invierno (criterio_invierno_2026-12-09.md) ----------
+NS_INV = (20, 25, 30, 35, 40, 45, 50)
+
+
+def poder_invierno():
+    """Sólo Chillán I25 (sin pluma): poder por n y nulo calibrado. Se commitea antes de armar el cubo de I26."""
+    for w in ("I25",):
+        S.armar(w)
+    rng = np.random.default_rng(SEMILLA)
+    base = perfiles("chillan", "I25", "invierno")
+    dias = sorted(base)
+    out = {"dias_I25": len(dias), "poder": {}}
+    pfs = {dl: perfiles("chillan", "I25", "invierno", dl, np.random.default_rng(SEMILLA + 1)) for dl in DELTAS}
+    for n in NS_INV:
+        for dl in DELTAS:
+            dd = sorted(pfs[dl])
+            hits = 0
+            for b in range(NBOOT):
+                sel = rng.choice(len(dd), size=n, replace=True)
+                _, p, _ = q_p([pfs[dl][dd[k]][0] for k in sel], [pfs[dl][dd[k]][1] for k in sel], NPERM_POD, rng)
+                hits += p <= 0.05
+            out["poder"][f"n{n}_d{dl}"] = hits / NBOOT
+        print(n, {k: v for k, v in out["poder"].items() if k.startswith(f"n{n}_")}, flush=True)
+    ps = []
+    for b in range(NNULO):
+        sel = rng.choice(len(dias), size=len(dias), replace=True)
+        ps.append(q_p([base[dias[k]][0] for k in sel], [base[dias[k]][1] for k in sel], NPERM_POD, rng)[1])
+    out["nulo_n"] = len(dias)
+    out["nulo_frac_p05"] = float(np.mean(np.array(ps) <= 0.05))
+    out["nulo_ok"] = bool(out["nulo_frac_p05"] <= 0.09)
+    out["calculado"] = f"{datetime.utcnow():%Y-%m-%dT%H:%MZ}"
+    print(out, flush=True)
+    with open(os.path.join(RES, "s38d_poder.json"), "w", encoding="utf-8") as fh:
+        json.dump(out, fh, ensure_ascii=False, indent=1)
+
+
+def medir_invierno():
+    pod = json.load(open(os.path.join(RES, "s38d_poder.json"), encoding="utf-8"))
+    S.armar("I26")                       # exige s38d_poder.json commiteado
+    out = {}
+    r = {}
+    r["chillan_I26"], pf26 = grupo("chillan", "I26", "invierno")
+    n26 = r["chillan_I26"]["dias"]
+    usables = [n for n in NS_INV if n <= n26]
+    if not usables:
+        out["rotulo"] = f"NO DECIDIBLE (pocos días: {n26} < 20)"
+    else:
+        pw5, pw1 = pod["poder"][f"n{usables[-1]}_d0.5"], pod["poder"][f"n{usables[-1]}_d1.0"]
+        out["poder_que_decide"] = {"n": usables[-1], "poder_0.5": pw5, "poder_1.0": pw1}
+        for v, w in (("chillan", "I25"), ("longavi", "I26"), ("antuco", "I25"), ("antuco", "I26"), ("longavi", "I25")):
+            r[f"{v}_{w}"], _ = grupo(v, w, "invierno")
+        p26 = r["chillan_I26"]["p"]
+        ctrl = [r["chillan_I25"]["p"], r["longavi_I26"]["p"]]
+        vivo = pw1 >= 0.8 and pod["nulo_ok"]
+        if not vivo and p26 > 0.05:
+            rot = "SIN PODER"
+        elif not vivo:
+            rot = "SIN PODER (instrumento no vivo, aunque p26 salga chico)"
+        elif p26 <= 0.05 and min(ctrl) > 0.10:
+            rot = "SIGUE AL VIENTO"
+        elif p26 <= 0.05 and min(ctrl) <= 0.05:
+            rot = "NO SEPARA"
+        elif p26 > 0.20 and pw5 >= 0.8:
+            rot = "NO SIGUE"
+        elif p26 > 0.05 and pw5 < 0.5:
+            rot = "SIN PODER"
+        else:
+            rot = "NO DECIDIBLE"
+        out["rotulo"] = rot
+        p38c = json.load(open(os.path.join(RES, "s38c_resultado.json"), encoding="utf-8"))["grupos"]["chillan_2026"]["p"]
+        chi = -2 * (math.log(p38c) + math.log(p26))
+        out["fisher_S38c_I26"] = {"p_S38c": p38c, "p": math.exp(-chi / 2) * (1 + chi / 2)}
+    out["grupos"] = r
+    out["dias_chillan_I26"] = {d: {"rumbo_frio": v[0], "viento": round(v[1], 1)} for d, v in sorted(pf26.items())}
+    out["calculado"] = f"{datetime.utcnow():%Y-%m-%dT%H:%MZ}"
+    print(json.dumps({k: v for k, v in out.items() if k != "dias_chillan_I26"}, ensure_ascii=False, indent=1),
+          flush=True)
+    with open(os.path.join(RES, "s38d_resultado.json"), "w", encoding="utf-8") as fh:
+        json.dump(out, fh, ensure_ascii=False, indent=1)
+
+
 if __name__ == "__main__":
     t0 = time.time()
-    {"poder": poder, "medir": medir}[sys.argv[1]]()
+    {"poder": poder, "medir": medir, "poder_invierno": poder_invierno,
+     "medir_invierno": medir_invierno}[sys.argv[1]]()
     print(f"{time.time() - t0:.0f} s")

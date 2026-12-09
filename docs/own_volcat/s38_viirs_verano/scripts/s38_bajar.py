@@ -34,9 +34,12 @@ import s36e_comun as C  # noqa: E402
 
 VZA_MAX_GUARDAR = 55.0
 PISO_GB = 6.5 if os.path.splitdrive(C.TRABAJO)[0].upper() == "D:" else 2.5
-VENTANAS = {"A": datetime(2025, 11, 25), "B": datetime(2026, 11, 25)}
-FIN = {"A": datetime(2026, 2, 1), "B": datetime(2027, 2, 1)}            # exclusivo
-FIN_LARGO = {"A": datetime(2026, 3, 1), "B": datetime(2027, 3, 1)}      # §4.6, una sola vez
+VENTANAS = {"A": datetime(2025, 11, 25), "B": datetime(2026, 11, 25),
+            "I25": datetime(2025, 7, 1), "I26": datetime(2026, 7, 1)}          # invierno: criterio_invierno (S38d)
+FIN = {"A": datetime(2026, 2, 1), "B": datetime(2027, 2, 1),
+       "I25": datetime(2025, 9, 21), "I26": datetime(2026, 9, 21)}      # exclusivo
+FIN_LARGO = {"A": datetime(2026, 3, 1), "B": datetime(2027, 3, 1),     # §4.6, una sola vez
+             "I25": datetime(2025, 9, 21), "I26": datetime(2026, 9, 21)}
 
 
 def log(ventana, *a):

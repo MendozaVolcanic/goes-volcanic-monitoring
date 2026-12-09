@@ -24,9 +24,11 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 Rama `claude/s38-125418` (parte de `claude/s37-cierre`, así que lleva también el commit del cierre de S37), PR 170 sin
 fusionar. PR 169 (cierre de S37) **sigue abierto esperando a Nicolás**; si se fusiona el 170, el 169 queda incluido.
-Sin procesos propios corriendo. Las tareas programadas todavía no tienen corridas con trabajo: la primera es
-`goes-s35a-retro-2711` el 09-12 a las 08:00; `goes-volcat-rutina-lunes` corrió el 07-12 sin hacer nada (como pide su
-resguardo) y la rama `claude/volcat-rutina` aún no existe.
+Sin procesos propios corriendo (estado fijado el 09-12 a las 12:10 UTC, último commit `39d3fc4`). **La primera tarea
+programada con trabajo corrió el 09-12** (`goes-s35a-retro-2711`, 11:00 UTC): abrió el **PR 171** en la rama
+`claude/volcat-rutina`, con el rótulo del retro del 27-11 (PLUMA VISIBLE, `fbdf9e8`, 11:01 UTC) empujado **antes** de la
+medida (`6688df8`, 11:03 UTC: EVALUABLE, píxel a 4,2 km, p_e 0,059, sin contar para K ni E, según el resumen de la
+corrida). Faltan `goes-s35a-retro-2811` (10-12), `goes-s35a-evento-0312` (15-12) y la semanal de los lunes.
 
 ### a. Todo en una pantalla
 
@@ -47,11 +49,12 @@ resguardo) y la rama `claude/volcat-rutina` aún no existe.
 | # | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
 | 1 | Pedir al OVDAS la **serie diaria de altura de columna** (2025 y sep-dic 2026) | pedir / no | **Sí** (sigue siendo lo primero): prueba de dosis y respuesta sin días sin pluma |
+| 2 | **Anotar las cámaras del OVDAS en las 23 horas de VIIRS** (pluma sí o no, rumbo, nubes; primero la lista de horas, después los mapas) | | Es lo que decide si la regla por pasada y el rumbo con el viento valen algo |
 | 2a | Anotar también las cámaras en la primavera de 2026 (`camaras_primavera/index.html`, 154 horas, 60 legibles), mirando sobre todo **hacia dónde apunta el lado más frío** | | La magnitud no alcanza por pasada; el rumbo puede llevar información |
 | 2b | (Hecha en S38d, invierno: NO SIGUE.) Repetirla en el resto del verano, con los mismos controles | sí / no | Sólo si las cámaras o la serie de altura del OVDAS apoyan que la señal de primavera es la pluma |
-| 2 | **Anotar las cámaras del OVDAS en las 23 horas de VIIRS** (pluma sí o no, rumbo, nubes; primero la lista de horas, después los mapas) | | Es lo que decide si la regla por pasada y el rumbo con el viento valen algo |
 | 3 | Seguir bajando VIIRS de día cada semana y armar más mapas para las cámaras | seguir / parar | Seguir si la cámara acompaña el 30-11 y el rumbo; sin tarea programada hasta tu sí |
 | 4 | Fusionar el PR 169 (cierre de S37) y el 170 (S38) | fusionar / esperar | Fusionar el 170, que incluye el 169 |
+| 4b | PR 171 de la rutina (rama rodante `claude/volcat-rutina`) | fusionar al final / revisar ya | Dejarlo abierto: la rutina sigue agregando commits hasta el 01-02-2027; S39 revisa cada corrida |
 | 5 a 9 | Las de S37 §b 2 a 6 (3,9 µm de día, contacto con Nieto-Torres, pausar vías nuevas, temporales de VRP, mover `goes_s36d_l2`) | | sin cambios |
 
 ### c. Lo aprendido
@@ -64,22 +67,6 @@ resguardo) y la rama `claude/volcat-rutina` aún no existe.
   llega a −0,11 K. S36f no queda invalidado (en primavera sus controles estaban en cero), pero su lectura se debilita.
 - Regla general: **una espera "hasta que el log diga fin" tiene que distinguir la corrida de una prueba anterior en el
   mismo log**; la de esta sesión se cumplió con el "fin" de la prueba de 4 pasadas. Esperar al proceso, no al texto.
-- Regla general: un heredoc de bash con Python adentro rompe las rutas de Windows (`\v`, `\b` se vuelven caracteres de
-  control). Para textos con rutas, escribir el script a un archivo y usar cadenas crudas.
-
-### d. Problemas abiertos e hipótesis
-
-- **CONFIRMADO:** en verano 2025-26 sin pluma, Antuco da p 0,026 en la cuña de VIIRS (`s38_poder.json`).
-- **SOSPECHA:** el sesgo de sotavento de la tarde de verano es calentamiento del terreno y convección ordenados por el
-  viento (no medido; GOES y VIIRS lo ven del mismo lado).
-- **SOSPECHA:** S36a (GOES, verano) tendrá el mismo problema en B, aunque su enmienda 2 cortó la tarde (poder 0,48).
-
-### e. Cerrado, no rehacer
-
-- Poder de la cuña de VIIRS en verano con el diseño de S36f: hecho (0,36 a 1 K). No recalcular con otro n ni otra
-  semilla para "ver si sube".
-- Todo lo de 0-prev55 (S37) §e sigue vigente.
-
 - **S38d (09-12):** la regla del rumbo, con controles elegidos por geografía antes de mirar, no se repite en el invierno
   aunque el poder era de 0,98. Lo que separa "la pluma creció" de "no era la pluma" es la serie diaria de altura del
   OVDAS (dosis y respuesta), que vuelve a ser lo más útil que se puede pedir.
@@ -91,15 +78,45 @@ resguardo) y la rama `claude/volcat-rutina` aún no existe.
   por pasada fijada antes (umbral del verano sin pluma) y quedó la página `camaras/index.html`. Lección general: con
   una verdad independiente por pasada (cámaras) no hace falta un nulo de días sin pluma; la regla se fija igual antes
   de mirar y la verdad se anota sin ver el mapa.
+- Regla general: un heredoc de bash con Python adentro rompe las rutas de Windows (`\v`, `\b` se vuelven caracteres de
+  control). Para textos con rutas, escribir el script a un archivo y usar cadenas crudas.
+
+### d. Problemas abiertos e hipótesis
+
+- **CONFIRMADO:** Antuco tiene 51 km² de agua en la corona de 3 a 20 km, al NE (Laguna del Laja); Chillán y Longaví, cero
+  (`s38_agua.py`, VIIRS de la primavera de 2025).
+- **CONFIRMADO:** SNPP no tiene L1B en LAADS después del 02-11-2026 (CMR, 08-12); desde entonces VIIRS es NOAA-20 y
+  NOAA-21, unas 2 pasadas por tarde.
+- **CONFIRMADO:** el rumbo frío sigue al viento en Chillán en primavera de 2026 (p 0,001) y no en invierno de 2026
+  (p 0,91, poder 0,98).
+- **SOSPECHA:** el lago explica que Antuco siga al viento en primavera (en invierno no lo sigue; no medido).
+- **SOSPECHA:** la diferencia primavera e invierno es la pluma que crece desde septiembre (Nicolás: 1 a 2 km desde sep);
+  la alternativa es que la señal de primavera no sea pluma. Lo separa la serie de altura del OVDAS.
+- **SIN RESPUESTA en texto:** ninguna; todas las preguntas de Nicolás de S38 se contestaron.
+- **CONFIRMADO:** en verano 2025-26 sin pluma, Antuco da p 0,026 en la cuña de VIIRS (`s38_poder.json`).
+- **SOSPECHA:** el sesgo de sotavento de la tarde de verano es calentamiento del terreno y convección ordenados por el
+  viento (no medido; GOES y VIIRS lo ven del mismo lado).
+- **SOSPECHA:** S36a (GOES, verano) tendrá el mismo problema en B, aunque su enmienda 2 cortó la tarde (poder 0,48).
+
+### e. Cerrado, no rehacer
+
+- Poder de la cuña de VIIRS en verano con el diseño de S36f: hecho (0,36 a 1 K). No recalcular con otro n ni otra
+  semilla para "ver si sube".
+- S38c (primavera) y S38d (invierno) medidos una vez: no repetir sobre esos días con otra semilla, otro control u otro
+  umbral. Antuco no se usa de control para cifras de rumbo (agua en la corona).
+- Regla por pasada de VIIRS con umbral de la estación sin pluma: no detecta en primavera (0 de 60) y marca 1 de 15 en
+  verano; no bajar el umbral mirando estos días.
+- La repetición ciega de la cuña de verano (S38 fase A) está cancelada: B se abrió para las cámaras.
+- Todo lo de 0-prev55 (S37) §e sigue vigente.
 
 ### f. Prompt para S39
 
 ```
 Sesión S39 del proyecto Goes. No invoques /retomar si debes seguir sola. Verifica a mano: git fetch; git log --oneline
--3 origin/main; gh pr list --state open (deberían estar el 169 y el 170 si Nicolás no los fusionó); STATUS.md "## 0."
+-3 origin/main; gh pr list --state open (deberían estar el 169, el 170 y el 171 de la rutina); STATUS.md "## 0."
 (cierre de S38) y 0-prev55 (S37). Revisa las corridas de las tareas programadas (list_task_runs de goes-s35a-retro-2711,
 goes-s35a-retro-2811, goes-s35a-evento-0312, goes-volcat-rutina-lunes) y la rama claude/volcat-rutina con su PR: rótulo
-empujado antes de su medida, nadie corrió "armar B" ni "medir" de S36a, ESTADO coherente con los JSON.
+empujado antes de su medida, nadie corrió "armar B" ni "medir" de S36a, ESTADO coherente con los JSON (el retro del 27-11 ya corrió el 09-12 en el PR 171: revisarlo con esas tres reglas).
 1. Si Nicolás anotó las cámaras para las horas de docs/own_volcat/s38_viirs_verano/camaras/index.html: contar
    aciertos, falsas alarmas, pérdidas y rumbos (criterio_camaras §3) y el rumbo contra el viento (post hoc de S38b).
    Igual con docs/own_volcat/s38_viirs_verano/camaras_primavera/index.html (S38c), mirando el rumbo del lado más frío.

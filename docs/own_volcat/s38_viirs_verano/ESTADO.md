@@ -31,3 +31,9 @@ Criterio `criterio_rumbo_primavera_2026-12-08.md`, poder 0,94 a 1 K commiteado a
 Por pasada, ninguna de las 60 pasadas evaluables de la primavera de 2026 llega al umbral (−1,34 K); en los días con
 verdad fina el rumbo acierta (25-10 a 180°, 08-11 a 150°) con −0,4 a −0,55 K. Mapas en `camaras_primavera/index.html`.
 Informe: `INFORME_C_rumbo.md`.
+
+## S38d: el rumbo frío contra el viento en el invierno de 2026 (09-12)
+
+Controles por geografía (Longaví y Chillán 2025; Antuco fuera por 51 km² de agua en la corona). Poder 0,98 a 0,5 K con
+40 días. **NO SIGUE**: Chillán I26 p 0,91 (94° contra 79° del azar). La señal de primavera (S38c) no se repite en invierno;
+o la pluma creció desde septiembre o lo de primavera no era la pluma. Informe: `INFORME_D_invierno.md`.

@@ -14,8 +14,9 @@ import numpy as np
 
 TRABAJO = os.environ.get("CP_DIR", r"D:\goes_notas\s39\control_positivo")
 BANDAS = (11, 14, 15)          # 8,4 / 11,2 / 12,3 µm: las tres que usa detect_ash_enhanced
-RADIO_KM = 250.0               # recuadro alrededor de la cumbre
+RADIO_KM = 110.0               # recuadro alrededor de la cumbre: la medida usa 100 km (ahorro de disco, D: compartido)
 PISO_GB = 6.5
+TOPE_MB = 1024                 # tope de la carpeta de trabajo: varias sesiones comparten D:
 _fs = None
 
 
@@ -144,3 +145,15 @@ def dist_km(la, lo, la0, lo0):
     p1, p2 = np.radians(la0), np.radians(la)
     a = np.sin((p2 - p1) / 2) ** 2 + np.cos(p1) * np.cos(p2) * np.sin(np.radians(lo - lo0) / 2) ** 2
     return 2 * 6371.0 * np.arcsin(np.sqrt(a))
+
+
+def uso_mb():
+    """Tamaño de la carpeta de trabajo en MB."""
+    tot = 0
+    for b, _, fs_ in os.walk(TRABAJO):
+        for f in fs_:
+            try:
+                tot += os.path.getsize(os.path.join(b, f))
+            except OSError:
+                pass
+    return tot / 2**20

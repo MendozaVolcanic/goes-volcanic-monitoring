@@ -119,11 +119,12 @@ def bajar(nproc):
             except Exception as err:  # noqa: BLE001
                 print("ERROR", err, flush=True)
             hechos += 1
-            if hechos % 200 == 0:
+            if hechos % 50 == 0:
                 libre = shutil.disk_usage("D:\\").free / 2**30
-                print(f"{hechos}/{len(trabajos)}  D: {libre:.1f} GB", flush=True)
-                if libre < C.PISO_GB:
-                    print("piso de D: alcanzado, se corta", flush=True)
+                uso = C.uso_mb()
+                print(f"{hechos}/{len(trabajos)}  D: {libre:.1f} GB  carpeta {uso:.0f} MB", flush=True)
+                if libre < C.PISO_GB or uso > C.TOPE_MB:
+                    print("piso de D: o tope de la carpeta alcanzado, se corta", flush=True)
                     ex.shutdown(cancel_futures=True)
                     break
     with open(os.path.join(RES, "cp_bajada.json"), "w", encoding="utf-8") as fh:

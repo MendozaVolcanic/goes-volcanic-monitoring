@@ -20,7 +20,17 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S39, 2026-12-09 (revisión de la rutina: el retro del 27-11 cumple las tres reglas; sin notas de cámaras ni serie del OVDAS; **D: quedó con 1,8 GB libres, bajo el piso de 6,5 GB, y la rutina se va a detener sola**)
+## 0. S39, 2026-12-09 y 10 (revisión de la rutina: los retro del 27-11 y del 28-11 cumplen las tres reglas; sin notas de cámaras ni serie del OVDAS; D: bajó a 1,8 GB el 09-12 y volvió a 10,5 GB el 10-12 por limpiezas de otros proyectos; **inventario de lo del Goes en D: con borrado listo y esperando el sí de Nicolás**)
+
+**Lo del 10-12.** Retro del 28-11 (tarea `goes-s35a-retro-2811`, corrió a las 13:00 UTC): rótulo PLUMA VISIBLE en
+`184d6fa` (10:02 Chile) antes de la medida `58f6dde` (10:07); SIN PÍXEL (columna de 0,3 km que queda en el bloque del
+cráter, f 0,024); ESTADO igual al JSON; E = 0, K = 0. Nicolás pidió (10-12) no mover datos sino terminar lo que los usa
+y borrar lo que sobre: `docs/own_volcat/s39_limpieza_d/INFORME.md`. Se corrieron S35a, S36a (`reproducir`, `paso0 B`) y
+la cuenta de S34b con un trazador de accesos: 6,0 GB vivos; 6,46 GB reproducibles de líneas cerradas, listos para borrar
+(lista exacta en `D:\goes_notas\BORRADO_propuesto_2026-12-10.csv`); 16 GB de única copia de SSEC (VOLCAT de otros
+volcanes, paquete de Fuego, VOLCAT de Chillán oct-nov), a decidir aparte. **El borrado no se hizo**: el modo automático
+lo frena sin el sí explícito de Nicolás. Hallazgo: `h12_datos\trabajo` tiene uniones de Windows hacia `cache_rescatada`
+(vivo); el script ya no entra a uniones.
 
 Rama `claude/s39-be0a82` (parte de `claude/s38-125418`, así que lleva S37 y S38). Sin procesos propios corriendo, sin
 datos bajados en esta sesión. `origin/main` en `eac1bb0` (sólo bots); PR 169, 170 y 171 siguen abiertos.

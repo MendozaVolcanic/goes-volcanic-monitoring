@@ -1,0 +1,37 @@
+{
+ "script": "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\s36a_repeticion_viento\\scripts\\s36a_medir.py",
+ "args": [
+  "reproducir"
+ ],
+ "salida": 0,
+ "rutas": [
+  "D:\\goes_cache\\etapa3_chillan\\dem_ventana.npz",
+  "D:\\goes_notas\\local_f3a7d295\\cache_rescatada\\reproducir_volcat\\latlon.npz",
+  "D:\\goes_notas\\s22\\s22b\\dev_acm.npy",
+  "D:\\goes_notas\\s22\\s22b\\dev_btd.npy",
+  "D:\\goes_notas\\s22\\s22b\\nuevo_acm.npy",
+  "D:\\goes_notas\\s23\\s23b\\estat_2026.npy",
+  "D:\\goes_notas\\s25\\s25a\\n26_btd.npy",
+  "D:\\goes_notas\\s25\\s25a\\r25_acm.npy",
+  "D:\\goes_notas\\s25\\s25a\\r25_btd.npy",
+  "D:\\goes_notas\\s35\\s35e\\antuco_2025.npz",
+  "D:\\goes_notas\\s35\\s35e\\antuco_2026.npz",
+  "D:\\goes_notas\\s35\\s35e\\chillan_2025.npz",
+  "D:\\goes_notas\\s35\\s35e\\chillan_2026.npz",
+  "D:\\goes_notas\\s35\\s35e\\longavi_2025.npz",
+  "D:\\goes_notas\\s35\\s35e\\longavi_2026.npz"
+ ],
+ "modulos": [
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\h24_pulsos_reav\\scripts\\h24_medir.py",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\h29_pluma_0811\\scripts\\h29_comun.py",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\s22a_detector_sectores\\scripts\\s22a_medir.py",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\s22b_pluma_vs_nubes\\scripts\\s22b_medir.py",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\s23_fondo_2025\\scripts\\s23_medir.py",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\s25a_crater\\scripts\\s25a_medir.py",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\s34c_pixel_crudo\\scripts\\s34c_medir.py",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\s34d_sotavento\\scripts\\s34d_medir.py",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\s35e_rotacion_viento\\scripts\\s35e_medir.py",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\s35e_rotacion_viento\\scripts\\s35e_paso0.py",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\s36a_repeticion_viento\\scripts\\s36a_medir.py"
+ ]
+}

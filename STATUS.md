@@ -28,9 +28,13 @@ cráter, f 0,024); ESTADO igual al JSON; E = 0, K = 0. Nicolás pidió (10-12) n
 y borrar lo que sobre: `docs/own_volcat/s39_limpieza_d/INFORME.md`. Se corrieron S35a, S36a (`reproducir`, `paso0 B`) y
 la cuenta de S34b con un trazador de accesos: 6,0 GB vivos; 6,46 GB reproducibles de líneas cerradas, listos para borrar
 (lista exacta en `D:\goes_notas\BORRADO_propuesto_2026-12-10.csv`); 16 GB de única copia de SSEC (VOLCAT de otros
-volcanes, paquete de Fuego, VOLCAT de Chillán oct-nov), a decidir aparte. **El borrado no se hizo**: el modo automático
-lo frena sin el sí explícito de Nicolás. Hallazgo: `h12_datos\trabajo` tiene uniones de Windows hacia `cache_rescatada`
-(vivo); el script ya no entra a uniones.
+volcanes, paquete de Fuego, VOLCAT de Chillán oct-nov). **Con el sí de Nicolás se borraron los 6,46 GB reproducibles y
+el paquete de Mauna Loa (1,26 GB); D: quedó en 16,2 GB.** Lo de SSEC de Fuego, otros volcanes y Kirishima se conserva:
+un barrido de todas las líneas abiertas mostró que es la evidencia del correo a Pavolonis, que está en pausa y no
+cerrado. Las 372 rutas que usan los procesos vivos siguen en su lugar. Hallazgo: `h12_datos\trabajo` tiene uniones de
+Windows hacia `cache_rescatada` (vivo) y Python las recorre como carpetas; el script de borrado ya no entra a uniones.
+Si se reabren las vías 4 o 6 hay que volver a bajar `s22d_2025`, y si se retoma la Fase 1, los insumos del modelo
+radiativo.
 
 Rama `claude/s39-be0a82` (parte de `claude/s38-125418`, así que lleva S37 y S38). Sin procesos propios corriendo, sin
 datos bajados en esta sesión. `origin/main` en `eac1bb0` (sólo bots); PR 169, 170 y 171 siguen abiertos.
@@ -50,7 +54,7 @@ datos bajados en esta sesión. `origin/main` en `eac1bb0` (sólo bots); PR 169, 
 
 | # | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
-| 0 | **Liberar D:** antes del 10-12 a las 08:00. Con menos de 6,5 GB las tres tareas anotan y terminan sin hacer nada: el retro del 28-11 no se rotula, y el lunes no se baja B de S36a ni se cosecha VOLCAT (los PNG de SSEC no se guardan para siempre; los L1b de S3 sí se pueden bajar después) | mover `D:\goes_notas\s16\modo_dia` (5,3 GB) a C: / borrarlo / liberar en otro proyecto | Mover `modo_dia` a C: (cabe, 18 GB libres) y no borrar nada; los PNG de `s32b\volcat` no se pueden volver a bajar, no tocarlos |
+| 0 | (Resuelta el 10-12: D: en 16,2 GB tras borrar lo reproducible y el paquete de Mauna Loa con el sí de Nicolás; lo de SSEC del correo se conserva) | | |
 | 1 en adelante | Todas las de 0-prev56 (S38) §b siguen igual | | |
 
 ### c. Lo aprendido

@@ -1,7 +1,8 @@
 # S39: qué del Goes en D: sigue en uso y qué se puede borrar (10-12-2026)
 
 Pedido de Nicolás (09 y 10-12): no mover datos de disco, sino terminar lo que los usa y borrar lo que ya no haga falta.
-**No se ha borrado nada todavía**: el borrado espera su sí explícito (el modo automático lo frena sin él).
+**Hecho el 10-12 con su sí** (sección 4): se borraron 6,46 GB reproducibles y el paquete de Mauna Loa (1,26 GB); lo de
+SSEC que sirve al correo a Pavolonis se conserva.
 
 ## 1. Cómo se decidió qué está vivo
 
@@ -59,10 +60,35 @@ Comprobado por firma MD5 contra las carpetas vivas y contra el original de `volc
 Ninguna corrida viva las abre (sólo guiones de líneas cerradas: S23b, S24, S25a). Son registro de lo que VOLCAT mostró
 en esas fechas y SSEC no lo guarda; la de Chillán (`s23\volcat_png`, `h13\png`) es la única copia de los cuadros de
 octubre y noviembre de 2026 que no están en `s22\volcat_png`.
-**Recomendación:** borrar `s32b\volcat`, `s16\modo_dia` y `s17\paquetes` (12,2 GB, líneas cerradas de otros
-volcanes) y quedarse con lo de Chillán y el paquete de Mauna Loa (3,1 GB).
+La primera recomendación (borrar `s32b\volcat`, `s16\modo_dia` y `s17\paquetes`) **se retiró** tras barrer todas las
+líneas abiertas o en pausa de `STATUS.md` y de la memoria (sección 5): las tres son la evidencia del correo a Pavolonis,
+que está en pausa por decisión de Nicolás (07-12), no cerrado. El correo v7 cita Sabancaya contra Reventador y Fuego
+(`s32b`); la pregunta del correo es la vía pluma (ASHPLUMEPUFF), cuyos umbrales salen de los logs de Kirishima
+(`s17\paquetes`); y S17 dejó escrito para Fuego (`s16\modo_dia`) "esperar a la respuesta de Pavolonis".
 
-## 4. Cifras
+## 4. Lo que se hizo (10-12-2026, con el sí de Nicolás: "lo que creas que ya no se va a usar o lo que sea reproducible,
+solo si ya no lo usaremos por un tiempo")
 
-D: libre el 10-12 a las 12:00 (Chile): 10,5 GB, sin borrar nada (subió por limpiezas de otros proyectos). Con el grupo
-reproducible quedaría en unos 17 GB; con la recomendación de la sección 3, en unos 29 GB.
+| Qué | Tamaño | Registro |
+|---|---|---|
+| Grupo reproducible de líneas cerradas | 106.904 archivos, 6,46 GB, 0 errores | `D:\goes_notas\BORRADO_2026-12-10_manifiesto.csv` |
+| `D:\goes_cache\volcat_test_mauna_loa\paquete.tar.gz` (ninguna línea abierta lo usa; URL y MD5 en su LEEME) | 1,26 GB | nota agregada al LEEME |
+| Se conserva | `s16\modo_dia`, `s32b\volcat`, `s17\paquetes` (correo), `s23\volcat_png` y `h13\png` (respaldo pedido por Nicolás), `busqueda_2026-11-20` (eventos de SSEC) | |
+
+Comprobado después: las 372 rutas que abrieron S35a, S36a y la cuenta de S34b siguen todas en su lugar, y
+`cache_rescatada` (destino de las uniones) tiene sus 1.107 archivos. D: libre: 10,5 GB antes, **16,2 GB** después.
+
+## 5. Barrido de líneas abiertas (subagente de sólo lectura, citas comprobadas a mano)
+
+Fuera de las vivas de la sección 1, quedan abiertas o en pausa: el correo a Pavolonis (datos: sección 3 y
+`busqueda_2026-11-20`); la vía 7, 3,9 µm de día (pediría C07 y C02 nuevos); las vías 4, 6 y 8 de
+`s35c_mapa_vias/INFORME.md`, en espera de la decisión de pausar vías nuevas; la prueba de 100 m con la próxima Landsat
+despejada (STATUS "Pendiente sin tarea: Landsat 8 del 12-12"; usa `s20b`, `s21\a1`, `s21\a2` y `s31\s31g`, que se
+conservaron); la Fase 1 del plan VOLCAT propio; y pendientes de código y contacto que no usan D: (Nieto-Torres, RAV de
+Ñuble, workflows, LVTPF, paralaje, ola 2). La validación de magnitud, pasos 3 a 6, ya está hecha (PR 49).
+
+**Lo borrado que una línea abierta tendría que volver a bajar** (todo desde S3 de NOAA o fuentes públicas):
+- `s22\s22d_2025` (C14, C15 y ACMF de oct-nov 2025): si se reabre la vía 6, o la vía 4 comparada con 2025.
+- `goes_cache\rt`, cubos de `h12_datos`, `lut_h15`, `cielo_lrc` y `cielo_sesgo`: si se retoma la Fase 1 (modelo
+  radiativo); MT_CKD y SRF tienen SHA-256 en `mauna_loa_c2b/resultados/insumos_rt.txt`. Por eso H11, C2 y H15 ya no
+  se reproducen tal como dice `INVENTARIO_REPRODUCIBILIDAD.md` §5 sin volver a bajar sus insumos (nota agregada allí).

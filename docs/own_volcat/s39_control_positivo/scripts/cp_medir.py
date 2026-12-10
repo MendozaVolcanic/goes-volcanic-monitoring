@@ -37,6 +37,8 @@ def eventos():
         filas = list(csv.DictReader(fh, delimiter=";"))
     out = []
     for f in filas:
+        if f["incluido"] != "si":
+            continue
         t0 = datetime.strptime(f"{f['fecha_utc']} {f['hora_utc']}", "%Y-%m-%d %H:%M")
         desde = -2.0 if f["precision_hora"].strip().lower() not in ("<1h", "exacta") else 0.0
         out.append(dict(f, t0=t0, desde=desde, lat=float(f["lat"]), lon=float(f["lon"])))
@@ -144,8 +146,8 @@ def medir():
     for e in eventos():
         cp = carpeta(e)
         g = np.load(os.path.join(cp, "grilla.npz")) if os.path.exists(os.path.join(cp, "grilla.npz")) else None
-        fila = {k: e[k] for k in ("volcan", "fecha_utc", "hora_utc", "precision_hora", "altura_km", "altura_ref",
-                                  "cumbre_m", "fuente_verdad")}
+        fila = {k: e[k] for k in ("volcan", "fecha_utc", "hora_utc", "altura_informada", "altura_ref",
+                                  "altura_sobre_crater_km", "tramo", "altura_solo_satelite", "fuente_verdad")}
         if g is None:
             fila["estado"] = "SIN DATO"
             out["eventos"][e["id"]] = fila
@@ -183,8 +185,31 @@ def medir():
         fila["estado"] = fila["enhanced"]["estado"]
         out["eventos"][e["id"]] = fila
         print(e["id"], e["volcan"], fila["estado"], json.dumps(fila["enhanced"]), flush=True)
+    out["tramos"] = resumen(out["eventos"])
+    print(json.dumps(out["tramos"], ensure_ascii=False, indent=1), flush=True)
     with open(os.path.join(RES, "cp_medida.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
+
+
+def resumen(ev):
+    """Lectura del criterio §5 y §8: por tramo, todos y sin las alturas sólo satelitales."""
+    res = {}
+    for variante in ("enhanced", "basic"):
+        for nombre, filtro in (("todos", lambda f: True), ("sin_altura_satelital", lambda f: f["altura_solo_satelite"] != "si")):
+            for tramo in ("chico", "medio", "grande"):
+                fs_ = [f for f in ev.values() if f.get("tramo") == tramo and filtro(f) and variante in f
+                       and f[variante]["estado"] in ("DETECTA", "NO DETECTA")]
+                k = sum(f[variante]["estado"] == "DETECTA" for f in fs_)
+                fa = [f[variante]["fa_frac"] for f in fs_ if f[variante]["fa_frac"] is not None]
+                res[f"{variante} {nombre} {tramo}"] = {"detecta": k, "evaluables": len(fs_),
+                                                        "fraccion": round(k / len(fs_), 3) if fs_ else None,
+                                                        "fa_dia_media": round(float(np.mean(fa)), 3) if fa else None}
+    g = res["enhanced todos grande"]
+    if g["evaluables"]:
+        fr, fa = g["fraccion"], g["fa_dia_media"]
+        res["rotulo"] = ("FUNCIONA CON PLUMAS GRANDES" if fr >= 0.8 and fa is not None and fa <= 0.2
+                         else "NO FUNCIONA NI CON PLUMAS GRANDES" if fr <= 0.4 else "INTERMEDIO")
+    return res
 
 
 if __name__ == "__main__":

@@ -1,4 +1,21 @@
-# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 09-12-2026 (sin rótulo, 0 eventos)
+# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 10-12-2026 (sin rótulo, 0 eventos)
+
+## Lo del 10-12-2026 (tarea programada)
+
+- **Retro de la enmienda 1, 28-11** (no cuenta para K ni E): paso 2 con las tres enmiendas
+  (`fino_2026-11-28_enm.json`), rótulo **PLUMA VISIBLE** (sin cambio) commiteado y empujado antes de leer GOES
+  (`resultados/rotulos_2026-12-10.md`, `184d6fa`), medida `resultados/s35a_medida_2026-12-10.json`. Línea base roja OK.
+- **En lo físico.** El 28-11 la pluma es una columna angosta (unos 0,3 km) que va hacia el S sobre el cono sin nieve y
+  que la máscara marca entre 0,8 y 2,3 km del cráter (0,14 km²; la primera medida no la veía, porque no está sobre
+  nieve). No cae en ningún píxel útil por dos razones: llega tan poco lejos que, puesta a 4.000 m, queda en el bloque de
+  3 × 3 píxeles del cráter (que la regla excluye), y es tan chica que aun ahí cubre sólo un 2 % de un píxel (f 0,024),
+  bajo el mínimo de 5 %. Fuera del bloque f es 0 (con la pluma 1 km más alta, 0,02).
+- **Números.** Estado **SIN PÍXEL** (con H ± 1 km tampoco hay píxel). No hay R ni p_e para este día. Acumulado
+  oficial: E = 0, K = 0.
+- **Los tres retro de la enmienda 1:** 25-11 SIN PÍXEL (bocanada sobre el cráter), 27-11 EVALUABLE con acierto (píxel a
+  4,2 km, R 0,022, p_e 0,059) y 28-11 SIN PÍXEL (columna corta y angosta); sólo la pluma que se alejó unos 4 km dio
+  un píxel que medir.
+- Sigue: paso 2 de la Sentinel-2B del **03-12** desde el **15-12**, el primer evento que podría contar.
 
 ## Lo del 09-12-2026 (tarea programada)
 

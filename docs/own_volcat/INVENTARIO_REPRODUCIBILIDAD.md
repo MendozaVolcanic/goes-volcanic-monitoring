@@ -58,7 +58,7 @@ sólo de cuatro resultados clave.
 > **26-11-2026 (S28, liberar D:):** se borraron, con el sí de Nicolás, `D:\goes_cache\volcat_test_mauna_loa\ext\` (2,9 GB) y `l2_data\` más `diag_data\` de `D:\goes_notas\s16\modo_dia\fuego\...\reference_data\` (10,5 GB). Ningún código de S22 en adelante los leía. Quedan `paquete.tar.gz` y `npz\` de Mauna Loa (para C2b, PR 76 y PR 77 hay que volver a extraer `ext\` desde el paquete, con `tar -xzf`) y, de Fuego, `npz\`, `events\`, `logs\`, `history\`, `l1_data\`, `rtm_data\` y `time_series\`. Para rehacer `fu_extraer.py` (H18) o H16 sobre Fuego hay que volver a bajar el paquete de SSEC (versión r20260709, mientras se publique).
 eference_data\` (10,5 GB). Ningún código de S22 en adelante los leía. Quedan `paquete.tar.gz` y `npz\` de Mauna Loa (para C2b, PR 76 y PR 77 hay que volver a extraer `ext\` desde el paquete, con `tar -xzf`) y, de Fuego, `npz\`, `events\`, `logs\`, `history\`, `l1_data\`, `rtm_data\` y `time_series\`. Para rehacer `fu_extraer.py` (H18) o H16 sobre Fuego hay que volver a bajar el paquete de SSEC (versión r20260709, mientras se publique).
 
-> **10-12-2026 (S39, liberar D:):** se borraron, con el sí de Nicolás, 6,46 GB de datos reproducibles de líneas cerradas
+> **10-12-2026 (S39, liberar D:):** se borraron, aprobado por Nicolás el 10-12-2026, 6,46 GB de datos reproducibles de líneas cerradas
 > (cubos y cachés de GOES L1b, ACMF y GFS, figuras derivadas; lista en `D:\goes_notas\BORRADO_2026-12-10_manifiesto.csv`)
 > y `paquete.tar.gz` de Mauna Loa. **Desde entonces H11, C2, H15, H12 y H13 no se reproducen con los comandos de §4 sin
 > volver a bajar sus insumos** (MT_CKD y SRF con SHA-256 en `mauna_loa_c2b/resultados/insumos_rt.txt`, el paquete de

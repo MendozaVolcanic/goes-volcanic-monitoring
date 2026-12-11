@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-11 (cierre de S39, bloque "## 0." abajo; el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-11 (S40, bloque "## 0." abajo: verificación sin cambios; el cierre de S39 queda como 0-prev58, el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,37 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. Cierre de S39, 2026-12-11 (control positivo: el detector de ceniza del dashboard no ve erupciones grandes por la prueba tri-espectral; PR 173 la quita y espera decisión; D: limpiado)
+## 0. S40, 2026-12-11 (verificación de entrada: nada desbloqueado; las corridas del 14-12 y del 15-12 todavía no ocurren; el PR 173 sigue esperando decisión)
+
+Rama `claude/s40-9c1bc8`, que parte de `claude/s39-be0a82` (PR 172). Sin procesos propios corriendo. Sin cambios de
+método ni de cifras. El cierre de S39 sigue completo como 0-prev58 y su prompt (§f) vale para la próxima sesión.
+
+### a. Lo verificado (11-12, 08:41 hora de Chile)
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| main | `8590d39` (PR 174), igual que al cierre de S39; después sólo commits de bots (calor nocturno, FRP) | `git log origin/main` |
+| PR abiertos | 169, 170, 171, 172 y 173, ninguno fusionado | `gh pr list --state open` |
+| PR 173 | abierto, CI verde, mergeable, sin revisiones ni comentarios | `gh pr view 173` |
+| Disco D: | 8,2 GB libres (piso 6,5 GB) | `Get-PSDrive D` |
+| `goes-volcat-rutina-lunes` | última corrida 07-12 (revisada en S39); próxima 14-12 a las 08:09 | `list_scheduled_tasks` |
+| `goes-s35a-evento-0312` | activa, sin corridas; dispara el 15-12 a las 08:00 | `list_scheduled_tasks` |
+| Retros del 27-11 y 28-11 | ya revisados en S39 (cumplen las tres reglas); tareas desactivadas tras correr | 0-prev58 §a |
+| Notas de cámaras, serie de altura y planilla del OVDAS | no llegaron (nada en Descargas ni en la carpeta de notas) | |
+
+### b. Qué sigue
+
+- Las corridas del 14-12 y del 15-12 se revisan con las tres reglas (rótulo empujado antes de su medida, nadie corrió
+  `armar B` ni `medir` de S36a, ESTADO igual a los JSON) en la primera sesión desde el 15-12 a mediodía. Hoy no hay
+  nada que revisar.
+- Decisión 1 de 0-prev58 §b sin cambios: **fusionar el PR 173** y después mirar una vez el dashboard desplegado (mapa
+  de ceniza y altura propia en un volcán con pluma); recién entonces se escribe el criterio para repetir la validación
+  de altura del PR 49 con la máscara nueva.
+- Decisiones 2 a 4 de 0-prev58 §b sin cambios.
+
+---
+
+## 0-prev58. Cierre de S39, 2026-12-11 (control positivo: el detector de ceniza del dashboard no ve erupciones grandes por la prueba tri-espectral; PR 173 la quita y espera decisión; D: limpiado)
 
 Rama `claude/s39-be0a82`, PR 172 sin fusionar (lleva S37 y S38, PR 169 y 170). Sin procesos propios corriendo. main en
 `8590d39` (incluye el PR 174, limpieza de citas en todo el repo; este PR puede chocar con él en `STATUS.md` al fusionar).

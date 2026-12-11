@@ -21,8 +21,8 @@ clave está en `D:\goes_notas\s33\s33b\clave_estratos.csv`; su SHA-256 está en 
 puede cambiar después sin que se note.
 
 **Qué puede salir.** Con 10 horas en el estrato que importa sólo un efecto grande se ve (por ejemplo, 6 de 10 con
-ceniza contra 2 de 12 en el control). Si las cámaras ven pluma igual a toda hora, que es lo que Nicolás describió para
-2026, la planilla no puede separar y el resultado es descriptivo: igual sirve como la primera verdad de terreno
+ceniza contra 2 de 12 en el control). Si las cámaras ven pluma igual a toda hora, que es lo que describe la observación del
+OVDAS para 2026, la planilla no puede separar y el resultado es descriptivo: igual sirve como la primera verdad de terreno
 fechada contra la que se puede medir cualquier detector, también VOLCAT.
 
 **Reproducir el sorteo.** `python -I -B C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\Goes\.claude\worktrees\s33-auditoria-1d44bf\docs\own_volcat\s33b_lista_ovdas\scripts\s33b_sortear.py`

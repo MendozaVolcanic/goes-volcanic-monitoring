@@ -2,8 +2,8 @@ r"""S22a, visualización lado a lado (no decide nada): a la izquierda VOLCAT tal
 recortado a ±0,7° del cráter), a la derecha lo que marca nuestro detector, pintado igual (píxeles llenos sobre el
 infrarrojo de 11 µm en gris), con el mismo encuadre, la misma frontera y los mismos anillos de 10, 25 y 50 km.
 
-Por qué: Nicolás compara a simple vista con los loops de VOLCAT que ya conoce; si nuestro panel muestra algo parecido,
-él va a las cámaras del OVDAS. Regla de pintado (fija, escrita antes de mirar):
+Por qué: la comparación es a simple vista con los loops de VOLCAT; si nuestro panel muestra algo parecido,
+se comprueba con las cámaras del OVDAS. Regla de pintado (fija, escrita antes de mirar):
 - ROJO lleno: cuando el detector dispara, los 8 píxeles de la cola de la tajada del mínimo (los que dieron Q_k*).
 - Sin altura: este detector todavía no la calcula; el panel lo dice.
 Fondo del panel propio: BT11 de GOES-19 en gris (frío = claro, 210 a 320 K), parecido al fondo de VOLCAT.

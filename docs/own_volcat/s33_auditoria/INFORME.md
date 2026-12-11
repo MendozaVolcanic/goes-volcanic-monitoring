@@ -57,8 +57,8 @@ Cada supuesto con las pruebas que lo cargan y los hallazgos que lo documentan (I
 - Dónde se usó: controles y placebos de H13, H17, H22 a H27, H29, E2, β73, el detector del 17-11, S20c (pozo del 21-09
   al 21-10), S21e, S22a, S22b, y la mediana de 30 días del espejo S32b/S32c, que absorbe una pluma que está todos los
   días a la misma hora.
-- Por qué falla: Nicolás dijo el 19-11 "muchos días con pulsos" y el 24-11 que Chillán tiene pluma todos los días desde
-  julio de 2026 (cámaras del OVDAS). El reconocimiento formal sólo alcanzó a S20c y a la lista de STATUS.
+- Por qué falla: según la observación del OVDAS (N. Mendoza), al 19-11 el volcán llevaba muchos días con pulsos y, al
+  24-11, Chillán tiene pluma todos los días desde julio de 2026 (cámaras del OVDAS). El reconocimiento formal sólo alcanzó a S20c y a la lista de STATUS.
 - Efecto: sesgo hacia "sin señal". Si el control también tiene pluma, la diferencia se achica.
 - Hallazgos: 101, 104, 208, 306, 312, 406, 408 (y 102: las falsas alarmas que hundieron al detector V2 del 17-11 caen en
   días con marcas de ceniza en el registro de eventos de VOLCAT, SOSPECHA a nivel de cuadro).
@@ -90,7 +90,7 @@ Cada supuesto con las pruebas que lo cargan y los hallazgos que lo documentan (I
 
 - Dónde se usó: todos los controles positivos inyectan β 0,70; el poder se calcula restando una BTD constante a toda
   hora.
-- Por qué falla: Nicolás describe "columnas de gas y ceniza"; con β cerca de 1 (vapor, SO2) la BTD casi no cambia
+- Por qué falla: la observación del OVDAS (N. Mendoza, 19-11-2026) describe columnas de gas y ceniza; con β cerca de 1 (vapor, SO2) la BTD casi no cambia
   (H23 lo midió: AUC 0,71 a 0,76). Y de noche la cumbre queda sólo 2,4 a 3,2 K más tibia que el aire a 4,5 km (de tarde
   8 a 14 K): una capa como la del 25-10 daría −0,23 a −0,31 K, bajo el umbral nocturno.
 - Hallazgos: 207, 302.
@@ -227,7 +227,7 @@ gravedad 5, lectura SOSPECHA), 903 (el fondo "2026 sin VOLCAT" de S30a tiene 31 
 tarde), 906 (el paso 2 no se puede repetir), 951 (S32c cuenta como falsa alarma dos cuadros con pluma en la verdad
 fina), 952 (la unión da 0 de 4 en los cuadros con verdad fina; repetido por la orquestadora sobre
 `D:\goes_notas\s26\s26a\tabla_2026.csv`), 953 (el dato de calor de 2025 no se cita como respaldo), 954 (S25b dice que
-Nicolás confirmó 2025 "con cámaras" y el registro del 24-11 no lo dice; SOSPECHA).
+Nicolás confirmó 2025 tranquilo con cámaras y el registro del 24-11 no lo dice; SOSPECHA).
 
 **Sin verificar**: 58 de los 74 hallazgos de los auditores (16 pasaron por V1 o V2 a través de 11 afirmaciones) (cuatro de gravedad 4 son cierres DÉBIL:
 203, 205, 209, 405). Quedan en `hallazgos.csv` con la marca "sin verificar" y son la puerta de entrada de la próxima

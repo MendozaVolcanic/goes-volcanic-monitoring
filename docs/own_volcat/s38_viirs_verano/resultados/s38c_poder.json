@@ -1,0 +1,10 @@
+{
+ "n_dias": 33,
+ "dias_2025": 51,
+ "poder_0.5": 0.586,
+ "poder_1.0": 0.942,
+ "nulo_frac_p05": 0.01,
+ "instrumento_vivo": true,
+ "nulo_ok": true,
+ "calculado": "2026-12-08T21:49Z"
+}

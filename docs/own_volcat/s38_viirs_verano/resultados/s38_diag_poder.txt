@@ -1,0 +1,6 @@
+python -B scripts/s38_diag_poder.py docs/own_volcat/s38_viirs_verano/scripts   (08-12-2026, mismo código para las dos estaciones)
+primavera filas 53 diag finitas 51 F diag 0.235 F fuera diag 0.07 frac celdas Mx finitas 0.956
+primavera poder n33 d1.0 (300 x 1000) 0.8733333333333333
+verano filas 57 diag finitas 52 F diag 0.226 F fuera diag 0.081 frac celdas Mx finitas 0.935
+verano poder n33 d1.0 (300 x 1000) 0.28
+primavera 2025 (prueba_t2, semilla 0): chillan efecto -0.0081 sd_nulo 0.0518 D_dia_media -0.0238 D_dia_sd 0.502 | antuco efecto +0.0816 p 0.92 | longavi efecto -0.0132 p 0.39

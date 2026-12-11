@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-07 (S37, rutina semanal, bloque "## 0." abajo; S36 queda como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-08 (cierre de S38, bloque "## 0." abajo; el cierre de S37 queda como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,216 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S37, 2026-12-07 (PR 161 a 167 fusionados y la rutina programada hasta el 01-02-2027; además: semana 1 de B de S36a bajada a ciegas, con 1 de 12 días con viento fuera del SE; retro del 25-11 de S35a con las enmiendas SIN PÍXEL como antes; primer día SIN de la vía 3)
+## 0. Cierre de S38, 2026-12-08 y 09 (cuña de VIIRS de verano SIN PODER y cancelada; VIIRS pasada por pasada para las cámaras: 1 marca en verano, 0 en primavera; el lado más frío sigue al viento en Chillán en primavera pero también en Antuco (NO SEPARA), y no lo sigue en invierno (NO SIGUE); paper de Popocatépetl en la bibliografía)
+
+Rama `claude/s38-125418` (parte de `claude/s37-cierre`, así que lleva también el commit del cierre de S37), PR 170 sin
+fusionar. PR 169 (cierre de S37) **sigue abierto esperando a Nicolás**; si se fusiona el 170, el 169 queda incluido.
+Sin procesos propios corriendo (estado fijado el 09-12 a las 12:10 UTC, último commit `39d3fc4`). **La primera tarea
+programada con trabajo corrió el 09-12** (`goes-s35a-retro-2711`, 11:00 UTC): abrió el **PR 171** en la rama
+`claude/volcat-rutina`, con el rótulo del retro del 27-11 (PLUMA VISIBLE, `fbdf9e8`, 11:01 UTC) empujado **antes** de la
+medida (`6688df8`, 11:03 UTC: EVALUABLE, píxel a 4,2 km, p_e 0,059, sin contar para K ni E, según el resumen de la
+corrida). Faltan `goes-s35a-retro-2811` (10-12), `goes-s35a-evento-0312` (15-12) y la semanal de los lunes.
+
+### a. Todo en una pantalla
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| Criterio de la repetición ciega de la cuña de VIIRS (S36f T2) en verano | escrito y empujado antes de bajar datos | `docs/own_volcat/s38_viirs_verano/criterio_2026-12-08.md`, `df26389` |
+| Línea base de código | verde: `s38_medir.py reproducir` da exacto el `t2` de S36f (4 de 4); por mutación, NO REPRODUCE | `resultados/s38_reproducir.json` |
+| Fase A (verano 2025-26, sin pluma) | **INSTRUMENTO NO VIVO**: poder a 1 K 0,36 con 52 días (pide 0,8); nulo calibrado 0,06; Chillán A p 0,97 con efecto +0,08 K; **Antuco A dispara sin pluma, p 0,026, efecto −0,11 K** | `resultados/s38_poder.json` (`d195361`), `INFORME_A.md` |
+| Por qué cae el poder | no es ruido ni código (mismo código: primavera 0,87, verano 0,28 a n 33): en verano el sotavento parte 0,08 K más tibio que el nulo y la pluma falsa de 1 K no lo vence; S36a vio lo mismo en GOES | `resultados/s38_diag_poder.txt` |
+| Ventana B (verano 2026-27) | **abierta por decisión de Nicolás (S38b)** para compararla con las cámaras: la repetición ciega de verano queda cancelada | `criterio_camaras_2026-12-08.md` (`6d03b07`) |
+| **S38b: VIIRS pasada por pasada** | umbral fijado sólo sin pluma (−0,94 K; marca 6 % sin pluma); 23 pasadas al 07-12, 15 evaluables, **1 marca: 30-11 16:00 Chile, al SE** (franja fría alargada desde el cráter). Post hoc: la cuña más fría de Chillán **sigue al viento en B** (11 de 12 a menos de 30°, p 0,02) y no en A ni en Antuco B. **Espera la verdad de las cámaras** | `docs/own_volcat/s38_viirs_verano/camaras/index.html`, `INFORME_B_camaras.md` |
+| **S38c: rumbo frío contra el viento, en la primavera** (fuera de la muestra que lo sugirió) | **NO SEPARA**: Chillán 2026 sigue al viento (p 0,001) y Chillán 2025 sin pluma no (p 0,93), pero Antuco sin pluma también (2026 p 0,004; 2025 p 0,015). Poder 0,94 a 1 K commiteado antes. Por pasada, 0 de 60 pasadas de primavera llegan al umbral (−1,34 K), pero en los días con verdad fina el rumbo acierta (25-10 a 180°, como ECOSTRESS; 08-11 a 150°) | `docs/own_volcat/s38_viirs_verano/INFORME_C_rumbo.md`, `camaras_primavera/index.html` |
+| **S38d: rumbo frío contra el viento, invierno de 2026** (09-12, pedido de Nicolás) | **NO SIGUE**: Chillán I26 p 0,91 con poder 0,98 a 0,5 K (40 días); controles por geografía (Longaví, Chillán 2025; Antuco fuera por 51 km² de agua en la corona, medidos con VIIRS). La señal de primavera no se repite en invierno: o la pluma creció desde septiembre (1 a 2 km desde sep, Nicolás) o lo de primavera no era la pluma | `docs/own_volcat/s38_viirs_verano/INFORME_D_invierno.md` |
+| Jiménez-Escudero et al. 2026 | en `bibliografia.csv` de S35d y ficha con la lectura de S37 (cifras recontrastadas en el PDF: 62,8 / 66,1 / 92,3 %, sin falsa alarma, p. 22) | `docs/own_volcat/s35d_literatura/` |
+
+### b. Decisiones que esperan a Nicolás
+
+| # | Pregunta | Opciones | Recomendación |
+|---|---|---|---|
+| 1 | Pedir al OVDAS la **serie diaria de altura de columna** (2025 y sep-dic 2026) | pedir / no | **Sí** (sigue siendo lo primero): prueba de dosis y respuesta sin días sin pluma |
+| 2 | **Anotar las cámaras del OVDAS en las 23 horas de VIIRS** (pluma sí o no, rumbo, nubes; primero la lista de horas, después los mapas) | | Es lo que decide si la regla por pasada y el rumbo con el viento valen algo |
+| 2a | Anotar también las cámaras en la primavera de 2026 (`camaras_primavera/index.html`, 154 horas, 60 legibles), mirando sobre todo **hacia dónde apunta el lado más frío** | | La magnitud no alcanza por pasada; el rumbo puede llevar información |
+| 2b | (Hecha en S38d, invierno: NO SIGUE.) Repetirla en el resto del verano, con los mismos controles | sí / no | Sólo si las cámaras o la serie de altura del OVDAS apoyan que la señal de primavera es la pluma |
+| 3 | Seguir bajando VIIRS de día cada semana y armar más mapas para las cámaras | seguir / parar | Seguir si la cámara acompaña el 30-11 y el rumbo; sin tarea programada hasta tu sí |
+| 4 | Fusionar el PR 169 (cierre de S37) y el 170 (S38) | fusionar / esperar | Fusionar el 170, que incluye el 169 |
+| 4b | PR 171 de la rutina (rama rodante `claude/volcat-rutina`) | fusionar al final / revisar ya | Dejarlo abierto: la rutina sigue agregando commits hasta el 01-02-2027; S39 revisa cada corrida |
+| 5 a 9 | Las de S37 §b 2 a 6 (3,9 µm de día, contacto con Nieto-Torres, pausar vías nuevas, temporales de VRP, mover `goes_s36d_l2`) | | sin cambios |
+
+### c. Lo aprendido
+
+- Propio del proyecto: **la prueba de sotavento contra barlovento no se traslada de primavera a verano.** En la tarde de
+  verano, sin pluma, el sotavento de Chillán sale más tibio y el de Antuco más frío que con el viento de otro día, en
+  efectos de ±0,1 K, del tamaño de la señal buscada. Toda prueba de ese tipo en verano tiene que medir antes ese sesgo
+  en el volcán y en los controles.
+- Propio del proyecto: **el −0,087 K de S36f ya no es "diez veces cualquier control"**: en verano un control sin pluma
+  llega a −0,11 K. S36f no queda invalidado (en primavera sus controles estaban en cero), pero su lectura se debilita.
+- Regla general: **una espera "hasta que el log diga fin" tiene que distinguir la corrida de una prueba anterior en el
+  mismo log**; la de esta sesión se cumplió con el "fin" de la prueba de 4 pasadas. Esperar al proceso, no al texto.
+- **S38d (09-12):** la regla del rumbo, con controles elegidos por geografía antes de mirar, no se repite en el invierno
+  aunque el poder era de 0,98. Lo que separa "la pluma creció" de "no era la pluma" es la serie diaria de altura del
+  OVDAS (dosis y respuesta), que vuelve a ser lo más útil que se puede pedir.
+- **S38c (noche del 08-12):** un hallazgo post hoc (el lado frío sigue al viento) se llevó a otra estación con regla y
+  poder escritos antes: aparece en Chillán 2026 y no en 2025, pero también en Antuco sin pluma. Regla general: un
+  control que dispara solo puede deberse a algo del lugar (agua, relieve) que el viento ordena; elegir los controles
+  por geografía ANTES, no después de ver cuál disparó.
+- **S38b (tarde del 08-12):** Nicolás pidió mapas con detecciones para revisar las cámaras. Se abrió B con una regla
+  por pasada fijada antes (umbral del verano sin pluma) y quedó la página `camaras/index.html`. Lección general: con
+  una verdad independiente por pasada (cámaras) no hace falta un nulo de días sin pluma; la regla se fija igual antes
+  de mirar y la verdad se anota sin ver el mapa.
+- Regla general: un heredoc de bash con Python adentro rompe las rutas de Windows (`\v`, `\b` se vuelven caracteres de
+  control). Para textos con rutas, escribir el script a un archivo y usar cadenas crudas.
+
+### d. Problemas abiertos e hipótesis
+
+- **CONFIRMADO:** Antuco tiene 51 km² de agua en la corona de 3 a 20 km, al NE (Laguna del Laja); Chillán y Longaví, cero
+  (`s38_agua.py`, VIIRS de la primavera de 2025).
+- **CONFIRMADO:** SNPP no tiene L1B en LAADS después del 02-11-2026 (CMR, 08-12); desde entonces VIIRS es NOAA-20 y
+  NOAA-21, unas 2 pasadas por tarde.
+- **CONFIRMADO:** el rumbo frío sigue al viento en Chillán en primavera de 2026 (p 0,001) y no en invierno de 2026
+  (p 0,91, poder 0,98).
+- **SOSPECHA:** el lago explica que Antuco siga al viento en primavera (en invierno no lo sigue; no medido).
+- **SOSPECHA:** la diferencia primavera e invierno es la pluma que crece desde septiembre (Nicolás: 1 a 2 km desde sep);
+  la alternativa es que la señal de primavera no sea pluma. Lo separa la serie de altura del OVDAS.
+- **SIN RESPUESTA en texto:** ninguna; todas las preguntas de Nicolás de S38 se contestaron.
+- **CONFIRMADO:** en verano 2025-26 sin pluma, Antuco da p 0,026 en la cuña de VIIRS (`s38_poder.json`).
+- **SOSPECHA:** el sesgo de sotavento de la tarde de verano es calentamiento del terreno y convección ordenados por el
+  viento (no medido; GOES y VIIRS lo ven del mismo lado).
+- **SOSPECHA:** S36a (GOES, verano) tendrá el mismo problema en B, aunque su enmienda 2 cortó la tarde (poder 0,48).
+
+### e. Cerrado, no rehacer
+
+- Poder de la cuña de VIIRS en verano con el diseño de S36f: hecho (0,36 a 1 K). No recalcular con otro n ni otra
+  semilla para "ver si sube".
+- S38c (primavera) y S38d (invierno) medidos una vez: no repetir sobre esos días con otra semilla, otro control u otro
+  umbral. Antuco no se usa de control para cifras de rumbo (agua en la corona).
+- Regla por pasada de VIIRS con umbral de la estación sin pluma: no detecta en primavera (0 de 60) y marca 1 de 15 en
+  verano; no bajar el umbral mirando estos días.
+- La repetición ciega de la cuña de verano (S38 fase A) está cancelada: B se abrió para las cámaras.
+- Todo lo de 0-prev55 (S37) §e sigue vigente.
+
+### f. Prompt para S39
+
+```
+Sesión S39 del proyecto Goes. No invoques /retomar si debes seguir sola. Verifica a mano: git fetch; git log --oneline
+-3 origin/main; gh pr list --state open (deberían estar el 169, el 170 y el 171 de la rutina); STATUS.md "## 0."
+(cierre de S38) y 0-prev55 (S37). Revisa las corridas de las tareas programadas (list_task_runs de goes-s35a-retro-2711,
+goes-s35a-retro-2811, goes-s35a-evento-0312, goes-volcat-rutina-lunes) y la rama claude/volcat-rutina con su PR: rótulo
+empujado antes de su medida, nadie corrió "armar B" ni "medir" de S36a, ESTADO coherente con los JSON (el retro del 27-11 ya corrió el 09-12 en el PR 171: revisarlo con esas tres reglas).
+1. Si Nicolás anotó las cámaras para las horas de docs/own_volcat/s38_viirs_verano/camaras/index.html: contar
+   aciertos, falsas alarmas, pérdidas y rumbos (criterio_camaras §3) y el rumbo contra el viento (post hoc de S38b).
+   Igual con docs/own_volcat/s38_viirs_verano/camaras_primavera/index.html (S38c), mirando el rumbo del lado más frío.
+   Si la cámara acompaña, escribir la regla del rumbo como regla nueva (con Longaví de control y criterio escrito para
+   controles con agua en la corona, STATUS 0 §b.2b) y medirla en días posteriores (VIIRS y GOES).
+2. Si llegó la serie diaria de altura de columna del OVDAS o la planilla, léelas primero
+   (docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md §4).
+3. No abrir vías satelitales nuevas sin decisión de Nicolás. Desde el 31-01-2027: rótulo final de S35a; desde el
+   01-02-2027: medida única de S36a (contar B, paso0 B, armar B y medir, una vez), con Nicolás.
+Reglas: criterio escrito y empujado antes de medir; GOES-19 L1b de S3; VIIRS sólo investigación en docs/; nada de SSEC al
+repo; no tocar D:\vrp-trabajo, la carpeta principal ni el dashboard; piso de D: 6,5 GB; español de Chile sin voseo ni
+guiones largos; commit por archivo, rama propia, PR sin fusionar salvo que Nicolás lo pida.
+```
+
+## 0-prev55. Cierre de S37, 2026-12-08 (todo en main, rutina programada hasta el 01-02-2027; la cuña de VIIRS de verano quedó aprobada por Nicolás y SIN escribir: es lo primero de S38; los fondos sin pluma no tienen documento para 2025; paper de Popocatépetl leído)
+
+Rama de cierre `claude/s37-cierre` (desde `origin/main` `18bcf29`). PR 161 a 168 **fusionados** en main por pedido de
+Nicolás (último `ae85cb9`). Sin trabajo en vuelo: ningún proceso propio corriendo; la tarea semanal corrió el 07-12 a
+las 08:09 y no hizo nada, como pedía su resguardo (no existe la rama `claude/volcat-rutina`). Planilla del OVDAS y
+correo v7 a Pavolonis: **en pausa por decisión de Nicolás (07-12)**. El bloque 0-prev54 (S37 del 07-12) tiene el
+detalle de la rutina semanal, la medición de D: y la respuesta sobre los días con VOLCAT.
+
+### a. Todo en una pantalla
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| PR 161 a 168 | fusionados en main (merge commit), en orden | `gh pr list --state open` vacío; `ae85cb9` |
+| Rutina programada | `goes-s35a-retro-2711` (09-12 08:00), `goes-s35a-retro-2811` (10-12), `goes-s35a-evento-0312` (15-12, primer evento que cuenta), `goes-volcat-rutina-lunes` (lunes 08:09 hasta el 01-02-2027); modo automático, rama rodante `claude/volcat-rutina` con PR propio sin fusionar | `C:\Users\nmend\.claude\scheduled-tasks\<tarea>\SKILL.md` |
+| **Cuña de VIIRS de verano (repetición ciega de S36f T2)** | **APROBADA por Nicolás el 08-12, SIN escribir.** No se ha bajado ningún dato de VIIRS del verano: la ceguera está intacta | este bloque §f, paso 1 |
+| Salvedad de la lista "no conviene repetir" | 6 de 10 ítems SIN NEGATIVO (controles con pluma); texto viejo conservado | `docs/own_volcat/POR_QUE_VOLCAT_VE_Y_NOSOTROS_NO.md` §6, `4f7d418` |
+| Fondos sin pluma contra documentos (S-3) | oct-nov 2025 **sin documento** (RAV de Ñuble v1 a v10 de 2025 no están en Wayback); oct-nov 2024: el OVDAS anotó columna de gas y/o piroclastos en **12 de 62 días** de la ventana de S25b, 20 a 140 m, sin ceniza; 2026: primera columna piroclástica documentada el 15-06 (REAV, a amarilla), fluidos en alza desde fines de febrero | `docs/own_volcat/s37_rnvv_fondo/INFORME.md`; PDF en `D:\goes_notas\s37\rnvv_2025_2026\` |
+| Paper Jiménez-Escudero et al. 2026 (J. Appl. Volcanol. 15:21, doi 10.1186/s13617-026-00176-5), detector de ceniza ABI para el Popocatépetl | leído; opinión en §c; **no está en la bibliografía del repo** | PDF de Nicolás en `C:\Users\nmend\Downloads\s13617-026-00176-5.pdf` |
+| Worktrees | de S36b a S36e quitados el 07-12 (770 MB en C:); quedan el de S36 (`s36-8b360a`) y el de esta sesión (`nifty-aryabhata-c5458c`), los dos limpios y con todo en main | `git worktree list` |
+
+### b. Decisiones que esperan a Nicolás
+
+| # | Pregunta | Opciones | Recomendación |
+|---|---|---|---|
+| 1 | Pedir al OVDAS la **serie diaria "altura de columna"** del gráfico multiparamétrico (2025 y sep-dic 2026) | pedir / no | **Sí, antes que los RAV y la planilla**: permite una prueba de dosis y respuesta (¿la señal de GOES crece los días de columna más alta?) que no necesita días sin pluma, y la de 2025 resuelve el fondo |
+| 2 | ¿Reabrir el 3,9 µm de día (reflejada de la ceniza) como vía? | sí, pre-registrada / no | Sólo si la cuña de VIIRS no basta; es la vía 7 de S33 y la condición ΔT3 > 2 K del paper de Popocatépetl, nunca probada contra fondo limpio |
+| 3 | Contactar a Amiel Nieto-Torres (Ckelar, Antofagasta; coautor del paper de Popocatépetl) | sí / no | Sí, cuando retomes lo del correo: es un par en Chile con detector propio y verdad de terreno |
+| 4 | Pausar el resto de las vías satelitales nuevas hasta el 01-02-2027 | pausar / seguir | Pausar (la cuña de VIIRS ya quedó aprobada aparte) |
+| 5 | Limpiar temporales viejos de VRP Chile en `D:\vrp-trabajo\temporales` (s195, s206, unos 4,5 GB) | sí / no | Que lo decida una sesión de VRP Chile |
+| 6 | Mover `C:\Users\nmend\goes_s36d_l2` (unos 70 MB) a D: | sí / no | Sí, sin apuro |
+
+### c. Lo aprendido
+
+- **Regla general del workspace: invocar `/retomar` en una sesión que debe seguir sola hace que el modo automático
+  bloquee todo** (su "no toques nada, espera" pesa más que el encargo). En prompts desatendidos, verificar a mano y no
+  invocarlo. Memoria `feedback_retomar_frena_modo_auto.md`.
+- **Regla general: un subagente que cita un archivo puede tener razón aunque un `ls | head` no lo muestre**; antes de
+  acusar una cita, buscar el archivo con `find` (el multiparamétrico existía, el listado estaba cortado).
+- Propio del proyecto: **una bocanada pegada al cráter no puede dar píxel en S35a**: cae entera en el bloque de 3 × 3
+  del cráter, que la regla excluye. Sólo las plumas que se alejan unos 2 km o más pueden ser evento (retro 25-11).
+- Propio del proyecto: **la verdad que más sirve no es un evento, es una serie**. El OVDAS anota a diario la altura de
+  columna (lo muestra su multiparamétrico); el paper de Popocatépetl partió de los reportes diarios con hora de cada
+  emisión del CENAPRED. Una serie así permite medir si la señal sigue a la altura, sin días sin pluma.
+- Propio del proyecto, del paper de Popocatépetl: con plumas de 1 a 3,5 km y ceniza fina un detector BTD de umbrales
+  detecta el 63 a 92 % de los eventos, pero el paper **no mide falsa alarma** (lo dice), calibra con los mismos eventos
+  que evalúa y su verdad VIIRS usa la misma física. No contradice ni confirma nada nuestro sobre la pluma diaria de
+  Chillán; su escala es la de Calbuco o Puyehue.
+
+### d. Problemas abiertos e hipótesis
+
+- **CONFIRMADO:** oct-nov 2024 tuvo desgasificación visible (12 de 62 días, 20 a 140 m), serie re-extraída con
+  `s37_serie_columna.py`.
+- **CONFIRMADO:** los RAV de Ñuble de 2025 existieron (la página de la región del 13-11-2025 enlaza del v1 al v10) y
+  Wayback no tiene ninguno.
+- **SOSPECHA:** una columna de gas de 20 a 140 m sin ceniza no mueve la BTD de un píxel de 2 km (argumento físico, no
+  medido); por eso S25b no cambiaría.
+- **SOSPECHA:** las tareas programadas corren bien sin nadie mirando; la primera real es la del 09-12 y no se ha visto
+  ninguna corrida con trabajo. El modo automático puede bloquear pasos (como pasó en S37 con `/retomar`).
+- **SIN RESPUESTA en texto:** ninguna pregunta de Nicolás de esta sesión quedó sin contestar.
+
+### e. Cerrado, no rehacer
+
+- Búsqueda en Wayback de los RAV de Ñuble de 2025 y de `reportes_LB/2026/`: hecha el 07-12, no están; no repetir (sólo
+  el SERNAGEOMIN los tiene).
+- Retro del 25-11 de S35a con las enmiendas: SIN PÍXEL, igual que el 03-12 (`s35a_medida_2026-12-07.json`).
+- Todo lo cerrado en 0-prev53 (S36) y 0-prev54 (S37 del 07-12) sigue vigente.
+
+### f. Prompt para S38
+
+```
+Sesión S38 del proyecto Goes. Retoma y sigue (no invoques /retomar: su "no toques nada" frena el modo automático).
+Verifica a mano: git fetch; git log --oneline -3 origin/main (debe incluir el cierre de S37, rama claude/s37-cierre);
+gh pr list --state open; STATUS.md "## 0." (cierre de S37) y su 0-prev54. Mira si corrieron las tareas programadas
+(list_task_runs de goes-s35a-retro-2711 el 09-12, goes-s35a-retro-2811 el 10-12, goes-s35a-evento-0312 el 15-12,
+goes-volcat-rutina-lunes los lunes) y la rama claude/volcat-rutina con su PR: que cada rótulo se haya empujado antes
+de su medida, que nadie corriera "armar B" ni "medir" de S36a, y que los ESTADO digan lo mismo que los JSON.
+1. PRIMERO, pre-registrar la cuña de VIIRS de verano (aprobada por Nicolás el 08-12): repetición ciega de S36f T2
+   (cuña ±15° a lo largo del viento GFS, 3 a 20 km, nulo del viento de otro día, error de rumbo ±30° en la sintética)
+   para Chillán con controles Antuco y Longaví, verano 2026-27 contra la costumbre del verano 2025-26. Lee
+   docs/own_volcat/s36e_viirs/INFORME_S36f.md, criterio_s36f.md y scripts/s36f_medir.py, y como modelo de repetición
+   ciega docs/own_volcat/s36a_repeticion_viento/criterio_2026-12-06.md (ventanas, ceguera, poder en la ventana sin
+   pluma antes de abrir la de prueba, medida única). Escribe criterio y empújalo ANTES de bajar un solo dato de VIIRS
+   del verano; decide en el criterio la ventana (por ejemplo 25-11-2026 al 31-01-2027 contra 25-11-2025 al 31-01-2026),
+   el poder exigido y la regla de rótulos. Después sólo bajar a ciegas; medir una vez al final. Agrega la bajada a la
+   rutina semanal sólo si Nicolás lo aprueba (es una tarea programada nueva).
+2. Agrega a la bibliografía del proyecto el paper Jiménez-Escudero et al. 2026, J. Appl. Volcanol. 15:21,
+   doi 10.1186/s13617-026-00176-5 (PDF en C:\Users\nmend\Downloads\s13617-026-00176-5.pdf, no al repo), con la
+   lectura de STATUS 0 §c.
+3. Si la planilla del OVDAS o la serie diaria de altura de columna llegaron, léelas primero
+   (docs/own_volcat/s33b_lista_ovdas/criterio_2026-12-01.md §4).
+4. No abrir otras vías satelitales sin decisión de Nicolás. Desde el 31-01-2027: rótulo final de S35a; desde el
+   01-02-2027: medida única de S36a (contar B, paso0 B, armar B y medir, una vez), con Nicolás.
+Reglas: criterio escrito y empujado antes de medir; GOES-19 L1b de S3; VIIRS sólo investigación en docs/ (nunca el
+dashboard); nada de SSEC al repo; no tocar D:\vrp-trabajo, la carpeta principal ni el dashboard; piso de D: 6,5 GB;
+español de Chile sin voseo ni guiones largos; commit por archivo, rama propia, PR. Si no alcanza: deja escrito y
+empujado lo hecho y cierra con /cierre.
+```
+
+## 0-prev54. S37, 2026-12-07 (PR 161 a 167 fusionados y la rutina programada hasta el 01-02-2027; además: semana 1 de B de S36a bajada a ciegas, con 1 de 12 días con viento fuera del SE; retro del 25-11 de S35a con las enmiendas SIN PÍXEL como antes; primer día SIN de la vía 3)
 
 Rama `claude/s37-rutina-c5458c`, **PR 167**, que Nicolás pidió fusionar junto con los PR 161 a 166 (fusionados el
 07-12 en ese orden; el 167 se fusiona al cerrar con este bloque). Planilla del OVDAS: no volvió (las 31 filas siguen

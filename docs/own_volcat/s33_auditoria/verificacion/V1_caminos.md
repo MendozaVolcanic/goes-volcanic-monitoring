@@ -12,7 +12,7 @@ Sólo conozco el texto de las afirmaciones que me pasó la orquestadora.
 5. D3 sí podía ver un corrimiento fijo: hay que leer qué mide D3 (por ejemplo, diferencia antes y después de un evento, o comparación con viento). Si D3 compara fracción de cuadros con y sin algo, un corrimiento fijo no aparece; pero si D3 mide directamente la mediana de la anomalía, sí lo ve.
 6. El -0,24 K: puede ser de otra magnitud (BTD cruda, no anomalía), de otra zona (anillo, no cráter) o de otra franja horaria; o S27a sí lo relacionó con la tasa en otra sección.
 7. Las correlaciones p 0,012 y 0,017: pueden estar en el JSON pero corresponder a una prueba que el criterio declaró exploratoria o que se informó con otro nombre en el INFORME; o hay muchas correlaciones en el JSON y dos bajo 0,05 son lo esperable por azar (multiplicidad).
-8. Explicación alternativa a "depósito": un corrimiento fijo de -0,2 K de noche también lo da la nieve, un cambio de calibración entre años, humedad distinta, o la propia pluma persistente (Nicolás dice que hay pluma a diario). Que un corrimiento explique la tasa no dice de qué es el corrimiento.
+8. Explicación alternativa a "depósito": un corrimiento fijo de -0,2 K de noche también lo da la nieve, un cambio de calibración entre años, humedad distinta, o la propia pluma persistente (según la observación del OVDAS hay pluma a diario). Que un corrimiento explique la tasa no dice de qué es el corrimiento.
 9. STATUS.md:1430 y :1439 pueden no decir "no repetir depósito ni nieve", o decirlo con una condición que ya recoge la debilidad.
 10. El corrimiento podría no ser fijo: si varía noche a noche, restar una constante es un ajuste post hoc con un grado de libertad elegido para dar el resultado (0,2 K elegido a ojo).
 

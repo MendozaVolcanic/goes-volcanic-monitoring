@@ -1,6 +1,6 @@
 """Replay por fecha: cualquier volcan, cualquier dia que RAMMB conserve.
 
-Por que existe (nov-2026): Nicolas quiso ver el SO2 de Lastarria del
+Por que existe (nov-2026): hacia falta ver el SO2 de Lastarria del
 14-11-2026 y no habia donde. La vista Replay pedia "los ultimos 200" scans a
 `latest_times.json`, que en realidad entrega 100 como maximo (unas 16 h), y
 solo ofrecia 6 volcanes fijos, aunque el texto prometia 28 dias.

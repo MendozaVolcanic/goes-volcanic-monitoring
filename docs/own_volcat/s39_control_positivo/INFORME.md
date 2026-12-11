@@ -1,6 +1,6 @@
 # S39: el detector de ceniza del dashboard contra 25 erupciones con verdad independiente (10-12-2026)
 
-Pedido de Nicolás: saber si el detector funciona con erupciones más grandes de los últimos años. Criterio escrito y
+Control positivo aprobado por Nicolás el 10-12-2026. Criterio escrito y
 empujado antes de bajar datos (`criterio_2026-12-10.md`, `be97187`, enmienda 0 en `6054ea8`). Medida única el 10-12.
 Resultados en `resultados/cp_medida.json`.
 

@@ -11,7 +11,7 @@
 # ════════════════════════════════════════════════════════════════════
 """Señal por volcán: ¿VOLCAT dibuja un objeto anclado al cráter?
 
-Por qué existe. Nuestro detector split-window (`detect_ash_enhanced`, BTD < -1 K)
+Por qué existe. Nuestro detector split-window (`detect_ash_basic`, BTD < -1 K)
 no ve las plumas débiles de Nevados de Chillán de octubre y noviembre de 2026,
 que VOLCAT (SSEC/CIMSS) sí dibuja y que el OVDAS confirmó como ceniza. No se
 puede reproducir VOLCAT: depende de umbrales por volcán y de aprendizaje

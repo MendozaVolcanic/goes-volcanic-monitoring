@@ -52,7 +52,7 @@ from src.process.brightness_temp import planck_rad_from_bt
 
 logger = logging.getLogger(__name__)
 
-BT85_BAND = 11             # 8.4 µm (máscara tri-espectral)
+BT85_BAND = 11             # 8.4 µm (β(8,5/11) de composición; no entra en la máscara)
 BT11_BAND = 14             # 11.2 µm (ventana, canal "4" de Wen-Rose)
 BT12_BAND = 15             # 12.3 µm (canal "5" de Wen-Rose)
 CO2_BAND = 16              # 13.3 µm (CO₂) — chequeo INDEPENDIENTE de semi-transp.

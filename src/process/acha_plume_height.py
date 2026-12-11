@@ -16,8 +16,9 @@ Idea (Fase 0 del "VOLCAT propio", ver ``docs/own_volcat/FASE0_ARRANQUE.md``):
     altura del tope de pluma  ≈  HT(ACHA NOAA)  ∩  máscara de ceniza propia
 
 ACHA (``ABI-L2-ACHA2KMF``) da la altura del tope de **cualquier** nube. Nuestra
-detección tri-espectral (``detect_ash_enhanced``: BTD split-window 11–12 µm +
-test tri-espectral con 8.4 µm) marca dónde hay **firma de ceniza**. La
+detección de ceniza (``detect_ash_basic``: BTD split-window 11-12 µm < −1 K;
+la prueba con 8,4 µm se quitó en dic-2026, ficha §A.1) marca dónde hay
+**firma de ceniza**. La
 intersección da la altura del tope donde hay ceniza → el **tope de la pluma**.
 
 Por qué es INDICATIVO y no VOLCAT:
@@ -48,8 +49,8 @@ from src.process.scene import bounds_for as _bounds_for  # noqa: F401 (re-export
 
 logger = logging.getLogger(__name__)
 
-# Bandas L1b para la máscara de ceniza tri-espectral:
-#   C11 (8.4 µm), C14 (11.2 µm), C15 (12.3 µm). Todas 2 km nativas → misma
+# Bandas L1b de la escena: C14 (11.2 µm) y C15 (12.3 µm) arman la máscara de
+#   ceniza; C11 (8.4 µm) da el contexto SO₂. Todas 2 km nativas → misma
 #   grilla que ACHA2KMF.
 ASH_BANDS = (11, 14, 15)
 
@@ -114,7 +115,7 @@ def plume_top_height(
     Pipeline:
       1. ``fetch_acha_height_at`` → HT recortado al bbox + ventana de índices.
       2. Bajar C11/C14/C15 del MISMO scan (``download_band_at``), recortar a la
-         misma ventana y armar la máscara con ``detect_ash_enhanced``.
+         misma ventana y armar la máscara con ``detect_ash_basic``.
       3. Intersectar máscara ∩ HT y resumir el tope (``_plume_top_stats``).
 
     Args:
@@ -149,7 +150,7 @@ def plume_top_height(
         dt = dt.replace(tzinfo=timezone.utc)
     bounds = _bounds_for(v, radius_deg)
     source = ("ACHA NOAA (ABI-L2-ACHA2KMF) enmascarado por detección de ceniza "
-              "tri-espectral · INDICATIVO, no es VOLCAT")
+              "(BTD 11-12 µm) · INDICATIVO, no es VOLCAT")
 
     acha = fetch_acha_height_at(dt, bounds, keep_dqf=keep_dqf)
     if acha is None:

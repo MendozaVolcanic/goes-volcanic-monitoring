@@ -133,12 +133,18 @@ def bajar(nproc):
         json.dump(resumen, fh, ensure_ascii=False, indent=1)
 
 
+# Copia fija del detector tal como estaba en main el 10-12-2026 (src/process/ash_detection.py y src/config.py, mismos
+# umbrales), cuando se hizo la medida. El PR 173 quita detect_ash_enhanced del repo; con esta copia la medida de S39
+# se puede repetir igual después de fusionarlo. Comprobado el 11-12: 0 píxeles distintos de la función del repo en 18 cuadros reales.
+BTD_ASH_THRESHOLD, BTD_MIN_TEMP, BTD_TRI_THRESHOLD = -1.0, 200.0, 0.0
+
+
 def detectar(z, variante):
-    import xarray as xr
-    from src.process.ash_detection import detect_ash_basic, detect_ash_enhanced
-    b11, b14, b15 = (xr.DataArray(z[f"bt{b}"]) for b in (11, 14, 15))
-    m = detect_ash_enhanced(b11, b14, b15) if variante == "enhanced" else detect_ash_basic(b14, b15)
-    return np.asarray(m.values, dtype=bool)
+    b11, b14, b15 = (z[f"bt{b}"] for b in (11, 14, 15))
+    m = (b14 > BTD_MIN_TEMP) & ((b14 - b15) < BTD_ASH_THRESHOLD)
+    if variante == "enhanced":
+        m &= ((b11 - b14) + (b15 - b14)) < BTD_TRI_THRESHOLD
+    return np.asarray(m, dtype=bool)
 
 
 def medir():

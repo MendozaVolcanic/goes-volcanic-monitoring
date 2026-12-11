@@ -1,0 +1,27 @@
+# Diagnostico POSTERIOR a la medida (no decide nada): firma de 8,4 um en los pixeles que marca la BTD sola, 100 km, ventana del evento
+id volcan tramo pix_btd mediana(BT8.4-BT11.2) p10 p90 mediana(BT12.3-BT11.2) pasan_tri
+P01 Nevados de Chi chico 0 - - - - - | despejado_ctrl(BT8.4-BT11.2) -1.77
+P02 Nevados de Chi chico 33 -0.16 -0.63 0.89 1.36 0 | despejado_ctrl(BT8.4-BT11.2) -2.26
+P03 Lascar chico 0 - - - - - | despejado_ctrl(BT8.4-BT11.2) -2.11
+P04 Villarrica chico 0 - - - - - | despejado_ctrl(BT8.4-BT11.2) -1.52
+P05 Planchon-Peter chico 6 0.84 -1.55 2.35 1.21 1 | despejado_ctrl(BT8.4-BT11.2) -2.56
+P06 Nevados de Chi chico 0 - - - - - | despejado_ctrl(BT8.4-BT11.2) -2.29
+P07 Nevados de Chi chico 2 3.12 2.90 3.34 1.25 0 | despejado_ctrl(BT8.4-BT11.2) -1.95
+P08 Nevados de Chi chico 2 -0.01 -0.31 0.28 1.09 0 | despejado_ctrl(BT8.4-BT11.2) -2.26
+P09 Ubinas chico 5 -0.53 -2.15 0.66 1.20 2 | despejado_ctrl(BT8.4-BT11.2) -2.82
+P10 Fuego chico 0 - - - - - | despejado_ctrl(BT8.4-BT11.2) -1.39
+M01 Nevados de Chi medio 7 -3.85 -4.82 -1.87 1.55 6 | despejado_ctrl(BT8.4-BT11.2) -4.33
+M02 Ubinas medio 4 -1.57 -1.83 -0.71 1.14 3 | despejado_ctrl(BT8.4-BT11.2) -2.36
+M03 Ubinas medio 10 -0.52 -2.64 -0.45 1.03 2 | despejado_ctrl(BT8.4-BT11.2) -1.79
+M04 Sabancaya medio 9 1.79 1.26 3.55 1.12 0 | despejado_ctrl(BT8.4-BT11.2) -2.17
+M05 Ubinas medio 100 -0.23 -1.69 0.89 1.14 15 | despejado_ctrl(BT8.4-BT11.2) -1.32
+M06 Popocatepetl medio 727 0.38 -0.47 1.39 1.39 0 | despejado_ctrl(BT8.4-BT11.2) -1.79
+M07 Popocatepetl medio 13 -2.88 -3.95 -1.72 1.08 13 | despejado_ctrl(BT8.4-BT11.2) -1.41
+M08 Poas medio 0 - - - - - | despejado_ctrl(BT8.4-BT11.2) -1.73
+G01 Lascar medio 0 - - - - - | despejado_ctrl(BT8.4-BT11.2) -5.69
+G02 Fuego grande 0 - - - - - | despejado_ctrl(BT8.4-BT11.2) -1.62
+G03 Soufriere St.  grande 111 3.83 3.06 4.37 1.30 0 | despejado_ctrl(BT8.4-BT11.2) -1.46
+G04 Soufriere St.  grande 87 4.44 3.52 4.99 1.08 0 | despejado_ctrl(BT8.4-BT11.2) -2.17
+G05 Sangay grande 0 - - - - - | despejado_ctrl(BT8.4-BT11.2) -1.95
+G06 Popocatepetl grande 22 0.81 0.50 1.61 1.25 0 | despejado_ctrl(BT8.4-BT11.2) -2.54
+N01 Fuego chico 0 - - - - - | despejado_ctrl(BT8.4-BT11.2) -1.07

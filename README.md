@@ -28,7 +28,7 @@ Genera productos **Ash RGB**, **detección de ceniza** (BTD split-window) y **SO
 | Producto | Método | Bandas ABI | Funciona |
 |----------|--------|-----------|----------|
 | **Ash RGB** | Composite RAMMB/CIRA | B11, B13, B14, B15 | Día y noche |
-| **Detección de ceniza** | BTD split-window + tri-espectral | B11, B14, B15 | Día y noche |
+| **Detección de ceniza** | BTD split-window (11,2 − 12,3 µm < −1 K) | B14, B15 | Día y noche |
 | **Indicador SO2** | BTD 8.4-11.2 um | B11, B14 | Día y noche |
 | **Hot spots** | Producto FDCF L2 | B7 | Día y noche |
 | **Color real** | GeoColor (MCMIPF) | Multi-banda | Solo día |

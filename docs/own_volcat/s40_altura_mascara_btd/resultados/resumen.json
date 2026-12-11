@@ -1,0 +1,344 @@
+{
+ "total_scans": 110,
+ "faltan": [],
+ "linea_base_no_reproduce": [],
+ "scans_nueva_no_vacia": 8,
+ "lectura_sospecha_s39": "INTERMEDIA",
+ "por_evento": {
+  "reventador_20261107": {
+   "scans": 3,
+   "medidos": 3,
+   "vieja": 1,
+   "nueva": 3,
+   "nueva_10km": 1,
+   "btd_min_15km": -1.3660430908203125,
+   "bt_matching": {
+    "tope": 3,
+    "cruza": 1,
+    "sobre": 1,
+    "bajo": 1
+   },
+   "wen_rose": {
+    "tope": 3,
+    "cruza": 2,
+    "sobre": 1,
+    "bajo": 0
+   },
+   "acha": {
+    "tope": 3,
+    "cruza": 1,
+    "sobre": 2,
+    "bajo": 0
+   }
+  },
+  "reventador_20261103": {
+   "scans": 3,
+   "medidos": 3,
+   "vieja": 0,
+   "nueva": 0,
+   "nueva_10km": 0,
+   "btd_min_15km": 0.168243408203125,
+   "bt_matching": {
+    "tope": 0,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 0
+   },
+   "wen_rose": {
+    "tope": 0,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 0
+   },
+   "acha": {
+    "tope": 0,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 0
+   }
+  },
+  "reventador_20261026": {
+   "scans": 6,
+   "medidos": 6,
+   "vieja": 0,
+   "nueva": 0,
+   "nueva_10km": 0,
+   "btd_min_15km": 0.717681884765625,
+   "bt_matching": {
+    "tope": 0,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 0
+   },
+   "wen_rose": {
+    "tope": 0,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 0
+   },
+   "acha": {
+    "tope": 0,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 0
+   }
+  },
+  "sabancaya_20261101": {
+   "scans": 46,
+   "medidos": 46,
+   "vieja": 0,
+   "nueva": 3,
+   "nueva_10km": 0,
+   "btd_min_15km": -0.7489013671875,
+   "bt_matching": {
+    "tope": 3,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 3
+   },
+   "wen_rose": {
+    "tope": 3,
+    "cruza": 2,
+    "sobre": 0,
+    "bajo": 1
+   },
+   "acha": {
+    "tope": 2,
+    "cruza": 0,
+    "sobre": 2,
+    "bajo": 0
+   }
+  },
+  "sabancaya_20261026": {
+   "scans": 20,
+   "medidos": 20,
+   "vieja": 0,
+   "nueva": 0,
+   "nueva_10km": 0,
+   "btd_min_15km": -0.207672119140625,
+   "bt_matching": {
+    "tope": 0,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 0
+   },
+   "wen_rose": {
+    "tope": 0,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 0
+   },
+   "acha": {
+    "tope": 0,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 0
+   }
+  },
+  "sabancaya_20261028": {
+   "scans": 19,
+   "medidos": 19,
+   "vieja": 0,
+   "nueva": 0,
+   "nueva_10km": 0,
+   "btd_min_15km": -0.4423828125,
+   "bt_matching": {
+    "tope": 0,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 0
+   },
+   "wen_rose": {
+    "tope": 0,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 0
+   },
+   "acha": {
+    "tope": 0,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 0
+   }
+  },
+  "chillan_20261108": {
+   "scans": 13,
+   "medidos": 13,
+   "vieja": 0,
+   "nueva": 2,
+   "nueva_10km": 0,
+   "btd_min_15km": -0.979766845703125,
+   "bt_matching": {
+    "tope": 2,
+    "cruza": 1,
+    "sobre": 0,
+    "bajo": 1
+   },
+   "wen_rose": {
+    "tope": 2,
+    "cruza": 2,
+    "sobre": 0,
+    "bajo": 0
+   },
+   "acha": {
+    "tope": 0,
+    "cruza": 0,
+    "sobre": 0,
+    "bajo": 0
+   }
+  }
+ },
+ "etapa_b": [
+  {
+   "cuadro": "reventador_20261107/2026-11-07_20-40-30",
+   "volcat": [
+    7,
+    8
+   ],
+   "nueva_px": 3,
+   "bt_matching": [
+    11.08,
+    11.08
+   ],
+   "wen_rose": [
+    11.08,
+    12.88
+   ],
+   "acha": [
+    14.42,
+    14.42
+   ]
+  },
+  {
+   "cuadro": "reventador_20261107/2026-11-07_20-50-30",
+   "volcat": [
+    8,
+    9
+   ],
+   "nueva_px": 1,
+   "bt_matching": [
+    7.62,
+    7.62
+   ],
+   "wen_rose": [
+    7.62,
+    10.71
+   ],
+   "acha": [
+    8.64,
+    8.64
+   ]
+  },
+  {
+   "cuadro": "reventador_20261107/2026-11-07_21-00-30",
+   "volcat": [
+    9,
+    10
+   ],
+   "nueva_px": 1,
+   "bt_matching": [
+    9.64,
+    9.64
+   ],
+   "wen_rose": [
+    9.68,
+    12.83
+   ],
+   "acha": [
+    11.58,
+    11.58
+   ]
+  },
+  {
+   "cuadro": "sabancaya_20261101/2026-11-01_05-10-30",
+   "volcat": [
+    7,
+    8
+   ],
+   "nueva_px": 1,
+   "bt_matching": [
+    6.19,
+    6.19
+   ],
+   "wen_rose": [
+    6.19,
+    6.19
+   ],
+   "acha": [
+    8.44,
+    8.44
+   ]
+  },
+  {
+   "cuadro": "sabancaya_20261101/2026-11-01_06-20-30",
+   "volcat": [
+    7,
+    8
+   ],
+   "nueva_px": 2,
+   "bt_matching": [
+    6.98,
+    6.98
+   ],
+   "wen_rose": [
+    6.98,
+    7.21
+   ],
+   "acha": [
+    8.56,
+    8.56
+   ]
+  },
+  {
+   "cuadro": "sabancaya_20261101/2026-11-01_06-30-30",
+   "volcat": [
+    7,
+    8
+   ],
+   "nueva_px": 1,
+   "bt_matching": [
+    6.79,
+    6.79
+   ],
+   "wen_rose": [
+    6.79,
+    7.08
+   ],
+   "acha": null
+  },
+  {
+   "cuadro": "chillan_20261108/2026-11-08_19-20-30",
+   "volcat": [
+    3,
+    4
+   ],
+   "nueva_px": 1,
+   "bt_matching": [
+    3.03,
+    3.03
+   ],
+   "wen_rose": [
+    3.03,
+    3.08
+   ],
+   "acha": null
+  },
+  {
+   "cuadro": "chillan_20261108/2026-11-08_19-30-30",
+   "volcat": [
+    3,
+    4
+   ],
+   "nueva_px": 1,
+   "bt_matching": [
+    2.96,
+    2.96
+   ],
+   "wen_rose": [
+    2.96,
+    3.01
+   ],
+   "acha": null
+  }
+ ]
+}

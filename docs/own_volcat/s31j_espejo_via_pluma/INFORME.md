@@ -19,7 +19,7 @@ Archivos (en el repositorio, `docs/own_volcat/s31j_espejo_via_pluma/`, y mientra
 
 ## 1. Para geólogo
 
-**La pregunta.** Nicolás preguntó si VOLCAT no estará usando un código más simple de lo que suponemos. Lo que ya se
+**La pregunta.** ¿Usa VOLCAT un código más simple de lo que suponemos? Lo que ya se
 sabía apuntaba a eso: VOLCAT publica la pluma de Nevados de Chillán sin firma de ceniza en el píxel, por su vía de
 "pluma o bocanada", y casi siempre arrastrándola de un cuadro al siguiente. Se armó un espejo de esa vía con las piezas
 públicas: el volcán tiene que haber mostrado calor en el cráter en las últimas dos semanas, algo débil tiene que aparecer

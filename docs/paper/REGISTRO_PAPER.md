@@ -25,7 +25,7 @@
 
 | Etapa | Método | Ref. física | Módulo |
 |---|---|---|---|
-| Detección de ceniza | BTD split-window (11.2−12.3 < −1 K) + tri-espectral 8.4 µm | Prata 1989; ATBD GOES-R VolAsh v3.0 | `src/process/ash_detection.py` |
+| Detección de ceniza | BTD split-window (11.2−12.3 < −1 K). La prueba tri-espectral con 8,4 µm se quitó en dic-2026: borraba la ceniza real (control positivo S39, ficha SDA §A.1) | Prata 1989 | `src/process/ash_detection.py` |
 | Adquisición de escena (común a 3a/3b y a la referencia externa) | Ventana geos desde C14 → C11/C14/C15 del **mismo scan** → máscara + contexto SO₂ (+ perfil GFS). Criterios de degradación (no reportar): banda ausente, bbox fuera del disco, bandas de scans distintos, sin perfil | — (guards propios; ver §5 C1) | `src/process/scene.py` |
 | Perfil T(z) + tropopausa | GFS vía Open-Meteo pressure levels; tropopausa = punto frío 6-20 km; rama monótona (envolvente fría) para inversiones | — | `src/fetch/gfs_profile.py` |
 | Perfil T(z) alternativo (cross-check) | LVTPF del PROPIO GOES-19 (sondeo IR ABI, 101 niveles); mediana de cielo claro del entorno (DQF_Overall==0 & DQF_Retrieval==0); z(p) derivada por integración hipsométrica anclada a ISA | producto NOAA ABI-L2-LVTPF; ec. hipsométrica | `src/fetch/goes_lvtp.py` |

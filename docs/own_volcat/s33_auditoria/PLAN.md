@@ -6,8 +6,8 @@ después va en una enmienda fechada y rotulada.
 
 - **Base medida**: `origin/main` = `976efa47e90379bc969c83cec5e6046248d9a2cb` (01-12-2026 19:57 UTC, hora del
   servidor; contiene `8ac43fb`, cierre de S32c, más dos commits del bot de series).
-- **Pedido**: Nicolás, vía la sesión que inició S33: "continúa con todo lo que falte; quizás sea bueno realizar una
-  auditoría para saber dónde nos estamos quedando cortos".
+- **Pedido**: Nicolás, vía la sesión que inició S33: seguir con lo pendiente y auditar dónde se está quedando corto el
+  trabajo.
 - **Auditar no es arreglar**: ningún script, resultado ni informe de las carpetas auditadas se modifica.
 
 ## 0. Por qué esta auditoría y qué eje estrena

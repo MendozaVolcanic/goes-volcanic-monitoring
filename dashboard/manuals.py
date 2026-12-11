@@ -333,9 +333,11 @@ bandas L1b GOES-19. NO es composite RGB — son números físicos.
   nube/pluma. Plumas frescas son frías (200-240 K).
 - **BTD split-window** = BT(11.2) − BT(12.3). **< -1.0 K** indica
   ceniza (umbral Prata 1989). Es la métrica clásica de detección.
-- **BTD tri-espectral** = (BT8.4 − BT11.2) + (BT12.3 − BT11.2).
-  **< 0 K** mejora detección filtrando algunos cirros que pasan el
-  filtro split-window.
+- **Nivel de señal** (pestaña Señal BTD): débil = BTD entre −1 y
+  −0,5 K; candidato = BTD < −1 K. No hay prueba con 8,4 µm: la que
+  había ("tri-espectral") borraba la ceniza de las erupciones grandes
+  y se quitó en dic-2026. Un candidato no confirma ceniza: cirros y
+  nieve dan la misma BTD; se lee junto al Ash RGB.
 
 **Cómo leerlo**:
 - Colorbar negativa azul/violeta → ceniza probable.

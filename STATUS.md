@@ -20,10 +20,10 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S40, 2026-12-11 (verificación de entrada: nada desbloqueado; las corridas del 14-12 y del 15-12 todavía no ocurren; el PR 173 sigue esperando decisión)
+## 0. S40, 2026-12-11 (PR 173 fusionado en main `f93c65b`, sin desplegar en Hugging Face; criterio para repetir la validación de altura del PR 49 escrito, sin medir; las corridas del 14-12 y del 15-12 todavía no ocurren)
 
-Rama `claude/s40-9c1bc8`, que parte de `claude/s39-be0a82` (PR 172). Sin procesos propios corriendo. Sin cambios de
-método ni de cifras. El cierre de S39 sigue completo como 0-prev58 y su prompt (§f) vale para la próxima sesión.
+Rama `claude/s40-9c1bc8`, que parte de `claude/s39-be0a82` (PR 172), PR 175. Sin procesos propios corriendo. Sin cambios
+de método ni de cifras. El cierre de S39 sigue completo como 0-prev58 y su prompt (§f) vale para la próxima sesión.
 
 ### a. Lo verificado (11-12, 08:41 hora de Chile)
 
@@ -31,7 +31,9 @@ método ni de cifras. El cierre de S39 sigue completo como 0-prev58 y su prompt 
 |---|---|---|
 | main | `8590d39` (PR 174), igual que al cierre de S39; después sólo commits de bots (calor nocturno, FRP) | `git log origin/main` |
 | PR abiertos | 169, 170, 171, 172 y 173, ninguno fusionado | `gh pr list --state open` |
-| PR 173 | abierto, CI verde, mergeable, sin revisiones ni comentarios | `gh pr view 173` |
+| PR 173 | **fusionado** el 11-12 (aprobado por Nicolás el 11-12): main en `f93c65b`, Tests de main en verde sobre ese commit | `gh run list --branch main` |
+| Dashboard desplegado | **sin desplegar**: Hugging Face no se actualiza desde git y el despliegue (`scripts/deploy_hf.sh`) lo frenó el control de permisos por ser producción; espera el sí de Nicolás | |
+| Repetición de la validación de altura (PR 49) | criterio escrito y empujado, **sin medir**: etapa A (¿la máscara nueva ve algo?, con línea base roja de la máscara vieja) y etapa B (altura sólo donde hay máscara); predicción escrita: REFUTADA o INTERMEDIA, porque en Sabancaya la BTD mínima fue −0,56 K | `docs/own_volcat/s40_altura_mascara_btd/CRITERIO.md` |
 | Disco D: | 8,2 GB libres (piso 6,5 GB) | `Get-PSDrive D` |
 | `goes-volcat-rutina-lunes` | última corrida 07-12 (revisada en S39); próxima 14-12 a las 08:09 | `list_scheduled_tasks` |
 | `goes-s35a-evento-0312` | activa, sin corridas; dispara el 15-12 a las 08:00 | `list_scheduled_tasks` |
@@ -43,10 +45,11 @@ método ni de cifras. El cierre de S39 sigue completo como 0-prev58 y su prompt 
 - Las corridas del 14-12 y del 15-12 se revisan con las tres reglas (rótulo empujado antes de su medida, nadie corrió
   `armar B` ni `medir` de S36a, ESTADO igual a los JSON) en la primera sesión desde el 15-12 a mediodía. Hoy no hay
   nada que revisar.
-- Decisión 1 de 0-prev58 §b sin cambios: **fusionar el PR 173** y después mirar una vez el dashboard desplegado (mapa
-  de ceniza y altura propia en un volcán con pluma); recién entonces se escribe el criterio para repetir la validación
-  de altura del PR 49 con la máscara nueva.
-- Decisiones 2 a 4 de 0-prev58 §b sin cambios.
+- **Desplegar main en Hugging Face** (`scripts/deploy_hf.sh`), con sí de Nicolás; después mirar una vez el dashboard
+  desplegado (mapa de ceniza y altura propia en un volcán con pluma). Ojo: el script hace `git checkout main`, así que
+  en un worktree hay que poner `main` local al día antes (`git branch -f main origin/main`) y volver a la rama después.
+- **Correr la repetición del PR 49** con su criterio, con sí de Nicolás. Los L1b van a C:, no a D:.
+- Decisiones 2 y 4 de 0-prev58 §b sin cambios; la 1 está hecha y la 3 queda en el punto anterior.
 
 ---
 

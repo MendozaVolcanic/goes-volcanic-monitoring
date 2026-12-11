@@ -1,6 +1,6 @@
 # S39: qué del Goes en D: sigue en uso y qué se puede borrar (10-12-2026)
 
-Pedido de Nicolás (09 y 10-12): no mover datos de disco, sino terminar lo que los usa y borrar lo que ya no haga falta.
+Limpieza aprobada por Nicolás el 10-12-2026: se borra sólo lo que ningún proceso vivo usa.
 **Hecho el 10-12 con su sí** (sección 4): se borraron 6,46 GB reproducibles y el paquete de Mauna Loa (1,26 GB); lo de
 SSEC que sirve al correo a Pavolonis se conserva.
 
@@ -66,14 +66,13 @@ que está en pausa por decisión de Nicolás (07-12), no cerrado. El correo v7 c
 (`s32b`); la pregunta del correo es la vía pluma (ASHPLUMEPUFF), cuyos umbrales salen de los logs de Kirishima
 (`s17\paquetes`); y S17 dejó escrito para Fuego (`s16\modo_dia`) "esperar a la respuesta de Pavolonis".
 
-## 4. Lo que se hizo (10-12-2026, con el sí de Nicolás: "lo que creas que ya no se va a usar o lo que sea reproducible,
-solo si ya no lo usaremos por un tiempo")
+## 4. Lo que se hizo (10-12-2026, aprobado por Nicolás el 10-12-2026)
 
 | Qué | Tamaño | Registro |
 |---|---|---|
 | Grupo reproducible de líneas cerradas | 106.904 archivos, 6,46 GB, 0 errores | `D:\goes_notas\BORRADO_2026-12-10_manifiesto.csv` |
 | `D:\goes_cache\volcat_test_mauna_loa\paquete.tar.gz` (ninguna línea abierta lo usa; URL y MD5 en su LEEME) | 1,26 GB | nota agregada al LEEME |
-| Se conserva | `s16\modo_dia`, `s32b\volcat`, `s17\paquetes` (correo), `s23\volcat_png` y `h13\png` (respaldo pedido por Nicolás), `busqueda_2026-11-20` (eventos de SSEC) | |
+| Se conserva | `s16\modo_dia`, `s32b\volcat`, `s17\paquetes` (correo), `s23\volcat_png` y `h13\png` (respaldo aprobado por Nicolás), `busqueda_2026-11-20` (eventos de SSEC) | |
 
 Comprobado después: las 372 rutas que abrieron S35a, S36a y la cuenta de S34b siguen todas en su lugar, y
 `cache_rescatada` (destino de las uniones) tiene sus 1.107 archivos. D: libre: 10,5 GB antes, **16,2 GB** después.

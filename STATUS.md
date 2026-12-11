@@ -20,10 +20,10 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S40, 2026-12-11 (PR 173 fusionado en main `f93c65b` y desplegado en Hugging Face, revisado en la app; criterio para repetir la validación de altura del PR 49 escrito, sin medir; las corridas del 14-12 y del 15-12 todavía no ocurren)
+## 0. S40, 2026-12-11 (PR 173 fusionado en main `f93c65b` y desplegado en Hugging Face, revisado en la app; validación de altura del PR 49 repetida con la máscara nueva: INTERMEDIA, 8 de 110 scans con máscara, la tri-espectral no era la causa principal del vacío; las corridas del 14-12 y del 15-12 todavía no ocurren)
 
-Rama `claude/s40-9c1bc8`, que parte de `claude/s39-be0a82` (PR 172), PR 175. Sin procesos propios corriendo. Sin cambios
-de método ni de cifras. El cierre de S39 sigue completo como 0-prev58 y su prompt (§f) vale para la próxima sesión.
+Rama `claude/s40-9c1bc8`, que parte de `claude/s39-be0a82` (PR 172), PR 175. Sin procesos propios corriendo. Sin cambios de código
+del dashboard; la medida nueva va en §a. El cierre de S39 sigue completo como 0-prev58 y su prompt (§f) vale para la próxima sesión.
 
 ### a. Lo verificado (11-12, 08:41 hora de Chile)
 
@@ -34,7 +34,7 @@ de método ni de cifras. El cierre de S39 sigue completo como 0-prev58 y su prom
 | PR 173 | **fusionado** el 11-12 (aprobado por Nicolás el 11-12): main en `f93c65b`, Tests de main en verde sobre ese commit | `gh run list --branch main` |
 | Dashboard desplegado | **desplegado** el 11-12 con aprobación de Nicolás del 11-12 (`scripts/deploy_hf.sh`); lo anterior en el Space era del 24-11. La app muestra `build-20261211-1241-f93c65b`, sin errores de consola | navegador, cartel de build |
 | Revisión en la app (una vez) | Ash + BTD, Zona Centro, escena 12:10 UTC: pestaña "Señal BTD" con niveles débil (−1 a −0,5 K) y candidato (< −1 K), sin mención a 8,4 µm; 1 candidato y 8 débiles en toda la zona, ninguno en Chillán. VOLCAT, Nevados de Chillán, altura propia sobre el scan de 12:30 UTC: corre sin error y dice "sin firma de ceniza en el encuadre (±1°)". Lo esperable con la pluma diaria de Chillán, que no llega a −1 K (S36c) | navegador |
-| Repetición de la validación de altura (PR 49) | criterio escrito y empujado, **sin medir**: etapa A (¿la máscara nueva ve algo?, con línea base roja de la máscara vieja) y etapa B (altura sólo donde hay máscara); predicción escrita: REFUTADA o INTERMEDIA, porque en Sabancaya la BTD mínima fue −0,56 K | `docs/own_volcat/s40_altura_mascara_btd/CRITERIO.md` |
+| Repetición de la validación de altura (PR 49), aprobada por Nicolás el 11-12 | **medida una vez**. Línea base roja reproduce el PR 49 en los 110 scans. Máscara nueva no vacía en **8 de 110** (1 con píxeles a < 10 km del cráter): **INTERMEDIA**. Los otros 102 siguen vacíos porque la BTD 11-12 µm no llega a −1 K. Altura en los 8: se cruzan con VOLCAT BT-matching 2 de 8, Wen-Rose 6 de 8, ACHA 1 de 5, de 1 a 3 píxeles y confianza muy baja; **no valida la magnitud** | `docs/own_volcat/s40_altura_mascara_btd/INFORME.md`, `resultados/resumen.json` |
 | Disco D: | 8,2 GB libres (piso 6,5 GB) | `Get-PSDrive D` |
 | `goes-volcat-rutina-lunes` | última corrida 07-12 (revisada en S39); próxima 14-12 a las 08:09 | `list_scheduled_tasks` |
 | `goes-s35a-evento-0312` | activa, sin corridas; dispara el 15-12 a las 08:00 | `list_scheduled_tasks` |
@@ -51,8 +51,9 @@ de método ni de cifras. El cierre de S39 sigue completo como 0-prev58 y su prom
 - Observación sin arreglar: el mensaje de la altura propia sin máscara agrega "Sin pluma activa de ceniza esto es lo
   esperado"; en Chillán hay pluma con ceniza a diario bajo el umbral, así que ese texto puede leerse como calma. Va a un
   PR propio si Nicolás lo pide.
-- **Correr la repetición del PR 49** con su criterio, con sí de Nicolás. Los L1b van a C:, no a D:.
-- Decisiones 2 y 4 de 0-prev58 §b sin cambios; la 1 está hecha y la 3 queda en el punto anterior.
+- Repetición del PR 49 hecha; no repetirla con otro umbral ni otra caja. Para validar la magnitud hacen falta plumas
+  densas con la BTD bajo −1 K en el cráter (lo mismo que concluyó el PR 49).
+- Decisiones 2 y 4 de 0-prev58 §b sin cambios; la 1 y la 3 están hechas.
 
 ---
 

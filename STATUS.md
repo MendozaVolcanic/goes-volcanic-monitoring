@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-09 (S39, bloque "## 0." abajo; el cierre de S38 queda como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-11 (cierre de S39, bloque "## 0." abajo; el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,79 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S39, 2026-12-09 y 10 (revisión de la rutina: los retro del 27-11 y del 28-11 cumplen las tres reglas; sin notas de cámaras ni serie del OVDAS; D: bajó a 1,8 GB el 09-12 y volvió a 10,5 GB el 10-12 por limpiezas de otros proyectos; **inventario de lo del Goes en D: con borrado listo y esperando el sí de Nicolás**)
+## 0. Cierre de S39, 2026-12-11 (control positivo: el detector de ceniza del dashboard no ve erupciones grandes por la prueba tri-espectral; PR 173 la quita y espera decisión; D: limpiado)
+
+Rama `claude/s39-be0a82`, PR 172 sin fusionar (lleva S37 y S38, PR 169 y 170). Sin procesos propios corriendo. main en
+`8590d39` (incluye el PR 174, limpieza de citas en todo el repo; este PR puede chocar con él en `STATUS.md` al fusionar).
+Detalle de la sesión en 0-prev57.
+
+### a. Todo en una pantalla
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| Retro del 27-11 y del 28-11 de S35a (tareas programadas) | cumplen las tres reglas: rótulo antes de la medida, S36a ciega, ESTADO igual al JSON. 27-11 EVALUABLE (p_e 0,059), 28-11 SIN PÍXEL; E = 0 | PR 171, 0-prev57 |
+| **Control positivo del detector de ceniza** (aprobado por Nicolás el 10-12) | **0 de 25 erupciones con `detect_ash_enhanced`, 0 de 5 grandes: NO FUNCIONA NI CON PLUMAS GRANDES**. La prueba tri-espectral exige 8,4 µm más frío que 11,2 y la ceniza da igual o más tibio. La BTD sola ve 3 de 5 grandes, 0 falsas alarmas | `docs/own_volcat/s39_control_positivo/INFORME.md`, `resultados/cp_medida.json` |
+| **PR 173** (sesión aparte): máscara de ceniza = BTD sola, sin 8,4 µm; prueba con plumas reales; ficha SDA v2.11 | abierto, CI verde, mergeable; **no probado en el dashboard desplegado**; validación de altura (PR 49) sin repetir | PR 173, rama `claude/ceniza-sin-tri-espectral` |
+| Medida de S39 repetible tras el PR 173 | copia fija del detector en `cp_medir.py`, 0 píxeles distintos en 18 cuadros | `d658e4f` |
+| Limpieza de D: (aprobada por Nicolás el 10-12) | 6,46 GB reproducibles y el paquete de Mauna Loa borrados; lo de SSEC del correo a Pavolonis se conserva; procesos vivos intactos (372 rutas) | `docs/own_volcat/s39_limpieza_d/INFORME.md`, `D:\goes_notas\BORRADO_2026-12-10_manifiesto.csv` |
+| Disco D: | 8,2 GB libres el 11-12 (otras sesiones escriben en `D:\nt41` a `D:\nt54`); S39 usa 225 MB en `D:\goes_notas\s39\control_positivo` | `Get-PSDrive D` |
+| Notas de cámaras, serie de altura y planilla del OVDAS | no llegaron | |
+
+### b. Decisiones que esperan a Nicolás
+
+| # | Pregunta | Opciones | Recomendación |
+|---|---|---|---|
+| 1 | Fusionar el PR 173 (quita la prueba tri-espectral del detector en producción) | fusionar / esperar | **Fusionar**, y después mirar el dashboard desplegado una vez (mapa de ceniza y altura propia en un volcán con pluma) |
+| 2 | Fusionar los PR 169, 170 y 172 (traspasos y S37 a S39) | fusionar / esperar | Fusionar el 172, que incluye los otros dos; resolver el choque con el PR 174 en `STATUS.md` quedándose con ambos textos |
+| 3 | Repetir la validación de altura (PR 49) con la máscara nueva | sí / no | Sí, tras fusionar el 173, con criterio nuevo |
+| 4 en adelante | Las de 0-prev56 §b (serie de altura del OVDAS, cámaras, correo en pausa) | | sin cambios |
+
+### c. Lo aprendido
+
+- Propio del proyecto: **un detector nunca probado contra un control positivo puede estar roto desde el primer
+  commit**. La prueba tri-espectral estuvo desde el 05-04-2026 y ninguna auditoría la midió contra erupciones
+  conocidas. Toda regla de detección nueva necesita un control positivo con verdad independiente antes de usarse.
+- Regla general (memoria `feedback_borrar_sin_seguir_uniones.md`): para liberar disco, trazar lo que abren los procesos
+  vivos, barrer también las líneas en pausa, no entrar a uniones de Windows y comprobar copias por MD5.
+- Regla general: el WFS del GVP (`webservices.volcano.si.edu`) responde aunque la web del GVP bloquee con Cloudflare;
+  las coordenadas de un subagente que no pudo leer la fuente son de memoria y hay que corregirlas.
+
+### d. Problemas abiertos e hipótesis
+
+- **CONFIRMADO:** `detect_ash_enhanced` no marca píxeles en las 25 erupciones (`cp_medida.json`).
+- **CONFIRMADO:** el PR 173 pasó la CI (`gh pr view 173`, 11-12).
+- **SOSPECHA:** la máscara vacía explica parte de "altura propia en 1 de 110" (PR 49); sin medir.
+- **SOSPECHA:** fusionar el 172 choca con el 174 en `STATUS.md`; no probado.
+- **SIN RESPUESTA en texto:** ninguna.
+
+### e. Cerrado, no rehacer
+
+- Control positivo de S39 medido una vez; no repetirlo con otro umbral ni otra ventana. Una repetición con el detector
+  arreglado lleva criterio nuevo.
+- Limpieza de D: hecha; lo de SSEC (`s16\modo_dia`, `s32b\volcat`, `s17\paquetes`, VOLCAT de Chillán) se conserva
+  mientras el correo a Pavolonis esté en pausa.
+- Todo lo de 0-prev56 §e sigue vigente.
+
+### f. Prompt para S40
+
+```
+Sesión S40 del proyecto Goes (repo MendozaVolcanic/goes-volcanic-monitoring). No invoques /retomar si debes seguir
+sola. Verifica a mano: git fetch; git log --oneline -3 origin/main; gh pr list --state open (169 a 173 salvo que
+Nicolás haya fusionado alguno); df de D: (Get-PSDrive D, piso 6,5 GB); STATUS.md "## 0." (cierre de S39) y 0-prev57.
+Revisa las corridas de goes-s35a-evento-0312 (15-12) y goes-volcat-rutina-lunes (14-12) con las tres reglas: rótulo
+empujado antes de su medida, nadie corrió "armar B" ni "medir" de S36a, ESTADO igual a los JSON.
+1. Si Nicolás fusionó el PR 173: mira el dashboard desplegado (mapa de ceniza y altura propia en un volcán con pluma) y
+   propón con criterio escrito antes repetir la validación de altura del PR 49 con la máscara nueva.
+2. Si llegaron notas de cámaras, la serie de altura del OVDAS o la planilla: léelas primero (STATUS 0-prev56 §f).
+3. Nada de vías satelitales nuevas sin decisión de Nicolás. Desde el 31-01-2027: rótulo final de S35a; desde el
+   01-02-2027: medida única de S36a, con Nicolás.
+Reglas: criterio escrito y empujado antes de medir; GOES L1b de S3; nada de SSEC al repo; no tocar D:\vrp-trabajo,
+la carpeta principal ni el dashboard fuera de un PR propio; D: compartido (topes por carpeta); español de Chile sin
+voseo ni guiones largos; nada de citas ni paráfrasis de Nicolás en git (aprobaciones con fecha); rutas absolutas;
+commit por archivo, rama propia, PR sin fusionar salvo pedido de Nicolás. Si no alcanza, /cierre.
+```
+
+## 0-prev57. S39, 2026-12-09 y 10 (revisión de la rutina: los retro del 27-11 y del 28-11 cumplen las tres reglas; sin notas de cámaras ni serie del OVDAS; D: bajó a 1,8 GB el 09-12 y volvió a 10,5 GB el 10-12 por limpiezas de otros proyectos; **inventario de lo del Goes en D: con borrado listo y esperando el sí de Nicolás**)
 
 **CONTROL POSITIVO (10-12, aprobado por Nicolás el 10-12): el detector de ceniza del dashboard no ve ninguna de 25 erupciones
 con verdad independiente, ni las grandes (0 de 5 de más de 6 km: La Soufrière 2021 dos veces, Fuego 2018, Sangay 2020,

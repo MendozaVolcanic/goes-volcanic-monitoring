@@ -22,6 +22,16 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ## 0. S39, 2026-12-09 y 10 (revisión de la rutina: los retro del 27-11 y del 28-11 cumplen las tres reglas; sin notas de cámaras ni serie del OVDAS; D: bajó a 1,8 GB el 09-12 y volvió a 10,5 GB el 10-12 por limpiezas de otros proyectos; **inventario de lo del Goes en D: con borrado listo y esperando el sí de Nicolás**)
 
+**CONTROL POSITIVO (10-12, pedido de Nicolás): el detector de ceniza del dashboard no ve ninguna de 25 erupciones
+con verdad independiente, ni las grandes (0 de 5 de más de 6 km: La Soufrière 2021 dos veces, Fuego 2018, Sangay 2020,
+Popocatépetl 2019).** Rótulo del criterio: NO FUNCIONA NI CON PLUMAS GRANDES (`docs/own_volcat/s39_control_positivo/`,
+criterio `be97187` y enmienda 0 `6054ea8` antes de bajar). Causa: la prueba tri-espectral de
+`src/process/ash_detection.py` exige 8,4 µm al menos 1 K más frío que 11,2 µm y en las plumas sale igual o más tibio
+(+3,8 a +4,4 K en La Soufrière); la diferencia 11 menos 12 µm sola ve 3 de 5 grandes con 0 falsas alarmas, y 1 de 20
+en los tramos chico y medio. Las grandes que nadie ve (Láscar 2022, Fuego 2018, Sangay 2020) están bajo nube fría y
+opaca. **Toca producción:** la misma máscara alimenta los tres cálculos de altura propia (`scene.py:355`) y la cizalla;
+el arreglo va en un PR propio con decisión de Nicolás. Disco: 225 MB en `D:\goes_notas\s39\control_positivo`.
+
 **Lo del 10-12.** Retro del 28-11 (tarea `goes-s35a-retro-2811`, corrió a las 13:00 UTC): rótulo PLUMA VISIBLE en
 `184d6fa` (10:02 Chile) antes de la medida `58f6dde` (10:07); SIN PÍXEL (columna de 0,3 km que queda en el bloque del
 cráter, f 0,024); ESTADO igual al JSON; E = 0, K = 0. Nicolás pidió (10-12) no mover datos sino terminar lo que los usa

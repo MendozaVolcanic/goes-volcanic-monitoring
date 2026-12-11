@@ -22,7 +22,7 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ## 0. S39, 2026-12-09 y 10 (revisión de la rutina: los retro del 27-11 y del 28-11 cumplen las tres reglas; sin notas de cámaras ni serie del OVDAS; D: bajó a 1,8 GB el 09-12 y volvió a 10,5 GB el 10-12 por limpiezas de otros proyectos; **inventario de lo del Goes en D: con borrado listo y esperando el sí de Nicolás**)
 
-**CONTROL POSITIVO (10-12, pedido de Nicolás): el detector de ceniza del dashboard no ve ninguna de 25 erupciones
+**CONTROL POSITIVO (10-12, aprobado por Nicolás el 10-12): el detector de ceniza del dashboard no ve ninguna de 25 erupciones
 con verdad independiente, ni las grandes (0 de 5 de más de 6 km: La Soufrière 2021 dos veces, Fuego 2018, Sangay 2020,
 Popocatépetl 2019).** Rótulo del criterio: NO FUNCIONA NI CON PLUMAS GRANDES (`docs/own_volcat/s39_control_positivo/`,
 criterio `be97187` y enmienda 0 `6054ea8` antes de bajar). Causa: la prueba tri-espectral de
@@ -34,11 +34,10 @@ el arreglo va en un PR propio con decisión de Nicolás. Disco: 225 MB en `D:\go
 
 **Lo del 10-12.** Retro del 28-11 (tarea `goes-s35a-retro-2811`, corrió a las 13:00 UTC): rótulo PLUMA VISIBLE en
 `184d6fa` (10:02 Chile) antes de la medida `58f6dde` (10:07); SIN PÍXEL (columna de 0,3 km que queda en el bloque del
-cráter, f 0,024); ESTADO igual al JSON; E = 0, K = 0. Nicolás pidió (10-12) no mover datos sino terminar lo que los usa
-y borrar lo que sobre: `docs/own_volcat/s39_limpieza_d/INFORME.md`. Se corrieron S35a, S36a (`reproducir`, `paso0 B`) y
+cráter, f 0,024); ESTADO igual al JSON; E = 0, K = 0. Limpieza de D: aprobada por Nicolás el 10-12: `docs/own_volcat/s39_limpieza_d/INFORME.md`. Se corrieron S35a, S36a (`reproducir`, `paso0 B`) y
 la cuenta de S34b con un trazador de accesos: 6,0 GB vivos; 6,46 GB reproducibles de líneas cerradas, listos para borrar
 (lista exacta en `D:\goes_notas\BORRADO_propuesto_2026-12-10.csv`); 16 GB de única copia de SSEC (VOLCAT de otros
-volcanes, paquete de Fuego, VOLCAT de Chillán oct-nov). **Con el sí de Nicolás se borraron los 6,46 GB reproducibles y
+volcanes, paquete de Fuego, VOLCAT de Chillán oct-nov). **Aprobado por Nicolás el 10-12, se borraron los 6,46 GB reproducibles y
 el paquete de Mauna Loa (1,26 GB); D: quedó en 16,2 GB.** Lo de SSEC de Fuego, otros volcanes y Kirishima se conserva:
 un barrido de todas las líneas abiertas mostró que es la evidencia del correo a Pavolonis, que está en pausa y no
 cerrado. Las 372 rutas que usan los procesos vivos siguen en su lugar. Hallazgo: `h12_datos\trabajo` tiene uniones de

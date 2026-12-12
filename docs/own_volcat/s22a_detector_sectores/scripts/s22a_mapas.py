@@ -1,8 +1,8 @@
 r"""S22a, visualización (no decide nada): qué píxeles marca el detector por sectores, cuadro a cuadro, al lado de la
 huella que publicó VOLCAT, en la misma grilla ABI de 2 km.
 
-Por qué: Nicolás quiere ver, como en un loop de VOLCAT, si lo que marca el detector se parece a lo que mostró VOLCAT;
-si se parece, él va a las cámaras del OVDAS a comprobarlo. El detector decide por tajada (criterio S22a); para pintar
+Por qué: para ver, como en un loop de VOLCAT, si lo que marca el detector se parece a lo que mostró VOLCAT;
+si se parece, se comprueba con las cámaras del OVDAS. El detector decide por tajada (criterio S22a); para pintar
 píxeles se usa una regla de dibujo fija, escrita aquí antes de mirar los mapas:
 - ROJO: cuando el detector dispara (F), los 8 píxeles de la cola de la tajada del mínimo (los que dieron Q_k*).
 - MORADO: cualquier píxel del anillo con M1 <= -1,0 K (diferencia 11 - 12 um 1 K más baja que sus pares del mismo

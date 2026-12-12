@@ -52,7 +52,7 @@ def process_ash_rgb(
         Dict con:
             - ash_rgb: array (H,W,3) normalizado [0,1]
             - btd: array (H,W) en K
-            - ash_confidence: array (H,W) valores 0-3
+            - ash_confidence: array (H,W) valores 0-2 (BTD 11-12 µm, ver ash_detection)
             - so2: array (H,W) en K
             - lat, lon: arrays 2D
             - timestamp: str ISO
@@ -111,7 +111,7 @@ def process_ash_rgb(
 
     logger.info("Computing BTD and ash detection...")
     btd = compute_btd_split_window(bt14_da, bt15_da)
-    confidence = compute_ash_confidence(bt11_da, bt14_da, bt15_da)
+    confidence = compute_ash_confidence(bt14_da, bt15_da)
     so2 = generate_so2_indicator(bt11_da, bt14_da)
 
     # 6. Guardar

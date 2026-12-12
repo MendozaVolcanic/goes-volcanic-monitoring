@@ -84,9 +84,11 @@ de RAMMB (~28 días). Se alimenta del workflow manual `backfill_build.yml`.
 
 ### 8. 🌡 Ash + BTD (temperaturas K) — `?vista=ash`
 La versión **cuantitativa**: números físicos desde bandas L1b, no composite.
-BT(11,2 µm), BTD split-window (**< −1,0 K** = ceniza, umbral Prata 1989) y BTD
-tri-espectral (**< 0 K**, filtra parte de los cirros). El hover da el valor exacto
-en Kelvin. Es acá donde se resuelve la duda que el Ash RGB deja abierta.
+BT(11,2 µm), BTD split-window (**< −1,0 K** = candidato a ceniza, umbral Prata
+1989) y la pestaña Señal BTD (débil entre −1 y −0,5 K, candidato bajo −1 K). Un
+candidato no confirma ceniza: cirros y nieve dan la misma BTD. Desde dic-2026 no
+hay prueba tri-espectral con 8,4 µm: borraba la ceniza de las erupciones grandes.
+El hover da el valor exacto en Kelvin. Es acá donde se resuelve la duda que el Ash RGB deja abierta.
 
 ### 9. 📏 VOLCAT (altura pluma) — `?vista=volcat`
 El corazón cuantitativo. Productos SSEC: Ash_Height (km AMSL), Loading (g/m²),

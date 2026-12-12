@@ -137,11 +137,11 @@ def _fig_confidence(conf, lat, lon, insight_title, volcanoes):
         x=np.linspace(float(lon.min()), float(lon.max()), conf.shape[1]),
         y=np.linspace(float(lat.min()), float(lat.max()), conf.shape[0]),
         colorscale=CONF_COLORSCALE,
-        zmin=0, zmax=3,
+        zmin=0, zmax=2,
         colorbar=dict(
-            title="Nivel", thickness=12, len=0.6,
-            tickvals=[0, 1, 2, 3],
-            ticktext=["—", "Baja", "Media", "Alta"],
+            title="Señal", thickness=12, len=0.6,
+            tickvals=[0, 1, 2],
+            ticktext=["Sin", "Débil", "Candidato"],
         ),
     ))
     _volcano_markers(fig, lat, lon, volcanoes)
@@ -171,15 +171,16 @@ def _fig_so2(so2, lat, lon, insight_title, volcanoes):
     return fig
 
 
-def _compute_insight(btd_arr, conf_arr):
-    """Generar titulo-insight basado en los datos (no descripcion generica)."""
+def _compute_insight(btd_arr):
+    """Generar titulo-insight basado en los datos (no descripcion generica).
+
+    Nunca dice "ceniza detectada": la BTD sola no separa ceniza de cirros ni de
+    nieve. El nivel "confianza alta" que lo decía usaba una prueba con 8,4 µm
+    que borraba la ceniza real y se quitó en dic-2026 (ficha SDA §A.1).
+    """
     valid = ~np.isnan(btd_arr)
     ash_px = int(np.sum(btd_arr[valid] < -1.0)) if valid.any() else 0
-    total_px = int(np.sum(valid)) if valid.any() else 0
-    conf_high = int(np.sum(conf_arr == 3)) if conf_arr.size else 0
 
-    if conf_high > 50:
-        return f"Ceniza detectada — {conf_high:,} pixeles con confianza alta", "alert"
     if ash_px > 100:
         return f"{ash_px:,} pixeles con posible ceniza (BTD < -1K)", "warn"
     if ash_px > 0:
@@ -238,7 +239,7 @@ def render():
                 "<b>Sin datos en cache.</b> Presiona <b>Descargar imagen fresca</b> "
                 "para obtener la ultima imagen GOES-19.<br><br>"
                 "Se descargaran 4 bandas IR (~100 MB) y se generaran 3 productos: "
-                "Ash RGB, BTD split-window y mapa de confianza."
+                "Ash RGB, BTD split-window y mapa de señal BTD."
             )
         with col_r:
             ash_legend()
@@ -247,13 +248,17 @@ def render():
     # ── Analizar datos → titulo insight ──
     btd_arr = data.get("btd", np.array([]))
     conf_arr = data.get("ash_confidence", np.array([]))
-    insight_text, status = _compute_insight(btd_arr, conf_arr)
+    if conf_arr.size:
+        # Una escena del caché anterior a dic-2026 puede traer el nivel 3 viejo
+        # (BTD < -1 K más la prueba con 8,4 µm): sigue siendo BTD < -1 K.
+        conf_arr = np.minimum(conf_arr, 2)
+    insight_text, status = _compute_insight(btd_arr)
 
     valid = ~np.isnan(btd_arr) if btd_arr.size else np.array([])
     ash_px = int(np.sum(btd_arr[valid] < -1.0)) if valid.any() else 0
     total_px = int(np.sum(valid)) if valid.any() else 0
-    conf_high = int(np.sum(conf_arr == 3)) if conf_arr.size else 0
-    conf_med = int(np.sum(conf_arr == 2)) if conf_arr.size else 0
+    conf_cand = int(np.sum(conf_arr == 2)) if conf_arr.size else 0
+    conf_debil = int(np.sum(conf_arr == 1)) if conf_arr.size else 0
     pct = f"{100*ash_px/total_px:.3f}%" if total_px else "—"
 
     # Agregar hora local al timestamp
@@ -279,15 +284,13 @@ def render():
     )
 
     # ── KPIs ──
-    k1, k2, k3, k4 = st.columns(4)
+    k1, k2, k3 = st.columns(3)
     with k1:
         kpi_card(f"{total_px:,}", "Pixeles validos")
     with k2:
         kpi_card(f"{ash_px:,}", "BTD < -1K", delta=pct, delta_type="negative" if ash_px > 50 else "neutral")
     with k3:
-        kpi_card(str(conf_high), "Confianza alta", delta_type="negative" if conf_high > 0 else "neutral")
-    with k4:
-        kpi_card(str(conf_med), "Confianza media")
+        kpi_card(f"{conf_debil:,}", "Señal débil (-1 a -0,5 K)")
 
     st.markdown("<div style='height:0.4rem'></div>", unsafe_allow_html=True)
 
@@ -300,7 +303,7 @@ def render():
 
     # ── Tabs ──
     tab1, tab2, tab3, tab4, tab5 = st.tabs([
-        "Ash RGB", "Ash/SO2 RGB", "BTD Split-Window", "SO2", "Confianza",
+        "Ash RGB", "Ash/SO2 RGB", "BTD Split-Window", "SO2", "Señal BTD",
     ])
 
     with tab1:
@@ -363,9 +366,15 @@ def render():
     with tab5:
         if conf_arr.size:
             conf_title = (
-                f"Ceniza confirmada en {conf_high} pixeles"
-                if conf_high > 0
-                else "Sin detecciones de confianza alta"
+                f"{conf_cand:,} candidatos a ceniza (BTD < -1 K)"
+                if conf_cand > 0
+                else "Sin candidatos a ceniza (BTD < -1 K)"
             )
             fig = _fig_confidence(conf_arr, data["lat"], data["lon"], conf_title, CATALOG)
             st.plotly_chart(fig, width='stretch')
+            st.caption(
+                "Un candidato no confirma ceniza: cirros y nieve dan la misma "
+                "BTD, se lee junto al Ash RGB. Una pluma opaca o con mucho hielo "
+                "no da BTD negativa y no aparece aquí. Sin prueba con 8,4 µm "
+                "desde dic-2026: borraba la ceniza de las erupciones grandes."
+            )

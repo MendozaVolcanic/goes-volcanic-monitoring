@@ -2,7 +2,7 @@
 
 Este documento no mide una hipótesis. Es un diagnóstico: después de 28 pruebas sin firma infrarroja, qué nos está
 faltando para entender por qué una pluma de ceniza que el OVDAS ve con cámaras no aparece en nuestro GOES-19.
-Lo pidió Nicolás: "encuentro extraño que no podamos ver que esta sucediendo".
+Pregunta: ¿por qué no vemos lo que está sucediendo en Chillán? Encargo de Nicolás.
 
 - **Base:** commit `a5ab46f` de `main`. No cambia código ni otros informes.
 - **Cómo se hizo:** cinco revisores independientes, uno por perspectiva (física radiativa, instrumento, documentación

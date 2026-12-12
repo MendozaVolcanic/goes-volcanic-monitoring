@@ -70,8 +70,8 @@ las 58 detecciones de noviembre ancladas al cráter eran de día. Las pruebas de
 - De día, los canales solares no distinguen la huella del mismo lugar en un día sin pluma con el mismo
   estado térmico (AUC 0,50 en las tres señales).
 
-**Es ceniza (19-11).** Nicolás, geólogo del OVDAS, cerró H6: "el volcán lleva muchos días con pulsos y
-columnas de gas y ceniza en cantidades variables". VOLCAT dibuja ceniza real; el problema es nuestro.
+**Es ceniza (19-11).** Nicolás cerró H6 con una observación del OVDAS (N. Mendoza, 19-11-2026): el volcán lleva
+muchos días con pulsos y columnas de gas y ceniza en cantidades variables. VOLCAT dibuja ceniza real; el problema es nuestro.
 
 **Lo medido el 19-11 (§3.2).** Ni el cielo despejado modelado ni el seguimiento entre cuadros
 explican la diferencia:
@@ -759,7 +759,7 @@ informes anteriores queda superada por esta revisión.
 | H3 | El **fondo modelado** (cielo despejado con GFS y modelo radiativo) y las razones β, incluida β(7,3/11), bastan para ver la pluma en el IR | Es la diferencia de diseño más conocida; β(7,3/11) más alta en la huella en el episodio nocturno de octubre (AUC 0,91 y 0,74, indicio posterior al criterio) | 19-11 (§3.2): con cielo modelado la compuerta pasa igual en la huella y en el control (0,90 contra 0,88) porque el GFS pone la cumbre 1,5 km más abajo y el modelo queda ~7 K más tibio; con cielo empírico la huella casi no pasa (3,5 %); ningún β separa con |AUC − 0,5| ≥ 0,20 agrupado | **No concluyente según el criterio** (β(12/11) quedó a 0,013 del umbral de falsación); en la práctica no separa. 19-11 tarde (§3.3): β(7,3/11) fuera de muestra no se repite (noche no concluyente porque el anillo sin ceniza separa más, día falsado); el indicio era humedad del día. Queda cerrada en la práctica |
 | H4 | La huella está **corrida por paralaje** y medimos en el lugar equivocado | Plausible en geometría (0,93 km por km de altura) | Noviembre: no hay señal fría en ningún corrimiento hasta 5 px. 28-10 (18-11): BTD < −1 K en ningún corrimiento; el frío de BT11 crece hacia el SO, no hacia donde predice el paralaje (1,1 filas al sur para 3,5 km) | Falsada, también en el episodio del 28-10 |
 | H5 | La señal está en la **banda de 8,5 µm** | Es una banda que VOLCAT usa y el detector no probó en anomalía | Prueba B: AUC 0,26 | Falsada hoy, con la salvedad del nulo nublado |
-| H6 | ~~Parte de lo que VOLCAT dibuja **no es ceniza**~~ **Cerrada el 19-11 por Nicolás (OVDAS)** | | "El volcán lleva muchos días con pulsos y columnas de gas y ceniza en cantidades variables" | Cerrada: VOLCAT dibuja ceniza real |
+| H6 | ~~Parte de lo que VOLCAT dibuja **no es ceniza**~~ **Cerrada el 19-11 por Nicolás (OVDAS)** | | Observación del OVDAS (N. Mendoza, 19-11-2026): el volcán lleva muchos días con pulsos y columnas de gas y ceniza en cantidades variables | Cerrada: VOLCAT dibuja ceniza real |
 | H7 | VOLCAT **sigue** un objeto detectado antes con señal (seguidor kd-tree del ATBD 2025) y los cuadros sin señal son continuación | ATBD VOLCAT v1.0 §2.2; 19 de 23 cuadros sin señal tienen antecesor | 19-11 (§3.2): el primer cuadro de cada tramo tampoco tiene señal (0 de 3 episodios con BTD, hot spot FDCF o enfriamiento rápido) | **Falsada el 19-11** |
 | H8 | Una prueba espectral **más tolerante** que la nuestra (la del VAAC de Londres, que acepta BTD positiva compensada por 8,7 µm) alcanza a ver la pluma | Francis et al. 2012; Falconieri et al. 2018; sin filtros marca 21 % de la huella contra 8 % del mismo lugar sin pluma | 19-11 tarde (§3.3): el método completo ve 2 de 35 cuadros y 0 píxeles en la huella; sin filtros dispara en 51 a 63 % de los scans sin pluma | **No cumple el 19-11, en la versión de Falconieri.** El Test 3 original de Francis 2012 se probó el 20-11 como H12: no concluyente |
 | H11 | El **error de terreno** del cielo despejado de VOLCAT pone el cráter "confiadamente nublado" y, con las filas de volcán de SECO Parte 2 y el atajo de SO₂ (ec. A5), deja pasar las plumas chicas | Ninguna fuente pública corrige el terreno; el GFS pone la cumbre a 1,5 a 1,9 km | 20-11 (§3.5): de día CF ≥ 3 en 71 % con pluma y 83 % sin pluma; de noche 29 % y 0 %; A5 en 0 de 733 píxeles; βtot(12/11) AUC 0,58 | **No concluyente el 20-11**: el terreno explica la bandera de día, pero ninguna compuerta pública separa la pluma |
@@ -825,7 +825,7 @@ Plan vigente: `docs/own_volcat/PLAN_2026-11-21_LUT_VOLCAT.md`.
 > **Salvedad del 07-12-2026 (S37, propaga la rebaja de la auditoría S33, verificación B2 en
 > `s33_auditoria/verificacion/V2.md:81-104`, y el mapa S35c §2 fila 10).** La lista de abajo se escribió del 17 al 20-11.
 > El 23-11, S20c mostró que casi todos sus controles "sin pluma" caían en días con el volcán activo (paso 2: 45 de 46;
-> H3: 34 de 37; β73: 42 de 49; Londres: 38 de 45; H13: 62 de 72), y el 24-11 Nicolás dijo que Chillán tiene pluma a
+> H3: 34 de 37; β73: 42 de 49; Londres: 38 de 45; H13: 62 de 72), y la observación del OVDAS (N. Mendoza, 24-11-2026) es que Chillán tiene pluma a
 > diario desde julio. Por eso **cinco de los diez ítems no tienen negativo válido**: β(12/11) (descansa en H3),
 > β(7,3/11) (β73), la prueba de Londres y su Test 3 original (Londres y H12), la bandera CF y el atajo de SO₂ (H11) y el
 > cambio entre cuadros (H13). La verificación B1 (`V2.md:76`) suma un sexto, **la banda de 8,5 µm sola**: para 8,5 y

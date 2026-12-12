@@ -1,0 +1,619 @@
+{
+ "reventador_20261107/2026-11-07_21-00-30": {
+  "a": {
+   "scan_dt": "2026-11-07T21:00:21Z",
+   "px_caja": 7569,
+   "vieja_px": 0,
+   "nueva_px": 1,
+   "nueva_px_10km": 1,
+   "btd_min_15km": -1.3660430908203125,
+   "btd_p5_15km": 0.13333816826343536,
+   "n_15km": 178,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "b": {
+   "bt_matching": {
+    "status": "ok",
+    "top_km": 9.641487592065367,
+    "top_max_km": 9.641487592065367,
+    "mask_px": 1,
+    "n_capped": 0,
+    "all_capped": false,
+    "tropopause_km": 16.64472,
+    "profile_time": "2026-11-08T00:00",
+    "scan_dt": "2026-11-07T21:00:21Z",
+    "metodo": "bt_matching"
+   },
+   "wen_rose": {
+    "status": "ok",
+    "top_km": 9.725951054844302,
+    "top_max_km": 9.725951054844302,
+    "top_km_lo": 9.683719323454834,
+    "top_km_hi": 12.82772215202586,
+    "mask_px": 1,
+    "n_capped": 0,
+    "all_capped": false,
+    "confidence": "muy baja",
+    "flags": [
+     "fondo heterogéneo (spread 53 K: costa/relieve): Ts poco confiable, la corrección puede sesgarse",
+     "β-ratios sugieren composición 'hielo' (no silicato): posible falso positivo de ceniza"
+    ],
+    "tropopause_km": 16.64472,
+    "profile_time": "2026-11-08T00:00",
+    "top_bt_matching_km": 9.641487592065367,
+    "ts_k": 272.0786877441406,
+    "ts_source": "cielo claro (escena)",
+    "n_clear": 7568,
+    "below_summit": false,
+    "co2_semitransp_btd": 5.2913055419921875,
+    "scan_dt": "2026-11-07T21:00:21Z",
+    "metodo": "wen_rose"
+   },
+   "acha": {
+    "status": "ok",
+    "top_km": 11.576376953125,
+    "top_max_km": 11.576376953125,
+    "mask_px": 1,
+    "scan_dt": "2026-11-07T21:00:21Z",
+    "metodo": "acha"
+   }
+  },
+  "l1b_mb": 98.0,
+  "seg": 167.9
+ },
+ "reventador_20261026/2026-10-26_10-30-30": {
+  "a": {
+   "scan_dt": "2026-10-26T10:30:21Z",
+   "px_caja": 7569,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": 0.899993896484375,
+   "btd_p5_15km": 1.3869659900665283,
+   "n_15km": 178,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.4,
+  "seg": 45.2
+ },
+ "reventador_20261026/2026-10-26_11-10-30": {
+  "a": {
+   "scan_dt": "2026-10-26T11:10:22Z",
+   "px_caja": 7569,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": 1.08013916015625,
+   "btd_p5_15km": 1.4483627080917358,
+   "n_15km": 178,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.4,
+  "seg": 51.0
+ },
+ "sabancaya_20261101/2026-10-31_23-30-30": {
+  "a": {
+   "scan_dt": "2026-10-31T23:30:20Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.517669677734375,
+   "btd_p5_15km": -0.39235228300094604,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.5,
+  "seg": 46.7
+ },
+ "sabancaya_20261101/2026-11-01_00-10-30": {
+  "a": {
+   "scan_dt": "2026-11-01T00:10:20Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.636138916015625,
+   "btd_p5_15km": -0.449951171875,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.5,
+  "seg": 45.3
+ },
+ "sabancaya_20261101/2026-11-01_00-50-30": {
+  "a": {
+   "scan_dt": "2026-11-01T00:50:20Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.59356689453125,
+   "btd_p5_15km": -0.48076170682907104,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.5,
+  "seg": 84.0
+ },
+ "sabancaya_20261101/2026-11-01_01-30-30": {
+  "a": {
+   "scan_dt": "2026-11-01T01:30:20Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.633056640625,
+   "btd_p5_15km": -0.5171753168106079,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.5,
+  "seg": 52.0
+ },
+ "sabancaya_20261101/2026-11-01_02-30-30": {
+  "a": {
+   "scan_dt": "2026-11-01T02:30:20Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.745849609375,
+   "btd_p5_15km": -0.4793945252895355,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.6,
+  "seg": 53.7
+ },
+ "sabancaya_20261101/2026-11-01_03-10-30": {
+  "a": {
+   "scan_dt": "2026-11-01T03:10:20Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.638214111328125,
+   "btd_p5_15km": -0.4421142637729645,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.6,
+  "seg": 53.0
+ },
+ "sabancaya_20261101/2026-11-01_03-50-30": {
+  "a": {
+   "scan_dt": "2026-11-01T03:50:20Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.600311279296875,
+   "btd_p5_15km": -0.5099242925643921,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.5,
+  "seg": 67.6
+ },
+ "sabancaya_20261101/2026-11-01_04-30-30": {
+  "a": {
+   "scan_dt": "2026-11-01T04:30:20Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.601806640625,
+   "btd_p5_15km": -0.5120300054550171,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.5,
+  "seg": 47.8
+ },
+ "sabancaya_20261101/2026-11-01_05-10-30": {
+  "a": {
+   "scan_dt": "2026-11-01T05:10:21Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 1,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.5948486328125,
+   "btd_p5_15km": -0.48179930448532104,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "b": {
+   "bt_matching": {
+    "status": "ok",
+    "top_km": 6.191339243886137,
+    "top_max_km": 6.191339243886137,
+    "mask_px": 1,
+    "n_capped": 0,
+    "all_capped": false,
+    "tropopause_km": 16.59524125,
+    "profile_time": "2026-11-01T06:00",
+    "scan_dt": "2026-11-01T05:10:21Z",
+    "metodo": "bt_matching"
+   },
+   "wen_rose": {
+    "status": "ok",
+    "top_km": 6.191339243886137,
+    "top_max_km": 6.191339243886137,
+    "top_km_lo": 6.191339243886137,
+    "top_km_hi": 6.191339243886137,
+    "mask_px": 1,
+    "n_capped": 0,
+    "all_capped": false,
+    "confidence": "muy baja",
+    "flags": [
+     "1/1 píxeles con magnitud NO restringida (pluma fina o corrección saturada en tropopausa) → revertidos a la cota — el CO₂ no discrimina a esta altura (fina-alta y opaca-baja dan el mismo BTD)"
+    ],
+    "tropopause_km": 16.59524125,
+    "profile_time": "2026-11-01T06:00",
+    "top_bt_matching_km": 6.191339243886137,
+    "ts_k": 269.4422607421875,
+    "ts_source": "cielo claro (escena)",
+    "n_clear": 6969,
+    "below_summit": false,
+    "co2_semitransp_btd": 5.36614990234375,
+    "scan_dt": "2026-11-01T05:10:21Z",
+    "metodo": "wen_rose"
+   },
+   "acha": {
+    "status": "ok",
+    "top_km": 8.44132421875,
+    "top_max_km": 8.44132421875,
+    "mask_px": 1,
+    "scan_dt": "2026-11-01T05:10:21Z",
+    "metodo": "acha"
+   }
+  },
+  "l1b_mb": 97.2,
+  "seg": 210.4
+ },
+ "sabancaya_20261101/2026-11-01_05-50-30": {
+  "a": {
+   "scan_dt": "2026-11-01T05:50:21Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.568572998046875,
+   "btd_p5_15km": -0.4845825135707855,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.5,
+  "seg": 42.1
+ },
+ "sabancaya_20261101/2026-11-01_06-30-30": {
+  "a": {
+   "scan_dt": "2026-11-01T06:30:21Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 1,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.701873779296875,
+   "btd_p5_15km": -0.4839721620082855,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "b": {
+   "bt_matching": {
+    "status": "ok",
+    "top_km": 6.78739725066004,
+    "top_max_km": 6.78739725066004,
+    "mask_px": 1,
+    "n_capped": 0,
+    "all_capped": false,
+    "tropopause_km": 16.59524125,
+    "profile_time": "2026-11-01T06:00",
+    "scan_dt": "2026-11-01T06:30:21Z",
+    "metodo": "bt_matching"
+   },
+   "wen_rose": {
+    "status": "ok",
+    "top_km": 7.083129845190068,
+    "top_max_km": 7.083129845190068,
+    "top_km_lo": 6.78739725066004,
+    "top_km_hi": 7.083129845190068,
+    "mask_px": 1,
+    "n_capped": 0,
+    "all_capped": false,
+    "confidence": "muy baja",
+    "flags": [
+     "β-ratios sugieren composición 'hielo' (no silicato): posible falso positivo de ceniza"
+    ],
+    "tropopause_km": 16.59524125,
+    "profile_time": "2026-11-01T06:00",
+    "top_bt_matching_km": 6.78739725066004,
+    "ts_k": 268.72724365234376,
+    "ts_source": "cielo claro (escena)",
+    "n_clear": 6969,
+    "below_summit": false,
+    "co2_semitransp_btd": 3.862457275390625,
+    "scan_dt": "2026-11-01T06:30:21Z",
+    "metodo": "wen_rose"
+   },
+   "acha": {
+    "status": "no_plume",
+    "top_km": null,
+    "top_max_km": null,
+    "mask_px": 0,
+    "scan_dt": "2026-11-01T06:30:21Z",
+    "metodo": "acha"
+   }
+  },
+  "l1b_mb": 97.1,
+  "seg": 120.7
+ },
+ "sabancaya_20261026/2026-10-26_08-10-30": {
+  "a": {
+   "scan_dt": "2026-10-26T08:10:21Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.0518798828125,
+   "btd_p5_15km": 0.3939208984375,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.4,
+  "seg": 98.7
+ },
+ "sabancaya_20261026/2026-10-26_09-00-30": {
+  "a": {
+   "scan_dt": "2026-10-26T09:00:21Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.0904541015625,
+   "btd_p5_15km": 0.219635009765625,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.4,
+  "seg": 99.0
+ },
+ "sabancaya_20261026/2026-10-26_09-50-30": {
+  "a": {
+   "scan_dt": "2026-10-26T09:50:21Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.207672119140625,
+   "btd_p5_15km": 0.33526611328125,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.4,
+  "seg": 32.4
+ },
+ "sabancaya_20261026/2026-10-26_10-40-30": {
+  "a": {
+   "scan_dt": "2026-10-26T10:40:22Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.129119873046875,
+   "btd_p5_15km": 0.24693603813648224,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 74.3,
+  "seg": 27.7
+ },
+ "sabancaya_20261026/2026-10-26_11-20-30": {
+  "a": {
+   "scan_dt": "2026-10-26T11:20:22Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": 0.081451416015625,
+   "btd_p5_15km": 0.44691163301467896,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.4,
+  "seg": 64.7
+ },
+ "sabancaya_20261028/2026-10-28_08-00-30": {
+  "a": {
+   "scan_dt": "2026-10-28T08:00:20Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.4423828125,
+   "btd_p5_15km": -0.09386596828699112,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.9,
+  "seg": 33.1
+ },
+ "sabancaya_20261028/2026-10-28_09-30-30": {
+  "a": {
+   "scan_dt": "2026-10-28T09:30:20Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.324676513671875,
+   "btd_p5_15km": -0.16089478135108948,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.8,
+  "seg": 38.4
+ },
+ "sabancaya_20261028/2026-10-28_10-10-30": {
+  "a": {
+   "scan_dt": "2026-10-28T10:10:20Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.4034423828125,
+   "btd_p5_15km": -0.168243408203125,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.8,
+  "seg": 64.2
+ },
+ "sabancaya_20261028/2026-10-28_10-50-30": {
+  "a": {
+   "scan_dt": "2026-10-28T10:50:20Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.247833251953125,
+   "btd_p5_15km": -0.17171020805835724,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.8,
+  "seg": 22.9
+ },
+ "sabancaya_20261028/2026-10-28_11-40-30": {
+  "a": {
+   "scan_dt": "2026-10-28T11:40:20Z",
+   "px_caja": 6970,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.185089111328125,
+   "btd_p5_15km": -0.09133300930261612,
+   "n_15km": 165,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.9,
+  "seg": 20.6
+ },
+ "chillan_20261108/2026-11-08_17-40-30": {
+  "a": {
+   "scan_dt": "2026-11-08T17:40:21Z",
+   "px_caja": 4536,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.033935546875,
+   "btd_p5_15km": 0.279571533203125,
+   "n_15km": 120,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 78.1,
+  "seg": 22.3
+ },
+ "chillan_20261108/2026-11-08_19-30-30": {
+  "a": {
+   "scan_dt": "2026-11-08T19:30:21Z",
+   "px_caja": 4536,
+   "vieja_px": 0,
+   "nueva_px": 1,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.428497314453125,
+   "btd_p5_15km": 0.4320831298828125,
+   "n_15km": 120,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "b": {
+   "bt_matching": {
+    "status": "ok",
+    "top_km": 2.9616999748571002,
+    "top_max_km": 2.9616999748571002,
+    "mask_px": 1,
+    "n_capped": 0,
+    "all_capped": false,
+    "tropopause_km": 16.4941225,
+    "profile_time": "2026-11-08T18:00",
+    "scan_dt": "2026-11-08T19:30:21Z",
+    "metodo": "bt_matching"
+   },
+   "wen_rose": {
+    "status": "ok",
+    "top_km": 3.0106180521427754,
+    "top_max_km": 3.0106180521427754,
+    "top_km_lo": 2.9616999748571002,
+    "top_km_hi": 3.0106180521427754,
+    "mask_px": 1,
+    "n_capped": 0,
+    "all_capped": false,
+    "confidence": "muy baja",
+    "flags": [
+     "β-ratios sugieren composición 'hielo' (no silicato): posible falso positivo de ceniza"
+    ],
+    "tropopause_km": 16.4941225,
+    "profile_time": "2026-11-08T18:00",
+    "top_bt_matching_km": 2.9616999748571002,
+    "ts_k": 306.3644689941406,
+    "ts_source": "cielo claro (escena)",
+    "n_clear": 4535,
+    "below_summit": false,
+    "co2_semitransp_btd": 14.42071533203125,
+    "scan_dt": "2026-11-08T19:30:21Z",
+    "metodo": "wen_rose"
+   },
+   "acha": {
+    "status": "no_plume",
+    "top_km": null,
+    "top_max_km": null,
+    "mask_px": 0,
+    "scan_dt": "2026-11-08T19:30:21Z",
+    "metodo": "acha"
+   }
+  },
+  "l1b_mb": 97.6,
+  "seg": 103.1
+ },
+ "chillan_20261108/2026-11-08_21-00-30": {
+  "a": {
+   "scan_dt": "2026-11-08T21:00:21Z",
+   "px_caja": 4536,
+   "vieja_px": 0,
+   "nueva_px": 0,
+   "nueva_px_10km": 0,
+   "btd_min_15km": -0.389923095703125,
+   "btd_p5_15km": 0.24984589219093323,
+   "n_15km": 120,
+   "pr49_mask_px": 0,
+   "linea_base_ok": true
+  },
+  "l1b_mb": 77.3,
+  "seg": 22.9
+ }
+}

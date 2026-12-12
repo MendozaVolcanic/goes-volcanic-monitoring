@@ -11,7 +11,7 @@ Artefacto de verificación reutilizable. Cuatro bloques:
       (la figura de la vista de altura) sin error.
 
   (3) Búsqueda de ceniza y comparación con VOLCAT: barre scans recientes de
-      volcanes activos; si NUESTRA detección tri-espectral marca ceniza, reporta
+      volcanes activos; si NUESTRA detección de ceniza (BTD 11-12) marca ceniza, reporta
       el tope (p95/max), chequea sanity físico (sobre el cráter, < 20 km) y busca
       el frame VOLCAT Ash_Height del MISMO scan para comparar el orden de
       magnitud. Si no hay ceniza, lo reporta (debe ser consistente con el nº de

@@ -5,7 +5,7 @@ Escrito, commiteado y empujado **antes** de lanzar un solo auditor. Cada verific
 después va en una enmienda fechada y rotulada.
 
 - **Base medida**: `origin/main` = `8894722b0b2a4184dead88ea5fdfdec2618d3401` (26-11-2026 03:05 UTC, hora del servidor).
-- **Pedido**: Nicolás, 26-11: "audita todo lo que hemos hecho últimamente". Encargo de la coordinadora S28.
+- **Pedido**: Nicolás, 26-11: auditar el trabajo reciente. Encargo de la coordinadora S28.
 - **Auditar no es arreglar**: ningún script, resultado ni informe de las carpetas auditadas se modifica. Lo que se
   encuentre va al informe con su reproducción.
 

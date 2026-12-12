@@ -1,6 +1,6 @@
 # Ficha de Transparencia Algorítmica — Monitoreo Volcánico GOES-19 (dashboard + retrieval de altura de pluma)
 
-**Identificador interno:** SDA-GOES-01   **Versión:** v2.10, 2026-11-23
+**Identificador interno:** SDA-GOES-01   **Versión:** v2.11, 2026-12-10
 *(Resolución CPLT N°372; ver `GUIA_MAESTRA_TRANSPARENCIA_ALGORITMICA.md` del workspace)*
 
 > **Qué cambió respecto de la v1.0 (2026-07-01):** ver §"Historial de versiones" al final.
@@ -44,7 +44,7 @@
   radiación infrarroja de forma distinta en 11 y 12 µm ("absorción inversa");
   el sistema detecta esa firma, estima la temperatura del tope de la pluma y la
   convierte a altura buscándola en un perfil vertical de temperatura del modelo
-  meteorológico GFS. Métodos encadenados: detección BTD/tri-espectral (Prata
+  meteorológico GFS. Métodos encadenados: detección BTD split-window (Prata
   1989), cota por BT-matching, corrección de emisividad de 2 canales (Wen &
   Rose 1994), composición por β-ratios (Pavolonis 2010), árbitro CO₂ 13.3 µm
   con gate de altura, y cruce con el producto ACHA de NOAA. Además, desde
@@ -76,16 +76,41 @@
 Esta lista es la que debe leerse como "lo que el sistema hace hoy". Cada entrada
 declara qué decide, con qué umbral, con qué fuente y cuál es su límite conocido.
 
-### A.1 Detección de ceniza (BTD split-window + test tri-espectral)
-- **Archivo:** `src/process/ash_detection.py` (umbrales) y
-  `src/process/ash_rgb.py` (Ash RGB / Ash-SO₂ RGB).
-- **Qué decide:** si un píxel es candidato a ceniza silicatada.
-- **Umbral:** BTD(11,2 − 12,3 µm) < **−1,0 K** (Prata 1989); el test tri-espectral
-  exige además (BT8,4 − BT11,2) + (BT12,3 − BT11,2) < 0.
-- **Fuente:** bandas L1b GOES-19 C11/C13/C14/C15 (AWS S3 `noaa-goes19`).
-- **Límite conocido:** cirros delgados y nieve producen firmas parecidas; el
-  proyecto NO deriva ninguna métrica automática de "% de ceniza" a partir del
-  color del Ash RGB (ver §B.5).
+### A.1 Detección de ceniza (BTD split-window)
+- **Archivo:** `src/process/ash_detection.py` (`detect_ash_basic`, umbrales en
+  `src/config.py`) y `src/process/ash_rgb.py` (Ash RGB / Ash-SO₂ RGB).
+- **Qué decide:** si un píxel es candidato a ceniza silicatada. Esa máscara es la
+  que usan los tres cálculos de altura propia (`src/process/scene.py`), la
+  cizalla de viento (`src/process/wind_shear_height.py`, no cableada) y el nivel
+  de señal de la vista Ash + BTD (`compute_ash_confidence`: 0 sin señal,
+  1 débil entre −1 y −0,5 K, 2 candidato bajo −1 K).
+- **Umbral:** BTD(11,2 − 12,3 µm) < **−1,0 K** con BT(11,2 µm) > 200 K (Prata 1989).
+- **Fuente:** bandas L1b GOES-19 C14/C15 (AWS S3 `noaa-goes19`); C11 (8,4 µm) sólo
+  para el indicador SO₂ (§A.2) y los β-ratios, no para la máscara.
+- **Cambio de v2.11 (dic-2026): se quitó la prueba tri-espectral.** Hasta v2.10 la
+  máscara exigía además (BT8,4 − BT11,2) + (BT12,3 − BT11,2) < 0, o sea 8,4 µm al
+  menos 1 K más frío que 11,2 µm. La fórmula estaba desde el primer commit sin
+  referencia. El control positivo de S39 (25 erupciones con altura conocida,
+  criterio escrito antes de bajar datos, `docs/own_volcat/s39_control_positivo/`)
+  mostró que con ella el detector no marcaba **un solo píxel** en ninguna, tampoco
+  en las 5 de más de 6 km sobre el cráter: en las plumas 8,4 µm sale igual o más
+  tibio que 11,2 µm (mediana +4,4 K en La Soufrière 12-04-2021). La BTD sola vio 3
+  de esas 5, con 0 días de falsa alarma en sus controles. Ninguna fuente revisada
+  sostiene la prueba quitada: la del ATBD GOES-R VolAsh v3.0 (§3.4.2.4.1, Tabla 5)
+  trabaja con β(8,5/11) y β(12/11) contra un cielo claro modelado por píxel y
+  acepta ceniza con β(8,5/11) de 0,8 a 10; Piñón Juárez et al. 2024 usa
+  BT8,4 − BT10,3 > 0, el signo contrario. Sin RTM de cielo claro la del ATBD no se
+  reproduce. La prueba `tests/test_control_positivo_ceniza.py` fija el
+  comportamiento con recortes reales de dos de esas erupciones.
+- **Límites conocidos:** (1) cirros delgados y nieve dan la misma BTD: un píxel
+  candidato no confirma ceniza, se lee junto al Ash RGB, y el proyecto NO deriva
+  ninguna métrica automática de "% de ceniza" del color del Ash RGB (ver §B.5).
+  La prueba quitada se presentaba como filtro de cirros, pero no hay medida de
+  cuántos filtraba. (2) Una pluma opaca o con mucho hielo no da BTD negativa
+  (queda cerca de 0): en S39 la BTD sola no vio Láscar 10-12-2022, Fuego
+  03-06-2018 ni Sangay 20-09-2020. (3) No ve las plumas diarias de 1 a 2 km de
+  Nevados de Chillán (1 de 20 eventos chicos y medianos en S39). (4) No detecta
+  gas/SO₂.
 
 ### A.2 Indicador de SO₂ — BTD(8,4 − 11,2 µm)
 - **Archivo:** `src/process/ash_rgb.py:105` (`generate_so2_indicator`), invocado
@@ -398,9 +423,12 @@ etiqueta es la que enciende en el panel el aviso de *posible falso positivo de
 ceniza*. El efecto operativo es una **asimetría de consecuencias invertida**: el
 sistema pide desconfiar justo cuando la detección es más real. La auditoría
 verificó además que el disparador dominante no es β(12,11) sino **β(8,5;11)**:
-como el test tri-espectral exige que 8,4 µm esté más frío que 11,2 µm, *todo*
-píxel que entra por la máscara tiene β₈₅ > 1, así que el aviso de "no silicato"
-puede saltar incluso con plumas semitransparentes bien modeladas. Los β-ratios de
+como el test tri-espectral exigía que 8,4 µm estuviera más frío que 11,2 µm, *todo*
+píxel que entraba por la máscara tenía β₈₅ > 1, así que el aviso de "no silicato"
+podía saltar incluso con plumas semitransparentes bien modeladas. Esa prueba se
+quitó en v2.11 (§A.1), así que la máscara ya no impone β₈₅ > 1; no se ha vuelto a
+medir con qué frecuencia salta el aviso ahora. El problema de la pluma gruesa con
+β → 1 sigue igual. Los β-ratios de
 Pavolonis discriminan composición en el régimen **semitransparente**; usarlos
 fuera de él sin un guard de opacidad les pide algo que no pueden dar.
 **Estado: limitación conocida, sin corregir a la fecha de esta versión.** Mientras
@@ -512,6 +540,19 @@ conectarlos exige actualizar esta ficha.
 ---
 
 ## Historial de versiones
+
+### v2.11: 2026-12-10 (se quita la prueba tri-espectral de la detección de ceniza)
+**Cambia lo que ve el operador.** La máscara de ceniza (§A.1) pasa a ser la BTD
+split-window sola. Motivo: el control positivo de S39 mostró que con la prueba
+con 8,4 µm el detector no marcaba ni un píxel en 25 erupciones, incluidas 5 de
+más de 6 km, y ninguna fuente revisada sostiene esa prueba. Efectos: (a) los tres
+cálculos de altura propia tienen píxeles de ceniza en plumas donde antes tenían
+máscara vacía; (b) la vista Ash + BTD deja de mostrar "confianza alta" y "ceniza
+confirmada": muestra candidatos (BTD < −1 K) y señal débil (−1 a −0,5 K), con el
+aviso de que cirros y nieve dan lo mismo; (c) la cizalla de viento (no cableada)
+deja de bajar C11. Pueden aparecer más candidatos falsos por cirros o nieve que
+antes: la prueba quitada se presentaba como filtro de cirros, sin medida de
+cuánto filtraba. §B.5 actualizado.
 
 ### v2.10: 2026-11-23 (indicador nocturno de calor en el cráter, cableado)
 **Componente nuevo en producción (§A.8), sale de §C.** La cabecera de la grilla

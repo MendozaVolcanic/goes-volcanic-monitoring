@@ -59,7 +59,7 @@ def bt_matching_top_height(
     """Altura del tope de pluma por BT-matching para un volcán en un instante.
 
     Pipeline: ventana geos desde C14 → baja C11/C14/C15 del mismo scan → máscara
-    de ceniza (``detect_ash_enhanced``) → perfil GFS en el volcán → mapea la
+    de ceniza (``detect_ash_basic``, BTD 11-12 µm) → perfil GFS en el volcán → mapea la
     BT(11 µm) de los píxeles de ceniza a altitud → tope p95/max + campo.
 
     Returns dict con ``status`` (ok/no_plume/no_data) y, si ok: ``top_km`` (p95),

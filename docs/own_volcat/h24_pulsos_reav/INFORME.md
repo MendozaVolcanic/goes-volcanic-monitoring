@@ -44,7 +44,7 @@ la prueba podía verla (el poder), y se repitió en Antuco y Longaví, dos cumbr
    actividad para armar el fondo. Sin fondo no hay comparación. Es el mismo hueco de tarde que dejó H23.
 5. **Falsas alarmas medidas:** 3 de 39 días nulos (7,7 %) con la regla del criterio, dentro del límite (10 %).
 
-**Qué significa para la pregunta de Nicolás** ("¿podemos detectar lo que vio VOLCAT?"):
+**Qué significa para la pregunta** (¿se puede detectar lo que vio VOLCAT?):
 
 - Con verdad del terreno, en las horas en que se puede medir (mañana), los pulsos documentados por el OVDAS, uno
   de ellos una explosión de ceniza de 2 km, **no dejan firma infrarroja medible** en GOES-19, ni siquiera con una
@@ -131,7 +131,7 @@ Antuco, y los SIN SEÑAL de la mañana se sostienen con un estadístico que ve p
 - **El rótulo "SIN DATO (cielo)" del script** cubre también "sin línea base": en E10 a E13 el episodio estaba
   despejado y lo que faltaba eran días de fondo despejados de tarde (diagnóstico en §6).
 - **Días nulos con pulsos chicos.** El volcán emitió casi a diario desde el 24-10. La enmienda 1 sacó los días
-  con objetos VOLCAT (incluidos el 11-11 y el 16-11, que Nicolás recordó por los loops), pero un pulso chico sin
+  con objetos VOLCAT (incluidos el 11-11 y el 16-11, que aparecen en los loops), pero un pulso chico sin
   VOLCAT queda en el nulo y lo ensancha. Las cumbres de control no tienen ese problema.
 
 ## 6. Diagnóstico del hueco de tarde (después del veredicto, informativo)

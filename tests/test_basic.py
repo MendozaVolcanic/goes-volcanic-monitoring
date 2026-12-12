@@ -13,7 +13,7 @@ def test_imports():
     from src.volcanos import CATALOG, get_volcano, get_priority
     from src.process.brightness_temp import rad_to_bt
     from src.process.ash_rgb import generate_ash_rgb, normalize
-    from src.process.ash_detection import detect_ash_basic, detect_ash_enhanced
+    from src.process.ash_detection import compute_ash_confidence, detect_ash_basic
     from src.process.geo import get_lat_lon
 
 

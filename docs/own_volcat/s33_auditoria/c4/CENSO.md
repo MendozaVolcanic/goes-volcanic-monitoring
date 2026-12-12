@@ -194,8 +194,8 @@
 - PREGUNTA: Q2 (años de fondo).
 - ARCHIVO:LÍNEA: `STATUS.md:155-158` (lección: "Un fondo de un solo año traslada a la prueba lo que ese año tuvo de raro");
   `s29b_zona_2024/INFORME.md:183-185`; `s31h_corona_cercana/INFORME.md:168-170`; `s31i_antuco_dia/INFORME.md:93-96`;
-  memoria `project_placebo_con_pluma_0511.md` (Nicolás 24-11: "la erupción comenzó en julio de 2026"; días sin pluma
-  "a comienzos de año"). SCRIPT:SALIDA `grep -rlE "2026-0[1-3]-|datetime\(2026, ?[123]," --include=*.py` en
+  memoria `project_placebo_con_pluma_0511.md` (observación del OVDAS, N. Mendoza, 24-11-2026: la erupción comenzó en
+  julio de 2026; hubo días sin pluma a comienzos de año). SCRIPT:SALIDA `grep -rlE "2026-0[1-3]-|datetime\(2026, ?[123]," --include=*.py` en
   `docs/own_volcat`: en mi período sólo `s31j_medir.py:469-470` y `s32b_medir.py:204`, `s32c_medir.py:57`, que usan
   2026-01-01 como corte o como origen de tiempo, no como datos.
 - QUÉ PASA: todas las bases son oct-nov 2025 (con 2024 fuera de muestra, otro satélite). Ninguna prueba usó GOES-19 de

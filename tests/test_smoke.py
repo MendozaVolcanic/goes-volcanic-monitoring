@@ -257,10 +257,9 @@ def test_btd_and_ash_detection():
     def da(a):
         return xr.DataArray(np.array(a, dtype=float), dims=("y", "x"))
 
-    # bt14 (11.2um), bt15 (12.3um), bt11 (8.4um)
+    # bt14 (11.2um), bt15 (12.3um)
     bt14 = da([[250.0, 250.0, 190.0]])   # 3er pixel frío (<200 K -> filtrado)
     bt15 = da([[252.0, 250.5, 191.0]])   # BTD = -2.0, -0.5, -1.0
-    bt11 = da([[244.0, 250.0, 188.0]])
 
     btd = compute_btd_split_window(bt14, bt15)
     assert np.allclose(btd.values, [[-2.0, -0.5, -1.0]]), btd.values
@@ -269,8 +268,8 @@ def test_btd_and_ash_detection():
     # pix0: BTD -2 < -1 y temp 250>200 -> ceniza; pix1: -0.5 no; pix2: frío -> no
     assert basic.values.tolist() == [[True, False, False]], basic.values
 
-    conf = compute_ash_confidence(bt11, bt14, bt15)
-    assert conf.values[0, 0] >= 2  # BTD fuerte -> confianza media/alta
+    conf = compute_ash_confidence(bt14, bt15)
+    assert conf.values[0, 0] == 2  # BTD fuerte -> candidato (no hay nivel 3)
     assert conf.values[0, 1] == 0  # BTD débil -> sin ceniza
     assert conf.values[0, 2] == 0  # frío -> sin ceniza
 

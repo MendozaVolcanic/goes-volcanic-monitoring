@@ -1,0 +1,42 @@
+{
+ "criterio": "CRITERIO.md",
+ "eventos": {
+  "G03": {
+   "H_km": 8.0,
+   "cuadros": 18,
+   "errores": [],
+   "cuadros_sobre_K": 5,
+   "N_max": 37,
+   "s39_cuadros_sobre_K": 5,
+   "s39_N_max": 37,
+   "linea_base_ok": true,
+   "bt_matching_max_km": 8.243137251546935,
+   "wen_rose_max_km": 8.309941257396337,
+   "wen_rose_banda": [
+    8.262407673409028,
+    13.466911137260858
+   ],
+   "lectura_bt_matching": "CONSISTENTE",
+   "lectura_wen_rose": "CONSISTENTE"
+  },
+  "G04": {
+   "H_km": 12.8,
+   "cuadros": 18,
+   "errores": [],
+   "cuadros_sobre_K": 6,
+   "N_max": 24,
+   "s39_cuadros_sobre_K": 6,
+   "s39_N_max": 24,
+   "linea_base_ok": true,
+   "bt_matching_max_km": 9.107653203850564,
+   "wen_rose_max_km": 9.148860353169232,
+   "wen_rose_banda": [
+    9.148860353169232,
+    15.195473503271684
+   ],
+   "lectura_bt_matching": "BAJO",
+   "lectura_wen_rose": "CONSISTENTE"
+  }
+ },
+ "rotulo": "DA EL ORDEN CORRECTO"
+}

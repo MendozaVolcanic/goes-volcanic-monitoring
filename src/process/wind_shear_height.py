@@ -40,7 +40,6 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-BT85_BAND = 11
 BT11_BAND = 14
 BT12_BAND = 15
 M_PER_DEG_LAT = 111320.0    # metros por grado de latitud (WGS84 aprox.)
@@ -148,7 +147,7 @@ def _ash_mask_at(dt: datetime, v, radius_deg: float):
                             GOES19_SAT_LON as _SLON)
     from src.fetch.goes_acha import _geos_index_bbox, _window_latlon
     from src.fetch.goes_s3 import _scan_start, download_band_at, open_band
-    from src.process.ash_detection import detect_ash_enhanced
+    from src.process.ash_detection import detect_ash_basic
     from src.process.brightness_temp import rad_to_bt
     import xarray as xr
 
@@ -177,7 +176,8 @@ def _ash_mask_at(dt: datetime, v, radius_deg: float):
     lat, lon = _window_latlon(xw, yw, sat_lon=sat_lon, H=H)
     bts = {14: bt14}
     band_scans = {14: scan_dt}
-    for b in (BT85_BAND, BT12_BAND):
+    # C11 (8,4 µm) ya no se baja: no entra en la máscara desde dic-2026 (ficha §A.1).
+    for b in (BT12_BAND,):
         pb = download_band_at(ref, b)
         if pb is None:
             return None
@@ -188,7 +188,7 @@ def _ash_mask_at(dt: datetime, v, radius_deg: float):
                                             x=slice(x0, x1))).load().values
         except Exception:
             return None
-    # Guard (fix C1, audit jul-2026): las 3 bandas deben ser del MISMO scan —
+    # Guard (fix C1, audit jul-2026): las bandas deben ser del MISMO scan —
     # con S3 a medio subir, mezclar scans da una máscara de ceniza espuria →
     # centroide falso → advección inventada que puede pasar MAX_ADV_MS. Mismo
     # guard que wen_rose_height.
@@ -200,7 +200,7 @@ def _ash_mask_at(dt: datetime, v, radius_deg: float):
     def _da(a):
         return xr.DataArray(a, dims=("y", "x"))
 
-    mask = detect_ash_enhanced(_da(bts[11]), _da(bts[14]), _da(bts[15])).values
+    mask = detect_ash_basic(_da(bts[14]), _da(bts[15])).values
     return mask, lat, lon, scan_dt
 
 

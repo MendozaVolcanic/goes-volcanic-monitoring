@@ -2,7 +2,7 @@
 # FICHA SDA · scene.py  ·  SDA: Monitoreo Volcánico GOES-19 · ID: SDA-GOES-01
 # Objetivo      : adquirir UNA escena de ceniza (bandas + máscara + contexto) para los 3 retrievals de altura
 # Lógica        : baja las bandas IR del MISMO scan, recorta al entorno del volcán y marca dónde hay firma de ceniza
-# Modelo/método : reglas determinísticas: ventana geos + guard de mismo-scan + detección tri-espectral
+# Modelo/método : reglas determinísticas: ventana geos + guard de mismo-scan + máscara BTD split-window
 # Datos entrada : ABI-L1b C11/C14/C15 (GOES-19) + perfil GFS (Open-Meteo) — SIN datos personales
 # Variables     : bandas requeridas, radio del encuadre, umbral SO₂ de contexto
 # Limitaciones  : si S3 tiene un hueco y las bandas caen en scans distintos NO se reporta (mejor nada que misregistro);
@@ -16,8 +16,8 @@
 Por qué existe (el "por qué" antes que el "cómo"): los tres métodos propios de
 altura de tope —BT-matching (Fase 3a), Wen-Rose (Fase 3b) y el cruce con ACHA
 (Fase 0)— parten **exactamente del mismo dato**: las bandas IR del mismo scan,
-recortadas al entorno del volcán, con la máscara de ceniza tri-espectral y el
-contexto de SO₂. Lo que cambia entre ellos es la *física posterior*, no la
+recortadas al entorno del volcán, con la máscara de ceniza (BTD split-window,
+``detect_ash_basic``) y el contexto de SO₂. Lo que cambia entre ellos es la *física posterior*, no la
 adquisición.
 
 Hasta el audit ago-2026 ese preámbulo estaba escrito **tres veces**. Eso no es
@@ -50,8 +50,9 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-# Bandas IR de la máscara tri-espectral: C11 (8.4 µm), C14 (11.2 µm, ventana),
-# C15 (12.3 µm). Las tres son 2 km nativas → misma grilla que ACHA2KMF.
+# Bandas IR de la escena: C14 (11.2 µm, ventana) y C15 (12.3 µm) arman la máscara
+# de ceniza; C11 (8.4 µm) da el contexto SO₂ y los β de Wen-Rose (ya no entra en
+# la máscara, dic-2026). Las tres son 2 km nativas → misma grilla que ACHA2KMF.
 ASH_BANDS = (11, 14, 15)
 ANCHOR_BAND = 14           # de su grilla salen la ventana geos y la georef
 
@@ -219,7 +220,7 @@ def acquire_ash_scene(
 
     Pipeline: resolver volcán → ventana geos desde la banda ancla (o la que
     imponga el caller) → bajar el resto de las bandas del **mismo scan** →
-    guard de mismo-scan → máscara tri-espectral → contexto SO₂ → perfil GFS.
+    guard de mismo-scan → máscara BTD split-window → contexto SO₂ → perfil GFS.
 
     Args:
         dt:           instante objetivo (UTC; naive se asume UTC).
@@ -253,7 +254,7 @@ def acquire_ash_scene(
                             GOES19_SAT_LON as _SLON)
     from src.fetch.goes_acha import _geos_index_bbox, _window_latlon
     from src.fetch.goes_s3 import _scan_start, download_band_at, open_band
-    from src.process.ash_detection import detect_ash_enhanced
+    from src.process.ash_detection import detect_ash_basic
     from src.process.brightness_temp import rad_to_bt
 
     v = resolve_volcano(volcano)
@@ -346,13 +347,16 @@ def acquire_ash_scene(
     else:
         lat, lon = _window_latlon(xw, yw, sat_lon=sat_lon, H=perspective_h)
 
-    # ── Máscara de ceniza tri-espectral + contexto SO₂ ────────────────────
+    # ── Máscara de ceniza (BTD 11-12 µm) + contexto SO₂ ───────────────────
+    # QUÉ: la máscara es la BTD split-window sola (Prata 1989).
+    # POR QUÉ: la prueba con 8,4 µm que tenía antes la dejaba vacía en las
+    # erupciones grandes (S39, ficha §A.1), y sin máscara no hay altura.
     import xarray as xr
 
     def _da(a):
         return xr.DataArray(np.asarray(a), dims=("y", "x"))
 
-    mask = detect_ash_enhanced(_da(bts[11]), _da(bts[14]), _da(bts[15])).values
+    mask = detect_ash_basic(_da(bts[14]), _da(bts[15])).values
     so2_px, so2_min = so2_context(bts[11], bts[14])
 
     now = datetime.now(timezone.utc)

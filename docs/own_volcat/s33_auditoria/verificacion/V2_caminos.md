@@ -20,7 +20,7 @@ Escrita ANTES de abrir cualquier archivo citado (sólo había corrido `date -u`,
 
 1. El "casi todo" es exagerado: desde S23 el fondo es 2025 o 2024, no 2026; hay que contar cuántas pruebas usan control 2026 y cuántas no.
 2. El pozo de S20c no es 21-09 a 21-10, o es un pozo de búsqueda de días despejados y no un control "sin pluma".
-3. La frase de Nicolás ("pluma todos los días desde julio") es posterior (24-11) a las pruebas, y los documentos ya lo reconocen y enmiendan (S23 nació por eso); entonces el hecho es cierto pero ya está corregido.
+3. La observación del OVDAS (N. Mendoza: pluma todos los días desde julio) es posterior (24-11) a las pruebas, y los documentos ya lo reconocen y enmiendan (S23 nació por eso); entonces el hecho es cierto pero ya está corregido.
 4. La lista "no conviene repetir" (:825-829) ya trae una nota de vigencia o una enmienda en otra parte del archivo, o las líneas citadas no son esa lista.
 5. Las líneas :714 y :742-745 invalidan pruebas que NO son las que sostienen la lista.
 6. s28a criterio :8 define controles por otra cosa (vecinas = otros volcanes), no por ausencia de VOLCAT.

@@ -1,6 +1,6 @@
 # S32a: medida única de las tres confirmaciones congeladas (S23b anillo, S25a zona, S26a unión). 28-11-2026
 
-Sesión S32a, lanzada por la coordinadora S32 a pedido de Nicolás ("lanza la medida", 28-11). Una sola corrida del
+Sesión S32a, lanzada por la coordinadora S32 por orden de Nicolás de lanzar la medida (28-11). Una sola corrida del
 envoltorio, sin tocar nada antes ni después de ver el resultado:
 
 `python -I docs/own_volcat/s30a_enmienda/scripts/s30a_confirmar.py medir --hasta 2026-11-27`
@@ -61,7 +61,7 @@ dibujó nada (cuadros N; 59 a 61 % de día, 73 a 81 % de noche). Dentro del mism
 Acertar es barato cuando el detector está casi siempre prendido. Contra 2025 el acierto es raro (1,5 % y 1,0 % de las
 colocaciones lo igualan) pero no al nivel que se fijó antes (0,1 %); contra un día de 2026 en que VOLCAT no dibujó
 (informativo), lo iguala el 11 % y el 6 %. Es lo mismo que ya se veía en desarrollo: la zona dispara en 2026 4 a 5 veces
-más que en 2025 fuera de VOLCAT (S28b V201), coherente con lo que dice Nicolás: Chillán tiene pluma todos los días, y la
+más que en 2025 fuera de VOLCAT (S28b V201), coherente con la observación del OVDAS (N. Mendoza): Chillán tiene pluma todos los días, y la
 cumbre tiene más nieve que en 2025 (S31i, S31f). La firma 11 menos 12 µm junto al cráter no separa la pluma que VOLCAT
 dibuja de lo que la cumbre hace el resto del día.
 

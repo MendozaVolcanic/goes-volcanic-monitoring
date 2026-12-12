@@ -116,11 +116,10 @@ BTD_COLORSCALE = [
 ]
 
 # Colorscale confianza (secuencial)
-CONF_COLORSCALE = [
-    [0.0,  "rgba(14,17,23,0.9)"],  # ninguna
-    [0.33, "#EE7733"],              # baja
-    [0.66, "#CC3311"],              # media
-    [1.0,  "#880000"],              # alta
+CONF_COLORSCALE = [                 # nivel de señal BTD 11-12 µm (0-2)
+    [0.0, "rgba(14,17,23,0.9)"],    # sin señal
+    [0.5, "#EE7733"],               # débil: -1 a -0,5 K
+    [1.0, "#CC3311"],               # candidato a ceniza: < -1 K
 ]
 
 
@@ -705,7 +704,7 @@ Wisconsin (SSEC/CIMSS) con el algoritmo Pavolonis 2013.
         body = """
 <b>Cadena de datos — Ash + BTD (procesamiento propio)</b><br>
 Esta vista NO usa RAMMB ni SSEC: bajamos las bandas crudas y calculamos
-todo aca (temperaturas de brillo, BTD split-window y tri-espectral).
+todo aca (temperaturas de brillo, BTD split-window y nivel de señal).
 
 <table style="width:100%; font-size:0.78rem; border-collapse:collapse; margin-top:0.4rem;">
 <tr style="color:#8899aa;">

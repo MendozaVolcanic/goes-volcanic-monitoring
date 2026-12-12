@@ -844,7 +844,7 @@ def _panel_volcat(volcan_name: str, height: int,
 #   Que decide: NADA por si sola. Muestra la altura de tope de la pluma de
 #     ceniza estimada por tres retrievals propios (Wen-Rose corregido por
 #     emisividad 11/12 um, BT-matching contra perfil GFS, y ACHA NOAA
-#     interseccion mascara de ceniza tri-espectral). La interpretacion y la
+#     interseccion mascara de ceniza BTD 11-12 um). La interpretacion y la
 #     decision de alerta quedan en el geologo de turno.
 #   Entradas: bandas L1b ABI C11/C14/C15 del scan (S3 noaa-goes19), perfil
 #     vertical GFS (Open-Meteo), granulo ABI-L2-ACHA2KMF, hot spots FDCF.

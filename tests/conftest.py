@@ -66,8 +66,10 @@ def scene_bts():
     bt = {b: np.full((N, N), ts) for b in (11, 14, 15)}
     bt[14][PLUME] = forward_bt(tc_true, t11, ts, COEF14)
     bt[15][PLUME] = forward_bt(tc_true, t12, ts, COEF15)
-    # C11 (8.4 µm): 10 K más fría que C14 sobre la pluma para pasar el test
-    # tri-espectral: (bt11−bt14)+(bt15−bt14) = (−10)+(+7.55) = −2.45 < 0.
+    # C11 (8.4 µm): 10 K más fría que C14 sobre la pluma. Se puso así para pasar
+    # la prueba tri-espectral, que se quitó en dic-2026 (la máscara es la BTD
+    # sola); hoy sólo mueve el contexto SO₂ y los β de Wen-Rose. Las plumas
+    # reales tienen 8,4 µm MÁS TIBIO: test_control_positivo_ceniza.py.
     bt[11][PLUME] = bt[14][PLUME] - 10.0
     return bt, tc_true
 

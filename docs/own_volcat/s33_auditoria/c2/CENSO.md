@@ -11,7 +11,7 @@
 1. Censo de 30 carpetas del 17 al 23-11: 40 filas. 17 buscaban la pluma, 18 reproducían o validaban a VOLCAT, 2 medían estado térmico, 3 son infraestructura o revisión. Ninguna violó una decisión de Nicolás.
 2. Lo más grave (201, G5): la vía "canales solares en el nacimiento" (H1) quedó cerrada como "falsada" con un paso 2 sobrepareado por BT11 y con 45 de 46 controles en días con VOLCAT, más un paso 4 cuyos cuadros nocturnos son continuaciones de una cadena nacida de día (H7, H28). La razón de reflectancias 3,9/0,65 µm (NRAT), la que más usan las tablas de día de VOLCAT (`h18_modo_dia/LECTURA_DIA.md:10-14`), no se volvió a medir nunca en Chillán.
 3. Al menos nueve resultados dan BTD o β del lado ceniza (0,1 a 0,4 K, AUC 0,61 a 0,70, z hasta -2,44), cada uno bajo su propio umbral, y ninguna prueba los juntó (202). El hilo de 8,4 µm (203) y la única SEÑAL con verdad del OVDAS (E8, 204) se cerraron sin regla escrita.
-4. Supuestos repetidos sin probar: "día sin VOLCAT = día sin pluma", "la huella de VOLCAT es la pluma", "β = 0,70", "la pluma enfría". Tras la decisión H6 del 19-11 ("muchos días con pulsos") nueve pruebas más siguieron definiendo nulos por ausencia de VOLCAT (208).
+4. Supuestos repetidos sin probar: "día sin VOLCAT = día sin pluma", "la huella de VOLCAT es la pluma", "β = 0,70", "la pluma enfría". Tras la decisión H6 del 19-11 (observación del OVDAS: muchos días con pulsos) nueve pruebas más siguieron definiendo nulos por ausencia de VOLCAT (208).
 5. Limpio: la parte "reproducir VOLCAT" (H14, H16, H18 a H20c, H28), H9 rayos, el indicador VRP nocturno y C2 se sostienen contra su propia vara; los cierres que sí caen son los que extrapolan de VOLCAT o de controles contaminados a "el IR de 2 km no ve la pluma".
 
 ## Censo resumido (detalle por columna en `censo.csv`)
@@ -119,16 +119,16 @@ Ya identificado por el propio programa, y por eso no lo repito como hallazgo nue
 
 ### 207. Todos los controles positivos inyectan ceniza "típica" (β 0,70): el "poder pleno" sólo vale para ella
 - PREGUNTA: Q1.
-- ARCHIVO:LÍNEA: `h22_pluma_desprendida/INFORME.md:203`; `h23_inyeccion/INFORME.md:252-256` (con β 0,95 la BTD baja a AUC 0,71 a 0,76 y no pasa 0,80 en ninguna celda de cumbre); `h24_pulsos_reav/INFORME.md:125`; `h25_e6_gfs/INFORME.md:72`; `h27_fondo_espacial/INFORME.md:112`; `h29_pluma_0811/INFORME.md:122`; `POR_QUE_VOLCAT_VE_Y_NOSOTROS_NO.md:73-74` (Nicolás: "columnas de gas y ceniza").
+- ARCHIVO:LÍNEA: `h22_pluma_desprendida/INFORME.md:203`; `h23_inyeccion/INFORME.md:252-256` (con β 0,95 la BTD baja a AUC 0,71 a 0,76 y no pasa 0,80 en ninguna celda de cumbre); `h24_pulsos_reav/INFORME.md:125`; `h25_e6_gfs/INFORME.md:72`; `h27_fondo_espacial/INFORME.md:112`; `h29_pluma_0811/INFORME.md:122`; `POR_QUE_VOLCAT_VE_Y_NOSOTROS_NO.md:73-74` (observación del OVDAS, N. Mendoza, 19-11-2026: columnas de gas y ceniza).
 - QUÉ PASA: las seis pruebas declaran el supuesto en sus límites, pero los resúmenes no: "SIN SEÑAL con poder pleno" de E6 (`h24_pulsos_reav/INFORME.md:3-6`; `POR_QUE_VOLCAT_VE_Y_NOSOTROS_NO.md:706-707`).
 - QUÉ CAMBIA: para una pluma rica en vapor y SO2 (β cerca de 1) las pruebas de BTD de H22 a H27 no tienen el poder que declaran; E6 queda SIN PODER para ese tipo de pluma.
 - CÓMO REPRODUCIRLO: leer las líneas citadas.
 - CONFIANZA: CONFIRMADO.
 - GRAVEDAD: 4.
 
-### 208. Tras la decisión H6 del 19-11 ("muchos días con pulsos"), nueve pruebas siguieron armando nulos y fondos por ausencia de VOLCAT
+### 208. Tras la decisión H6 del 19-11 (observación del OVDAS: muchos días con pulsos), nueve pruebas siguieron armando nulos y fondos por ausencia de VOLCAT
 - PREGUNTA: Q5, Q1 y Q3.
-- ARCHIVO:LÍNEA: `POR_QUE_VOLCAT_VE_Y_NOSOTROS_NO.md:73-74` (cita de Nicolás, 19-11); `temporal_h13/INFORME_H13.md:123-125`; `h17_regla_propia/INFORME.md:110-112`; `h22_pluma_desprendida/INFORME.md:88-90` ("días placebo ... sin ceniza VOLCAT"); `h23_inyeccion/INFORME.md:40` ("sin eventos VOLCAT conocidos (21-09 al 23-10)") y `:274`; `h24_pulsos_reav/enmienda_posthoc_1_2026-11-22.md:14-16`; `h25_e6_gfs/INFORME.md:24-25`; `h26_seguidor_volcat/INFORME.md:41-42`; `h27_fondo_espacial/INFORME.md:17-19`; `h29_pluma_0811/INFORME.md:108-110,120`; `STATUS.md:1813` (24-11: todo control sin actividad de sep-nov 2026 tenía pluma, incluidos H23, H24 y H29).
+- ARCHIVO:LÍNEA: `POR_QUE_VOLCAT_VE_Y_NOSOTROS_NO.md:73-74` (observación del OVDAS, N. Mendoza, 19-11-2026); `temporal_h13/INFORME_H13.md:123-125`; `h17_regla_propia/INFORME.md:110-112`; `h22_pluma_desprendida/INFORME.md:88-90` ("días placebo ... sin ceniza VOLCAT"); `h23_inyeccion/INFORME.md:40` ("sin eventos VOLCAT conocidos (21-09 al 23-10)") y `:274`; `h24_pulsos_reav/enmienda_posthoc_1_2026-11-22.md:14-16`; `h25_e6_gfs/INFORME.md:24-25`; `h26_seguidor_volcat/INFORME.md:41-42`; `h27_fondo_espacial/INFORME.md:17-19`; `h29_pluma_0811/INFORME.md:108-110,120`; `STATUS.md:1813` (24-11: todo control sin actividad de sep-nov 2026 tenía pluma, incluidos H23, H24 y H29).
 - QUÉ PASA: la frase del 19-11 ya implicaba controles con pluma; el reconocimiento formal llegó el 23 y 24-11 y sólo alcanzó a las pareadas (S20c) y a la lista de STATUS. H22, H25, H26 y H27 no están en esa lista, y los resúmenes de E6 y de la cota de H23 no llevan la salvedad.
 - QUÉ CAMBIA: los "SIN SEÑAL" de E1, E6, E7 (H24, H25) y la frase "la pluma real queda bajo el límite" de H23 comparan contra nulos que también tenían pluma; el sesgo va hacia SIN SEÑAL.
 - CÓMO REPRODUCIRLO: leer las líneas citadas.

@@ -46,7 +46,7 @@ antes ponía el tope en 1,5 y E7 lo pasa.
 5. **Los pulsos de la mañana (E1, E6, E7) no contradicen a H24:** z −0,60, −0,70 y −0,13, sin señal, aunque aquí
    quedan SIN PODER para la franja (46 a 72 %), porque el nulo de cumbres de mañana es más ancho.
 
-**Qué significa para la pregunta de Nicolás** ("¿podemos detectar lo que vio VOLCAT?"):
+**Qué significa para la pregunta** (¿se puede detectar lo que vio VOLCAT?):
 
 - Tomar el fondo de otras cumbres no resuelve la tarde: Chillán sin pluma es más ruidoso que Antuco y Longaví, y la
   prueba lo detectó antes de que se pudiera leer un número como detección. Lo que sí se ve, como lectura: en los dos

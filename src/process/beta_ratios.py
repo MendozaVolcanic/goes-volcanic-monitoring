@@ -30,7 +30,7 @@ Hannon 1996 + emisividad SeeBor, que NO tenemos — misma brecha RTM que Fase 4)
 La clasificación es por **cercanía a los 3 puntos ancla VERIFICADOS de la Tabla 2**
 de Pavolonis 2010 (no umbrales inventados; Part I no publica cortes operacionales,
 eso es Part II). Por eso es **INDICATIVO** y confirma composición, NO reemplaza la
-detección `detect_ash_enhanced`. No separa ceniza de polvo (el paper lo advierte).
+detección `detect_ash_basic`. No separa ceniza de polvo (el paper lo advierte).
 """
 
 from __future__ import annotations

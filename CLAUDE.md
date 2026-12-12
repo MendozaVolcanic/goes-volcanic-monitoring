@@ -22,7 +22,7 @@ libre); registro pre-paper en `docs/paper/REGISTRO_PAPER.md`.
 ## Productos volcánicos
 - **Ash RGB**: Composite B15-B14, B14-B11, B13 (receta RAMMB/CIRA)
 - **BTD Split-Window**: BT(11.2um) - BT(12.3um). Negativo = ceniza
-- **Detección tri-espectral**: BTD + (BT8.4-BT11.2)+(BT12.3-BT11.2) < 0
+- **Máscara de ceniza = BTD sola** (`detect_ash_basic`, dic-2026): la prueba tri-espectral (BT8.4-BT11.2)+(BT12.3-BT11.2) < 0 se QUITÓ. Pedía 8,4 µm más frío que 11,2 µm y en la ceniza real sale más tibio (+4,4 K en La Soufrière 2021): el detector no veía ni una de 25 erupciones (control positivo S39). No tiene referencia; la prueba con 8,5 µm del ATBD VolAsh es en espacio β con cielo claro modelado y no exige ese signo. `tests/test_control_positivo_ceniza.py` la vigila con recortes reales. **No volver a poner una prueba con 8,4 µm sin referencia y sin pasar ese control positivo.**
 - **SO2 indicator**: BT(8.4um) - BT(11.2um). Muy negativo = SO2
 - **Hot spots**: Producto FDCF L2 (NOAA pre-procesado) — NRT vía `fetch_latest_hotspots`, histórico vía `fetch_hotspots_at_time(dt, bounds)` (S3 NOAA L2 indefinido). Ambos comparten `goes_fdcf.extract_hotspots`, que con `bounds` recorta el grid ABI al sub-bloque (~15× más rápido, sin el pico de RAM del full-disk); `frp_timeline.fetch_scan_sliced` quedó como alias con default `CHILE_BBOX`.
 - **VOLCAT**: Producto SSEC con altura de pluma cuantitativa — vía RealEarth API (`fetch_image(time=...)` acepta histórico).

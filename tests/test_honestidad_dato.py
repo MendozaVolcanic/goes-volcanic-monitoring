@@ -223,3 +223,14 @@ def test_ninguna_vista_descarta_la_hora_del_scan_de_hot_spots():
     descartes, total = _descartes_de_scan()
     assert total >= 6, "la guarda no encontró las lecturas: revisar el patrón"
     assert descartes <= DESCARTE_PERMITIDO, sorted(descartes - DESCARTE_PERMITIDO)
+
+
+# ── altura propia sin máscara ────────────────────────────────────────────────
+
+def test_altura_sin_mascara_no_se_presenta_como_calma():
+    """Sin píxeles de máscara no hay altura, pero eso no quiere decir que no haya pluma: la pluma
+    diaria de Nevados de Chillán no baja la BTD de -1 K (S40). El mensaje decía "Sin pluma activa
+    de ceniza esto es lo esperado", que se lee como calma."""
+    fuente = (VISTAS / "volcat_viewer.py").read_text(encoding="utf-8")
+    assert "esto es lo esperado" not in fuente
+    assert "no quiere decir que no haya pluma" in fuente

@@ -924,10 +924,18 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
                 "de Chillán del 27-jun.)*"
             )
         else:
+            # QUÉ: sin píxeles de máscara no hay altura, y el texto no lo presenta como calma.
+            # POR QUÉ: la máscara es BTD 11-12 µm < -1 K; una pluma tenue o con poca ceniza
+            # no llega a ese umbral (la diaria de Nevados de Chillán no baja de -0,5 K en
+            # los cuadros con VOLCAT; S40 vio máscara en 8 de 110 scans con VOLCAT dibujando
+            # pluma). "Esto es lo esperado" invitaba a leer "no hay pluma" (ausencia ≠ calma).
             st.info(
                 f"Scan **{ts_txt}**: sin firma de ceniza en el encuadre "
-                f"(±{acha_radius:g}°) → sin tope que reportar. Sin pluma activa "
-                "de ceniza esto es lo esperado."
+                f"(±{acha_radius:g}°) → sin tope que reportar. **Que no haya "
+                "firma no quiere decir que no haya pluma**: una pluma tenue o con "
+                "poca ceniza (como la diaria de Nevados de Chillán) no baja la "
+                "diferencia 11−12 µm de −1 K y queda bajo lo que este método ve. "
+                "Revisa GeoColor, Ash RGB y VOLCAT."
             )
         return
 

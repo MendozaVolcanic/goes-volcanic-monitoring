@@ -1,0 +1,654 @@
+{
+ "G03/2021-04-09T12:40": {
+  "scan_dt": "2021-04-09T12:40:17Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 90.9,
+  "seg": 12.3
+ },
+ "G03/2021-04-09T12:50": {
+  "scan_dt": "2021-04-09T12:50:17Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 90.9,
+  "seg": 23.1
+ },
+ "G03/2021-04-09T13:00": {
+  "scan_dt": "2021-04-09T13:00:17Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 90.9,
+  "seg": 12.6
+ },
+ "G03/2021-04-09T13:10": {
+  "scan_dt": "2021-04-09T13:10:17Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 90.9,
+  "seg": 18.5
+ },
+ "G03/2021-04-09T13:20": {
+  "scan_dt": "2021-04-09T13:20:17Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 90.9,
+  "seg": 12.3
+ },
+ "G03/2021-04-09T13:30": {
+  "scan_dt": "2021-04-09T13:30:17Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 91.0,
+  "seg": 10.9
+ },
+ "G03/2021-04-09T13:40": {
+  "scan_dt": "2021-04-09T13:40:17Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 91.0,
+  "seg": 11.6
+ },
+ "G03/2021-04-09T13:50": {
+  "scan_dt": "2021-04-09T13:50:17Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 91.0,
+  "seg": 14.5
+ },
+ "G03/2021-04-09T14:00": {
+  "scan_dt": "2021-04-09T14:00:17Z",
+  "n_100km": 9,
+  "n_caja": 9,
+  "bt_matching": {
+   "status": "ok",
+   "top_km": 8.243137251546935,
+   "top_max_km": 8.33693796906348,
+   "mask_px": 9,
+   "n_capped": 0,
+   "all_capped": false,
+   "tropopause_km": 16.55556875,
+   "profile_time": "2021-04-09T12:00",
+   "scan_dt": "2021-04-09T14:00:17Z",
+   "metodo": "bt_matching"
+  },
+  "wen_rose": {
+   "status": "ok",
+   "top_km": 8.309941257396337,
+   "top_max_km": 8.384043239272177,
+   "top_km_lo": 8.262407673409028,
+   "top_km_hi": 13.466911137260858,
+   "mask_px": 9,
+   "n_capped": 0,
+   "all_capped": false,
+   "confidence": "muy baja",
+   "flags": [
+    "fondo heterogéneo (spread 44 K: costa/relieve): Ts poco confiable, la corrección puede sesgarse",
+    "β-ratios sugieren composición 'hielo' (no silicato): posible falso positivo de ceniza"
+   ],
+   "tropopause_km": 16.55556875,
+   "profile_time": "2021-04-09T12:00",
+   "top_bt_matching_km": 8.243137251546935,
+   "ts_k": 280.8753991699219,
+   "ts_source": "cielo claro (escena)",
+   "n_clear": 12645,
+   "below_summit": false,
+   "co2_semitransp_btd": 4.8660736083984375,
+   "scan_dt": "2021-04-09T14:00:17Z",
+   "metodo": "wen_rose"
+  },
+  "l1b_mb": 112.5,
+  "seg": 32.9
+ },
+ "G03/2021-04-09T14:10": {
+  "scan_dt": "2021-04-09T14:10:17Z",
+  "n_100km": 23,
+  "n_caja": 23,
+  "bt_matching": {
+   "status": "ok",
+   "top_km": 8.131771103607084,
+   "top_max_km": 8.242563901827987,
+   "mask_px": 23,
+   "n_capped": 0,
+   "all_capped": false,
+   "tropopause_km": 16.55556875,
+   "profile_time": "2021-04-09T12:00",
+   "scan_dt": "2021-04-09T14:10:17Z",
+   "metodo": "bt_matching"
+  },
+  "wen_rose": {
+   "status": "ok",
+   "top_km": 8.17981320881786,
+   "top_max_km": 8.290100103850541,
+   "top_km_lo": 8.17981320881786,
+   "top_km_hi": 14.27348545986438,
+   "mask_px": 23,
+   "n_capped": 0,
+   "all_capped": false,
+   "confidence": "baja",
+   "flags": [
+    "fondo heterogéneo (spread 46 K: costa/relieve): Ts poco confiable, la corrección puede sesgarse",
+    "β-ratios sugieren composición 'hielo' (no silicato): posible falso positivo de ceniza"
+   ],
+   "tropopause_km": 16.55556875,
+   "profile_time": "2021-04-09T12:00",
+   "top_bt_matching_km": 8.131771103607084,
+   "ts_k": 280.1695190429688,
+   "ts_source": "cielo claro (escena)",
+   "n_clear": 12631,
+   "below_summit": false,
+   "co2_semitransp_btd": 5.0341796875,
+   "scan_dt": "2021-04-09T14:10:17Z",
+   "metodo": "wen_rose"
+  },
+  "l1b_mb": 112.5,
+  "seg": 23.2
+ },
+ "G03/2021-04-09T14:20": {
+  "scan_dt": "2021-04-09T14:20:17Z",
+  "n_100km": 29,
+  "n_caja": 29,
+  "bt_matching": {
+   "status": "ok",
+   "top_km": 8.006518812397427,
+   "top_max_km": 8.16228394904103,
+   "mask_px": 29,
+   "n_capped": 0,
+   "all_capped": false,
+   "tropopause_km": 16.55556875,
+   "profile_time": "2021-04-09T12:00",
+   "scan_dt": "2021-04-09T14:20:17Z",
+   "metodo": "bt_matching"
+  },
+  "wen_rose": {
+   "status": "ok",
+   "top_km": 8.103746879359708,
+   "top_max_km": 8.258089503339898,
+   "top_km_lo": 8.05513284587857,
+   "top_km_hi": 15.978967629109443,
+   "mask_px": 29,
+   "n_capped": 0,
+   "all_capped": false,
+   "confidence": "baja",
+   "flags": [
+    "fondo heterogéneo (spread 46 K: costa/relieve): Ts poco confiable, la corrección puede sesgarse"
+   ],
+   "tropopause_km": 16.55556875,
+   "profile_time": "2021-04-09T12:00",
+   "top_bt_matching_km": 8.006518812397427,
+   "ts_k": 280.6283874511719,
+   "ts_source": "cielo claro (escena)",
+   "n_clear": 12625,
+   "below_summit": false,
+   "co2_semitransp_btd": 5.38922119140625,
+   "scan_dt": "2021-04-09T14:20:17Z",
+   "metodo": "wen_rose"
+  },
+  "l1b_mb": 112.5,
+  "seg": 19.5
+ },
+ "G03/2021-04-09T14:30": {
+  "scan_dt": "2021-04-09T14:30:17Z",
+  "n_100km": 37,
+  "n_caja": 37,
+  "bt_matching": {
+   "status": "ok",
+   "top_km": 8.036300900750932,
+   "top_max_km": 8.296394581345512,
+   "mask_px": 37,
+   "n_capped": 0,
+   "all_capped": false,
+   "tropopause_km": 16.55556875,
+   "profile_time": "2021-04-09T12:00",
+   "scan_dt": "2021-04-09T14:30:17Z",
+   "metodo": "bt_matching"
+  },
+  "wen_rose": {
+   "status": "ok",
+   "top_km": 8.133256985171174,
+   "top_max_km": 8.343684981178491,
+   "top_km_lo": 8.084778942961053,
+   "top_km_hi": 15.166215032151882,
+   "mask_px": 37,
+   "n_capped": 0,
+   "all_capped": false,
+   "confidence": "baja",
+   "flags": [
+    "fondo heterogéneo (spread 46 K: costa/relieve): Ts poco confiable, la corrección puede sesgarse"
+   ],
+   "tropopause_km": 16.55556875,
+   "profile_time": "2021-04-09T12:00",
+   "top_bt_matching_km": 8.036300900750932,
+   "ts_k": 279.4091540527344,
+   "ts_source": "cielo claro (escena)",
+   "n_clear": 12617,
+   "below_summit": false,
+   "co2_semitransp_btd": 5.606292724609375,
+   "scan_dt": "2021-04-09T14:30:17Z",
+   "metodo": "wen_rose"
+  },
+  "l1b_mb": 112.6,
+  "seg": 18.1
+ },
+ "G03/2021-04-09T14:40": {
+  "scan_dt": "2021-04-09T14:40:17Z",
+  "n_100km": 13,
+  "n_caja": 13,
+  "bt_matching": {
+   "status": "ok",
+   "top_km": 7.8679998946004766,
+   "top_max_km": 8.016534845064331,
+   "mask_px": 13,
+   "n_capped": 0,
+   "all_capped": false,
+   "tropopause_km": 16.55556875,
+   "profile_time": "2021-04-09T12:00",
+   "scan_dt": "2021-04-09T14:40:17Z",
+   "metodo": "bt_matching"
+  },
+  "wen_rose": {
+   "status": "ok",
+   "top_km": 7.917246434555578,
+   "top_max_km": 8.065103143236492,
+   "top_km_lo": 7.917246434555578,
+   "top_km_hi": 14.996780315404253,
+   "mask_px": 13,
+   "n_capped": 0,
+   "all_capped": false,
+   "confidence": "muy baja",
+   "flags": [
+    "fondo heterogéneo (spread 45 K: costa/relieve): Ts poco confiable, la corrección puede sesgarse"
+   ],
+   "tropopause_km": 16.55556875,
+   "profile_time": "2021-04-09T12:00",
+   "top_bt_matching_km": 7.867999894600476,
+   "ts_k": 279.0629345703125,
+   "ts_source": "cielo claro (escena)",
+   "n_clear": 12641,
+   "below_summit": false,
+   "co2_semitransp_btd": 6.01837158203125,
+   "scan_dt": "2021-04-09T14:40:17Z",
+   "metodo": "wen_rose"
+  },
+  "l1b_mb": 112.6,
+  "seg": 17.6
+ },
+ "G03/2021-04-09T14:50": {
+  "scan_dt": "2021-04-09T14:50:17Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 91.1,
+  "seg": 11.8
+ },
+ "G03/2021-04-09T15:00": {
+  "scan_dt": "2021-04-09T15:00:17Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 91.2,
+  "seg": 12.9
+ },
+ "G03/2021-04-09T15:10": {
+  "scan_dt": "2021-04-09T15:10:17Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 91.2,
+  "seg": 15.7
+ },
+ "G03/2021-04-09T15:20": {
+  "scan_dt": "2021-04-09T15:20:17Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 91.2,
+  "seg": 25.3
+ },
+ "G03/2021-04-09T15:30": {
+  "scan_dt": "2021-04-09T15:30:17Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 91.3,
+  "seg": 14.6
+ },
+ "G04/2021-04-12T08:20": {
+  "scan_dt": "2021-04-12T08:20:19Z",
+  "n_100km": 1,
+  "n_caja": 1,
+  "l1b_mb": 88.6,
+  "seg": 11.7
+ },
+ "G04/2021-04-12T08:30": {
+  "scan_dt": "2021-04-12T08:30:19Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 88.6,
+  "seg": 16.6
+ },
+ "G04/2021-04-12T08:40": {
+  "scan_dt": "2021-04-12T08:40:19Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 88.6,
+  "seg": 17.0
+ },
+ "G04/2021-04-12T08:50": {
+  "scan_dt": "2021-04-12T08:50:19Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 88.6,
+  "seg": 15.9
+ },
+ "G04/2021-04-12T09:00": {
+  "scan_dt": "2021-04-12T09:00:19Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 88.6,
+  "seg": 12.9
+ },
+ "G04/2021-04-12T09:10": {
+  "scan_dt": "2021-04-12T09:10:19Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 88.6,
+  "seg": 13.8
+ },
+ "G04/2021-04-12T09:20": {
+  "scan_dt": "2021-04-12T09:20:19Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 88.6,
+  "seg": 11.8
+ },
+ "G04/2021-04-12T09:30": {
+  "scan_dt": "2021-04-12T09:30:19Z",
+  "n_100km": 4,
+  "n_caja": 4,
+  "l1b_mb": 88.5,
+  "seg": 12.5
+ },
+ "G04/2021-04-12T09:40": {
+  "scan_dt": "2021-04-12T09:40:19Z",
+  "n_100km": 22,
+  "n_caja": 22,
+  "bt_matching": {
+   "status": "ok",
+   "top_km": 9.107653203850564,
+   "top_max_km": 9.297686576452973,
+   "mask_px": 22,
+   "n_capped": 0,
+   "all_capped": false,
+   "tropopause_km": 16.544028750000003,
+   "profile_time": "2021-04-12T12:00",
+   "scan_dt": "2021-04-12T09:40:19Z",
+   "metodo": "bt_matching"
+  },
+  "wen_rose": {
+   "status": "ok",
+   "top_km": 9.148860353169232,
+   "top_max_km": 9.338025993476656,
+   "top_km_lo": 9.148860353169232,
+   "top_km_hi": 15.195473503271684,
+   "mask_px": 22,
+   "n_capped": 0,
+   "all_capped": false,
+   "confidence": "baja",
+   "flags": [
+    "fondo heterogéneo (spread 33 K: costa/relieve): Ts poco confiable, la corrección puede sesgarse",
+    "β-ratios sugieren composición 'hielo' (no silicato): posible falso positivo de ceniza"
+   ],
+   "tropopause_km": 16.544028750000003,
+   "profile_time": "2021-04-12T12:00",
+   "top_bt_matching_km": 9.107653203850564,
+   "ts_k": 274.9238708496094,
+   "ts_source": "cielo claro (escena)",
+   "n_clear": 12632,
+   "below_summit": false,
+   "co2_semitransp_btd": 4.544471740722656,
+   "scan_dt": "2021-04-12T09:40:19Z",
+   "metodo": "wen_rose"
+  },
+  "l1b_mb": 109.0,
+  "seg": 35.1
+ },
+ "G04/2021-04-12T09:50": {
+  "scan_dt": "2021-04-12T09:50:19Z",
+  "n_100km": 24,
+  "n_caja": 24,
+  "bt_matching": {
+   "status": "ok",
+   "top_km": 8.811095285612634,
+   "top_max_km": 9.158373128595855,
+   "mask_px": 24,
+   "n_capped": 0,
+   "all_capped": false,
+   "tropopause_km": 16.544028750000003,
+   "profile_time": "2021-04-12T12:00",
+   "scan_dt": "2021-04-12T09:50:19Z",
+   "metodo": "bt_matching"
+  },
+  "wen_rose": {
+   "status": "ok",
+   "top_km": 8.88970225504984,
+   "top_max_km": 9.19934868008464,
+   "top_km_lo": 8.850716464080252,
+   "top_km_hi": 12.459971236729945,
+   "mask_px": 24,
+   "n_capped": 0,
+   "all_capped": false,
+   "confidence": "baja",
+   "flags": [
+    "fondo heterogéneo (spread 29 K: costa/relieve): Ts poco confiable, la corrección puede sesgarse",
+    "β-ratios sugieren composición 'hielo' (no silicato): posible falso positivo de ceniza"
+   ],
+   "tropopause_km": 16.544028750000003,
+   "profile_time": "2021-04-12T12:00",
+   "top_bt_matching_km": 8.811095285612632,
+   "ts_k": 277.39023925781254,
+   "ts_source": "cielo claro (escena)",
+   "n_clear": 12630,
+   "below_summit": false,
+   "co2_semitransp_btd": 4.82672119140625,
+   "scan_dt": "2021-04-12T09:50:19Z",
+   "metodo": "wen_rose"
+  },
+  "l1b_mb": 109.0,
+  "seg": 17.6
+ },
+ "G04/2021-04-12T10:00": {
+  "scan_dt": "2021-04-12T10:00:19Z",
+  "n_100km": 18,
+  "n_caja": 18,
+  "bt_matching": {
+   "status": "ok",
+   "top_km": 8.427299909014682,
+   "top_max_km": 8.665295780984774,
+   "mask_px": 18,
+   "n_capped": 0,
+   "all_capped": false,
+   "tropopause_km": 16.544028750000003,
+   "profile_time": "2021-04-12T12:00",
+   "scan_dt": "2021-04-12T10:00:19Z",
+   "metodo": "bt_matching"
+  },
+  "wen_rose": {
+   "status": "ok",
+   "top_km": 8.471613694382834,
+   "top_max_km": 8.708522827211507,
+   "top_km_lo": 8.427299909014682,
+   "top_km_hi": 13.888102380753528,
+   "mask_px": 18,
+   "n_capped": 0,
+   "all_capped": false,
+   "confidence": "baja",
+   "flags": [
+    "β-ratios sugieren composición 'hielo' (no silicato): posible falso positivo de ceniza"
+   ],
+   "tropopause_km": 16.544028750000003,
+   "profile_time": "2021-04-12T12:00",
+   "top_bt_matching_km": 8.427299909014682,
+   "ts_k": 278.63319091796876,
+   "ts_source": "cielo claro (escena)",
+   "n_clear": 12636,
+   "below_summit": false,
+   "co2_semitransp_btd": 5.180503845214844,
+   "scan_dt": "2021-04-12T10:00:19Z",
+   "metodo": "wen_rose"
+  },
+  "l1b_mb": 108.9,
+  "seg": 17.6
+ },
+ "G04/2021-04-12T10:10": {
+  "scan_dt": "2021-04-12T10:10:19Z",
+  "n_100km": 5,
+  "n_caja": 5,
+  "bt_matching": {
+   "status": "ok",
+   "top_km": 7.887774171241649,
+   "top_max_km": 8.131204321076838,
+   "mask_px": 5,
+   "n_capped": 0,
+   "all_capped": false,
+   "tropopause_km": 16.544028750000003,
+   "profile_time": "2021-04-12T12:00",
+   "scan_dt": "2021-04-12T10:10:19Z",
+   "metodo": "bt_matching"
+  },
+  "wen_rose": {
+   "status": "ok",
+   "top_km": 7.951247561018431,
+   "top_max_km": 8.17687014109311,
+   "top_km_lo": 7.937777194136548,
+   "top_km_hi": 14.874631719200368,
+   "mask_px": 5,
+   "n_capped": 0,
+   "all_capped": false,
+   "confidence": "muy baja",
+   "flags": [
+    "β-ratios sugieren composición 'hielo' (no silicato): posible falso positivo de ceniza"
+   ],
+   "tropopause_km": 16.544028750000003,
+   "profile_time": "2021-04-12T12:00",
+   "top_bt_matching_km": 7.887774171241649,
+   "ts_k": 276.8118688964844,
+   "ts_source": "cielo claro (escena)",
+   "n_clear": 12649,
+   "below_summit": false,
+   "co2_semitransp_btd": 6.0079803466796875,
+   "scan_dt": "2021-04-12T10:10:19Z",
+   "metodo": "wen_rose"
+  },
+  "l1b_mb": 108.9,
+  "seg": 19.9
+ },
+ "G04/2021-04-12T10:20": {
+  "scan_dt": "2021-04-12T10:20:19Z",
+  "n_100km": 8,
+  "n_caja": 8,
+  "bt_matching": {
+   "status": "ok",
+   "top_km": 6.6831512482067845,
+   "top_max_km": 6.754251322720993,
+   "mask_px": 8,
+   "n_capped": 0,
+   "all_capped": false,
+   "tropopause_km": 16.544028750000003,
+   "profile_time": "2021-04-12T12:00",
+   "scan_dt": "2021-04-12T10:20:19Z",
+   "metodo": "bt_matching"
+  },
+  "wen_rose": {
+   "status": "ok",
+   "top_km": 6.775710622766437,
+   "top_max_km": 6.822332847765929,
+   "top_km_lo": 6.751557431126215,
+   "top_km_hi": 14.426797426054257,
+   "mask_px": 8,
+   "n_capped": 0,
+   "all_capped": false,
+   "confidence": "muy baja",
+   "flags": [
+    "β-ratios sugieren composición 'hielo' (no silicato): posible falso positivo de ceniza"
+   ],
+   "tropopause_km": 16.544028750000003,
+   "profile_time": "2021-04-12T12:00",
+   "top_bt_matching_km": 6.683151248206785,
+   "ts_k": 279.34686767578125,
+   "ts_source": "cielo claro (escena)",
+   "n_clear": 12646,
+   "below_summit": false,
+   "co2_semitransp_btd": 6.23443603515625,
+   "scan_dt": "2021-04-12T10:20:19Z",
+   "metodo": "wen_rose"
+  },
+  "l1b_mb": 108.9,
+  "seg": 15.8
+ },
+ "G04/2021-04-12T10:30": {
+  "scan_dt": "2021-04-12T10:30:19Z",
+  "n_100km": 5,
+  "n_caja": 5,
+  "bt_matching": {
+   "status": "ok",
+   "top_km": 6.267986772942742,
+   "top_max_km": 6.269456858001828,
+   "mask_px": 5,
+   "n_capped": 0,
+   "all_capped": false,
+   "tropopause_km": 16.544028750000003,
+   "profile_time": "2021-04-12T12:00",
+   "scan_dt": "2021-04-12T10:30:19Z",
+   "metodo": "bt_matching"
+  },
+  "wen_rose": {
+   "status": "ok",
+   "top_km": 6.408590595176714,
+   "top_max_km": 6.410047254801471,
+   "top_km_lo": 6.267986772942742,
+   "top_km_hi": 6.408590595176714,
+   "mask_px": 5,
+   "n_capped": 0,
+   "all_capped": false,
+   "confidence": "baja",
+   "flags": [
+    "β-ratios sugieren composición 'hielo' (no silicato): posible falso positivo de ceniza"
+   ],
+   "tropopause_km": 16.544028750000003,
+   "profile_time": "2021-04-12T12:00",
+   "top_bt_matching_km": 6.267986772942742,
+   "ts_k": 280.54222412109374,
+   "ts_source": "cielo claro (escena)",
+   "n_clear": 12649,
+   "below_summit": false,
+   "co2_semitransp_btd": 6.56768798828125,
+   "scan_dt": "2021-04-12T10:30:19Z",
+   "metodo": "wen_rose"
+  },
+  "l1b_mb": 108.9,
+  "seg": 18.1
+ },
+ "G04/2021-04-12T10:40": {
+  "scan_dt": "2021-04-12T10:40:19Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 88.4,
+  "seg": 11.1
+ },
+ "G04/2021-04-12T10:50": {
+  "scan_dt": "2021-04-12T10:50:19Z",
+  "n_100km": 0,
+  "n_caja": 2,
+  "l1b_mb": 88.4,
+  "seg": 11.2
+ },
+ "G04/2021-04-12T11:00": {
+  "scan_dt": "2021-04-12T11:00:19Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 88.4,
+  "seg": 13.2
+ },
+ "G04/2021-04-12T11:10": {
+  "scan_dt": "2021-04-12T11:10:19Z",
+  "n_100km": 0,
+  "n_caja": 0,
+  "l1b_mb": 88.4,
+  "seg": 18.9
+ }
+}

@@ -1,6 +1,6 @@
 # ¿Podemos detectar lo que VOLCAT vio esos días en Chillán? Respuesta de S18, 22-11-2026
 
-Pregunta de Nicolás, textual: "crees que podamos lograr a detectar lo que vio volcat esos pocos dias en chillan?"
+Pregunta: ¿se puede detectar lo que VOLCAT vio esos pocos días en Chillán?
 
 Escrita antes de correr la prueba de S18 (H24). Cada afirmación cita el informe de `docs/own_volcat/` del que
 sale. Las probabilidades son estimaciones mías, no mediciones.
@@ -100,7 +100,7 @@ días; análisis reutilizando el código de H23. Unas 4 a 6 horas.
 
 **Probabilidad estimada.** De que la prueba dé una respuesta clara (sí o no): 60 %. De que los pulsos altos sí
 dejen firma IR: 25 a 30 %. Si la dejan, se abre un camino nuevo (un detector propio de pulsos altos, validado
-contra el OVDAS y no contra VOLCAT). Si no la dejan, la respuesta a tu pregunta queda en "no", con verdad del
+contra el OVDAS y no contra VOLCAT). Si no la dejan, la respuesta a la pregunta queda en "no", con verdad del
 terreno y no por una cota circular.
 
 ## Qué haría yo

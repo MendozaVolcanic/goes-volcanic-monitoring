@@ -162,7 +162,8 @@ ASH_SO2_RGB = {
 # Ref: Prata (1989), GOES-R ATBD Volcanic Ash v3.0
 BTD_ASH_THRESHOLD = -1.0      # BT(11.2) - BT(12.3) < threshold → posible ceniza
 BTD_MIN_TEMP = 200.0           # Mínimo BT(11.2) para filtrar pixeles fríos
-BTD_TRI_THRESHOLD = 0.0       # (BT8.4-BT11.2) + (BT12.3-BT11.2) < 0 → ceniza mejorada
+# No hay umbral tri-espectral: la prueba (BT8.4-BT11.2)+(BT12.3-BT11.2) < 0 se
+# quitó en dic-2026 (borraba la ceniza real, control positivo S39; ficha §A.1).
 
 # ── Región Chile ─────────────────────────────────────────────────
 CHILE_BOUNDS = {

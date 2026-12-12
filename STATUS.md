@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-11 (cierre de S39, bloque "## 0." abajo; el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-11 (S40, bloque "## 0." abajo: verificación sin cambios; el cierre de S39 queda como 0-prev58, el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,44 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. Cierre de S39, 2026-12-11 (control positivo: el detector de ceniza del dashboard no ve erupciones grandes por la prueba tri-espectral; PR 173 la quita y espera decisión; D: limpiado)
+## 0. S40, 2026-12-11 (PR 173 fusionado en main `f93c65b` y desplegado en Hugging Face, revisado en la app; validación de altura del PR 49 repetida con la máscara nueva: INTERMEDIA, 8 de 110 scans con máscara, la tri-espectral no era la causa principal del vacío; las corridas del 14-12 y del 15-12 todavía no ocurren)
+
+Rama `claude/s40-9c1bc8`, que parte de `claude/s39-be0a82` (PR 172), PR 175. Sin procesos propios corriendo. Sin cambios de código
+del dashboard; la medida nueva va en §a. El cierre de S39 sigue completo como 0-prev58 y su prompt (§f) vale para la próxima sesión.
+
+### a. Lo verificado (11-12, 08:41 hora de Chile)
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| main | `8590d39` (PR 174), igual que al cierre de S39; después sólo commits de bots (calor nocturno, FRP) | `git log origin/main` |
+| PR abiertos | 169, 170, 171, 172 y 173, ninguno fusionado | `gh pr list --state open` |
+| PR 173 | **fusionado** el 11-12 (aprobado por Nicolás el 11-12): main en `f93c65b`, Tests de main en verde sobre ese commit | `gh run list --branch main` |
+| Dashboard desplegado | **desplegado** el 11-12 con aprobación de Nicolás del 11-12 (`scripts/deploy_hf.sh`); lo anterior en el Space era del 24-11. La app muestra `build-20261211-1241-f93c65b`, sin errores de consola | navegador, cartel de build |
+| Revisión en la app (una vez) | Ash + BTD, Zona Centro, escena 12:10 UTC: pestaña "Señal BTD" con niveles débil (−1 a −0,5 K) y candidato (< −1 K), sin mención a 8,4 µm; 1 candidato y 8 débiles en toda la zona, ninguno en Chillán. VOLCAT, Nevados de Chillán, altura propia sobre el scan de 12:30 UTC: corre sin error y dice "sin firma de ceniza en el encuadre (±1°)". Lo esperable con la pluma diaria de Chillán, que no llega a −1 K (S36c) | navegador |
+| Repetición de la validación de altura (PR 49), aprobada por Nicolás el 11-12 | **medida una vez**. Línea base roja reproduce el PR 49 en los 110 scans. Máscara nueva no vacía en **8 de 110** (1 con píxeles a < 10 km del cráter): **INTERMEDIA**. Los otros 102 siguen vacíos porque la BTD 11-12 µm no llega a −1 K. Altura en los 8: se cruzan con VOLCAT BT-matching 2 de 8, Wen-Rose 6 de 8, ACHA 1 de 5, de 1 a 3 píxeles y confianza muy baja; **no valida la magnitud** | `docs/own_volcat/s40_altura_mascara_btd/INFORME.md`, `resultados/resumen.json` |
+| Disco D: | 8,2 GB libres (piso 6,5 GB) | `Get-PSDrive D` |
+| `goes-volcat-rutina-lunes` | última corrida 07-12 (revisada en S39); próxima 14-12 a las 08:09 | `list_scheduled_tasks` |
+| `goes-s35a-evento-0312` | activa, sin corridas; dispara el 15-12 a las 08:00 | `list_scheduled_tasks` |
+| Retros del 27-11 y 28-11 | ya revisados en S39 (cumplen las tres reglas); tareas desactivadas tras correr | 0-prev58 §a |
+| Notas de cámaras, serie de altura y planilla del OVDAS | no llegaron (nada en Descargas ni en la carpeta de notas) | |
+
+### b. Qué sigue
+
+- Las corridas del 14-12 y del 15-12 se revisan con las tres reglas (rótulo empujado antes de su medida, nadie corrió
+  `armar B` ni `medir` de S36a, ESTADO igual a los JSON) en la primera sesión desde el 15-12 a mediodía. Hoy no hay
+  nada que revisar.
+- Desplegar desde un worktree: el script hace `git checkout main`, así que antes hay que poner `main` local al día
+  (`git branch -f main origin/main`) y volver a la rama después. Así se hizo el 11-12.
+- Observación sin arreglar: el mensaje de la altura propia sin máscara agrega "Sin pluma activa de ceniza esto es lo
+  esperado"; en Chillán hay pluma con ceniza a diario bajo el umbral, así que ese texto puede leerse como calma. Va a un
+  PR propio si Nicolás lo pide.
+- Repetición del PR 49 hecha; no repetirla con otro umbral ni otra caja. Para validar la magnitud hacen falta plumas
+  densas con la BTD bajo −1 K en el cráter (lo mismo que concluyó el PR 49).
+- Decisiones 2 y 4 de 0-prev58 §b sin cambios; la 1 y la 3 están hechas.
+
+---
+
+## 0-prev58. Cierre de S39, 2026-12-11 (control positivo: el detector de ceniza del dashboard no ve erupciones grandes por la prueba tri-espectral; PR 173 la quita y espera decisión; D: limpiado)
 
 Rama `claude/s39-be0a82`, PR 172 sin fusionar (lleva S37 y S38, PR 169 y 170). Sin procesos propios corriendo. main en
 `8590d39` (incluye el PR 174, limpieza de citas en todo el repo; este PR puede chocar con él en `STATUS.md` al fusionar).
@@ -410,7 +447,7 @@ y correo v7 a Pavolonis **en pausa**. Siguen abiertas:
 
 | # | Pregunta | Recomendación |
 |---|---|---|
-| 1 | ¿Pausar vías satelitales nuevas hasta el 01-02-2027? Nicolás preguntó antes si se probó con los días en que VOLCAT sí vio Chillán (respuesta en §c) | Pausar; la única vía viva sobre días con VOLCAT es la vía 3, ya en curso |
+| 1 | ¿Pausar vías satelitales nuevas hasta el 01-02-2027? Pregunta previa: ¿se probó con los días en que VOLCAT sí vio Chillán? (respuesta en §c) | Pausar; la única vía viva sobre días con VOLCAT es la vía 3, ya en curso |
 | 2 | Limpiar temporales viejos de VRP Chile en `D:\vrp-trabajo\temporales` (s195, s206, unos 4,5 GB) | Que lo decida una sesión de VRP Chile, no Goes |
 | 3 | Mover `C:\Users\nmend\goes_s36d_l2` (unos 70 MB) a D: | Sí, cuando convenga; no apura |
 | 4 | Pedir al SERNAGEOMIN los RAV de Ñuble de oct-nov 2025 y ene-jun 2026 (no están en Wayback) | Sí, cuando retomes lo del OVDAS: es lo único que respalda o tumba el fondo de 2025 |
@@ -423,7 +460,7 @@ y correo v7 a Pavolonis **en pausa**. Siguen abiertas:
 - Del entorno: el modo de permisos automáticos bloqueó la rutina mientras la última instrucción visible era la de
   `/retomar` ("no toques nada, espera"); con el sí explícito de Nicolás pasó. En una sesión que debe seguir sola,
   `/retomar` frena: conviene que el prompt diga "retoma y sigue" sin invocar el comando, o que Nicolás confirme.
-- **Respuesta a Nicolás (07-12): ¿se probó con los días en que VOLCAT sí vio algo en Chillán?** Sí, y es lo que más se
+- **Pregunta (07-12): ¿se probó con los días en que VOLCAT sí vio algo en Chillán?** Sí, y es lo que más se
   probó: en la auditoría S33, 81 de 195 pruebas usaron a VOLCAT como verdad. Tres familias: (1) reproducir a VOLCAT con
   sus propias tablas (H14, H16, H18 a H20c, H28): sus probabilidades de píxel y de objeto salen bien, pero en Chillán no
   pasan (objeto P máxima 0,002, H16); VOLCAT lo sostiene por seguimiento entre cuadros (56 de 60 cuadros, H28) y publica
@@ -514,8 +551,8 @@ TROPOMI.
   explicación posible, **sin probar**, de que los días al SE no muestren nada (S2 de S36a la pone a prueba).
 - Propio del proyecto: σg de la ceniza para simular VOLCAT = 2,096 (lognormal de ancho 0,74, ATBD ABI Volcanic Ash
   v3.0, 2012, pp. 50-51); con σg 1,5 (Kylling, Piontek) no se reproduce Pavolonis 2010 Tabla 2.
-- **Respuesta a la pregunta de Nicolás del 06-12** ("¿por qué tanta incertidumbre, por qué no funciona ni con más
-  ceniza, qué pasó con otros satélites?"), para que no viva sólo en la conversación: la pluma diaria está en el límite
+- **Pregunta del 06-12: ¿de dónde viene la incertidumbre, por qué el método no funciona ni con más ceniza y qué
+  dieron otros satélites?** Respuesta, para que no viva sólo en la conversación: la pluma diaria está en el límite
   físico de un píxel IR de 2 km (cubre a lo más un tercio del píxel; poco contraste térmico con una cumbre de 3,2 km a
   menudo nevada; el agua de la pluma sube la diferencia 11 menos 12 y cancela en parte a la ceniza; el ruido es la
   cordillera, 0,42 K por cuadro). En erupciones grandes (Calbuco 2015, Puyehue 2011) el método funciona; para plumas
@@ -873,7 +910,7 @@ de calcular el espejo.
 ## 0-prev46. S32a, 2026-11-28 (medida única de las tres confirmaciones congeladas en los días nuevos 25 a 27-11: NINGUNA CONFIRMA; con la regla de la enmienda las tres dan NO CONFIRMA, el anillo porque vio una sola tarde y la zona y la unión porque están encendidas casi todo el día, también donde VOLCAT no dibuja; las tres reglas quedan cerradas)
 
 > Sesión S32a (worktree `vigorous-ritchie-aee8c1`, rama `claude/s32a-medida-confirmacion`), lanzada por la coordinadora
-> S32 tras "lanza la medida" de Nicolás (28-11). Informe:
+> S32 tras la orden de Nicolás de lanzar la medida (28-11). Informe:
 > `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\Goes\docs\own_volcat\s32a_confirmacion\INFORME.md`.
 > Una sola corrida de `s30a_confirmar.py medir --hasta 2026-11-27` (28-11 06:36 UTC, 827 s, sin aserciones), con
 > `cobertura` repetida antes e idéntica a la de la coordinadora. Nada ajustado después de ver el resultado.
@@ -897,7 +934,7 @@ medida (cámaras del OVDAS, REAV), como dejó S31j.
 ## 0-prev45. S31j, 2026-11-27 (espejo de la vía pluma/bocanada de VOLCAT: NO REPRODUCE; con calor en el cráter, objeto de un píxel anclado a 10 km y el seguimiento de VOLCAT, a la falsa alarma del detector congelado no publica ninguno de los 100 cuadros en que VOLCAT dibujó la pluma de Chillán; el calor estuvo encendido en todos ellos y el seguimiento no tuvo qué seguir: falta el nacimiento, que no es público ni sale del IR de 2 km)
 
 > Sesión S31j (worktree `s31j-espejo-via-pluma-382c61`, rama `claude/s31j-espejo-via-pluma-382c61`), lanzada por la
-> coordinadora S31 tras la pregunta de Nicolás del 27-11 ("¿no son códigos más simples?"). Informe:
+> coordinadora S31 tras la pregunta del 27-11 (¿usa VOLCAT un código más simple de lo que suponemos?). Informe:
 > `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\Goes\docs\own_volcat\s31j_espejo_via_pluma\INFORME.md`.
 > Criterio `e29dd33`, enmiendas `d82e697` y `9d0383b`, todas empujadas antes de calcular un solo cuadro del espejo. Dos
 > corridas: la 1 paró en la comprobación de código (pozo de respaldo distinto entre S31e y S31h, 6 a 8 píxeles de tarde),
@@ -972,7 +1009,7 @@ nacimiento desde otra medida (cámaras del OVDAS o REAV) y podría usar el segui
   oráculo (VOLCAT un cuadro antes) pasa el nulo de posición (S31h). No proponer más pruebas de posición junto al
   cráter con IR de 2 km.
 - **Lo que VOLCAT decide en Chillán no es la firma del píxel sino su vía pluma/bocanada** (proyecto): lo público ya
-  está reproducido y no ve la pluma; la respuesta a "¿no será un código más simple?" es S31j y el correo, no otro
+  está reproducido y no ve la pluma; la respuesta a si VOLCAT usa un código más simple es S31j y el correo, no otro
   detector espectral.
 - **Tras un reinicio del PC, revisar procesos y reactivar con un mensaje que diga qué murió y desde qué commit**
   (coordinación, workspace; ya en `feedback_coordinar_sesiones_paradas.md`). Funcionó con las tres sesiones el 27-11.
@@ -1103,7 +1140,7 @@ MendozaVolcanic/goes-volcanic-monitoring, deploy sólo HF). Usa /retomar.
 ## 0-prev42. S31f, 2026-11-27 (la pluma de Chillán en luz reflejada junto al cráter, C02 y C05 contra cada píxel en 2025: SIN PODER en la huella de VOLCAT y en la zona de 0 a 15 km; la huella no se aparta hacia la ceniza, y su flanco SE tiene más nieve que en 2025 con o sin VOLCAT; en oct-nov 2026 casi toda tarde despejada en la cumbre es tarde con VOLCAT, así que no hay días sin VOLCAT con qué comparar)
 
 > Sesión S31f (worktree `s31f-luz-reflejada-crater-8ed79c`, rama `claude/s31f-luz-reflejada-crater-8ed79c`), lanzada por
-> la coordinadora S31 con el "lo que recomiendes" de Nicolás del 27-11. Informe:
+> la coordinadora S31 con la autorización de Nicolás del 27-11 para seguir las recomendaciones. Informe:
 > `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\Goes\docs\own_volcat\s31f_luz_reflejada\INFORME.md`.
 > Criterio `741acb4` y anexo `c6df303`, script `6e2a940`, todo empujado antes de calcular una reflectancia; corrección del
 > poder `57d1c4c`, después de medir. Desarrollo sobre días hasta el 24-11; nada de `s23b_confirmar.py`,
@@ -1748,8 +1785,8 @@ guiones largos ni medios; rutas absolutas; no VIIRS; nada de SSEC al repo; `docs
 ## 0-prev32. S30b, 2026-11-26 (¿el detector S26a marca donde VOLCAT dibuja la pluma? El anillo apunta al lado de la pluma, pero no más que al lado de la pluma de cualquier otro día: MISMO RUMBO, NO SEPARABLE; la zona y la unión NO DECIDIBLE porque casi toda huella toca el cráter)
 
 > Sesión S30b (worktree `s30b-huella-volcat-54c983`, rama `claude/s30b-huella-volcat-54c983`, lanzada por la
-> coordinadora S28 `local_36977cef-5c6d-46e6-b890-b4299891d5c8`, pregunta de Nicolás del 26-11: "¿vemos lo mismo o
-> sólo el mismo momento?"). Informe:
+> coordinadora S28 `local_36977cef-5c6d-46e6-b890-b4299891d5c8`, pregunta del 26-11: ¿el detector ve lo mismo que VOLCAT o
+> sólo en el mismo momento?). Informe:
 > `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\Goes\docs\own_volcat\s30b_huella_volcat\INFORME.md`.
 > Criterio `eef0b0f`, empujado antes de cruzar un disparo con una huella. Ningún día posterior al 24-11 y ninguna
 > corrida de `s23b_confirmar.py`. Figuras con la huella de VOLCAT (SSEC) sólo en `D:\goes_notas\s30\s30b\`. PR
@@ -1873,8 +1910,7 @@ MendozaVolcanic/goes-volcanic-monitoring, deploy sólo HF). Usa /retomar.
 ## 0-prev30. S28b, 2026-11-26 (auditoría de S23 a S28a: el pre-registro está sano y ningún rótulo publicado cae por su regla; el p25 por cuadro de las tres confirmaciones congeladas rechaza 12 a 18 % en placebo contra 1 % nominal, y cuatro defectos de ejecución pueden torcer la medida única)
 
 > Sesión S28b (worktree `s28b-auditoria-s23-s28a-c1cff8`, lanzada por la coordinadora S28
-> `local_36977cef-5c6d-46e6-b890-b4299891d5c8`, pedido de Nicolás del 26-11: "audita todo lo que hemos hecho
-> últimamente"). Informe:
+> `local_36977cef-5c6d-46e6-b890-b4299891d5c8`, encargo de Nicolás del 26-11: auditar el trabajo reciente). Informe:
 > `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\Goes\docs\own_volcat\s28b_auditoria\INFORME.md`, con
 > `hallazgos.csv` (61 hallazgos). Plan pre-registrado `002feff`, empujado antes de lanzar auditores. Cuatro auditores
 > (Opus 5.5) y cinco verificadores de contexto limpio (Fable 5.2). Ningún día posterior al 24-11 y ninguna corrida de
@@ -2125,9 +2161,9 @@ días (`docs/own_volcat/s28a_vecinas/scripts/s28a_medir.py` tiene la geometría 
 
 ## 0-prev26. Cierre de la coordinación S23, 2026-11-25 (coordinó S24 a S27, PR 125 a 131 en main; S25b sigue corriendo; la coordinación pasa a S28, sesión de primer nivel)
 
-> Sesión `s23-fondo-2025-68f1e1` (S23, lanzada por S22). Hizo S23 y después, a pedido de Nicolás ("sigue con todo,
-> que más podemos hacer en paralelo"), lanzó y revisó S24, S25a, S25b, S26a, S26b, S27a y S27b, y fusionó con su
-> autorización ("puedes fusionar todo lo que necesites siempre podemos volver atrás..."). Al cerrar lanzó **S28**
+> Sesión `s23-fondo-2025-68f1e1` (S23, lanzada por S22). Hizo S23 y después, a pedido de Nicolás (seguir con
+> todo lo que se pudiera hacer en paralelo), lanzó y revisó S24, S25a, S25b, S26a, S26b, S27a y S27b, y fusionó con su
+> autorización (fusionar lo necesario, porque se puede revertir). Al cerrar lanzó **S28**
 > (`local_36977cef-5c6d-46e6-b890-b4299891d5c8`, "Goes S28: coordinación en loop de sesiones paralelas") y la separó
 > al primer nivel: S28 revisa en ciclo las sesiones, los PR y la confirmación en días nuevos. **Estado fijado con
 > trabajo en curso**: S25b (fondo 2024 con GOES-16) seguía bajando ACMF y S28 recién partía; los dos pueden escribir
@@ -2647,7 +2683,7 @@ traspaso como S24. Usa /retomar.
 
 - **"No figura en REAV, VOLCAT ni VCB" no es "sin pluma"** (método, proyecto). En una erupción continua no hay
   días de control en la misma temporada: se usan años anteriores tranquilos (aquí oct-nov 2025).
-- **Mostrar como VOLCAT o no se entiende** (Nicolás): píxeles llenos sobre el IR en gris, mismo encuadre, anillos y
+- **Mostrar como VOLCAT para que se entienda** (criterio de Nicolás): píxeles llenos sobre el IR en gris, mismo encuadre, anillos y
   frontera, lado a lado con el PNG de VOLCAT. Un borde naranja sobre otro fondo no se compara a simple vista.
 - **Comparar cielos parecidos**: un nulo de tardes nubladas contra positivos despejados mide las nubes (S22b).
 - **Altura por rumbo y viento no resuelve de tarde**: el giro del viento con la altura y el paralaje se compensan;
@@ -3014,7 +3050,7 @@ al repo; sin VIIRS; lo pesado a D: (revisar espacio, ~12 GB libres); no fusionar
 | 1 | Fusionar los PR de H29 y de "qué nos falta" cuando lleguen | Revisarlos contra sus archivos antes, como se hizo con 101 a 104 |
 | 2 | Borrar las 26 tablas transcritas de SSEC también de los commits viejos de la rama del PR 103 (pública) | Si la licencia te preocupa, hazlo tú: el force-push lo bloquea el modo automático. Para purgarlas del todo, soporte de GitHub |
 | 3 | Paquete de Fuego, 16 GB en `D:\goes_notas\s16\modo_dia\` | **Mantenerlo**: su L2 (8 GB) y su diagnóstico (2,6 GB) son el único material para estudiar la puerta de nacimiento de VOLCAT. Si hace falta espacio, borrar sólo `l1_data` (0,9 GB) y `rtm_data` (0,7 GB) |
-| 4 | Correo a Pavolonis | Nicolás lo excluyó el 23-11 ("todo menos el correo"); no proponerlo de nuevo sin que él lo traiga |
+| 4 | Correo a Pavolonis | Nicolás lo excluyó el 23-11 (aprobó todo lo demás); no proponerlo de nuevo sin que él lo traiga |
 | 5 | Copiar `data/calor_nocturno.json` en `scripts/deploy_hf.sh` como respaldo local | Sí, en un cambio chico: hoy HF lo lee sólo de GitHub raw y, si eso falla, muestra sin dato |
 
 ### c. Lo aprendido
@@ -3031,7 +3067,7 @@ al repo; sin VIIRS; lo pesado a D: (revisar espacio, ~12 GB libres); no fusionar
   píxeles. De mañana, ni VOLCAT ni nosotros vemos los pulsos del OVDAS. De tarde no hay fondo para medir (H24 a H27).
 - **SOSPECHA, sin probar:** la escala. Una pluma de ~1 km llena una fracción chica de un píxel de 2 a 3 km y diluye su
   firma. H29 mide su poder con fracción de píxel; S19i lo revisa desde la física y el instrumento.
-- **Pregunta de Nicolás sin respuesta completa:** "encuentro extraño que no podamos ver que está sucediendo". La
+- **Pregunta sin respuesta completa:** ¿por qué no vemos lo que está sucediendo en Chillán? La
   responde S19i.
 
 ### e. Cerrado, no rehacer
@@ -3052,7 +3088,7 @@ y numera su traspaso como S20. Usa /retomar.
 2. Lee CLAUDE.md, STATUS.md "## 0." y "## 0-prev13." (S19), docs/own_volcat/POR_QUE_VOLCAT_VE_Y_NOSOTROS_NO.md §1
    y §3.9, y, si ya existen, docs/own_volcat/h29_pluma_0811/INFORME.md y docs/own_volcat/QUE_NOS_FALTA_S19.md.
 3. Revisa los PR de H29 y de S19i contra sus archivos; pide a Nicolás el sí para fusionar cada uno; suma sus
-   resultados a POR_QUE §3.9 y responde la pregunta de Nicolás ("encuentro extraño que no podamos ver").
+   resultados a POR_QUE §3.9 y responde la pregunta abierta (por qué no vemos lo que sucede en Chillán).
 4. Decisiones de "## 0. b.". Correo a Pavolonis: sólo si Nicolás lo trae.
 5. Reglas: español de Chile sin voseo ni guiones largos; rutas absolutas; no VIIRS; la carpeta principal (rama
    audit/2026-11-previa-local) no se toca; docs/auditoria_2026-11 no se sube; nada de SSEC al repo ni al Space
@@ -3159,8 +3195,8 @@ repo MendozaVolcanic/goes-volcanic-monitoring, deploy sólo HF). Esta es la sesi
 
 ## 0-prev12. S18, cierre 2026-11-23 (H24 en la rama `claude/s18-h24-pulsos-reav`, PR abierto sin fusionar: con verdad del OVDAS, los pulsos medibles no dejan firma IR; los que VOLCAT marcó de tarde quedan sin fondo)
 
-> Sesión hija de "Goes S16: modo día VOLCAT y sitio SSEC" (`local_298f6e00`). Nicolás preguntó: "¿crees que podamos
-> lograr detectar lo que vio VOLCAT esos pocos días en Chillán?". Respuesta escrita en
+> Sesión hija de "Goes S16: modo día VOLCAT y sitio SSEC" (`local_298f6e00`). Pregunta: ¿se
+> puede detectar lo que VOLCAT vio esos pocos días en Chillán? Respuesta escrita en
 > `docs/own_volcat/RESPUESTA_S18_lo_que_vio_volcat.md` (con el resultado de H24 al final).
 
 ### a. Todo en una pantalla
@@ -3189,7 +3225,7 @@ repo MendozaVolcanic/goes-volcanic-monitoring, deploy sólo HF). Esta es la sesi
 
 - **Las 30 marcas del Grafana de VOLCAT no son todos los días con VOLCAT** (propio del proyecto, en memoria
   `project_loops_volcat_chillan_nov2026.md`): el 11-11 y el 16-11 tienen objetos en el catálogo por cuadro del PNG
-  (`calor_rayos/resultados/frames_calor.csv`) y no están en las marcas. Nicolás lo recordó por los loops que pidió.
+  (`calor_rayos/resultados/frames_calor.csv`) y no están en las marcas. Salió a la luz al revisar los loops de VOLCAT.
 - **Una línea base "a la misma hora en días despejados" deja sin fondo a la tarde de primavera en la cordillera**
   (propio del proyecto): 15 a 19 % de los cuadros de 14 a 23 UTC tienen escena despejada, y al excluir los días con
   actividad quedan 0 a 3. Antes de diseñar una prueba de tarde, contar los días de fondo disponibles.
@@ -3381,7 +3417,7 @@ repo MendozaVolcanic/goes-volcanic-monitoring, deploy sólo HF). Esta es la sesi
 
 ### c. Lo aprendido
 
-- **Respuesta a tu pregunta "¿cómo es posible que no podamos lograr lo mismo que VOLCAT?"** (registrada aquí
+- **Pregunta: ¿por qué no logramos lo mismo que VOLCAT?** (respuesta registrada aquí
   para que no se pierda). Porque lo que decide en Chillán no es la física de píxel, que sí reprodujimos (tablas IR
   exactas de noche sobre mar y de día sobre tierra), sino un paso que no está publicado: el objeto y la vía pluma.
   Tres evidencias de S16: VOLCAT mismo publica P de píxel baja en la huella de Chillán (PR 85); en Fuego la P alta
@@ -3508,7 +3544,7 @@ repo MendozaVolcanic/goes-volcanic-monitoring, deploy sólo HF). Esta es la sesi
 - **Antes de cada prueba, la pregunta del crítico despiadado** (regla general del workspace, propuesta para
   `C:\Users\nmend\OneDrive\Escritorio\claude\GUIA_MAESTRA_AUDITORIAS.md` §3): "¿el régimen de los datos
   (día/noche, mar/tierra, versión) es el mismo en que se validó el instrumento?". S15 validó en Mauna Loa (noche,
-  mar) y aplicó a Chillán (día, cordillera) con las tablas IR: nueve PR verdes sobre un supuesto que Nicolás vio en
+  mar) y aplicó a Chillán (día, cordillera) con las tablas IR: nueve PR verdes sobre un supuesto que estaba a la vista en
   una frase. Los prompts "crítico despiadado" e "ingeniería inversa" sirven como disciplina antes de cada prueba.
 - **Validar la lectura de una tabla ajena contra la salida del propio sistema funciona** (propio del proyecto):
   píxel y objeto de VOLCAT se reprodujeron al decimal en Mauna Loa. Lo que no se reproduce queda acotado a una
@@ -3886,7 +3922,7 @@ repo MendozaVolcanic/goes-volcanic-monitoring, deploy sólo HF).
 
 | Qué | Estado | Evidencia |
 |---|---|---|
-| H6 (¿es ceniza?) | **Cerrada por Nicolás el 19-11**: sí, Chillán lleva muchos días con pulsos y columnas de gas y ceniza | `docs/own_volcat/POR_QUE_VOLCAT_VE_Y_NOSOTROS_NO.md` |
+| H6 (¿es ceniza?) | **Cerrada por Nicolás el 19-11**: sí, según la observación del OVDAS (N. Mendoza, 19-11-2026), Chillán lleva muchos días con pulsos y columnas de gas y ceniza | `docs/own_volcat/POR_QUE_VOLCAT_VE_Y_NOSOTROS_NO.md` |
 | H3 (cielo despejado modelado + β con C10) | **No concluyente por la regla; en la práctica no separa** (PR 51, merge `601dc4c`) | `docs/own_volcat/h3_h7/INFORME_H3.md`. Modelo LBL propio (HITRAN + MT_CKD + SRF ABI + GFS 0,25°). GFS pone la cumbre ~1,5 km más abajo y el cielo modelado queda ~7 K más tibio: la compuerta ε(11) ≥ 0,02 pasa en 90 % de la huella y 88 % del control. Ningún β separa; β(12/11) queda 0,013 sobre la línea de falsación |
 | H7 (VOLCAT sigue la nube desde un cuadro con señal) | **Falsada** (PR 51) | `docs/own_volcat/h3_h7/INFORME_H7.md`. En 3 de 3 episodios el primer cuadro de la cadena no tiene BTD < -1 K, hot spot FDCF ni enfriamiento rápido. VOLCAT sí arrastra objetos (19 de 23 cuadros sin señal tienen antecesor), pero la semilla tampoco tiene señal en nuestros datos |
 | Búsqueda bibliográfica 19-11 (4 frentes) | **Hecha**, fuera del repo | síntesis `C:\Users\nmend\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\side-session-notes\local_1055cba6-2c2f-4aa4-9119-82691ee2ed22\SINTESIS_busqueda_2026-11-19.md`, PDF en `pdfs\` |

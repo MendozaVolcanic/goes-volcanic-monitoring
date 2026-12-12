@@ -4,7 +4,7 @@ ACHA = *ABI Cloud Height Algorithm* (Heidinger, optimal estimation). NOAA lo
 publica pre-procesado en el mismo bucket ``noaa-goes19`` que ya usamos. Da la
 altura del tope de **cualquier** nube (var ``HT``, en metros). Por sí solo NO
 distingue ceniza de nube meteorológica — esa parte la aporta NUESTRA detección
-de ceniza tri-espectral (``src.process.ash_detection``). Al intersectar HT con
+de ceniza por BTD split-window (``src.process.ash_detection``). Al intersectar HT con
 esa máscara aislamos el **tope de la pluma volcánica**.
 
 Por qué funciona el atajo (geología → pipeline):

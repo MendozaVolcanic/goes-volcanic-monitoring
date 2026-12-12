@@ -419,4 +419,9 @@ def test_ficha_e_integration_al_dia():
     assert "vrp_nocturno" not in tabla_c, "la fila tiene que salir de §C"
     assert "v2.10" in ficha
     integ = (RAIZ / "INTEGRATION.md").read_text(encoding="utf-8")
-    assert "calor_nocturno.yml" in integ and "last_updated: 2026-11-23" in integ
+    assert "calor_nocturno.yml" in integ
+    # La fecha avanza con cada actualización posterior: basta con que no sea
+    # anterior a la que registró este componente.
+    import re
+    fecha = re.search(r"^last_updated: (\d{4}-\d{2}-\d{2})$", integ, re.M)
+    assert fecha and fecha.group(1) >= "2026-11-23", fecha

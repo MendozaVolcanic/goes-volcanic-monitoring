@@ -3,7 +3,7 @@
 Escrita y commiteada **antes** de calcular cualquier número de H24 (las descargas del hueco 24 al 31-10 seguían
 corriendo; ningún estadístico, nulo ni poder se había calculado).
 
-**Qué la motivó.** Nicolás recordó los píxeles rojos, amarillos y naranjos de VOLCAT de los loops de Chillán (los
+**Qué la motivó.** Los loops de VOLCAT de Chillán muestran píxeles rojos, amarillos y naranjos (los
 archivos en `C:\Users\nmend\Downloads\` son de noviembre: `volcat_nevados_chillan_dias_con_pluma_08-10-11-14_nov_10min_r1deg.mp4`
 y los diarios del 07, 08, 10, 11, 12, 14 y 16-11). La lista de exclusión del criterio §7 salió sólo de las 30 marcas
 del Grafana (H21, `Ash Event` > 0), que **no incluye el 11-11 ni el 16-11**, y los dos tienen objetos VOLCAT en el

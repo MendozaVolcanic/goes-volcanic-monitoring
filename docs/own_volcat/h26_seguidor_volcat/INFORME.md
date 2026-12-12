@@ -57,7 +57,7 @@ Es la secuencia que se le vio a VOLCAT en Kirishima y Fuego, aplicada a la radia
    En Antuco y Longaví pasan 7 de 20, por las mismas causas. La falla es del fondo de la cordillera en la
    primavera, no del seguidor: donde el cielo está despejado, el seguidor ve y localiza una pluma de −3 K.
 
-**Qué significa para la pregunta de Nicolás** ("¿podemos detectar lo que vio VOLCAT?"):
+**Qué significa para la pregunta** (¿se puede detectar lo que vio VOLCAT?):
 
 - **Copiar la decisión de VOLCAT con nuestras radiancias no da los mismos píxeles.** No es un problema de la regla
   temporal ni del seguimiento, porque esas partes funcionan con una pluma sintética en cielo despejado. El problema

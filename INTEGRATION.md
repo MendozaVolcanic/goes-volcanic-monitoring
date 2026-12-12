@@ -1,7 +1,7 @@
 ---
 slug: goes
 title: GOES Volcanic Monitoring
-last_updated: 2026-11-23
+last_updated: 2026-12-10
 last_commit: a5ab46f
 status: producción
 tier: 1
@@ -67,7 +67,8 @@ de tiempo por volcán y altura de pluma VOLCAT (Pavolonis 2013) para los
 - **VOLCAT** — Ash Height, Ash Loading, Ash Probability, Ash Reff (Pavolonis 2013)
 - **Altura de tope propia (INDICATIVO) — 3 métodos** sobre los píxeles de ceniza:
   - **ACHA** (Fase 0): `HT` del producto NOAA `ABI-L2-ACHA2KMF` (Cloud Top
-    Height 2 km, Heidinger OE) enmascarado por nuestra detección tri-espectral.
+    Height 2 km, Heidinger OE) enmascarado por nuestra detección de ceniza (BTD
+    11-12 µm; sin prueba con 8,4 µm desde dic-2026).
     ~13 min de latencia (vs 30-50 del VOLCAT SSEC).
   - **BT-matching** (Fase 3a): BT(11 µm) del tope opaco → perfil GFS T(z)
     (Open-Meteo) → altitud. **Independiente de SSEC y de la L2 de NOAA**; cota

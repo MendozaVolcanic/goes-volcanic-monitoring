@@ -753,7 +753,7 @@ def _parse_volcat_dt(s: str | None) -> str:
 # Complementa al VOLCAT (que sigue siendo el primario cuantitativo) con MENOR
 # latencia (~13 min vs 30-50) y de forma independiente del host SSEC. NO es el
 # producto VAA: ACHA es altura de nube genérica, la máscara de ceniza la pone
-# nuestra detección tri-espectral. Ver docs/own_volcat/FASE0_ARRANQUE.md.
+# nuestra detección por BTD split-window. Ver docs/own_volcat/FASE0_ARRANQUE.md.
 
 
 @st.cache_data(ttl=TTL_VOLCAT, show_spinner=False)
@@ -1083,8 +1083,10 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
     with st.expander("Cómo se calculan y sus límites", expanded=False):
         st.markdown(
             "**Tres métodos sobre los mismos píxeles de ceniza** "
-            "(`detect_ash_enhanced`: BTD split-window 11–12 µm + tri-espectral "
-            "con 8.4 µm, del MISMO scan ABI):\n\n"
+            "(BTD split-window 11-12 µm < −1 K, del MISMO scan ABI). Sin "
+            "prueba con 8,4 µm desde dic-2026: borraba las plumas grandes. "
+            "Una pluma opaca o con mucho hielo no da BTD negativa y queda "
+            "sin altura propia:\n\n"
             "1. **ACHA NOAA** (`ABI-L2-ACHA2KMF`, var `HT`): retrieval de altura "
             "de tope de nube de NOAA (Heidinger OE), 2 km, filtrado por DQF "
             "(*good*+*marginal*+*opaque*). Latencia ~13 min.\n"

@@ -20,7 +20,7 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S40, 2026-12-11 (PR 173 fusionado en main `f93c65b` y desplegado en Hugging Face, revisado en la app; validación de altura del PR 49 repetida con la máscara nueva: INTERMEDIA, 8 de 110 scans con máscara, la tri-espectral no era la causa principal del vacío; las corridas del 14-12 y del 15-12 todavía no ocurren)
+## 0. S40, 2026-12-11 y 12 (altura propia en La Soufrière 2021 con la máscara nueva: DA EL ORDEN CORRECTO, con salvedad; PR 173 fusionado en main `f93c65b` y desplegado en Hugging Face, revisado en la app; validación de altura del PR 49 repetida con la máscara nueva: INTERMEDIA, 8 de 110 scans con máscara, la tri-espectral no era la causa principal del vacío; las corridas del 14-12 y del 15-12 todavía no ocurren)
 
 Rama `claude/s40-9c1bc8`, que parte de `claude/s39-be0a82` (PR 172), PR 175. Sin procesos propios corriendo. Sin cambios de código
 del dashboard; la medida nueva va en §a. El cierre de S39 sigue completo como 0-prev58 y su prompt (§f) vale para la próxima sesión.
@@ -40,6 +40,8 @@ del dashboard; la medida nueva va en §a. El cierre de S39 sigue completo como 0
 | `goes-s35a-evento-0312` | activa, sin corridas; dispara el 15-12 a las 08:00 | `list_scheduled_tasks` |
 | Retros del 27-11 y 28-11 | ya revisados en S39 (cumplen las tres reglas); tareas desactivadas tras correr | 0-prev58 §a |
 | Notas de cámaras, serie de altura y planilla del OVDAS | no llegaron (nada en Descargas ni en la carpeta de notas) | |
+| **S40b: altura propia en erupciones grandes** (12-12, aprobada por Nicolás el 12-12) | medida una vez sobre GOES-16, La Soufrière 09-04 y 12-04-2021 (las dos erupciones grandes de S39 que la máscara nueva ve y que tienen GFS archivado). Línea base reproduce S39 exacto. 09-04: BT-matching 8,2 y Wen-Rose 8,3 km contra 8 km informados. 12-04: 9,1 km los dos contra 12,8 km informados; Wen-Rose cuenta CONSISTENTE sólo porque su banda (9,1 a 15,2) contiene los 12,8. Rótulo **DA EL ORDEN CORRECTO**; no es validación de magnitud (2 eventos, verdad de boletín, la máscara ve la nube 80 min después) | `docs/own_volcat/s40b_altura_erupciones_grandes/INFORME.md` |
+| Por qué la repetición del PR 49 no usó los días de VOLCAT en Chillán | usó a propósito el conjunto del PR 49, para cambiar sólo la máscara; de Chillán ese conjunto tiene sólo el 08-11 porque los PNG del 10, 11 y 14-11 no estaban en su cosecha (`validacion_magnitud/CRITERIO.md`). Esos días se midieron el 17-11 en 57 cuadros VOLCAT: la BTD no bajó de −0,5 K en ninguno, así que la máscara nueva (−1 K) tampoco los ve | INFORME de S40b, §Cómo leerlo |
 
 ### b. Qué sigue
 

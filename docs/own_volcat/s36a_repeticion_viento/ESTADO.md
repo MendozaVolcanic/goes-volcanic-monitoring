@@ -2,6 +2,25 @@
 
 **Sin rótulo. Enmienda 2 hecha: se mide B el 01-02-2027 con la franja de 10 a 15 h de Chile (F2-G5).**
 
+## Semana 2 de B (14-12-2026, tarea programada): bajada frenada por el piso de D:, sin abrir nada de B
+
+**Falla anotada (regla 8 de la tarea): D: llegó al piso de 6,5 GB.** Al empezar había 6,55 GB libres; durante la
+bajada quedó en 6,46 GB y `s36a_bajar.py` dejó de pedir horas nuevas (marca `DISCO` en el log). No se cambió nada del
+método ni se borró nada de D:. Para la semana 3 hace falta liberar espacio en D: (decisión de Nicolás).
+
+| Qué | Resultado | Dónde |
+|---|---|---|
+| `s36a_bajar.py l1b B 10` | 1.812 cuadros (60 nuevos, hasta el 07-12 13:50 UTC); 165 horas sin bajar por `DISCO` | `D:\goes_notas\s36\s36a\l1b_B_2026-12-14.log` |
+| `s36a_bajar.py acm B 10` | 0 nuevos: las 467 horas cayeron en `DISCO`; siguen 1.751 cuadros | `acm_B_2026-12-14.log` |
+| `s36a_bajar.py gfs B` | 0 nuevas: las 76 horas pedidas cayeron en `DISCO`; siguen 47 | `gfs_B_2026-12-14.log` |
+| `s36a_bajar.py contar B` | 144 cuadros L1b y ACMF por día completo del 25-11 al 06-12 (143 ACMF el 03-12); 07-12 parcial (84 L1b, 24 ACMF); D: 6,5 GB | `contar_B_2026-12-14.log` |
+| `s36a_medir.py paso0 B` (sólo viento) | sin cambio: Chillán 12 días con viento, **1 fuera del SE**; Antuco 12 y 3; Longaví 12 y 0 | `resultados/s36a_paso0_B.json` (idéntico al de la semana 1) |
+
+**Cómo se lee.** Como no entró ninguna hora GFS nueva, el paso 0 repite el de la semana 1: en los 12 días de B con
+viento, éste sopló casi siempre hacia el SE, y sólo uno se salió en Chillán. El criterio (§5) pide 8 días fuera del SE
+en Chillán al final; si no llegan al 31-01-2027, las dos ventanas se alargan al 28-02. Las bajadas son reanudables: lo
+que faltó esta semana se baja la próxima si hay espacio.
+
 ## Semana 1 de B (07-12-2026, S37): bajada y paso 0, sin abrir nada de B
 
 | Qué | Resultado | Dónde |

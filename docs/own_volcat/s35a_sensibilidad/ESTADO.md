@@ -1,5 +1,20 @@
 # S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 10-12-2026 (sin rótulo, 0 eventos)
 
+## Lo del 14-12-2026 (tarea programada)
+
+- **Catálogo** (`resultados/catalogo_2026-12-14.json`, sólo metadatos) y pasos 0 y 1 de las pasadas de mañana
+  posteriores al 05-12 (`resultados/rotulos_2026-12-14.md`). No se leyó GOES de ningún día nuevo.
+- **Candidatas nuevas:** Sentinel-2C del **08-12** (SCL 0,093; paso 2 desde el **20-12**) y Sentinel-2A del **10-12**
+  14:53 (SCL 0,219; paso 2 desde el **22-12**). En las dos la escena está muy nublada (92 y 84 %), pero la cumbre quedó
+  libre.
+- **Descartadas:** Sentinel-2B del 10-12 14:43 (SCL 0,573) y del 13-12 (SCL 0,728), cumbre con nube.
+- **Landsat 8 del 12-12:** sólo está en HLS (97 % de nube); Collection 2 de USGS aún no la publica. Anotada para una
+  sesión con Nicolás, sin correr.
+- **Choque de nombres:** las dos pasadas del 10-12 escriben `fino_2026-12-10_enm.json`; quedó la de la S2A. No se
+  cambió el código; revisarlo antes del paso 2 del 22-12.
+- Ninguna candidata con paso 2 vencido salvo la del 03-12 (la hace otra tarea el 15-12). Eventos: siguen en **0**.
+- D: quedó en 6,46 GB, bajo el piso de 6,5 GB, después de estas bajadas (ver ESTADO de S36a).
+
 ## Lo del 10-12-2026 (tarea programada)
 
 - **Retro de la enmienda 1, 28-11** (no cuenta para K ni E): paso 2 con las tres enmiendas

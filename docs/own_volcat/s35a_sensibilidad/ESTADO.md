@@ -1,4 +1,24 @@
-# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 10-12-2026 (sin rótulo, 0 eventos)
+# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 15-12-2026 (sin rótulo, 0 eventos)
+
+## Lo del 15-12-2026 (tarea programada): el 03-12 no se procesó, D: bajo el piso
+
+**Falla anotada (regla 3 de la tarea).** Al empezar, D: tenía **3,28 GB libres**, bajo el piso de 6,5 GB. El paso 2 de
+la Sentinel-2B del 03-12 14:53:08 UTC baja las bandas de las pasadas de referencia y las escribe en D:, así que no se
+corrió. No hay figuras, ni rótulo, ni medida, y no se abrió ningún dato GOES del 03-12.
+
+- **En lo físico no se sabe nada nuevo:** sólo que la cumbre estaba despejada (SCL 0,023, paso 1 del 06-12). Falta ver
+  si había pluma, hacia dónde iba y si sale del bloque de 3 × 3 píxeles del cráter.
+- **El retraso no daña la prueba.** El 15-12 es el primer día en que se puede correr el paso 2 (enmienda 2), no un
+  plazo, y la ventana de referencias (23-11 al 13-12) es fija. La prueba sigue ciega, siempre que se mantenga el orden:
+  rótulo commiteado y empujado antes de leer GOES.
+- **Qué llenó D:** lo escrito en las últimas 30 horas está casi todo en `D:\vrp-trabajo\temporales` (otro proyecto, no
+  se tocó): `s224` 2,94 GB, `congreso_s218` 2,58 GB, `congreso_s220` 2,41 GB y `s223` 0,58 GB.
+- **Para retomar:** con 6,5 GB o más libres en D:, `python -I -B scripts\s35a_fino_s2.py S2B_19HBV_20261203_0_L2A` y
+  seguir el orden de siempre (figuras, rótulo, commit y push, cuadros GOES de 14 y 15 UTC, entrada en `EVENTOS_E12`,
+  medida). `EVENTOS_E12` sigue vacío.
+- **Ojo, hoy nadie la tiene agendada:** esta tarea era de una sola vez y la rutina de los lunes salta el 03-12 porque
+  lo daba por hecho aquí. Hay que relanzarla a mano o corregir la rutina.
+- Acumulado oficial: **E = 0, K = 0**. El rótulo final sigue saliendo con 6 eventos evaluables o el 31-01-2027 (§4).
 
 ## Lo del 14-12-2026 (tarea programada)
 

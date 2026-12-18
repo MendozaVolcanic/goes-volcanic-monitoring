@@ -1,0 +1,11 @@
+{
+ "objetivo": "S2A_19HBV_20261210_1_L2A",
+ "dia": "2026-12-10",
+ "hora_utc": "14:53:07",
+ "nube_catalogo": 84.400678,
+ "paso1_scl_nube_sombra_0_5km": 0.2186,
+ "paso1_pasa": true,
+ "evento": null,
+ "motivo": "paso 1 pasa; el paso 2 espera a las referencias posteriores (enmienda 2): desde el 2026-12-22",
+ "paso2_desde": "2026-12-22"
+}

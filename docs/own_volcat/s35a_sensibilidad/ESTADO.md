@@ -1,4 +1,75 @@
-# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 07-12-2026 (sin rótulo, 0 eventos)
+# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 15-12-2026 (sin rótulo, 0 eventos)
+
+## Lo del 15-12-2026 (tarea programada): el 03-12 no se procesó, D: bajo el piso
+
+**Falla anotada (regla 3 de la tarea).** Al empezar, D: tenía **3,28 GB libres**, bajo el piso de 6,5 GB. El paso 2 de
+la Sentinel-2B del 03-12 14:53:08 UTC baja las bandas de las pasadas de referencia y las escribe en D:, así que no se
+corrió. No hay figuras, ni rótulo, ni medida, y no se abrió ningún dato GOES del 03-12.
+
+- **En lo físico no se sabe nada nuevo:** sólo que la cumbre estaba despejada (SCL 0,023, paso 1 del 06-12). Falta ver
+  si había pluma, hacia dónde iba y si sale del bloque de 3 × 3 píxeles del cráter.
+- **El retraso no daña la prueba.** El 15-12 es el primer día en que se puede correr el paso 2 (enmienda 2), no un
+  plazo, y la ventana de referencias (23-11 al 13-12) es fija. La prueba sigue ciega, siempre que se mantenga el orden:
+  rótulo commiteado y empujado antes de leer GOES.
+- **Qué llenó D:** lo escrito en las últimas 30 horas está casi todo en `D:\vrp-trabajo\temporales` (otro proyecto, no
+  se tocó): `s224` 2,94 GB, `congreso_s218` 2,58 GB, `congreso_s220` 2,41 GB y `s223` 0,58 GB.
+- **Para retomar:** con 6,5 GB o más libres en D:, `python -I -B scripts\s35a_fino_s2.py S2B_19HBV_20261203_0_L2A` y
+  seguir el orden de siempre (figuras, rótulo, commit y push, cuadros GOES de 14 y 15 UTC, entrada en `EVENTOS_E12`,
+  medida). `EVENTOS_E12` sigue vacío.
+- **Ojo, hoy nadie la tiene agendada:** esta tarea era de una sola vez y la rutina de los lunes salta el 03-12 porque
+  lo daba por hecho aquí. Hay que relanzarla a mano o corregir la rutina.
+- Acumulado oficial: **E = 0, K = 0**. El rótulo final sigue saliendo con 6 eventos evaluables o el 31-01-2027 (§4).
+
+## Lo del 14-12-2026 (tarea programada)
+
+- **Catálogo** (`resultados/catalogo_2026-12-14.json`, sólo metadatos) y pasos 0 y 1 de las pasadas de mañana
+  posteriores al 05-12 (`resultados/rotulos_2026-12-14.md`). No se leyó GOES de ningún día nuevo.
+- **Candidatas nuevas:** Sentinel-2C del **08-12** (SCL 0,093; paso 2 desde el **20-12**) y Sentinel-2A del **10-12**
+  14:53 (SCL 0,219; paso 2 desde el **22-12**). En las dos la escena está muy nublada (92 y 84 %), pero la cumbre quedó
+  libre.
+- **Descartadas:** Sentinel-2B del 10-12 14:43 (SCL 0,573) y del 13-12 (SCL 0,728), cumbre con nube.
+- **Landsat 8 del 12-12:** sólo está en HLS (97 % de nube); Collection 2 de USGS aún no la publica. Anotada para una
+  sesión con Nicolás, sin correr.
+- **Choque de nombres:** las dos pasadas del 10-12 escriben `fino_2026-12-10_enm.json`; quedó la de la S2A. No se
+  cambió el código; revisarlo antes del paso 2 del 22-12.
+- Ninguna candidata con paso 2 vencido salvo la del 03-12 (la hace otra tarea el 15-12). Eventos: siguen en **0**.
+- D: quedó en 6,46 GB, bajo el piso de 6,5 GB, después de estas bajadas (ver ESTADO de S36a).
+
+## Lo del 10-12-2026 (tarea programada)
+
+- **Retro de la enmienda 1, 28-11** (no cuenta para K ni E): paso 2 con las tres enmiendas
+  (`fino_2026-11-28_enm.json`), rótulo **PLUMA VISIBLE** (sin cambio) commiteado y empujado antes de leer GOES
+  (`resultados/rotulos_2026-12-10.md`, `184d6fa`), medida `resultados/s35a_medida_2026-12-10.json`. Línea base roja OK.
+- **En lo físico.** El 28-11 la pluma es una columna angosta (unos 0,3 km) que va hacia el S sobre el cono sin nieve y
+  que la máscara marca entre 0,8 y 2,3 km del cráter (0,14 km²; la primera medida no la veía, porque no está sobre
+  nieve). No cae en ningún píxel útil por dos razones: llega tan poco lejos que, puesta a 4.000 m, queda en el bloque de
+  3 × 3 píxeles del cráter (que la regla excluye), y es tan chica que aun ahí cubre sólo un 2 % de un píxel (f 0,024),
+  bajo el mínimo de 5 %. Fuera del bloque f es 0 (con la pluma 1 km más alta, 0,02).
+- **Números.** Estado **SIN PÍXEL** (con H ± 1 km tampoco hay píxel). No hay R ni p_e para este día. Acumulado
+  oficial: E = 0, K = 0.
+- **Los tres retro de la enmienda 1:** 25-11 SIN PÍXEL (bocanada sobre el cráter), 27-11 EVALUABLE con acierto (píxel a
+  4,2 km, R 0,022, p_e 0,059) y 28-11 SIN PÍXEL (columna corta y angosta); sólo la pluma que se alejó unos 4 km dio
+  un píxel que medir.
+- Sigue: paso 2 de la Sentinel-2B del **03-12** desde el **15-12**, el primer evento que podría contar.
+
+## Lo del 09-12-2026 (tarea programada)
+
+- **Retro de la enmienda 1, 27-11** (no cuenta para K ni E): paso 2 con las tres enmiendas
+  (`fino_2026-11-27_enm.json`), rótulo **PLUMA VISIBLE** (sin cambio) commiteado y empujado antes de leer GOES
+  (`resultados/rotulos_2026-12-09.md`, `fbdf9e8`), medida `resultados/s35a_medida_2026-12-09.json`. Línea base roja OK.
+- **En lo físico.** El 27-11 la pluma nace pegada al cráter por el E y se alarga unos 4 km hacia el ENE; con la
+  mediana la máscara recoge también la parte que pasa sobre roca del flanco E (1,45 km², todo a 4,7 km o menos; la
+  primera medida tenía 0,54 km²). A diferencia de la bocanada del 25-11, que quedó entera dentro del bloque de 3 × 3
+  píxeles del cráter, esta pluma se aleja lo bastante como para tener cobertura fuera de él: el píxel (42, 48), a 4,2 km
+  del cráter, la cubre con f 0,094 (0,125 con la pluma 1 km más baja). Es un píxel de 2 km con menos de un décimo de
+  pluma, así que la señal esperada es débil, no nula.
+- **Números.** Estado **EVALUABLE** (cuadro 14:30, 5 min antes de la pasada; también evaluable el 14:40). Compuerta
+  abierta, A = −1,24 K, R = 0,022 (k = 1 de n = 45 días de 2025), p por día 0,043, p_e = 0,059 con 34 controles,
+  control positivo a 1 K 0,91, `acierto: true`. Con el cuadro 14:40: p_e 0,118. Acumulado oficial sigue en E = 0, K = 0
+  (es retro). El 25-11 repite SIN PÍXEL.
+- Falta la máscara del 28-11 (`falta la máscara 2026-11-28 _enm`): su paso 2 y su rótulo van el **10-12**, y la medida
+  después del rótulo.
+
 
 ## Lo de S37 (07-12-2026)
 

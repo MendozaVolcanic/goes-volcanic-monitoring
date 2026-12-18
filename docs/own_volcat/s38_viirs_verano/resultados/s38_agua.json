@@ -1,0 +1,21 @@
+{
+ "regla": "celda agua si M05 < 0.1 y M10 < 0.05 en al menos 50% de las pasadas con dato; corona 3.0 a 20.0 km sin corregir",
+ "chillan": {
+  "celdas_agua_corona": 0,
+  "km2_agua_corona": 0.0,
+  "frac_corona": 0.0,
+  "rumbo_medio_agua": null
+ },
+ "antuco": {
+  "celdas_agua_corona": 90,
+  "km2_agua_corona": 50.625,
+  "frac_corona": 0.04113345521023766,
+  "rumbo_medio_agua": 38.80509792238944
+ },
+ "longavi": {
+  "celdas_agua_corona": 0,
+  "km2_agua_corona": 0.0,
+  "frac_corona": 0.0,
+  "rumbo_medio_agua": null
+ }
+}

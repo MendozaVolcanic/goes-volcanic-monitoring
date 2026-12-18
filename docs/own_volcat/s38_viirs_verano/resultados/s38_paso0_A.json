@@ -1,0 +1,41 @@
+{
+ "chillan": {
+  "dias_con_pasada_vza50": 68,
+  "dias_con_viento": 62,
+  "fuera_del_SE": 17,
+  "por_cuadrante": {
+   "S": 20,
+   "E": 37,
+   "O": 1,
+   "N": 4
+  }
+ },
+ "antuco": {
+  "dias_con_pasada_vza50": 68,
+  "dias_con_viento": 61,
+  "fuera_del_SE": 20,
+  "por_cuadrante": {
+   "S": 13,
+   "E": 42,
+   "O": 2,
+   "N": 4
+  }
+ },
+ "longavi": {
+  "dias_con_pasada_vza50": 68,
+  "dias_con_viento": 60,
+  "fuera_del_SE": 14,
+  "por_cuadrante": {
+   "S": 27,
+   "E": 27,
+   "O": 2,
+   "N": 4
+  }
+ },
+ "chillan_llega": true,
+ "ventana": {
+  "inicio": "2025-11-25",
+  "dias": 68
+ },
+ "calculado": "2026-12-08T07:35Z"
+}

@@ -1,4 +1,23 @@
-# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 15-12-2026 (sin rótulo, 0 eventos)
+# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 21-12-2026 (sin rótulo, 0 eventos)
+
+## Lo del 21-12-2026 (tarea programada)
+
+- **Catálogo** (`resultados/catalogo_2026-12-21.json`, sólo metadatos) y pasos 0 y 1 de las pasadas de mañana del 15
+  al 20-12 (`resultados/rotulos_2026-12-21.md`). No se leyó GOES de ningún día nuevo.
+- **Candidatas nuevas:** Sentinel-2C del **15-12** (SCL 0,023; paso 2 desde el **27-12**) y Sentinel-2C del **18-12**
+  (SCL 0,390; paso 2 desde el **30-12**). Descartadas: Sentinel-2A del 17-12 y Sentinel-2B del 20-12 (cumbre cubierta,
+  SCL 1,0). **Landsat 9 del 20-12** (dos escenas, 88 y 60 % de nube): anotada para una sesión con Nicolás, sin correr.
+- **08-12 (Sentinel-2C 14:53), paso 2 y rótulo: NO DECIDIBLE**, commiteado y empujado antes de leer GOES (`a45395a`).
+  En lo físico: un velo de nube translúcido cubre la mitad O de la escena y hay cúmulos de 3 a 10 km al O y SO; sobre
+  el cono, de 0 a 2 km al S del cráter, se ve una franja blanca difusa que podría ser vapor, pero no se separa del velo,
+  no aparece en el SWIR y la máscara no la marca (la arman el velo y los cúmulos, 17 km² a 6 km o menos). No es evento:
+  no se bajó GOES del 08-12 ni se midió.
+- **03-12 sigue sin procesar.** Esta rutina lo salta por instrucción (lo hacía la tarea del 15-12, que no corrió por el
+  piso de D:). Hoy D: tiene unos 14 GB libres, así que ya se puede correr; falta que Nicolás lo relance o corrija la
+  rutina. Es el primer evento que podría contar.
+- **10-12 S2A:** su paso 2 corre desde el **22-12**, así que hoy no entra. Sigue pendiente el choque de nombres de las
+  dos pasadas del 10-12 (`fino_2026-12-10_enm.json`), para una sesión con Nicolás.
+- Acumulado oficial: **E = 0, K = 0**.
 
 ## Lo del 15-12-2026 (tarea programada): el 03-12 no se procesó, D: bajo el piso
 

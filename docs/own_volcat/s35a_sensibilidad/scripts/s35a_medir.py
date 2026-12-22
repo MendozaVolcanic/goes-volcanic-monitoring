@@ -52,7 +52,10 @@ EVENTOS_V1 = {   # los tres eventos de rotulos_2026-12-03.md; con las enmiendas 
 }
 # Eventos que cuentan con las enmiendas: sólo pasadas posteriores al 30-11 con rótulo commiteado antes de leer GOES.
 # Se agregan aquí al rotularlas (rótulo, id, fuente, hora UTC de la pasada, carpeta GOES).
-EVENTOS_E12 = {}
+EVENTOS_E12 = {
+    "2026-12-03": {"rotulo": "BOCANADA", "id": "S2B_19HBV_20261203_0_L2A", "fuente": "e84", "hora": "14:53:08",
+                   "goes": r"D:\goes_notas\s35\s35a\goes"},
+}
 SUF_ENM = "_enm"      # máscaras y fino con las enmiendas 1, 2 y 3 (s35a_referencia.SUF)
 DIAS_REF_MIN = 20     # enmienda 2: un control entra con 20 días de 2025 o más
 S35A_DIAS = {"2026-10-25": (2, 45), "2026-11-08": (0, 45)}   # s35a_dias_ref.json: (k, n) por día contra 2025

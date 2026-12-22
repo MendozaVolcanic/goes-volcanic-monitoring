@@ -1,4 +1,20 @@
-# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 21-12-2026 (sin rótulo, 0 eventos)
+# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 22-12-2026 (sin rótulo, 0 eventos)
+
+## Lo del 22-12-2026: el 03-12 medido, SIN PÍXEL; el 10-12, NO DECIDIBLE
+
+- **En lo físico.** El 03-12 a las 14:53 UTC había una bocanada chica (unos 0,3 km) recién salida, 1,2 km al S del punto
+  del cráter, y otra de unos 0,9 km desprendida a 3,3 km al SE. Son tan chicas que en GOES, con píxeles de 2 km o más,
+  casi no llenan ninguno. La cercana cae además junto al cráter, en la zona que la regla excluye.
+- **Números.** Rótulo **BOCANADA**, empujado antes de leer GOES (`7cfd6ee`). La máscara salió vacía aunque las nubes se
+  ven (`resultados/rotulos_2026-12-22.md` dice por qué), así que f = 0 en todos los píxeles: estado **SIN PÍXEL**. No hay
+  R ni p_e. Línea base roja OK. Medida: `resultados/s35a_medida_2026-12-22.json`.
+- **10-12 (Sentinel-2A): NO DECIDIBLE**, velo de nube sobre el cono. No se bajó GOES. El choque de nombres de ese día
+  quedó resuelto sin tocar código (mismo archivo de rótulos).
+- Acumulado oficial: **E = 0, K = 0**.
+- **Aviso sobre el final (no cambia el criterio).** De las cuatro pasadas con bocanada o pluma medidas desde el 25-11,
+  tres dieron SIN PÍXEL (25-11, 28-11 y 03-12) y sólo una fue evaluable (27-11, retro, no cuenta). Quedan dos candidatas
+  (15-12 y 18-12, paso 2 desde el 27 y el 30-12) y las pasadas de enero. Con menos de 3 eventos evaluables el
+  31-01-2027, el rótulo será NO DECIDIBLE (pocos eventos), que es lo más probable hoy.
 
 ## Lo del 21-12-2026 (tarea programada)
 

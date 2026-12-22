@@ -5,7 +5,115 @@
  "nube_catalogo": 84.400678,
  "paso1_scl_nube_sombra_0_5km": 0.2186,
  "paso1_pasa": true,
+ "enmiendas": "1, 2 y 3",
+ "celdas_s20b": 14759,
+ "celdas_sin_nieve": 6266,
+ "area_sin_nieve_0_6km_km2": 5.139,
+ "frac_sin_referencia_0_6km": 0.351,
+ "referencias": [
+  [
+   "S2B_19HBV_20261203_0_L2A",
+   1771833
+  ],
+  [
+   "LC09_L2SP_233086_20261204_02_T1",
+   0
+  ],
+  [
+   "S2B_19HBV_20261213_0_L2A",
+   438600
+  ],
+  [
+   "S2C_19HBV_20261215_0_L2A",
+   785835
+  ],
+  [
+   "S2C_19HBV_20261218_0_L2A",
+   1296106
+  ]
+ ],
+ "frac_nieve_ref_0_5km": 0.17,
+ "frac_nieve_ref_0_15km": 0.025,
+ "celdas_mascara": 21025,
+ "area_mascara_km2": 18.922,
+ "area_mascara_0_6km_km2": 18.389,
+ "forma": {
+  "area_km2": 18.922,
+  "largo_km_p2_p98": 10.16,
+  "ancho_km_p2_p98": 7.5,
+  "azimut_eje_grados_0_180": 15.2,
+  "azimut_centroide_desde_crater": 276.0,
+  "dist_centroide_km": 1.9,
+  "dist_max_km": 6.65,
+  "dist_min_km": 0.18
+ },
+ "altura_sombra": {
+  "valida": false,
+  "motivo": "sin celdas de sombra"
+ },
+ "componentes": 87,
+ "componentes_mas_cercanos": [
+  {
+   "celdas": 11186,
+   "area_km2": 10.067,
+   "dist_min_km": 0.18,
+   "azimut_centroide": 315.3
+  },
+  {
+   "celdas": 25,
+   "area_km2": 0.022,
+   "dist_min_km": 0.53,
+   "azimut_centroide": 41.8
+  },
+  {
+   "celdas": 18,
+   "area_km2": 0.016,
+   "dist_min_km": 0.55,
+   "azimut_centroide": 210.1
+  },
+  {
+   "celdas": 12,
+   "area_km2": 0.011,
+   "dist_min_km": 0.75,
+   "azimut_centroide": 55.8
+  },
+  {
+   "celdas": 697,
+   "area_km2": 0.627,
+   "dist_min_km": 0.88,
+   "azimut_centroide": 34.8
+  },
+  {
+   "celdas": 40,
+   "area_km2": 0.036,
+   "dist_min_km": 1.19,
+   "azimut_centroide": 227.8
+  },
+  {
+   "celdas": 415,
+   "area_km2": 0.374,
+   "dist_min_km": 1.43,
+   "azimut_centroide": 244.2
+  },
+  {
+   "celdas": 6,
+   "area_km2": 0.005,
+   "dist_min_km": 1.43,
+   "azimut_centroide": 206.7
+  },
+  {
+   "celdas": 14,
+   "area_km2": 0.013,
+   "dist_min_km": 1.49,
+   "azimut_centroide": 249.0
+  },
+  {
+   "celdas": 5,
+   "area_km2": 0.004,
+   "dist_min_km": 1.58,
+   "azimut_centroide": 206.2
+  }
+ ],
  "evento": null,
- "motivo": "paso 1 pasa; el paso 2 espera a las referencias posteriores (enmienda 2): desde el 2026-12-22",
- "paso2_desde": "2026-12-22"
+ "motivo": "pasos 1 y 2 hechos; falta el rótulo leído en las figuras (paso 3)"
 }

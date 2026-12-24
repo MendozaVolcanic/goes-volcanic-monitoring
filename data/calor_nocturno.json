@@ -1,8 +1,8 @@
 {
 "version":1,
 "cadencia_min":30,
-"actualizado_utc":"2026-12-24T14:40Z",
-"ultimo_cuadro_utc":"2026-12-24T14:00Z",
+"actualizado_utc":"2026-12-24T20:17Z",
+"ultimo_cuadro_utc":"2026-12-24T20:00Z",
 "sin_granulo":[],
 "cuadros": {
   "2026-12-16T23:30Z": {"Taapaca":[0.0,279.77,0],"Parinacota":[0.0,280.15,0],"Guallatiri":[0.0,279.84,0],"Isluga":[0.0,281.41,0],"Irruputuncu":[0.0,281.34,0],"Ollague":[0.0,282.92,0],"San Pedro":[0.0,282.08,0],"Lascar":[0.0,278.87,0],"Lastarria":[0.0,277.96,0]},

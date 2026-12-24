@@ -1,0 +1,20 @@
+{"formato": "elipses: [centro km E, centro km N, semieje mayor km, semieje menor km, giro del semieje mayor en grados desde el E hacia el N]",
+ "leido": "24-12-2026, en las bandas de S2 y Landsat; sin leer GOES de 2026",
+ "pasadas": {
+  "2026-09-21": {"id": "S2A_19HBV_20260921_1_L2A", "hora": "14:53", "rotulo": "SIN PLUMA VISIBLE", "elipses": []},
+  "2026-10-14": {"id": "S2B_19HBV_20261014_0_L2A", "hora": "14:53", "rotulo": "BOCANADA", "elipses": [[-0.25, -0.65, 0.22, 0.14, 90]]},
+  "2026-10-16": {"id": "S2C_19HBV_20261016_0_L2A", "hora": "14:43", "rotulo": "BOCANADA", "elipses": [[-0.70, -1.60, 0.45, 0.40, 0], [-0.35, -0.90, 0.40, 0.10, 65]]},
+  "2026-10-17": {"id": "LC09_L2SP_233085_20261017_02_T1", "hora": "14:34", "rotulo": "SIN PLUMA VISIBLE", "elipses": []},
+  "2026-10-18": {"id": "S2A_19HBV_20261018_0_L2A", "hora": "14:43", "rotulo": "BOCANADA", "elipses": [[-0.23, -0.63, 0.15, 0.07, 75]]},
+  "2026-10-24": {"id": "S2B_19HBV_20261024_0_L2A", "hora": "14:53", "rotulo": "BOCANADA", "elipses": [[-0.47, -0.75, 0.50, 0.17, 39]]},
+  "2026-10-29": {"id": "S2C_19HBV_20261029_0_L2A", "hora": "14:53", "rotulo": "BOCANADA", "elipses": [[0.80, -0.35, 0.40, 0.25, 20], [1.25, 0.25, 0.25, 0.15, 0]]},
+  "2026-10-31": {"id": "S2A_19HBV_20261031_1_L2A", "hora": "14:53", "rotulo": "PLUMA VISIBLE", "elipses": [[1.25, -3.05, 1.73, 0.15, -57]]},
+  "2026-11-02": {"id": "LC09_L2SP_233085_20261102_02_T1", "hora": "14:34", "rotulo": "PLUMA VISIBLE", "elipses": [[0.15, -1.60, 1.15, 0.13, -72], [0.50, -0.85, 0.45, 0.40, 0], [0.10, 0.05, 0.50, 0.25, -30]]},
+  "2026-11-05": {"id": "S2C_19HBV_20261105_0_L2A", "hora": "14:43", "rotulo": "SIN PLUMA VISIBLE", "elipses": []},
+  "2026-11-10": {"id": "S2B_19HBV_20261110_0_L2A", "hora": "14:43", "rotulo": "PLUMA VISIBLE", "elipses": [[0.80, 1.75, 0.55, 0.25, 50]]},
+  "2026-11-13": {"id": "S2B_19HBV_20261113_0_L2A", "hora": "14:53", "rotulo": "PLUMA VISIBLE", "elipses": [[3.70, 1.50, 1.00, 0.50, 10], [6.60, 2.40, 1.60, 0.65, 0]]},
+  "2026-10-01": {"id": "S2B_19HBV_20261001_0_L2A", "hora": "14:43", "rotulo": "NO DECIDIBLE", "elipses": []},
+  "2026-11-18": {"id": "LC09_L2SP_233085_20261118_02_T1", "hora": "14:34", "rotulo": "NO DECIDIBLE", "elipses": []}},
+ "informativas": {
+  "2026-10-25": {"id": "LC08_L2SP_233085_20261025_02_T1", "nota": "fuera de la decisión, criterio §1"},
+  "2026-11-08": {"id": "S2C_19HBV_20261108_0_L2A", "nota": "fuera de la decisión, criterio §1", "elipses": [[-0.30, -2.60, 1.25, 0.95, 90]]}}}

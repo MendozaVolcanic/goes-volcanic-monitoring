@@ -1,0 +1,212 @@
+[
+ {
+  "id": "S2A_19HBV_20260921_1_L2A",
+  "dia": "2026-09-21",
+  "sat": "S2A_",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.0,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s21\\a1\\S2A_19HBV_20260921_1_L2A.npz",
+  "pasa": true
+ },
+ {
+  "id": "S2B_19HBV_20260921_0_L2A",
+  "dia": "2026-09-21",
+  "sat": "S2B_",
+  "cobertura_0_5km": 0.984,
+  "nube_0_5km": 0.012,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s21\\a1\\S2B_19HBV_20260921_0_L2A.npz",
+  "pasa": true
+ },
+ {
+  "id": "LC08_L2SP_233085_20261009_02_T1",
+  "dia": "2026-10-09",
+  "sat": "LC08",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.798,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s21\\a1\\LC08_L2SP_233085_20261009_02_T1.npz",
+  "pasa": false
+ },
+ {
+  "id": "S2C_19HBV_20261009_0_L2A",
+  "dia": "2026-10-09",
+  "sat": "S2C_",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.504,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s21\\a1\\S2C_19HBV_20261009_0_L2A.npz",
+  "pasa": false
+ },
+ {
+  "id": "S2B_19HBV_20261011_0_L2A",
+  "dia": "2026-10-11",
+  "sat": "S2B_",
+  "cobertura_0_5km": 0.955,
+  "nube_0_5km": 0.928,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s21\\a1\\S2B_19HBV_20261011_0_L2A.npz",
+  "pasa": false
+ },
+ {
+  "id": "S2B_19HBV_20261014_0_L2A",
+  "dia": "2026-10-14",
+  "sat": "S2B_",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.2,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s21\\a1\\S2B_19HBV_20261014_0_L2A.npz",
+  "pasa": true
+ },
+ {
+  "id": "S2C_19HBV_20261016_0_L2A",
+  "dia": "2026-10-16",
+  "sat": "S2C_",
+  "cobertura_0_5km": 0.995,
+  "nube_0_5km": 0.019,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\S2C_19HBV_20261016_0_L2A.npz",
+  "pasa": true
+ },
+ {
+  "id": "LC09_L2SP_233085_20261017_02_T1",
+  "dia": "2026-10-17",
+  "sat": "LC09",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.072,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\LC09_L2SP_233085_20261017_02_T1.npz",
+  "pasa": true
+ },
+ {
+  "id": "S2A_19HBV_20261018_0_L2A",
+  "dia": "2026-10-18",
+  "sat": "S2A_",
+  "cobertura_0_5km": 0.942,
+  "nube_0_5km": 0.039,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\S2A_19HBV_20261018_0_L2A.npz",
+  "pasa": true
+ },
+ {
+  "id": "S2B_19HBV_20261024_0_L2A",
+  "dia": "2026-10-24",
+  "sat": "S2B_",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.395,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\S2B_19HBV_20261024_0_L2A.npz",
+  "pasa": true
+ },
+ {
+  "id": "LC08_L2SP_233085_20261025_02_T1",
+  "dia": "2026-10-25",
+  "sat": "LC08",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.175,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\LC08_L2SP_233085_20261025_02_T1.npz",
+  "pasa": true
+ },
+ {
+  "id": "S2C_19HBV_20261029_0_L2A",
+  "dia": "2026-10-29",
+  "sat": "S2C_",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.014,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\S2C_19HBV_20261029_0_L2A.npz",
+  "pasa": true
+ },
+ {
+  "id": "S2A_19HBV_20261031_1_L2A",
+  "dia": "2026-10-31",
+  "sat": "S2A_",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.206,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\S2A_19HBV_20261031_1_L2A.npz",
+  "pasa": true
+ },
+ {
+  "id": "S2B_19HBV_20261031_0_L2A",
+  "dia": "2026-10-31",
+  "sat": "S2B_",
+  "cobertura_0_5km": 0.962,
+  "nube_0_5km": 0.14,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\S2B_19HBV_20261031_0_L2A.npz",
+  "pasa": true
+ },
+ {
+  "id": "LC09_L2SP_233085_20261102_02_T1",
+  "dia": "2026-11-02",
+  "sat": "LC09",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.301,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\LC09_L2SP_233085_20261102_02_T1.npz",
+  "pasa": true
+ },
+ {
+  "id": "S2C_19HBV_20261105_0_L2A",
+  "dia": "2026-11-05",
+  "sat": "S2C_",
+  "cobertura_0_5km": 0.83,
+  "nube_0_5km": 0.058,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\S2C_19HBV_20261105_0_L2A.npz",
+  "pasa": true
+ },
+ {
+  "id": "S2C_19HBV_20261108_0_L2A",
+  "dia": "2026-11-08",
+  "sat": "S2C_",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.045,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\S2C_19HBV_20261108_0_L2A.npz",
+  "pasa": true
+ },
+ {
+  "id": "S2B_19HBV_20261110_0_L2A",
+  "dia": "2026-11-10",
+  "sat": "S2B_",
+  "cobertura_0_5km": 0.912,
+  "nube_0_5km": 0.095,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\S2B_19HBV_20261110_0_L2A.npz",
+  "pasa": true
+ },
+ {
+  "id": "S2B_19HBV_20261113_0_L2A",
+  "dia": "2026-11-13",
+  "sat": "S2B_",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.075,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\S2B_19HBV_20261113_0_L2A.npz",
+  "pasa": true
+ },
+ {
+  "id": "LC09_L2SP_233085_20261118_02_T1",
+  "dia": "2026-11-18",
+  "sat": "LC09",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.492,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\LC09_L2SP_233085_20261118_02_T1.npz",
+  "pasa": true
+ },
+ {
+  "id": "S2B_19HBV_20261123_0_L2A",
+  "dia": "2026-11-23",
+  "sat": "S2B_",
+  "cobertura_0_5km": 1.0,
+  "nube_0_5km": 0.645,
+  "crater_con_dato": true,
+  "archivo": "D:\\goes_notas\\s20b\\S2B_19HBV_20261123_0_L2A.npz",
+  "pasa": false
+ }
+]

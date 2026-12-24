@@ -29,7 +29,7 @@ def fecha(i):
 def main():
     arch = {}
     for c in CARPETAS:
-        for f in glob.glob(os.path.join(c, "S2*.npz")) + glob.glob(os.path.join(c, "LC*.npz")):
+        for f in glob.glob(os.path.join(c, "S2?_19HBV_*_L2A.npz")) + glob.glob(os.path.join(c, "LC0?_L2SP_*_T1.npz")):
             i = os.path.basename(f)[:-4]
             if "2026-09-21" <= fecha(i) <= "2026-11-24":
                 arch.setdefault(i, f)

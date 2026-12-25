@@ -799,9 +799,10 @@ def _fig_acha_field(field_km, lat, lon, view_bounds, title: str):
     volcanes monitoreados + frontera. Heatmap plotly: las celdas sin ceniza
     quedan transparentes (NaN), así se ve SOLO la pluma coloreada.
 
-    La grilla ACHA es geos (curva), pero sobre un encuadre de ±1° la curvatura
-    es sub-pixel → usamos los ejes 1-D del centro de la ventana (aprox. Plate
-    Carrée). Suficiente para un producto INDICATIVO. (Fase 0)
+    La grilla del satélite es curva: usar la fila y la columna centrales como ejes
+    corría la pluma hasta 12 km en las esquinas (Láscar a ±1,5°). El campo se
+    remuestrea al píxel más cercano en una malla lat/lon regular de 0,01° (~1 km,
+    la mitad del píxel), sin interpolar alturas.
     """
     h, w = field_km.shape
     # Defensivo: si _plume_top_stats recortó field_km (guard de shapes), lat/lon
@@ -809,8 +810,15 @@ def _fig_acha_field(field_km, lat, lon, view_bounds, title: str):
     # antes de derivar los ejes, o el Heatmap quedaría desfasado. (review jun 2026)
     lat = lat[:h, :w]
     lon = lon[:h, :w]
-    lat_1d = lat[:, w // 2]
-    lon_1d = lon[h // 2, :]
+    from scipy.spatial import cKDTree
+    paso = 0.01
+    lat_1d = np.arange(view_bounds["lat_min"], view_bounds["lat_max"], paso) + paso / 2
+    lon_1d = np.arange(view_bounds["lon_min"], view_bounds["lon_max"], paso) + paso / 2
+    k = float(np.cos(np.radians(lat_1d.mean())))      # 1° de lon en grados de lat
+    ok = np.isfinite(lat) & np.isfinite(lon)
+    LON, LAT = np.meshgrid(lon_1d, lat_1d)
+    _, idx = cKDTree(np.c_[lon[ok] * k, lat[ok]]).query(np.c_[LON.ravel() * k, LAT.ravel()])
+    field_km = field_km[ok][idx].reshape(LAT.shape)
     finite = field_km[np.isfinite(field_km)]
     vmax = float(finite.max()) if finite.size else 12.0
     fig = go.Figure()

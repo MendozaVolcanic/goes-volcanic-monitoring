@@ -505,3 +505,32 @@ def test_el_texto_dice_el_beta_que_usa_el_calculo():
     assert "0.9 silicato" not in cuerpo
     assert "BETA_SILICATE" in cuerpo and "BETA_RANGE" in cuerpo
     assert (BETA_SILICATE, BETA_RANGE) == (0.7, (0.55, 0.95))
+
+
+def test_el_mapa_de_altura_pone_cada_pixel_en_su_lugar():
+    """Con la fila y la columna centrales como ejes, un píxel de la esquina se
+    dibujaba hasta 12 km corrido (Láscar a ±1,5°)."""
+    import numpy as np
+
+    from dashboard.views.volcat_viewer import _fig_acha_field
+    from src.fetch.goes_acha import _geos_index_bbox, _window_latlon
+    from src.volcanos import get_volcano
+
+    v = get_volcano("Lascar")
+    b = {"lat_min": v.lat - 1.5, "lat_max": v.lat + 1.5,
+         "lon_min": v.lon - 1.5, "lon_max": v.lon + 1.5}
+    x = np.arange(-2712, 2712) * 56e-6
+    y0, y1, x0, x1 = _geos_index_bbox(x, -x, b)
+    lat, lon = _window_latlon(x[x0:x1], -x[y0:y1])
+    dentro = ((abs(lat - v.lat) < 1.45) & (abs(lon - v.lon) < 1.45))
+    for esquina in (1, -1):
+        d = np.where(dentro, esquina * (lat - v.lat) + (lon - v.lon), -9)
+        i, j = np.unravel_index(np.argmax(d), d.shape)
+        campo = np.full(lat.shape, np.nan)
+        campo[i, j] = 8.0
+        h = _fig_acha_field(campo, lat, lon, b, "x").data[0]
+        filas, cols = np.where(np.isfinite(np.asarray(h.z, dtype=float)))
+        assert len(filas), "el píxel tiene que verse"
+        dy = (np.asarray(h.y)[filas] - lat[i, j]) * 111.2
+        dx = (np.asarray(h.x)[cols] - lon[i, j]) * 111.2 * np.cos(np.radians(v.lat))
+        assert np.hypot(dx, dy).max() < 3.0      # medio píxel en diagonal, en km

@@ -1,0 +1,10 @@
+cobertura del recuadro: 95%
+13:30 r=0.026  r con mejor corrimiento=0.146 en (+7 km N, +9 km E)
+13:40 r=0.111  r con mejor corrimiento=0.159 en (-2 km N, +9 km E)
+13:50 r=0.154  r con mejor corrimiento=0.376 en (+0 km N, +9 km E)
+14:00 r=0.572  r con mejor corrimiento=0.915 en (+9 km N, -4 km E)
+14:10 r=0.066  r con mejor corrimiento=0.223 en (+4 km N, -9 km E)
+14:20 r=0.179  r con mejor corrimiento=0.351 en (-2 km N, -9 km E)
+14:30 r=-0.012  r con mejor corrimiento=0.052 en (+9 km N, -2 km E)
+14:40 r=-0.161  r con mejor corrimiento=-0.009 en (-9 km N, +9 km E)
+maximo: 14:07  TLE: 14:07:40

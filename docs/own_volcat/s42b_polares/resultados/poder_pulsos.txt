@@ -1,0 +1,37 @@
+pasadas diurnas 2025 con angulo<=50: 141 | usables con nube <=30 % en 8 a 20 km: 105 | días: 49
+
+R 1.0 km: fracción del disco cubierta en las 9 emisiones de S41: [0.03 0.06 0.01 0.09 0.05 0.   0.33 0.   0.  ] media 0.06
+temperatura 10,8 días 49, desviación entre días 5.38 K (robusta 5.96), autocorrelación a un paso -0.02
+   contraste +0.0 K: 10+5: 0.06  20+10: 0.04  20+20: 0.03  40+40: 0.04  80+80: 0.04  160+160: 0.06
+   contraste -2.2 K: 10+5: 0.06  20+10: 0.06  20+20: 0.06  40+40: 0.06  80+80: 0.08  160+160: 0.07
+   contraste -5.0 K: 10+5: 0.07  20+10: 0.05  20+20: 0.07  40+40: 0.09  80+80: 0.08  160+160: 0.15
+   contraste -10.0 K: 10+5: 0.09  20+10: 0.10  20+20: 0.11  40+40: 0.14  80+80: 0.18  160+160: 0.25
+resta días 49, desviación entre días 0.39 K (robusta 0.31), autocorrelación a un paso +0.03
+   contraste +0.0 K: 10+5: 0.06  20+10: 0.05  20+20: 0.05  40+40: 0.06  80+80: 0.06  160+160: 0.07
+   contraste -0.4 K: 10+5: 0.07  20+10: 0.06  20+20: 0.09  40+40: 0.10  80+80: 0.08  160+160: 0.15
+   contraste -1.5 K: 10+5: 0.10  20+10: 0.13  20+20: 0.19  40+40: 0.30  80+80: 0.41  160+160: 0.70
+
+R 1.5 km: fracción del disco cubierta en las 9 emisiones de S41: [0.01 0.09 0.   0.04 0.05 0.   0.18 0.   0.  ] media 0.04
+temperatura 10,8 días 49, desviación entre días 4.26 K (robusta 4.18), autocorrelación a un paso -0.03
+   contraste +0.0 K: 10+5: 0.06  20+10: 0.06  20+20: 0.07  40+40: 0.06  80+80: 0.06  160+160: 0.04
+   contraste -2.2 K: 10+5: 0.07  20+10: 0.06  20+20: 0.04  40+40: 0.05  80+80: 0.06  160+160: 0.09
+   contraste -5.0 K: 10+5: 0.04  20+10: 0.06  20+20: 0.05  40+40: 0.06  80+80: 0.08  160+160: 0.13
+   contraste -10.0 K: 10+5: 0.08  20+10: 0.06  20+20: 0.08  40+40: 0.09  80+80: 0.13  160+160: 0.22
+resta días 49, desviación entre días 0.30 K (robusta 0.21), autocorrelación a un paso +0.00
+   contraste +0.0 K: 10+5: 0.06  20+10: 0.04  20+20: 0.06  40+40: 0.05  80+80: 0.07  160+160: 0.05
+   contraste -0.4 K: 10+5: 0.07  20+10: 0.06  20+20: 0.06  40+40: 0.07  80+80: 0.12  160+160: 0.12
+   contraste -1.5 K: 10+5: 0.10  20+10: 0.08  20+20: 0.17  40+40: 0.22  80+80: 0.36  160+160: 0.59
+
+== píxel más frío del disco contra nieve de la misma cota ==
+temperatura 10,8 METimage f media 0.78 R 1.0 contraste +0.0: desv. entre días 7.97 K (n=49) | 10+5 0.06  20+20 0.04  40+40 0.06  80+80 0.05
+temperatura 10,8 METimage f media 0.78 R 1.0 contraste -2.2: desv. entre días 7.97 K (n=49) | 10+5 0.05  20+20 0.08  40+40 0.09  80+80 0.11
+temperatura 10,8 METimage f media 0.78 R 1.0 contraste -5.0: desv. entre días 7.97 K (n=49) | 10+5 0.10  20+20 0.16  40+40 0.24  80+80 0.41
+temperatura 10,8 METimage f media 0.78 R 1.5 contraste +0.0: desv. entre días 7.31 K (n=49) | 10+5 0.07  20+20 0.06  40+40 0.04  80+80 0.06
+temperatura 10,8 METimage f media 0.78 R 1.5 contraste -2.2: desv. entre días 7.31 K (n=49) | 10+5 0.08  20+20 0.06  40+40 0.05  80+80 0.08
+temperatura 10,8 METimage f media 0.78 R 1.5 contraste -5.0: desv. entre días 7.31 K (n=49) | 10+5 0.09  20+20 0.15  40+40 0.17  80+80 0.22
+temperatura 10,8 MERSI-3  f media 0.93 R 1.0 contraste +0.0: desv. entre días 7.97 K (n=49) | 10+5 0.03  20+20 0.04  40+40 0.04  80+80 0.07
+temperatura 10,8 MERSI-3  f media 0.93 R 1.0 contraste -2.2: desv. entre días 7.97 K (n=49) | 10+5 0.09  20+20 0.08  40+40 0.10  80+80 0.11
+temperatura 10,8 MERSI-3  f media 0.93 R 1.0 contraste -5.0: desv. entre días 7.97 K (n=49) | 10+5 0.17  20+20 0.24  40+40 0.31  80+80 0.53
+temperatura 10,8 MERSI-3  f media 0.93 R 1.5 contraste +0.0: desv. entre días 7.31 K (n=49) | 10+5 0.04  20+20 0.06  40+40 0.05  80+80 0.05
+temperatura 10,8 MERSI-3  f media 0.93 R 1.5 contraste -2.2: desv. entre días 7.31 K (n=49) | 10+5 0.08  20+20 0.06  40+40 0.10  80+80 0.09
+temperatura 10,8 MERSI-3  f media 0.93 R 1.5 contraste -5.0: desv. entre días 7.31 K (n=49) | 10+5 0.16  20+20 0.17  40+40 0.20  80+80 0.34

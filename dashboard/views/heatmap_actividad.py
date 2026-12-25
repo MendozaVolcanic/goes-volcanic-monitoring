@@ -63,8 +63,8 @@ COBERTURA_COMPLETA = 0.9
 # Color de las celdas SIN detección. Tres estados distintos que antes salían
 # iguales: no hay dato, se miró una parte del día, se miró el día entero.
 CELDA_SIN_DETECCION = {
-    "sin_dato": ("#5a626c", "sin dato"),
-    "incompleto": ("#6b5a2e", "día incompleto, sin detección en lo revisado"),
+    "sin_dato": ("#7a8088", "sin dato"),
+    "incompleto": ("#3d4c7d", "día incompleto, sin detección en lo revisado"),
     "sin_deteccion": ("#16202a", "día completo, sin detección"),
 }
 

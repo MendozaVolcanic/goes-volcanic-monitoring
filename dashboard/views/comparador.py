@@ -498,8 +498,10 @@ def _mode_baseline(now: datetime):
         product, timestamps_now[0], timestamps_now, v.lat, v.lon,
     )
 
-    # Frame baseline: mismo wallclock, hace N dias, ventana ±2h
-    target_dt = now - timedelta(days=days_ago)
+    # Baseline: la hora del scan que se muestra, N días antes (ventana ±2 h). No
+    # la del reloj: RAMMB publica con 17 a 27 min de demora y la luz cambia.
+    target_dt = (parse_rammb_ts(used_ts_now or timestamps_now[0])
+                 - timedelta(days=days_ago))
     baseline_window, estado_dia = _ventana_publicada(product, target_dt)
     img_base = used_ts_base = None
     if baseline_window:

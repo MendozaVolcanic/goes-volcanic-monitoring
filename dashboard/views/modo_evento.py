@@ -328,7 +328,7 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
             sub = f"desde {w500['direction']:.0f}° (500 hPa)"
             kc = "#4a9eff"
         elif not show_wind:
-            kc = "#888"; label = "apagado"; sub = "viento apagado, enciéndelo arriba"
+            kc = "#888"; label = "s/d"; sub = "viento apagado, enciéndelo arriba"
         else:
             kc = "#888"; label = "s/d"; sub = "GFS no respondió"
         st.markdown(

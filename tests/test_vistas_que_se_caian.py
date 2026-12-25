@@ -295,3 +295,17 @@ def test_guardia_chile_no_cuenta_bolivia_ni_pinta_verde_con_nube():
     assert "NOAA vio 1 de 2 cráteres (1 con nube)" in texto
     assert "cráter con nube según NOAA" in texto
     assert "#44dd88" not in texto
+
+
+def test_baseline_compara_a_la_hora_del_scan_que_muestra(comparador, monkeypatch):
+    """RAMMB publica con 17 a 27 min de demora: contra la hora del reloj, la
+    imagen de hace una semana salía media hora corrida respecto de la de ahora."""
+    from tests.test_comparador_window import _dia
+
+    import dashboard.views.comparador as c
+    monkeypatch.setattr(c, "_dia_publicado", lambda p, d: (_dia(d, 21), "ok"))
+    comparador("_mode_baseline")
+    at = AppTest.from_function(_app_comparador, default_timeout=60).run()
+    assert not at.exception
+    base, ahora = _titulos(at)
+    assert "18-Dec 17:40 UTC" in base and "25-Dec 17:40 UTC" in ahora, (base, ahora)

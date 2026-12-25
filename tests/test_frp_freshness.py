@@ -210,6 +210,9 @@ def _app_heatmap():
 def test_el_heatmap_nunca_dice_calma(monkeypatch, horas, detecta):
     import json
     AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
+    # La app de prueba reemplaza el lector en el módulo real: esto lo repone.
+    import dashboard.views.heatmap_actividad as h
+    monkeypatch.setattr(h, "_load_frp_timeline", h._load_frp_timeline)
     tl = _serie(horas)
     hoy = datetime.now(timezone.utc)
     dia = {"_scans": 144}

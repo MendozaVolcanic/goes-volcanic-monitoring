@@ -1084,18 +1084,21 @@ def render():
     from dashboard.pestanas import pestanas_perezosas, visible
     from dashboard.navegacion import (adoptar_pestana_de_url,
                                       publicar_pestana_en_url)
-    _pestanas = {
-        "diaria": "🔭 Vigilancia diaria",
-        "chile": "🌎 Chile (vista nacional)",
-        "volcat": "🌋 VOLCAT por zona",
-        "mosaico": "🗺 Mosaico 5 prioritarios",
-        "volcan": f"🔬 Volcán ({len(GRID_PANELS)} productos)",
-        "loop": "🎞 Loop 2h",
-    }
+    _rotulos = [
+        "🔭 Vigilancia diaria",
+        "🌎 Chile (vista nacional)",
+        "🌋 VOLCAT por zona",
+        "🗺 Mosaico 5 prioritarios",
+        f"🔬 Volcán ({len(GRID_PANELS)} productos)",
+        "🎞 Loop 2h",
+    ]
+    # Nombre corto de cada una en la URL (?pestana=), en el mismo orden.
+    _pestanas = dict(zip(
+        ("diaria", "chile", "volcat", "mosaico", "volcan", "loop"), _rotulos))
     adoptar_pestana_de_url(st.session_state, st.query_params, "guardia_subtab",
                            _pestanas, con_volcan="volcan")
     sub_zonas, sub_chile, sub_volcat, sub_mosaico, sub_volcan, sub_loop = (
-        pestanas_perezosas(list(_pestanas.values()), key="guardia_subtab"))
+        pestanas_perezosas(_rotulos, key="guardia_subtab"))
     publicar_pestana_en_url(st.session_state, st.query_params, "guardia_subtab",
                             _pestanas)
     with sub_zonas:

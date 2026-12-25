@@ -6,6 +6,8 @@ Escrito y empujado **sin haber abierto ni bajado ningún dato de MERSI-3**, tamp
 la nube aún no había salido del cráter. El 08-11 había salido a lo más el borde delantero. El 13-11 pudo haber salido, pero sobre la nieve
 una nube a esa altura casi no contrasta. No se justifica pedir la cuenta por estas tres fechas. El §4 deja la prueba congelada para una pasada futura.
 
+**Prueba aparte:** la comparación de días con pulso y sin pulso está en `criterio_pulsos_2026-12-25.md`. No comparten datos ni rótulos.
+
 ## 1. La pregunta
 
 ¿Se distingue en 10,8 y 12,0 µm, a 250 m, una emisión de Chillán cuya posición conocemos por la imagen fina?

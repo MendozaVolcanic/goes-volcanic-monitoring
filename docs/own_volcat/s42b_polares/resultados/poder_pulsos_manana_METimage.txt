@@ -1,0 +1,5 @@
+== METimage, celda 0.6 km: 10 días con nube <=30 % a 4 a 9 km de 21: 2023298 2023330 2023338 2024277 2024293 2024301 2024317 2024325 2025287 2025335
+10,8 um R 1.0: desviación entre días 2.25 K (robusta 1.13) | poder con 10+5, 20+10, 40+20, 80+40 | 0: 0.05 0.04 0.06 0.05 | -2,2: 0.10 0.12 0.22 0.29 | -5: 0.34 0.50 0.76 0.94
+10,8 um R 1.5: desviación entre días 2.05 K (robusta 1.69) | poder con 10+5, 20+10, 40+20, 80+40 | 0: 0.05 0.04 0.04 0.05 | -2,2: 0.06 0.06 0.14 0.14 | -5: 0.23 0.36 0.60 0.87
+resta R 1.0: desviación entre días 0.16 K (robusta 0.13) | poder con 10+5, 20+10, 40+20, 80+40 | 0: 0.06 0.06 0.05 0.06 | toda ceniza -1,5: 0.67 0.93 1.00 1.00 | mitad ceniza, mitad vapor: 0.29 0.44 0.74 0.94 | como el 02-11: 0.07 0.10 0.18 0.23
+resta R 1.5: desviación entre días 0.12 K (robusta 0.11) | poder con 10+5, 20+10, 40+20, 80+40 | 0: 0.06 0.03 0.04 0.05 | toda ceniza -1,5: 0.68 0.92 0.99 1.00 | mitad ceniza, mitad vapor: 0.26 0.50 0.73 0.94 | como el 02-11: 0.08 0.10 0.15 0.20

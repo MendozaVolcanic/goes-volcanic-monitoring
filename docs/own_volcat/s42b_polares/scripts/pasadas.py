@@ -8,7 +8,7 @@ def pasadas(tle, ini, fin, lat=-36.863, lon=-71.377):
     sat = EarthSatellite(l[1], l[2], l[0], ts); lugar = wgs84.latlon(lat, lon)
     n = int((fin-ini).total_seconds()/10); T = [ini+timedelta(seconds=10*i) for i in range(n)]
     t = ts.from_datetimes(T); alt, az, r = (sat-lugar).at(t).altaz(); alt = alt.degrees
-    sp = wgs84.subpoint(sat.at(t)); la = sp.latitude.degrees
+    la = sat.at(t).position.km[2]            # basta el signo de su cambio: distingue pasada descendente de ascendente
     out = []
     for i in range(1, n-1):
         if alt[i] > alt[i-1] and alt[i] >= alt[i+1] and alt[i] > 15:

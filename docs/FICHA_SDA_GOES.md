@@ -312,9 +312,14 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
   - **120 min (atrasado):** el mismo límite de `alerta_edad` para VOLCAT; SSEC
     publica con 30 a 50 min de atraso por diseño.
 - **Georreferencia:** CE lineal (segundos de arco por píxel) y estereográfica
-  polar para Chile_South_2_km (9 volcanes de Huequi a Hudson). Comprobada el
-  19-11-2026 contra la capa de volcanes de SSEC: los 44 volcanes caen a 0 a 2
-  píxeles del marcador de SSEC.
+  polar para Chile_South_2_km (9 volcanes de Huequi a Hudson). Comprobada de nuevo
+  el 25-12-2026 contra la capa de volcanes de SSEC: los 41 volcanes de los sectores
+  regionales caen a 2,2 píxeles o menos de esa capa. La comprobación del 19-11-2026
+  decía lo mismo de los 44 y estaba equivocada en dos, porque la capa trae también los
+  nombres escritos: Corcovado, 58 km al este de su cumbre, caía sobre las letras, y
+  Tatara-San Pedro estaba a 7,6 píxeles. Las dos coordenadas se corrigieron y ahora
+  `tests/test_catalogo_referencia.py` compara los 44 con las fichas de la RNVV y con el
+  Smithsonian.
 - **Costo:** cero descargas extra; lee el mismo PNG que ya baja el panel VOLCAT
   y lo clasifica una vez por cuadro y sector. Los 6 sectores se consultan en
   paralelo.

@@ -7,9 +7,10 @@ es doble: que un "VOLCAT no dibujó nada" por falla de SSEC se lea como calma,
 y que un sistema meteorológico pintado por VOLCAT se lea como pluma. Estas
 pruebas cuidan las dos cosas, más la georreferencia que ancla cada volcán.
 
-La georreferencia se comprobó el 19-11-2026 contra la capa de volcanes de SSEC
-(VOLCANOES.CYAN): los 44 volcanes chilenos caen a 0 a 2 píxeles del marcador
-de SSEC, incluidos los 9 del sector estereográfico polar.
+La georreferencia se comprobó el 25-12-2026 contra la capa de volcanes de SSEC
+(VOLCANOES.CYAN): los 41 volcanes de los sectores regionales caen a 2,2 píxeles o
+menos. Esa capa trae los nombres escritos, así que no sirve para revisar el
+catálogo: eso lo hace test_catalogo_referencia.py.
 """
 from datetime import datetime, timedelta, timezone
 from pathlib import Path

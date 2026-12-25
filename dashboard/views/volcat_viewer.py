@@ -1141,6 +1141,9 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
         f"AMSL) SOLO donde hay firma de ceniza · **fuente**: {fld['source']}."
     )
     with st.expander("Cómo se calculan y sus límites", expanded=False):
+        from src.process.wen_rose_height import BETA_RANGE, BETA_SILICATE
+        beta_txt = (f"β={BETA_SILICATE:g} para ceniza de silicato, banda con β de "
+                    f"{BETA_RANGE[0]:g} a {BETA_RANGE[1]:g}")
         st.markdown(
             "**Tres métodos sobre los mismos píxeles de ceniza** "
             "(BTD split-window 11-12 µm < −1 K, del MISMO scan ABI). Sin "
@@ -1158,7 +1161,7 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
             "diferencia espectral 11 vs 12 µm para **despejar la emisividad** y "
             "obtener una temperatura de tope corregida (más fría) antes de mapear "
             "a altitud. **Sube** el tope respecto del BT-matching en "
-            "semi-transparentes (β=0.9 silicato; Ts de cielo claro de la escena). "
+            f"semi-transparentes ({beta_txt}; Ts de cielo claro de la escena). "
             "Misma física que VOLCAT, sin optimal estimation ni RTM.\n\n"
             "- **Tope reportado**: percentil 95 (robusto) + pico de referencia.\n"
             "- **No miden gas**: una pluma de SO₂/gas (transparente en 11 µm) NO "

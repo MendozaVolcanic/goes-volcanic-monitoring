@@ -496,3 +496,12 @@ def test_la_app_pasa_la_cumbre_y_el_aviso_se_enciende(monkeypatch, synthetic_s3)
     r = vv._wenrose_cached.__wrapped__("Lascar", 0.6, "x")
     assert r["status"] == "ok" and r["below_summit"] is True
     assert any("bajo la cumbre" in f for f in r["flags"]), r["flags"]
+
+
+def test_el_texto_dice_el_beta_que_usa_el_calculo():
+    from src.process.wen_rose_height import BETA_RANGE, BETA_SILICATE
+    cuerpo = ast.unparse(_cuerpo_sin_docstring(
+        VIEWS / "volcat_viewer.py", "_render_acha_indicative_section"))
+    assert "0.9 silicato" not in cuerpo
+    assert "BETA_SILICATE" in cuerpo and "BETA_RANGE" in cuerpo
+    assert (BETA_SILICATE, BETA_RANGE) == (0.7, (0.55, 0.95))

@@ -587,10 +587,28 @@ _REPROJECT_VERSION = "v3"
 
 # ── Cache + delta-fetch helper ────────────────────────────────────────────
 # Combina frames pre-bajados por el GH Action (release `animations-rolling`)
-# con los ultimos N que el cron todavia no pesco. Reduce latencia de 60-120s
-# a ~10s para los scopes pre-bajados (Nacional, 4 zonas, 8 prioritarios).
+# con los scans posteriores a esa corrida. Cuanto se gana depende de su edad:
+# el cron pide cada hora y GitHub lo corre cada varias (medido dic-2026).
 # Si no hay manifest o el scope no esta cacheado, devuelve None y el llamador
 # debe caer al flujo on-demand puro.
+
+@st.cache_data(ttl=300, show_spinner=False)
+def _edad_cache_txt() -> str:
+    """Cuando corrio el proceso que prepara los loops, MEDIDO en su manifest.
+
+    No se promete una cadencia: el cron declara una y GitHub cumple otra.
+    """
+    from datetime import datetime, timezone
+    from src.fetch.animation_cache import fetch_manifest
+    try:
+        dt = datetime.strptime((fetch_manifest() or {})["updated_utc"],
+                               "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+    except (KeyError, ValueError, TypeError):
+        return "(ultima corrida: sin dato)"
+    horas = (datetime.now(timezone.utc) - dt).total_seconds() / 3600
+    hace = f"{horas * 60:.0f} min" if horas < 2 else f"{horas:.0f} h"
+    return f"(ultima corrida: hace {hace})"
+
 
 @st.cache_data(ttl=300, show_spinner=False)
 def _fetch_via_cache(scope_id: str, product: str, n_frames: int,
@@ -895,13 +913,13 @@ def render():
                 "<b>BTD</b>: diferencia termica split-window, mas sensible a ceniza fina."
                 "<br><br>"
                 "<b>&#9889; Como funciona la velocidad</b><br>"
-                "Un proceso automatico (GitHub Actions) corre cada hora y pre-descarga "
-                "los ultimos 12h de frames para los escopos mas usados "
+                "Un proceso automatico deja preparadas las 12 h de frames previas a "
+                f"cada corrida {_edad_cache_txt()} para los escopos mas usados "
                 "(Nacional, las 4 zonas, y los 8 volcanes prioritarios marcados con &#9733;). "
                 "Cuando pides una animacion de esos escopos, el dashboard usa esos frames "
-                "cacheados y solo baja de RAMMB los <b>ultimos ~6 frames</b> que el cron "
-                "todavia no pesco (los del ultima hora). Resultado: <b>~10 segundos</b> "
-                "en vez de 60-120s, y siempre con los frames mas recientes incluidos.<br>"
+                "guardados y baja de RAMMB los scans posteriores. Mientras mas vieja "
+                "sea la ultima corrida, mas demora: esta programada cada hora, pero "
+                "GitHub la atrasa y suelen pasar varias horas entre una y otra.<br>"
                 "Para volcanes no prioritarios o radios distintos del default, se baja "
                 "todo on-demand (lento, ~60-120s)."
             )
@@ -1044,7 +1062,8 @@ def render():
     if used_hires_loop:
         st.caption(
             f"✨ Loop hi-res 0.5 km: {len(frames)} frame(s) en el cache rolling "
-            "(~1 cada 30 min, retiene hasta 12 h; se esta llenando). La "
+            "(uno por corrida del proceso automatico, que GitHub atrasa: pueden "
+            "faltar horas; retiene hasta 12 h). La "
             "ventana/preset y el radio no aplican al hi-res — se muestran todos "
             "los frames disponibles. Para mas frames AHORA, destilda el hi-res "
             "(RAMMB ~1.7 km ya retiene ~12 h).")

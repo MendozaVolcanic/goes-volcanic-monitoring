@@ -79,3 +79,38 @@ contra. No lo asegura: son la mitad de los días, y con 25 % más de ruido el po
 
 Con estas pasadas no conviene otra variante. Lo que cambiaría la respuesta son más nubes densas de 1 km o más con hora conocida, y para
 ellas un criterio nuevo con días que no se hayan visto.
+
+## 6. Informativo, posterior al rótulo: cuántas emisiones de fondo tolera la prueba
+
+Escrito el 25-12-2026 a pedido de la coordinadora S42, **después** del rótulo. **SIN PODER no cambia, sea cual sea la curva.** Sólo
+2025; mismas plantillas, umbrales y estadístico. Guion `scripts/s42a_curva_fondo.py`, salida `resultados/s42a_curva_fondo.json`.
+
+| Probabilidad de emisión en cada cuadro de fondo | Poder (k = 1) | Mitades |
+|---|---|---|
+| 0 | 0,874 | 0,955 y 0,793 |
+| 0,15 | 0,844 | 0,945 y 0,743 |
+| 0,30 | 0,805 | 0,920 y 0,690 |
+| 0,45 | 0,767 | 0,897 y 0,637 |
+| 0,60 | 0,723 | 0,874 y 0,572 |
+| 0,75 | 0,673 | 0,837 y 0,509 |
+| 0,90 | 0,617 | 0,799 y 0,435 |
+
+Error de sorteo: 0,004 a 0,006 (3.000 sorteos por mitad). Reproduce 0,871 y 0,660 a 0,3 y 1,2 errores, y los umbrales salen iguales.
+
+**Cruce de 0,80: en 0,32** (0,29 a 0,35 por el sorteo), entre 0,30 y 0,45. Ese intervalo **no** incluye lo que más pesa, que son los pocos
+días de 2025: una mitad cruza en 0,90 y la otra no llega a 0,80 ni sin emisiones. El 0,32 es una orientación, no un límite firme.
+
+**Qué anotar con una cámara.** La probabilidad es la fracción del tiempo con una emisión visible, de tamaño parecido a las de S41
+(nube de 0,3 km o más). Lo más directo es anotar sí o no cada 10 minutos entre las 14:00 y las 15:30 UTC. Con hora de inicio y duración
+de cada una se calcula igual: si parten al azar, probabilidad = 1 − exp(−n·d/60), con n emisiones por hora y d minutos que la nube
+sigue a la vista.
+
+| Si cada nube dura | 0,32 equivale a | 0,75 equivale a |
+|---|---|---|
+| 5 min | 4,6 por hora | 16,6 por hora |
+| 10 min | 2,3 por hora | 8,3 por hora |
+| 20 min | 1,2 por hora | 4,2 por hora |
+
+**Hacia dónde se equivoca.** El modelo sortea cada cuadro por separado. Si una emisión dura 20 minutos o más, la misma nube queda en el
+cuadro de la prueba y en el fondo, y se resta a sí misma: el poder real sería **menor** que el de la curva, y el cruce quedaría bajo
+0,32. Por eso la duración importa tanto como la cantidad. No se calculó cuánto menor.

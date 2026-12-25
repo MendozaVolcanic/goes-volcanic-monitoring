@@ -82,16 +82,21 @@ def area_px(lat, lon):
     return np.abs(ax * by - ay * bx)
 
 
-def areas_por_radio(mask, lat, lon, la0, lo0, r_deg):
-    """{R: km² de los grupos que tocan el disco de radio R} dentro del encuadre ±r_deg."""
-    from scipy import ndimage
+def recorte(lat, lon, la0, lo0, r_deg):
+    """(ventana, dentro del encuadre, km² por píxel, km a la cumbre): no depende del cuadro."""
     q = (np.abs(lat - la0) <= r_deg) & (np.abs(lon - lo0) <= r_deg)
-    m = mask & q
-    if not m.any():
-        return {R: 0.0 for R in RADIOS_KM}
     f, c = np.where(q)
     s = np.s_[f.min():f.max() + 1, c.min():c.max() + 1]
-    m, A, d = m[s], area_px(lat[s], lon[s]), C.dist_km(lat[s], lon[s], la0, lo0)
+    return s, q[s], area_px(lat[s], lon[s]), C.dist_km(lat[s], lon[s], la0, lo0)
+
+
+def areas_por_radio(mask, rec):
+    """{R: km² de los grupos que tocan el disco de radio R} dentro del encuadre."""
+    from scipy import ndimage
+    s, q, A, d = rec
+    m = mask[s] & q
+    if not m.any():
+        return {R: 0.0 for R in RADIOS_KM}
     lab, _ = ndimage.label(m, structure=np.ones((3, 3), int))
     out = {None: float(A[m].sum())}
     for R in RADIOS_KM[1:]:
@@ -113,13 +118,14 @@ def medir(carpeta):
     vs = [(v.name, *GVP.get(v.name, (v.lat, v.lon))) for v in CATALOG if v.zone != "test" and v.name not in SIN]
     g = np.load(os.path.join(carpeta, "grilla.npz"))
     falsas = []
+    recs = {(n, r): recorte(g["lat"], g["lon"], la, lo, r) for n, la, lo in vs for r in ENCUADRES}
     archivos = sorted(glob.glob(os.path.join(carpeta, "scan_*.npz")))
     for f in archivos:
         z = np.load(f)
         m = mascara(z["btd"], z["bt14"])
         for n, la, lo in vs:
             for r in ENCUADRES:
-                falsas.append((str(z["t"]), n, r, areas_por_radio(m, g["lat"], g["lon"], la, lo, r)))
+                falsas.append((str(z["t"]), n, r, areas_por_radio(m, recs[n, r])))
     er = {}
     with open(os.path.join(S39, "eventos.csv"), encoding="utf-8") as fh:
         for e in csv.DictReader(fh, delimiter=";"):
@@ -127,14 +133,14 @@ def medir(carpeta):
                 continue
             d = os.path.join(RECUADROS, e["id"])
             gr = np.load(os.path.join(d, "grilla.npz"))
+            rg = {r: recorte(gr["lat"], gr["lon"], float(e["lat"]), float(e["lon"]), r) for r in ENCUADRES}
             for f in sorted(glob.glob(os.path.join(d, "evento_*.npz"))):
                 z = np.load(f)
                 b14 = z["bt14"] if "bt14" in z.files else z["b14"]
                 b15 = z["bt15"] if "bt15" in z.files else z["b15"]
                 m = mascara(b14.astype("float64") - b15, b14)
                 for r in ENCUADRES:
-                    er.setdefault((e["id"], r), []).append(
-                        areas_por_radio(m, gr["lat"], gr["lon"], float(e["lat"]), float(e["lon"]), r))
+                    er.setdefault((e["id"], r), []).append(areas_por_radio(m, rg[r]))
     salida = {"scans": len(archivos), "volcanes": len(vs), "erupciones": len({k[0] for k in er}), "reglas": []}
     for r in ENCUADRES:
         F = [x for x in falsas if x[2] == r]

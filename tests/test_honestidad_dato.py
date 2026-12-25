@@ -167,13 +167,6 @@ def test_clase_del_banner_de_loop_depende_de_la_edad():
 
 # ── Defectos puntuales ───────────────────────────────────────────────────────
 
-def test_comparador_acepta_la_fecha_con_zona_que_le_pasa_la_vista():
-    from dashboard.views.comparador import _build_target_ts_window
-    ventana = _build_target_ts_window(AHORA, window_hours=2)
-    assert ventana[0] == "20261109120000"
-    assert len(ventana) == 25
-
-
 def test_volcat_zona_sur_contiene_villarrica_y_llaima():
     from dashboard.views.volcat_viewer import sector_y_encuadre_zona
     sector, _instr, vista = sector_y_encuadre_zona("Sur")

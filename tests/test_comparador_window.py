@@ -1,54 +1,59 @@
-"""Test del orden por proximidad temporal de la ventana baseline del comparador.
+"""Ventana de la imagen de comparación: horas PUBLICADAS, por cercanía real.
 
-Bug hunt jul-2026: ``_build_target_ts_window`` ordenaba por
-``abs(int(ts)-int(target))`` sobre cadenas ``YYYYMMDDHHMMSS``. Esa distancia NO
-es proporcional al tiempo real cuando la ventana cruza un límite de hora/día/mes
-(p.ej. medianoche de fin de mes): un frame 10 min ANTES podía rankear detrás de
-uno 2 h después. El fix compara segundos reales vía ``datetime``.
+Dos defectos que esto vigila:
+- Orden (jul-2026): se ordenaba restando enteros ``YYYYMMDDHHMMSS``, que no es
+  proporcional al tiempo al cruzar una medianoche o un fin de mes.
+- Horas inventadas (dic-2026): la ventana se armaba con segundos 00 y RAMMB
+  publica en 20 o 21, así que 'vs Baseline' pedía 25 horas inexistentes y nunca
+  encontraba la imagen, aunque las de 1 a 21 días atrás estaban.
 """
+from datetime import date, datetime, timedelta, timezone
 
-import sys
-from datetime import datetime
-from pathlib import Path
+import pytest
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
-from dashboard.views.comparador import _build_target_ts_window
+from dashboard.views import comparador as C
 
 
-def _dist_real_s(ts: str, target: datetime) -> float:
-    return abs((datetime.strptime(ts, "%Y%m%d%H%M%S") - target).total_seconds())
+def _dia(d: date, segundos: int = 20) -> list[str]:
+    base = datetime(d.year, d.month, d.day, 0, 0, segundos)
+    return [(base + timedelta(minutes=10 * i)).strftime("%Y%m%d%H%M%S")
+            for i in range(144)]
 
 
-def test_orden_por_tiempo_real_cruzando_fin_de_mes():
-    """target = medianoche del 1-jul (fin de mes previo): el frame -10 min
-    (30-jun 23:50) debe rankear ANTES que cualquier frame +horas del mismo día."""
-    target = datetime(2026, 7, 1, 0, 0, 0)
-    ordered = _build_target_ts_window(target, window_hours=2)
+@pytest.fixture()
+def rammb(monkeypatch):
+    """RAMMB falso: publica todos los días con segundos 20 o 21."""
+    estado = {}
 
-    # El primer elemento es el target exacto (dist 0).
-    assert ordered[0] == "20260701000000"
-    # El segundo/tercero deben ser los ±10 min reales (23:50 del 30-jun y 00:10),
-    # NO un frame de +1/+2 h que el int-sort ponía delante.
-    near = set(ordered[1:3])
-    assert "20260630235000" in near, ordered[:5]  # 10 min antes, cruza el mes
-    assert "20260701001000" in near, ordered[:5]  # 10 min después
+    def fetch(product, utc_day):
+        return estado.get(utc_day, (_dia(utc_day, 20 + utc_day.day % 2), "ok"))
 
-    # Invariante fuerte: la lista queda monótona en distancia temporal real.
-    dists = [_dist_real_s(ts, target) for ts in ordered]
-    assert dists == sorted(dists), list(zip(ordered, dists))[:6]
+    monkeypatch.setattr(C, "_dia_publicado", fetch)
+    return estado
 
 
-def test_orden_dentro_del_dia_sigue_bien():
-    """Sanity: lejos de bordes el orden también es monótono."""
-    target = datetime(2026, 6, 15, 12, 0, 0)
-    ordered = _build_target_ts_window(target, window_hours=2)
-    dists = [_dist_real_s(ts, target) for ts in ordered]
-    assert dists == sorted(dists)
-    assert ordered[0] == "20260615120000"
+@pytest.mark.parametrize("dias", [1, 3, 7, 14, 21])
+def test_la_ventana_solo_trae_horas_que_rammb_publica(rammb, dias):
+    objetivo = datetime(2026, 12, 25, 18, 13, tzinfo=timezone.utc) - timedelta(days=dias)
+    ventana, _ = C._ventana_publicada("eumetsat_ash", objetivo)
+    assert ventana
+    assert all(ts in _dia(objetivo.date(), 20 + objetivo.day % 2) for ts in ventana)
+    assert ventana[0][8:12] == "1810"
 
 
-if __name__ == "__main__":
-    test_orden_por_tiempo_real_cruzando_fin_de_mes()
-    test_orden_dentro_del_dia_sigue_bien()
-    print("OK — comparador window")
+def test_orden_por_tiempo_real_cruzando_fin_de_mes(rammb):
+    objetivo = datetime(2026, 7, 1, 0, 0, 20, tzinfo=timezone.utc)
+    ventana, _ = C._ventana_publicada("geocolor", objetivo)
+    assert {ts[:12] for ts in ventana[1:3]} == {"202606302350", "202607010010"}
+    dist = [abs((datetime.strptime(t, "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
+                 - objetivo).total_seconds()) for t in ventana]
+    assert dist == sorted(dist)
+    assert max(dist) <= 2 * 3600
+
+
+def test_dia_no_conservado_y_rammb_caido_se_distinguen(rammb):
+    objetivo = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
+    rammb[objetivo.date()] = ([], "no_conservado")
+    assert C._ventana_publicada("geocolor", objetivo) == ([], "no_conservado")
+    rammb[objetivo.date()] = ([], "sin_respuesta")
+    assert C._ventana_publicada("geocolor", objetivo) == ([], "sin_respuesta")

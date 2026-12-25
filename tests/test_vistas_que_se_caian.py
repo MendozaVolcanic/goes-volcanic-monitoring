@@ -96,3 +96,68 @@ def test_evento_con_fdcf_caido_no_dice_sin_hot_spot(monkeypatch):
     texto = _textos(at)
     assert "sin hot spot" not in texto
     assert texto.count("FDCF no consultable") >= 2
+
+
+# ── Comparador ───────────────────────────────────────────────────────────────
+
+def _app_comparador():
+    import os
+    from datetime import datetime, timedelta, timezone
+
+    import numpy as np
+
+    import dashboard.views.comparador as c
+    fin = datetime(2026, 12, 25, 17, 40, 20) + timedelta(
+        minutes=10 * int(os.environ["SCANS_NUEVOS"]))
+    ts = [(fin - timedelta(minutes=10 * i)).strftime("%Y%m%d%H%M%S")
+          for i in range(48)]
+    c._list_timestamps = lambda p, n=36: ts[:n]
+    # RAMMB sin el scan pedido: entrega el vecino siguiente de la lista.
+    vecino = os.environ["VECINO"] == "1"
+    c.fetch_frame_robust = lambda prod, orden, b, **k: (
+        np.full((20, 20, 3), 90, "uint8"),
+        orden[1] if vecino and len(orden) > 1 else orden[0], 3)
+    getattr(c, os.environ["MODO"])(datetime(2026, 12, 25, 18, 0, tzinfo=timezone.utc))
+
+
+@pytest.fixture()
+def comparador(monkeypatch):
+    def poner(modo, scans=0, vecino=False):
+        monkeypatch.setenv("MODO", modo)
+        monkeypatch.setenv("SCANS_NUEVOS", str(scans))
+        monkeypatch.setenv("VECINO", "1" if vecino else "0")
+    return poner
+
+
+def test_la_hora_elegida_no_cambia_con_un_scan_nuevo(comparador):
+    comparador("_mode_antes_despues")
+    at = AppTest.from_function(_app_comparador, default_timeout=60).run()
+    at.selectbox(key="comp_ad_ts_a").set_value("20261225133020").run()
+    assert "13:30" in _titulos(at)[0]
+    comparador("_mode_antes_despues", scans=1)
+    at.run()
+    assert not at.exception
+    assert "13:30" in _titulos(at)[0]
+    # DESPUÉS no se tocó: sigue al scan más nuevo.
+    assert "17:50" in _titulos(at)[1]
+
+
+def test_si_la_hora_elegida_sale_de_la_lista_se_avisa(comparador):
+    comparador("_mode_antes_despues")
+    at = AppTest.from_function(_app_comparador, default_timeout=60).run()
+    at.selectbox(key="comp_ad_ts_a").set_value("20261225120020").run()
+    comparador("_mode_antes_despues", scans=3)
+    at.run()
+    assert not at.exception
+    assert "ya no está en la lista" in _textos(at)
+
+
+@pytest.mark.parametrize("modo", ["_mode_antes_despues", "_mode_dos_volcanes",
+                                  "_mode_diff_temporal"])
+def test_el_rotulo_dice_el_scan_que_se_muestra(comparador, modo):
+    comparador(modo, vecino=True)
+    at = AppTest.from_function(_app_comparador, default_timeout=60).run()
+    assert not at.exception
+    ultimo = _titulos(at)[1]
+    assert "17:30" in ultimo.split("(")[0], ultimo
+    assert "pedido 17:40" in ultimo, ultimo

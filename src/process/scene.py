@@ -271,14 +271,28 @@ def acquire_ash_scene(
     sat_lon = perspective_h = None
     xw = yw = None
 
+    def _bajar(cuando, b):
+        """(archivo, None) o (None, motivo). Un error de red es "sin dato".
+
+        POR QUÉ: `download_band_at` devuelve None si no hay archivo, pero ante un
+        503 o un corte LANZA, y la excepción llegaba a la pantalla del turno.
+        """
+        try:
+            p = download_band_at(cuando, b)
+        except Exception as e:
+            logger.exception("%s C%02d: %s", label, b, e)
+            return None, (f"S3 de NOAA no entregó la banda C{b:02d} "
+                          f"({type(e).__name__})")
+        return p, (None if p is not None else f"sin banda C{b:02d}")
+
     # ── Ventana geos ─────────────────────────────────────────────────────
     # Sale de la grilla de la banda ancla, salvo que el caller la imponga
     # (ACHA: el gránulo L2 comparte la MISMA grilla, no hay que remuestrear).
     if window is None:
         anchor = bands[0] if ANCHOR_BAND not in bands else ANCHOR_BAND
-        p_anchor = download_band_at(dt, anchor)
+        p_anchor, motivo = _bajar(dt, anchor)
         if p_anchor is None:
-            return _err(f"sin banda C{anchor:02d}", source=source,
+            return _err(motivo, source=source,
                         volcano=v.name, bounds=bounds)
         try:
             with open_band(p_anchor) as ds:
@@ -314,9 +328,9 @@ def acquire_ash_scene(
     for b in bands:
         if b in bts:
             continue
-        pb = download_band_at(ref, b)
+        pb, motivo = _bajar(ref, b)
         if pb is None:
-            return _err(f"sin banda C{b:02d}", source=source, volcano=v.name,
+            return _err(motivo, source=source, volcano=v.name,
                         bounds=bounds, scan_dt=scan_dt)
         band_scans[b] = _scan_start(pb.name)
         try:

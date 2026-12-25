@@ -15,6 +15,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -360,3 +361,26 @@ def test_scene_rechaza_perfil_sin_tropopausa(synthetic_s3, monkeypatch):
         r = fn(SCAN_DT, "Lascar", radius_deg=0.6,
                profile_fn=lambda lat, lon, dt=None: p)
         assert r["status"] == "no_data", (fn, r)
+
+
+# ── Error de S3 y encuadre (auditoría dic-2026) ─────────────────────────────
+
+@pytest.mark.parametrize("banda_mala", [14, 15])
+def test_un_error_de_s3_es_sin_dato_y_no_una_excepcion(synthetic_s3, monkeypatch,
+                                                       banda_mala):
+    """Un 503 o un corte de red subía hasta la pantalla y tumbaba la vista. Vale
+    para la banda ancla y para las demás, y llega hasta los retrievals."""
+    import src.fetch.goes_s3 as goes_s3
+    from src.process.wen_rose_height import wen_rose_top_height
+
+    bajar = goes_s3.download_band_at
+
+    def falla(dt, band, **kw):
+        if band == banda_mala:
+            raise ConnectionError("503 SlowDown")
+        return bajar(dt, band, **kw)
+
+    monkeypatch.setattr(goes_s3, "download_band_at", falla)
+    r = wen_rose_top_height(SCAN_DT, "Lascar", radius_deg=0.6)
+    assert r["status"] == "no_data"
+    assert f"C{banda_mala}" in r["reason"] and "S3" in r["reason"], r["reason"]

@@ -3,6 +3,8 @@
 **Rótulo de la parte 1: NO DECIDIBLE.** El archivo de METimage en SLIDER parte el 08-12-2026 y las 9 emisiones con hora conocida son del
 14-10 al 13-11. No se miró la zona del cráter en ninguna fecha con emisión, así que no hizo falta fijar un criterio.
 
+**Corrección del mismo día:** esas pasadas de MERSI-3 no tienen opción de mostrar la emisión conocida; ver §4 y `criterio_mersi3_2026-12-25.md`.
+
 **Lo útil:** los datos originales de esas fechas existen. Y el mejor candidato no es METimage, es **MERSI-3 de FY-3F**, que pasó 2 minutos
 antes de la imagen fina del 18-10, 10 antes de la del 13-11 y 14 antes de la del 08-11, con píxel térmico de 250 m.
 
@@ -114,9 +116,11 @@ Consultado el 25-12-2026. **[C]**: comprobado por esta sesión. **[S]**: leído 
    Conviene consultar antes en SERNAGEOMIN, porque pide organización y verificación de identidad. Primer pedido: 18-10 14:40, 08-11 14:35
    y 13-11 14:40, unos 3,6 GB con geolocalización.
 
-**Recomendación.** Si se pide una sola, la de NSMC: tiene las coincidencias y el píxel. La de EUMETSAT cuesta poco, pero para estas emisiones
-sólo aporta el 02-11 a 13 minutos. Son tres o cuatro casos: alcanza para mostrar si la emisión se distingue, no para validar un detector.
-Antes de abrir cualquiera de esas fechas hay que escribir y empujar el criterio.
+**Recomendación, corregida el 25-12 al calcular el poder** (`criterio_mersi3_2026-12-25.md`): **no pedir la cuenta de NSMC por estas fechas.** Las
+tres pasadas cercanas de FY-3F son anteriores a la imagen fina. Con el viento de esos días, la nube del 18-10 no había salido y la del 08-11
+apenas; y sobre la nieve, una nube a la temperatura del aire casi no contrasta. La primera versión de este informe recomendaba pedirla mirando sólo
+el desfase y el tamaño del píxel, sin mirar el signo del desfase ni la temperatura. Tampoco METimage tiene mejor opción: el 02-11 pasó 13
+minutos antes, con unos 14 m/s de viento.
 
 ## 5. Sin resolver
 

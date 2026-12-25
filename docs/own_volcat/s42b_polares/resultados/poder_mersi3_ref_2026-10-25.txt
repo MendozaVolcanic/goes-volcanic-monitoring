@@ -1,0 +1,53 @@
+== 1. edad de la nube contra el desfase ==
+2026-10-18 elipse 1, a 0.2 km; MERSI-3 2 min antes | 700 hPa 10.0 m/s: centro 0.3, borde 0.5 min | 650 hPa 6.7 m/s: centro 0.4, borde 0.8 min | 600 hPa 4.8 m/s: centro 0.6, borde 1.1 min
+2026-11-13 elipse 1, a 4.3 km; MERSI-3 10 min antes | 700 hPa 5.7 m/s: centro 12.7, borde 15.6 min | 650 hPa 10.8 m/s: centro 6.7, borde 8.2 min | 600 hPa 14.3 m/s: centro 5.1, borde 6.2 min
+2026-11-13 elipse 2, a 7.4 km; MERSI-3 10 min antes | 700 hPa 5.7 m/s: centro 21.5, borde 26.1 min | 650 hPa 10.8 m/s: centro 11.3, borde 13.8 min | 600 hPa 14.3 m/s: centro 8.6, borde 10.5 min
+2026-11-08 elipse 1, a 2.1 km; MERSI-3 14 min antes | 700 hPa 5.4 m/s: centro 6.6, borde 10.5 min | 650 hPa 4.7 m/s: centro 7.6, borde 12.0 min | 600 hPa 3.5 m/s: centro 10.3, borde 16.3 min
+referencia 2026-10-25
+== 3. mínimo detectable: 5 % de falsa alarma, 80 % de detección, nieve sobre 1.900 m, a 4 a 18 km ==
+lugares de control: 2080 px, cota 1942 a 2683 m, pendiente mediana 17 grados ; zona del crater (0 a 2 km): cota 2445 a 3107 m, nieve 68 %
+10,8 um          con fecha de referencia  plantilla 1x1 radio 0.4 km (9 px): umbral -1.54 K, minimo detectable -2.35 K en la plantilla (n=1612)
+10,8 um          con fecha de referencia  plantilla 1x1 radio 1.0 km (45 px): umbral -3.43 K, minimo detectable -4.13 K en la plantilla (n=1436)
+10,8 um          con fecha de referencia  plantilla 1x1 radio 2.0 km (177 px): umbral -4.97 K, minimo detectable -5.62 K en la plantilla (n=1272)
+10,8 um          con fecha de referencia  plantilla 3x3 radio 0.4 km (9 px): umbral -0.95 K, minimo detectable -1.49 K en la plantilla (n=1604)
+10,8 um          con fecha de referencia  plantilla 3x3 radio 1.0 km (45 px): umbral -2.79 K, minimo detectable -3.27 K en la plantilla (n=1394)
+10,8 um          con fecha de referencia  plantilla 3x3 radio 2.0 km (177 px): umbral -3.86 K, minimo detectable -4.32 K en la plantilla (n=1279)
+10,8 um          sola                     plantilla 1x1 radio 0.4 km (9 px): umbral -5.24 K, minimo detectable -5.33 K en la plantilla (n=1591)
+10,8 um          sola                     plantilla 1x1 radio 1.0 km (45 px): umbral -5.11 K, minimo detectable -5.25 K en la plantilla (n=1400)
+10,8 um          sola                     plantilla 1x1 radio 2.0 km (177 px): umbral -6.58 K, minimo detectable -6.77 K en la plantilla (n=1291)
+10,8 um          sola                     plantilla 3x3 radio 0.4 km (9 px): umbral -4.48 K, minimo detectable -4.44 K en la plantilla (n=1617)
+10,8 um          sola                     plantilla 3x3 radio 1.0 km (45 px): umbral -3.99 K, minimo detectable -4.01 K en la plantilla (n=1426)
+10,8 um          sola                     plantilla 3x3 radio 2.0 km (177 px): umbral -4.96 K, minimo detectable -4.99 K en la plantilla (n=1305)
+10,8 menos 12,0  con fecha de referencia  plantilla 1x1 radio 0.4 km (9 px): umbral -1.58 K, minimo detectable -2.13 K en la plantilla (n=1583)
+10,8 menos 12,0  con fecha de referencia  plantilla 1x1 radio 1.0 km (45 px): umbral -1.85 K, minimo detectable -2.34 K en la plantilla (n=1453)
+10,8 menos 12,0  con fecha de referencia  plantilla 1x1 radio 2.0 km (177 px): umbral -2.12 K, minimo detectable -2.65 K en la plantilla (n=1318)
+10,8 menos 12,0  con fecha de referencia  plantilla 3x3 radio 0.4 km (9 px): umbral -0.60 K, minimo detectable -0.79 K en la plantilla (n=1602)
+10,8 menos 12,0  con fecha de referencia  plantilla 3x3 radio 1.0 km (45 px): umbral -0.79 K, minimo detectable -0.98 K en la plantilla (n=1427)
+10,8 menos 12,0  con fecha de referencia  plantilla 3x3 radio 2.0 km (177 px): umbral -1.15 K, minimo detectable -1.33 K en la plantilla (n=1280)
+10,8 menos 12,0  sola                     plantilla 1x1 radio 0.4 km (9 px): umbral -1.13 K, minimo detectable -1.51 K en la plantilla (n=1614)
+10,8 menos 12,0  sola                     plantilla 1x1 radio 1.0 km (45 px): umbral -1.49 K, minimo detectable -1.89 K en la plantilla (n=1419)
+10,8 menos 12,0  sola                     plantilla 1x1 radio 2.0 km (177 px): umbral -1.73 K, minimo detectable -2.16 K en la plantilla (n=1303)
+10,8 menos 12,0  sola                     plantilla 3x3 radio 0.4 km (9 px): umbral -0.44 K, minimo detectable -0.58 K en la plantilla (n=1609)
+10,8 menos 12,0  sola                     plantilla 3x3 radio 1.0 km (45 px): umbral -0.77 K, minimo detectable -0.91 K en la plantilla (n=1432)
+10,8 menos 12,0  sola                     plantilla 3x3 radio 2.0 km (177 px): umbral -1.04 K, minimo detectable -1.19 K en la plantilla (n=1324)
+== 2 y 4. señal posible y señal real a desfase cero ==
+2026-10-18 elipse 1: f max 1x1 0.29, 3x3 0.05; superficie Landsat 17-10 296.7 K (nieve no); nube opaca a 3655 m (269.6 K): -27.1 K, en el pixel -7.9; nube opaca a 4282 m (265.2 K): -31.5 K, en el pixel -9.2
+2026-11-13 elipse 1: f max 1x1 1.00, 3x3 1.00; superficie Landsat 17-10 273.9 K (nieve si); nube opaca a 3763 m (278.3 K): +4.4 K, en el pixel +4.4; nube opaca a 4410 m (273.1 K): -0.8 K, en el pixel -0.8
+2026-11-13 elipse 2: f max 1x1 1.00, 3x3 1.00; superficie Landsat 17-10 290.5 K (nieve no); nube opaca a 3763 m (278.3 K): -12.1 K, en el pixel -12.1; nube opaca a 4410 m (273.1 K): -17.3 K, en el pixel -17.3
+2026-11-08 elipse 1: f max 1x1 1.00, 3x3 1.00; superficie Landsat 17-10 274.2 K (nieve si); nube opaca a 3731 m (274.9 K): +0.8 K, en el pixel +0.8; nube opaca a 4370 m (270.3 K): -3.8 K, en el pixel -3.8
+2026-11-02 10,8 1x1 radio 1.0: mínimo -9.62 K en (+0.4, -0.9) km contra umbral -3.43: PASA
+2026-11-02 10,8 1x1 radio 2.0: mínimo -9.62 K en (+0.4, -0.9) km contra umbral -4.97: PASA
+2026-11-02 10,8 3x3 radio 1.0: mínimo -3.88 K en (+0.4, -0.9) km contra umbral -2.79: PASA
+2026-11-02 10,8 3x3 radio 2.0: mínimo -3.88 K en (+0.4, -0.9) km contra umbral -3.86: PASA
+2026-11-02 resta 1x1 radio 1.0: mínimo -0.93 K en (-0.1, -0.7) km contra umbral -1.85: no pasa
+2026-11-02 resta 1x1 radio 2.0: mínimo -0.93 K en (-0.1, -0.7) km contra umbral -2.12: no pasa
+2026-11-02 resta 3x3 radio 1.0: mínimo -0.34 K en (-0.4, +0.4) km contra umbral -0.79: no pasa
+2026-11-02 resta 3x3 radio 2.0: mínimo -0.37 K en (-0.4, +0.7) km contra umbral -1.15: no pasa
+2026-10-25 10,8 1x1 radio 1.0: mínimo -1.32 K en (+0.4, -0.9) km contra umbral -3.43: no pasa
+2026-10-25 10,8 1x1 radio 2.0: mínimo -1.74 K en (+1.2, -0.7) km contra umbral -4.97: no pasa
+2026-10-25 10,8 3x3 radio 1.0: mínimo -0.72 K en (+0.7, -0.4) km contra umbral -2.79: no pasa
+2026-10-25 10,8 3x3 radio 2.0: mínimo -1.17 K en (+1.2, -0.4) km contra umbral -3.86: no pasa
+2026-10-25 resta 1x1 radio 1.0: mínimo -0.40 K en (-0.9, -0.7) km contra umbral -1.85: no pasa
+2026-10-25 resta 1x1 radio 2.0: mínimo -0.64 K en (-1.2, -0.7) km contra umbral -2.12: no pasa
+2026-10-25 resta 3x3 radio 1.0: mínimo -0.19 K en (-0.4, +0.4) km contra umbral -0.79: no pasa
+2026-10-25 resta 3x3 radio 2.0: mínimo -0.25 K en (-1.2, -0.7) km contra umbral -1.15: no pasa

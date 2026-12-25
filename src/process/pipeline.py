@@ -5,13 +5,13 @@ Orquesta todo el flujo desde AWS S3 hasta imágenes listas para el dashboard.
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
 
-from src.config import CHILE_BOUNDS, PROCESSED_DIR, VOLCANIC_BANDS
-from src.fetch.goes_s3 import download_band, download_fdc, get_latest_time, open_band
+from src.config import CHILE_BOUNDS, PROCESSED_DIR
+from src.fetch.goes_s3 import _scan_start, download_band_at, open_band
 from src.process.ash_detection import compute_ash_confidence, compute_btd_split_window
 from src.process.ash_rgb import generate_ash_rgb, generate_ash_so2_rgb, generate_so2_indicator
 from src.process.brightness_temp import rad_to_bt
@@ -36,6 +36,30 @@ def _save_array(data: np.ndarray, path: Path) -> None:
     np.savez_compressed(str(path), data=data)
 
 
+BANDAS_ASH = (11, 13, 14, 15)
+
+
+def _bajar_scan(dt: datetime) -> tuple[datetime, dict]:
+    """Las cuatro bandas del scan más cercano a ``dt`` y su hora de inicio real.
+
+    Restar bandas de scans distintos dibuja como diferencia lo que la nube se movió
+    en 10 minutos: si falta alguna del mismo scan, no hay escena.
+    """
+    paths, inicios, ref = {}, {}, dt
+    for b in BANDAS_ASH:
+        path = download_band_at(ref, b)
+        if path is None:
+            raise FileNotFoundError(
+                f"NOAA S3 no entregó la banda {b} del scan de las {ref:%H:%M} UTC")
+        paths[b], inicios[b] = path, _scan_start(Path(path).name)
+        ref = inicios[b] or ref
+    if None in inicios.values() or len(set(inicios.values())) > 1:
+        raise FileNotFoundError(
+            f"El scan de las {inicios[BANDAS_ASH[0]] or dt:%H:%M} UTC todavía no tiene "
+            "sus cuatro bandas en NOAA S3")
+    return ref, paths
+
+
 def process_ash_rgb(
     dt: datetime,
     bounds: dict | None = None,
@@ -44,7 +68,7 @@ def process_ash_rgb(
     """Pipeline completo: descarga bandas → Ash RGB + BTD + SO2.
 
     Args:
-        dt: Datetime UTC de la imagen deseada.
+        dt: Datetime UTC de la imagen deseada. Se usa el scan más cercano.
         bounds: Bounding box para crop. Default: Chile completo.
         save: Si guardar imágenes a disco.
 
@@ -55,7 +79,7 @@ def process_ash_rgb(
             - ash_confidence: array (H,W) valores 0-2 (BTD 11-12 µm, ver ash_detection)
             - so2: array (H,W) en K
             - lat, lon: arrays 2D
-            - timestamp: str ISO
+            - timestamp: str ISO, inicio REAL del scan (no la hora pedida)
             - paths: dict de paths guardados
     """
     if bounds is None:
@@ -63,13 +87,8 @@ def process_ash_rgb(
 
     # 1. Descargar bandas necesarias (11, 13, 14, 15)
     logger.info("Downloading bands for %s...", dt.strftime("%Y-%m-%d %H:%M UTC"))
-    needed_bands = [11, 13, 14, 15]
-    band_paths = {}
-    for b in needed_bands:
-        path = download_band(dt, b)
-        if path is None:
-            raise FileNotFoundError(f"Could not download band {b} for {dt}")
-        band_paths[b] = path
+    needed_bands = list(BANDAS_ASH)
+    dt, band_paths = _bajar_scan(dt)
 
     # 2. Abrir y convertir a BT
     logger.info("Computing brightness temperatures...")

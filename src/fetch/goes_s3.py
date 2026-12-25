@@ -221,6 +221,23 @@ def download_band_at(dt: datetime, band: int, use_cache: bool = True,
         return None
 
 
+def latest_complete_scan(bands, ahora: datetime | None = None) -> datetime | None:
+    """Inicio del último scan que ya tiene TODAS las ``bands`` publicadas.
+
+    NOAA sube las bandas de un scan con algunos segundos de diferencia: el archivo
+    más nuevo de una puede no tener todavía a sus compañeras. ``None`` si en la
+    última hora y la anterior no hay ninguno completo. Una falla de S3 se propaga.
+    """
+    ahora = ahora or datetime.now(timezone.utc)
+    comunes = None
+    for band in bands:
+        inicios = {_scan_start(f) for h in (0, 1)
+                   for f in list_band_files(ahora - timedelta(hours=h), band)}
+        comunes = inicios if comunes is None else comunes & inicios
+    comunes = (comunes or set()) - {None}
+    return max(comunes) if comunes else None
+
+
 def download_volcanic_bands(dt: datetime) -> dict[int, Path]:
     """Descargar todas las bandas volcánicas para una hora.
 

@@ -11,6 +11,8 @@ del fuente con unidad sobre las funciones puras.
 """
 import ast
 import re
+import pytest
+from datetime import datetime, timedelta, timezone
 import sys
 from pathlib import Path
 
@@ -830,3 +832,48 @@ def test_el_manual_de_guardia_cuenta_los_mismos_productos():
         etiqueta = panel["label"].split(" ·")[0]
         assert etiqueta in bullet, (
             f"el bullet del sub-tab Volcan no menciona {etiqueta}")
+
+
+# ── Panel VOLCAT: qué significa que no haya dibujo ──────────────────────────
+
+def _panel_volcat_en_pantalla(monkeypatch, meta, mapa) -> str:
+    import dashboard.map_helpers as mh
+    import dashboard.views.modo_guardia_volcan as mgv
+    import dashboard.views.volcat_viewer as vv
+    import dashboard.views.zonas_fullscreen as zf
+
+    salida = []
+
+    class St:
+        def __getattr__(self, n):
+            return lambda *a, **k: salida.append(" ".join(map(str, a)))
+    monkeypatch.setattr(mgv, "st", St())
+    monkeypatch.setattr(mh, "render_compact_legend", lambda *a, **k: None)
+    monkeypatch.setattr(zf, "_render_volcat_zoom_tv", lambda *a, **k: None)
+    monkeypatch.setattr(vv, "_volcat_latest_cached", lambda *a, **k: meta)
+    monkeypatch.setattr(vv, "_volcat_map_only", lambda *a, **k: mapa)
+    mgv._panel_volcat.__wrapped__("Villarrica", 300)
+    return "\n".join(salida)
+
+
+META = {"image_url": "u", "coords": {}, "datetime": "2026-12-25_17-20-30"}
+
+
+@pytest.mark.parametrize("meta, mapa", [(None, {}), (META, {})])
+def test_sin_cuadro_volcat_no_se_explica_la_falta_de_dibujo(monkeypatch, meta, mapa):
+    """Con SSEC caído el pie decía "VOLCAT no detecta ceniza" y debajo "sin frame"."""
+    texto = _panel_volcat_en_pantalla(monkeypatch, meta, mapa)
+    assert "sin dibujo" not in texto
+    assert "no hay cuadro" in texto and "No descarta ceniza" in texto
+
+
+def test_con_cuadro_volcat_dice_que_tambien_pinta_nubes(monkeypatch):
+    texto = _panel_volcat_en_pantalla(monkeypatch, META, {"png": b"x"})
+    assert "sin dibujo" in texto and "no es una falla" in texto
+    assert "no descarta" in texto and "nubes" in texto
+
+
+def test_la_receta_de_volcat_no_dice_que_solo_dibuja_ceniza():
+    from dashboard.views.modo_guardia_volcan import GRID_PANELS
+    receta = next(p for p in GRID_PANELS if p["id"] == "volcat")["recipe"]
+    assert "solo dibuja si detecta ceniza" not in receta and "nubes" in receta

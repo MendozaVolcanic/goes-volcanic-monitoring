@@ -96,7 +96,7 @@ GRID_PANELS = [
      "recipe": "JMA B07-B09 / B09-B11",
      "kind": "rammb"},
     {"id": "volcat",       "label": "VOLCAT · altura de pluma",
-     "recipe": "SSEC/CIMSS (Pavolonis 2013) · solo dibuja si detecta ceniza",
+     "recipe": "SSEC/CIMSS (Pavolonis 2013) · dibuja ceniza o polvo, a veces nubes",
      "kind": "volcat"},
 ]
 
@@ -811,8 +811,8 @@ def _panel_volcat(volcan_name: str, height: int,
       Calbuco y Planchon-Peteroa tienen sector dedicado; los otros 40 caen en
       un regional, donde la pluma se ve mucho mas gruesa y la altura es mas
       incierta.
-    - Que el panel vacio es lo NORMAL: VOLCAT solo dibuja cuando detecta
-      ceniza.
+    - Que el panel vacio es lo NORMAL, pero solo si hay cuadro: con SSEC
+      caido la falta de dibujo no dice nada. Y que VOLCAT tambien pinta nubes.
     """
     from dashboard.map_helpers import render_compact_legend
     from src.fetch.volcat_api import resolve_volcat_sector
@@ -824,10 +824,22 @@ def _panel_volcat(volcan_name: str, height: int,
 
     sector, _instr = resolve_volcat_sector(v)
     render_compact_legend("volcat", height_px=30, symbols=("volcano",))
+    # Las mismas dos llamadas (cacheadas) que hace _render_volcat_zoom_tv: el
+    # pie tiene que saber si el cuadro esta antes de explicar que no haya dibujo.
+    from dashboard.views.volcat_viewer import _volcat_latest_cached, _volcat_map_only
+    try:
+        meta = _volcat_latest_cached(sector, _instr, "Ash_Height")
+        hay_cuadro = bool(meta and _volcat_map_only(
+            meta["image_url"], meta.get("latlon_url"), meta.get("coords") or {}))
+    except Exception:
+        logger.exception("cuadro VOLCAT %s", sector)
+        hay_cuadro = False
+    pie = ("sin dibujo = VOLCAT no marcó nada en este cuadro: no es una falla y "
+           "no descarta una pluma chica. También pinta nubes y polvo"
+           if hay_cuadro else "no hay cuadro que mirar. No descarta ceniza")
     st.markdown(
         f"<div style='font-size:0.7rem; color:#7a8a9a; margin-bottom:0.2rem;'>"
-        f"Sector <b>{etiqueta_sector_volcat(sector)}</b>"
-        f" · sin dibujo = VOLCAT no detecta ceniza, no es una falla</div>",
+        f"Sector <b>{etiqueta_sector_volcat(sector)}</b> · {pie}</div>",
         unsafe_allow_html=True,
     )
 

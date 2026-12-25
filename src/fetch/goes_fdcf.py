@@ -69,6 +69,94 @@ HOTSPOT_MASK_VALUES = {10, 11, 12, 13, 14, 15}
 HIGH_CONF_MASK = {10, 11, 30, 31}
 
 
+# ── ¿NOAA vio el cráter? ─────────────────────────────────────────────────────
+#
+# QUÉ: por volcán, el estado del píxel donde el satélite ve la cumbre.
+# POR QUÉ: el FDCF no detecta fuego bajo una nube ni en los píxeles que no
+# procesa, y en los dos casos la lista de hot spots sale vacía, igual que sobre
+# un cráter despejado y frío. Sin esto un volcán tapado se pintaba "0" en verde.
+# Categorías: `flag_values`/`flag_meanings` del propio NetCDF (PUG vol. 5).
+CRATER_VISTO = "visto"                # 100: procesado, sin fuego
+CRATER_FUEGO = "fuego"                # 10 a 15 y 30 a 35, con o sin potencia
+CRATER_NUBE = "nube"                  # 200 a 245 (puede confundir nieve fría)
+CRATER_NO_PROCESADO = "no_procesado"  # 150 a 153: agua o desierto, siempre
+CRATER_SIN_LECTURA = "sin_lectura"    # sol, borde, falla de entrada: este scan
+
+
+def clasificar_mask(valor) -> str:
+    """Estado del cráter según la categoría Mask de su píxel."""
+    if valor is None or not np.isfinite(valor):
+        return CRATER_SIN_LECTURA
+    m = int(valor)
+    if 10 <= m <= 15 or 30 <= m <= 35:
+        return CRATER_FUEGO
+    if m == 100:
+        return CRATER_VISTO
+    if 200 <= m <= 245:
+        return CRATER_NUBE
+    if 150 <= m <= 153:
+        return CRATER_NO_PROCESADO
+    return CRATER_SIN_LECTURA
+
+
+class ListaHotspots(list):
+    """Lista de hot spots que además dice qué cráteres pudo ver NOAA.
+
+    Es una lista común para quien la recorre. Lleva el estado de los cráteres
+    pegado porque viajar aparte es como se perdió la hora del scan en su día:
+    cada vista la descartaba y pintaba el cero igual.
+
+    crateres: ``{nombre: estado}`` de los volcanes del encuadre. Vacío = no se
+              sabe, y no se puede afirmar nada.
+    bounds:   encuadre pedido (None = disco entero).
+    radio_km: radio del filtro por cercanía a un volcán, si se aplicó.
+    n_lejos:  focos que ese filtro dejó fuera.
+    """
+
+    def __init__(self, items=(), crateres=None, bounds=None, radio_km=None,
+                 n_lejos=0):
+        super().__init__(items)
+        self.crateres = dict(crateres or {})
+        self.bounds = bounds
+        self.radio_km = radio_km
+        self.n_lejos = n_lejos
+
+    def con(self, items, **cambios) -> "ListaHotspots":
+        """Otra lista (filtrada o convertida) con los mismos datos del scan."""
+        datos = {"crateres": self.crateres, "bounds": self.bounds,
+                 "radio_km": self.radio_km, "n_lejos": self.n_lejos}
+        return ListaHotspots(items, **{**datos, **cambios})
+
+
+def _estado_crateres(mask: np.ndarray, xs: np.ndarray, ys: np.ndarray,
+                     bounds: Optional[dict]) -> dict[str, str]:
+    """``{volcán: estado}`` de los volcanes del catálogo dentro del encuadre.
+
+    El píxel es el de la cumbre APARENTE (`latlon_a_xy` con la altura del
+    catálogo, el mismo criterio del indicador nocturno, ficha §A.8): por la
+    vista oblicua la luz del cráter llega 1 a 2 píxeles al sur de su
+    coordenada, y ahí es donde el FDCF la clasificó.
+    """
+    from src.process.vrp_nocturno import latlon_a_xy
+    from src.volcanos import CATALOG
+
+    paso_x = abs(float(xs[1] - xs[0])) if len(xs) > 1 else 0.0
+    paso_y = abs(float(ys[1] - ys[0])) if len(ys) > 1 else 0.0
+    out: dict[str, str] = {}
+    for v in CATALOG:
+        if v.zone == "test":
+            continue
+        if bounds is not None and not (
+                bounds["lat_min"] <= v.lat <= bounds["lat_max"]
+                and bounds["lon_min"] <= v.lon <= bounds["lon_max"]):
+            continue
+        x, y = latlon_a_xy(v.lat, v.lon, float(v.elevation))
+        c, r = int(np.abs(xs - x).argmin()), int(np.abs(ys - y).argmin())
+        dentro = abs(xs[c] - x) <= paso_x and abs(ys[r] - y) <= paso_y
+        out[v.name] = clasificar_mask(mask[r, c]) if dentro else CRATER_SIN_LECTURA
+    return out
+
+
 @dataclass
 class HotSpot:
     """Un punto detectado como caliente en un scan FDCF."""
@@ -291,7 +379,9 @@ def extract_hotspots(
         allow_slice:     False fuerza el camino full-disk (para comparar).
 
     Returns:
-        lista de HotSpot ordenada por FRP descendente ([] si no hay).
+        ``ListaHotspots`` ordenada por FRP descendente (vacía si no hay), con el
+        estado de cada cráter del encuadre en ``.crateres``: una lista vacía
+        sólo es "sin fuego" en los cráteres que ahí figuran como vistos.
     """
     x_rad = ds["x"].values
     y_rad = ds["y"].values
@@ -313,10 +403,13 @@ def extract_hotspots(
         c0, c1, r0, r1 = rng
         xs, ys = x_rad[c0:c1 + 1], y_rad[r0:r1 + 1]
 
+    vacia = ListaHotspots(crateres=_estado_crateres(mask, xs, ys, bounds),
+                          bounds=bounds)
+
     valid_mask_set = HIGH_CONF_MASK if high_conf_only else HOTSPOT_MASK_VALUES
     hot_idx = np.isin(mask, list(valid_mask_set)) & np.isfinite(power)
     if not hot_idx.any():
-        return []
+        return vacia
 
     rows, cols = np.where(hot_idx)
     # x_rad indexa columnas, y_rad filas: se proyectan SOLO los índices
@@ -329,7 +422,7 @@ def extract_hotspots(
             (lons >= bounds["lon_min"]) & (lons <= bounds["lon_max"])
         )
         if not keep.any():
-            return []
+            return vacia
         rows, cols = rows[keep], cols[keep]
         lats, lons = lats[keep], lons[keep]
 
@@ -349,7 +442,7 @@ def extract_hotspots(
             mask=m_v, confidence=_confidence_from_mask(m_v),
         ))
     hotspots.sort(key=lambda h: h.frp_mw, reverse=True)
-    return hotspots
+    return vacia.con(hotspots)
 
 
 def fetch_latest_hotspots(
@@ -365,9 +458,10 @@ def fetch_latest_hotspots(
 
         - ``scan_dt`` **no es None** → hubo un scan FDCF real, leído y filtrado.
           ``hotspots`` es entonces la verdad de ese scan, y ``[]`` significa
-          **"NOAA miró y no detectó nada"** — es el estado normal de un volcán
-          en calma y se puede presentar como tal, siempre junto a la hora del
-          scan (un conteo sin hora no dice si es de hace 8 min o de ayer).
+          **"NOAA miró el scan y no detectó nada"**, siempre junto a la hora
+          del scan. OJO: eso vale sólo para los cráteres que estaban a la vista.
+          La lista trae ``.crateres`` (``{volcán: estado}``): con nube encima o
+          en un píxel que NOAA no procesa, el vacío no dice nada del volcán.
         - ``scan_dt is None`` → **NO se pudo verificar**: falta la dependencia,
           S3 no contestó, no hay gránulo publicado, el NetCDF no abrió, o el
           nombre del archivo no permitió fechar el scan. En este caso

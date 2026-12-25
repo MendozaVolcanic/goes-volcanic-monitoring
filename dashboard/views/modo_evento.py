@@ -83,7 +83,7 @@ def _hotspots_volcan(lat: float, lon: float):
         d = float(np.hypot(dlat, dlon))
         if d <= EVENT_BBOX_KM:
             out.append((h, d))
-    return out, dt
+    return hs.con(out), dt
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -282,7 +282,7 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
         # Criterio compartido (`estado_hotspots`): verde SOLO si NOAA miro y no
         # vio nada; gris con guion si no se pudo consultar. En una crisis, un
         # cero verde falso es exactamente lo que no puede pasar.
-        est_hs = estado_hotspots([h for h, _d in hotspots_with_d], hs_dt)
+        est_hs = estado_hotspots(hotspots_with_d, hs_dt)
         st.markdown(
             f"<div style='background:#0f1418; border-left:4px solid {est_hs['color']}; "
             f"padding:0.7rem 0.9rem; border-radius:4px;'>"
@@ -304,7 +304,8 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
             # Sin scan no se puede decir "sin hot spot": nadie lo miró.
             kc = "#888"; label = "s/d"; sub = "FDCF no consultable"
         else:
-            kc = "#888"; label = "—"; sub = "sin hot spot"
+            kc = "#888"; label = "—"
+            sub = ("sin hot spot" if est_hs["valor"] == "0" else est_hs["detalle"])
         st.markdown(
             f"<div style='background:#0f1418; border-left:4px solid {kc}; "
             f"padding:0.7rem 0.9rem; border-radius:4px;'>"

@@ -277,7 +277,9 @@ def _live_panel(volcan_name: str, product: str = "eumetsat_ash",
     # KPI 3: distancia al hot spot mas cercano del volcan seleccionado
     nearest_hs, dist_km = _nearest_hotspot(hotspots, v.lat, v.lon) if v else (None, float("inf"))
     from dashboard.map_helpers import kpi_hotspot_cercano
-    nh_color, nh_label, nh_sub = kpi_hotspot_cercano(nearest_hs, dist_km, hs_dt)
+    nh_color, nh_label, nh_sub = kpi_hotspot_cercano(
+        nearest_hs, dist_km, hs_dt,
+        crater=getattr(hotspots, "crateres", {}).get(v.name) if v else None)
     with c2:
         st.markdown(
             f"<div style='background:#0f1418; border-left:4px solid {nh_color}; "

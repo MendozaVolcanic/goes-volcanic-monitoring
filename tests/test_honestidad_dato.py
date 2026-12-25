@@ -22,7 +22,7 @@ def _hace(minutos):
 
 def test_cero_con_scan_reciente_es_verde():
     from dashboard.map_helpers import estado_hotspots
-    est = estado_hotspots([], _hace(12), ahora=AHORA)
+    est = estado_hotspots([], _hace(12), ahora=AHORA, crater="visto")
     assert est["valor"] == "0"
     assert est["color"] == "#44dd88"
 
@@ -54,7 +54,8 @@ def test_kpi_cercano_con_fdcf_caido_no_queda_verde():
 
 def test_kpi_cercano_sin_hotspots_con_scan_reciente_es_verde():
     from dashboard.map_helpers import kpi_hotspot_cercano
-    color, valor, _ = kpi_hotspot_cercano(None, float("inf"), _hace(12), ahora=AHORA)
+    color, valor, _ = kpi_hotspot_cercano(None, float("inf"), _hace(12),
+                                          ahora=AHORA, crater="visto")
     assert color == "#44dd88"
     assert valor == "sin hotspots"
 
@@ -75,11 +76,11 @@ def test_frase_nacional_no_dice_lo_normal_si_no_hubo_scan():
     assert frase_hotspots_chile(0, None) is None
 
 
-def test_frase_nacional_con_scan_y_cero_explica_que_es_normal():
+def test_frase_nacional_con_scan_y_cero_no_afirma_calma():
     from dashboard.map_helpers import frase_hotspots_chile
     frase = frase_hotspots_chile(0, "2026-11-09T11:50:00")
     assert "11:50" in frase
-    assert "normal" in frase
+    assert "No equivale a calma" in frase
 
 
 def test_frase_nacional_con_detecciones_da_el_conteo():
@@ -107,9 +108,13 @@ def test_vaa_caido_no_se_lee_como_condiciones_normales():
     assert "no se pudo" in texto.lower()
 
 
-def test_vaa_consultado_y_vacio_si_es_ausencia():
+def test_vaa_consultado_y_vacio_no_se_lee_como_volcan_normal():
+    """Un volcán puede emitir ceniza a diario sin que nadie emita un VAA."""
     from dashboard.map_helpers import mensaje_vaa
-    assert "normales" in mensaje_vaa({"features": []})
+    texto = mensaje_vaa({"features": []})
+    assert "Sin Volcanic Ash Advisories activos" in texto
+    assert "normales" not in texto
+    assert "no dice nada del estado del volcán" in texto
 
 
 # ── Escena en caché ──────────────────────────────────────────────────────────

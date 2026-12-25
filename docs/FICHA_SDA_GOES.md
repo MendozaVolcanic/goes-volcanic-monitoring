@@ -155,6 +155,19 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   - Filtro geográfico: se descarta todo foco a más de **30 km**
     (`HOTSPOT_NEAR_KM`) de cualquier volcán del catálogo RNVV, para no
     contaminar la vista con incendios forestales e industria.
+- **Cuándo un cero se muestra en verde (dic-2026):** sólo si NOAA procesó el
+  píxel del cráter en ese scan y no marcó fuego (`Mask` 100). El FDCF no detecta
+  fuego bajo una nube ni en los píxeles que no procesa, y en los dos casos la
+  lista sale vacía igual que en un cráter despejado y frío. Por volcán
+  (`goes_fdcf.clasificar_mask`): 200 a 245 = "cráter con nube según NOAA"; 150 a
+  153 (agua, desierto) = "NOAA no procesa este cráter"; el resto = "no lo procesó
+  en este scan". Los tres van en gris y sin número. En la vista nacional el cero
+  va con cuántos cráteres se vieron. El píxel es el de la **cumbre aparente** (la
+  altura del catálogo corre la imagen 1 a 2 píxeles al sur), igual que en §A.8.
+  Medido en cinco scans diurnos de nov-dic 2026, sin Nevados de Chillán: de 43
+  cráteres, entre 3 y 15 estaban a la vista, 24 a 35 con nube y 4 nunca se
+  procesan. La máscara de nube de NOAA puede confundir nieve fría con nube: el
+  error va hacia "s/d", no hacia el verde.
 - **Fuente:** producto pre-procesado NOAA `ABI-L2-FDCF` (Full Disk, cada 10 min,
   latencia ~6–8 min), leído desde AWS S3 sin credenciales.
 - **Límites conocidos:**

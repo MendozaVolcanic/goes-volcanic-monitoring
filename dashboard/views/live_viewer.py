@@ -297,7 +297,8 @@ def _fetch_hotspots_cached(
     from dashboard.map_helpers import hotspots_verificados
     hotspots, scan_dt = hotspots_verificados(
         *fetch_latest_hotspots(bounds=bounds, hours_back=2))
-    return [h.to_dict() for h in hotspots], scan_dt.isoformat()
+    # `.con` conserva qué cráteres vio NOAA: de ahí sale lo que vale un cero.
+    return (hotspots.con([h.to_dict() for h in hotspots]), scan_dt.isoformat())
 
 
 def _add_hotspots(fig, hotspots: list[dict], scan_label: str | None = None) -> None:
@@ -1014,7 +1015,8 @@ def _live_content():
                         st.caption("⚠ Hot spots NOAA FDCF no consultables en este "
                                    "ciclo — el mapa NO descarta anomalía térmica.")
                 from dashboard.map_helpers import frase_hotspots_chile
-                _frase_hs = frase_hotspots_chile(len(hotspots_nacional), hotspots_scan_ts)
+                _frase_hs = frase_hotspots_chile(len(hotspots_nacional), hotspots_scan_ts,
+                                                 hotspots_nacional)
                 if _frase_hs:
                     st.caption(_frase_hs)
 

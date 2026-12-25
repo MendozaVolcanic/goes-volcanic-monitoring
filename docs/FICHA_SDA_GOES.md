@@ -276,7 +276,12 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
     de menos de 12 km²). Es el estado normal y el único en verde;
   - **atrasado**: sin objeto, pero el cuadro tiene 120 min o más;
   - **no disponible**: SSEC no respondió, no publicó, el PNG no bajó o no se
-    pudo leer, o el volcán cae fuera del sector. En gris, nunca verde.
+    pudo leer, el volcán cae fuera del sector, o 12 km² o más del disco del
+    cráter están en **negro puro**: es el color de la barra de SSEC para 18 a
+    20 km y este lector no lo distingue del fondo IR, así que antes salía como
+    "sin detección". Medido el 25-12-2026 en 192 cuadros de 6 sectores (8 días,
+    uno cada 6 h, 1.376 lecturas de cráter sin erupción): ninguna tenía negro
+    puro sobre 30 % del disco. En gris, nunca verde.
 - **Umbrales nuestros y su porqué:**
   - **2.000 km² (objeto extenso):** la pluma anclada más grande de Chillán en
     2.181 cuadros del 01 al 16-11 midió ~270 km²; las de los sectores de 250 m

@@ -528,3 +528,40 @@ def test_volcat_por_zona_muestra_el_resumen_nacional_que_se_refresca_solo():
     usos = [n for n in ast.walk(ast.parse(cuerpo_n)) if isinstance(n, ast.Name)
             and n.id == "AVISO_VOLCAT_FUENTE" and isinstance(n.ctx, ast.Load)]
     assert usos, "el resumen nacional tiene que mostrar el aviso de fuente"
+
+
+# ── columna de 18 a 20 km: su bloque de la barra es negro ───────────────────
+
+def _disco_negro(radio_px, borde=None):
+    """Disco negro sobre Chillán (el color de 18 a 20 km), con borde opcional."""
+    def pintar(img):
+        yy, xx = np.mgrid[:img.shape[0], :img.shape[1]]
+        d = np.hypot(yy - 286, xx - 480)
+        if borde is not None:
+            img[(d > radio_px) & (d <= radio_px + 3)] = borde
+        img[d <= radio_px] = 0.0
+    return pintar
+
+
+@pytest.mark.parametrize("radio_px, borde", [
+    (6, None), (14, None), (14, (117, 0, 255)),       # violeta = 16 a 18 km
+])
+def test_crater_pintado_de_negro_no_se_lee_como_calma(radio_px, borde):
+    """SSEC pinta 18 a 20 km de negro puro y el lector no lo reconoce como color:
+    la columna más alta que VOLCAT puede dibujar salía "sin detección", en verde."""
+    from src.process.volcat_deteccion import evaluar_senal, leer_objeto_anclado
+    r = leer_objeto_anclado(_png(_disco_negro(radio_px, borde)), CE_CENTRAL, *CHILLAN)
+    s = evaluar_senal(r, AHORA - timedelta(minutes=40), ahora=AHORA)
+    assert s["estado"] == "no_disponible"
+    assert "18 a 20 km" in s["motivo"] and "loop" in s["motivo"]
+
+
+def test_unos_pixeles_negros_sueltos_siguen_siendo_el_estado_normal():
+    """Bajo 12 km² (2 píxeles del cuadro) no alcanza para dudar, igual que con color."""
+    from src.process.volcat_deteccion import evaluar_senal, leer_objeto_anclado
+
+    def dos(img):
+        img[286, 480:482] = 0.0
+    r = leer_objeto_anclado(_png(dos), CE_CENTRAL, *CHILLAN)
+    s = evaluar_senal(r, AHORA - timedelta(minutes=40), ahora=AHORA)
+    assert s["estado"] == "sin_deteccion"

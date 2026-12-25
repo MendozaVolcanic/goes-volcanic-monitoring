@@ -90,3 +90,18 @@ def test_el_ultimo_scan_completo_cruza_el_borde_de_hora(monkeypatch):
 def test_sin_ningun_scan_completo_no_inventa_uno(monkeypatch):
     _bucket(monkeypatch, [T0], sin={(11, T0)})
     assert goes_s3.latest_complete_scan(BANDAS, ahora=T0) is None
+
+
+# ── Lo guardado en disco ─────────────────────────────────────────────────────
+
+def test_una_escena_guardada_con_la_hora_pedida_no_se_abre(monkeypatch, bandas_falsas, tmp_path):
+    """Las guardadas antes de dic-2026 llevan una hora que no es la de su scan."""
+    monkeypatch.setattr(pipeline, "PROCESSED_DIR", tmp_path)
+    _bucket(monkeypatch, [T0])
+    (tmp_path / "meta_20991231_0000.json").write_text(
+        '{"timestamp": "2099-12-31T00:00:00+00:00"}')
+    assert pipeline.get_latest_processed() is None
+    pipeline.process_ash_rgb(T0)
+    info = pipeline.get_latest_processed()
+    assert info["timestamp"] == T0.isoformat()
+    assert pipeline.load_processed(info)["btd"].size

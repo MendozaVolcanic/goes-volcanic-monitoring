@@ -38,6 +38,10 @@ def _save_array(data: np.ndarray, path: Path) -> None:
 
 BANDAS_ASH = (11, 13, 14, 15)
 
+# Versión de lo que se guarda en disco. La 1 (sin número) rotulaba con la hora pedida
+# y no con la del scan: esas escenas no se abren. Subirla si cambia una receta.
+ESQUEMA_CACHE = 2
+
 
 def _bajar_scan(dt: datetime) -> tuple[datetime, dict]:
     """Las cuatro bandas del scan más cercano a ``dt`` y su hora de inicio real.
@@ -164,6 +168,7 @@ def process_ash_rgb(
 
         # Metadata
         meta = {
+            "esquema": ESQUEMA_CACHE,
             "timestamp": dt.isoformat(),
             "bounds": bounds,
             "shape": list(ash_rgb.shape[:2]),
@@ -197,12 +202,13 @@ def get_latest_processed() -> dict | None:
     Returns:
         Dict con metadata y paths, o None si no hay datos.
     """
-    meta_files = sorted(PROCESSED_DIR.glob("meta_*.json"), reverse=True)
-    if not meta_files:
+    for meta_file in sorted(PROCESSED_DIR.glob("meta_*.json"), reverse=True):
+        meta = json.loads(meta_file.read_text())
+        if meta.get("esquema") == ESQUEMA_CACHE and meta.get("bounds") == CHILE_BOUNDS:
+            break
+    else:
         return None
-
-    meta = json.loads(meta_files[0].read_text())
-    ts_str = meta_files[0].stem.replace("meta_", "")
+    ts_str = meta_file.stem.replace("meta_", "")
 
     # Verificar que los archivos asociados existen
     result = {"meta": meta, "paths": {}, "timestamp": meta["timestamp"]}

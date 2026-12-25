@@ -2,12 +2,13 @@
 
 Filosofia: cuando hay un evento volcánico activo (erupción confirmada,
 incremento de hot spots, alerta SERNAGEOMIN), el operador no quiere
-navegar 6 tabs. Quiere UNA pantalla con TODO sobre ese volcán.
+navegar 6 tabs. Quiere una pantalla con lo principal de ese volcán.
 
 Layout: cabecera grande con el nombre del volcán + countdown desde
 'inicio del evento' (que el usuario marca con un botón). Abajo:
-imagen Ash RGB grande, tabla de hot spots NOAA recientes, viento GFS,
-mini animación, estado VOLCAT si hay altura.
+Ash RGB, GeoColor y SO2 lado a lado, tabla de hot spots NOAA y viento GFS.
+VOLCAT, altura de pluma y calor nocturno NO están acá: viven en la grilla de
+volcán (Modo Guardia y Vista Operacional).
 
 Usar via permalink: ?vista=evento&volcan=Villarrica para arrancar
 inmediatamente sobre ese volcán (compartible por mail/Slack al equipo).
@@ -256,6 +257,9 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
             if st.button("✖ Cerrar evento", width='stretch',
                          key=f"close_evt_{volcan_name}"):
                 del st.session_state[event_start_key]
+                # La URL también la lleva: si queda, el rerun la repone.
+                if "inicio" in st.query_params:
+                    del st.query_params["inicio"]
                 st.rerun()
         else:
             if st.button("⏱ Marcar inicio del evento", type="primary",
@@ -420,8 +424,8 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
     st.markdown(
         "<div style='text-align:center; color:#445566; font-size:0.78rem; "
         "margin-top:1rem; padding-top:0.6rem; border-top:1px solid #223;'>"
-        "Compartible: copiá la URL de esta pestaña — incluye <b>?vista=evento&volcan=...</b> "
-        "para abrir directo en este volcán.</div>",
+        "Compartible: copia la URL de esta pestaña, incluye el volcán "
+        "y la marca de inicio del evento.</div>",
         unsafe_allow_html=True,
     )
 
@@ -444,7 +448,8 @@ def render():
         "<div style='font-size:1.5rem; font-weight:800; color:#ff4444;'>"
         "🚨 MODO EVENTO</div>"
         "<div style='font-size:0.85rem; color:#7a8a9a;'>"
-        "Crisis volcánica activa · una pantalla, todo el contexto</div></div>",
+        "Ash RGB, GeoColor, SO2, hot spots y viento de un volcán · VOLCAT, altura y "
+        "calor nocturno están en Modo Guardia → Volcán</div></div>",
         unsafe_allow_html=True,
     )
 
@@ -458,17 +463,17 @@ def render():
     # tampoco ofrece el que pidió. (audit 2026-08-30)
     qp = st.query_params
     _pedido = qp.get("volcan")
-    initial = _pedido or "Villarrica"
-    _fallback = False
-    if initial not in PRIORITY_VOLCANOES:
-        _fallback = bool(_pedido)
-        initial = "Villarrica"
+    from dashboard.navegacion import (adoptar_inicio_de_url,
+                                      publicar_inicio_en_url, volcan_de_url)
+    initial = volcan_de_url(qp, PRIORITY_VOLCANOES)
+    _fallback = bool(_pedido) and initial is None
+    initial = initial or "Villarrica"
     if _fallback:
         st.warning(
             f"**Modo Evento no cubre «{_pedido}».** Esta vista existe solo para "
             f"los {len(PRIORITY_VOLCANOES)} volcanes prioritarios, así que abajo "
             f"estás viendo **Villarrica**, no «{_pedido}». Para ese volcán usa "
-            "Modo Guardia → Volcán, que los cubre todos."
+            "Vista Operacional → Volcán, que los cubre todos."
         )
 
     cols = st.columns([2, 1, 1, 1])
@@ -501,7 +506,10 @@ def render():
             unsafe_allow_html=True,
         )
 
-    # Sincronizar URL
+    # Sincronizar URL. El inicio del evento también: pantalla completa recarga
+    # la página y sin esto la marca se perdía en plena crisis.
+    adoptar_inicio_de_url(st.session_state, qp, volcan)
+    publicar_inicio_en_url(st.session_state, st.query_params, volcan)
     if qp.get("volcan") != volcan:
         st.query_params["volcan"] = volcan
 

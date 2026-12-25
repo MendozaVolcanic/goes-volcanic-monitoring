@@ -161,3 +161,94 @@ def test_el_rotulo_dice_el_scan_que_se_muestra(comparador, modo):
     ultimo = _titulos(at)[1]
     assert "17:30" in ultimo.split("(")[0], ultimo
     assert "pedido 17:40" in ultimo, ultimo
+
+
+# ── Enlaces: volcán, marca de inicio y pantalla completa ─────────────────────
+
+def _app_enlace():
+    """La app completa, con el cuerpo de las vistas pesadas sin red."""
+    import runpy
+    from pathlib import Path
+
+    import streamlit as st
+
+    import dashboard.views.modo_evento as ev
+    import dashboard.views.modo_guardia as mg
+    import dashboard.views.modo_guardia_volcan as mgv
+    ev._live_panel = lambda v, **k: st.markdown(
+        f"EVENTO {v} {st.session_state.get('event_start_' + v)}")
+    mgv.volcan_grid = lambda v, *a, **k: st.markdown(f"GRILLA {v}")
+    mg._zonas_subtab = lambda: st.markdown("ZONAS")
+    runpy.run_path(str(Path(ev.__file__).parents[1] / "app.py"), run_name="app")
+
+
+def _enlace_fullscreen(at):
+    import re
+    html = " ".join(m.value for m in list(at.sidebar.markdown) + list(at.markdown))
+    # El del Modo Sala (tv=) es otro enlace.
+    return [e for e in re.findall(r'href="\?([^"]*fullscreen=1[^"]*)"', html)
+            if "tv=" not in e]
+
+
+def _abrir(**params):
+    at = AppTest.from_function(_app_enlace, default_timeout=60)
+    for k, v in params.items():
+        at.query_params[k] = v
+    at.run()
+    assert [e.message for e in at.exception] == []
+    return at
+
+
+def test_enlace_de_guardia_abre_el_volcan_pedido():
+    assert "GRILLA Lascar" in _textos(_abrir(vista="guardia", volcan="Lascar"))
+
+
+def test_pantalla_completa_lleva_volcan_y_marca_de_inicio():
+    at = _abrir(vista="evento", volcan="Lascar", inicio="20260101T1200Z")
+    assert "EVENTO Lascar 2026-01-01 12:00" in _textos(at)
+    enlaces = _enlace_fullscreen(at)
+    assert enlaces and all("volcan=Lascar" in e and "inicio=20260101T1200Z" in e
+                           for e in enlaces), enlaces
+    # Al cambiar de volcán en el selector, el enlace sigue al nuevo.
+    at.selectbox(key="evento_volcan").set_value("Copahue").run()
+    enlaces = _enlace_fullscreen(at)
+    assert enlaces and all("volcan=Copahue" in e and "inicio" not in e
+                           for e in enlaces), enlaces
+
+
+def test_pantalla_completa_conserva_la_pestana():
+    at = _abrir(vista="guardia", volcan="Lascar")
+    assert all("pestana=volcan" in e for e in _enlace_fullscreen(at))
+    dentro = _abrir(vista="guardia", volcan="Lascar", pestana="volcan", fullscreen="1")
+    assert "GRILLA Lascar" in _textos(dentro)
+
+
+def test_el_menu_lateral_se_pliega_en_el_celular_y_no_trae_pendientes():
+    from pathlib import Path
+
+    import dashboard
+    raiz = Path(list(dashboard.__path__)[0])
+    fuente = (raiz / "app.py").read_text(encoding="utf-8")
+    assert 'initial_sidebar_state="auto"' in fuente
+    at = _abrir(vista="evento", volcan="Lascar")
+    assert "Por hacer" not in [e.label for e in at.sidebar.expander]
+    assert "HuggingFace" not in " ".join(m.value for m in at.sidebar.markdown)
+
+
+def _app_evento_entero():
+    import dashboard.views.modo_evento as ev
+    ev._hotspots_volcan = lambda *a, **k: ([], None)
+    ev._recent_ts = lambda *a, **k: []
+    ev.render()
+
+
+def test_cerrar_el_evento_no_lo_resucita_desde_la_url():
+    at = AppTest.from_function(_app_evento_entero, default_timeout=60)
+    at.query_params["volcan"] = "Lascar"
+    at.query_params["inicio"] = "20260101T1200Z"
+    at.run()
+    assert "Evento marcado hace" in _textos(at)
+    at.button(key="close_evt_Lascar").click().run()
+    at.run()
+    assert not at.exception
+    assert "Evento marcado hace" not in _textos(at)

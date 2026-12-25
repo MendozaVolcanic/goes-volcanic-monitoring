@@ -771,11 +771,18 @@ def _live_content():
     # st.rerun que dispara _health_banner con cada scan nuevo, que en
     # Streamlit 1.56 las devolvía a Nacional). Ver dashboard/pestanas.py.
     from dashboard.pestanas import pestanas_perezosas, visible
-    tab_nacional, tab4, tab5 = pestanas_perezosas([
-        "🌎 Nacional",
-        "🗺️ Por Zona Volcánica",
-        "🔬 Volcán",
-    ], key="op_tab")
+    from dashboard.navegacion import (adoptar_pestana_de_url,
+                                      publicar_pestana_en_url, volcan_de_url)
+    _pestanas = {
+        "nacional": "🌎 Nacional",
+        "zona": "🗺️ Por Zona Volcánica",
+        "volcan": "🔬 Volcán",
+    }
+    adoptar_pestana_de_url(st.session_state, st.query_params, "op_tab",
+                           _pestanas, con_volcan="volcan")
+    tab_nacional, tab4, tab5 = pestanas_perezosas(
+        list(_pestanas.values()), key="op_tab")
+    publicar_pestana_en_url(st.session_state, st.query_params, "op_tab", _pestanas)
 
     # Etiquetas reusadas para sub-tabs en las 3 vistas (consistencia).
     SUBTAB_LABELS = ["🌍 GeoColor", "🌋 Ash RGB", "🟢 SO2"]
@@ -1252,9 +1259,15 @@ def _live_content():
                 other_names = [v.name for v in CATALOG
                                if v.name not in priority_names]
                 volc_options = [f"★ {n}" for n in priority_names] + other_names
-                sel_raw = st.selectbox("Volcán", volc_options, index=0,
-                                       key="volc_sel")
+                _nombres = priority_names + other_names
+                _de_url = volcan_de_url(st.query_params, _nombres)
+                sel_raw = st.selectbox(
+                    "Volcán", volc_options,
+                    index=_nombres.index(_de_url) if _de_url else 0,
+                    key="volc_sel")
                 sel_name = sel_raw.replace("★ ", "")
+                if st.query_params.get("volcan") != sel_name:
+                    st.query_params["volcan"] = sel_name
             with col_vrad:
                 # El radio manda sobre los 4 paneles a la vez (parametro de
                 # volcan_grid). Sin esto la vista queda clavada en el radio de

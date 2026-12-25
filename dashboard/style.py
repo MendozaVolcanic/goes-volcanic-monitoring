@@ -808,8 +808,8 @@ def ash_legend():
     """Leyenda Ash RGB con colores calibrados."""
     items = [
         (C_ASH,    "Ceniza volcanica"),
-        (C_SO2,    "SO2 (dioxido de azufre)"),
-        ("#EE7733","Mezcla ceniza + SO2"),
+        ("#62ffc8","SO2 (dioxido de azufre)"),
+        ("#e8b040","Mezcla ceniza + SO2"),
         ("#8ab4d6","Superficie terrestre"),
         ("#7a6555","Nubes meteorologicas"),
         ("#1a1a2e","Cirrus / espacio"),

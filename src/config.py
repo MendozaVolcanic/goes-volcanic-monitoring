@@ -144,7 +144,7 @@ SO2_INDICATOR_THRESHOLD = -3.0
 # ── Ash RGB Recipe (RAMMB/CIRA) ─────────────────────────────────
 # Ref: https://rammb.cira.colostate.edu/training/visit/quick_guides/GOES_Ash_RGB.pdf
 ASH_RGB = {
-    "red":   {"calc": "B15 - B14", "range": (-6.7, 2.6)},   # 12.3 - 11.2 um
+    "red":   {"calc": "B15 - B13", "range": (-6.7, 2.6)},   # 12.3 - 10.35 um
     "green": {"calc": "B14 - B11", "range": (-6.0, 6.3)},   # 11.2 - 8.4 um
     "blue":  {"calc": "B13",       "range": (243.6, 302.4)}, # 10.35 um (BT)
 }

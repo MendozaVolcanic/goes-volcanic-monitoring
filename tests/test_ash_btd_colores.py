@@ -65,7 +65,7 @@ def test_la_ceniza_real_sale_roja_y_el_so2_real_verde(receta):
     r, g, b = _color(receta(_real("ceniza")[0]), _real("ceniza")[1])
     assert r > 0.7 and r > 2 * g and r > 2 * b, (r, g, b)
     r, g, b = _color(receta(_real("so2")[0]), _real("so2")[1])
-    assert g > 0.9 and g > 2 * r and g > b, (r, g, b)
+    assert g > 0.9 and g > 1.5 * r and g > b, (r, g, b)
 
 
 def _muestras(fn, monkeypatch):

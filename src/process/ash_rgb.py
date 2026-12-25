@@ -4,7 +4,7 @@ Recetas para detección de ceniza volcánica y SO2.
 Funcionan día y noche (solo bandas IR).
 
 Ash RGB (RAMMB/CIRA):
-    Red:   BT(12.3um) - BT(11.2um)   → rango [-6.7, 2.6] K
+    Red:   BT(12.3um) - BT(10.35um)  → rango [-6.7, 2.6] K
     Green: BT(11.2um) - BT(8.4um)    → rango [-6.0, 6.3] K
     Blue:  BT(10.35um)               → rango [243.6, 302.4] K
 
@@ -46,7 +46,9 @@ def generate_ash_rgb(
     Returns:
         Array numpy (H, W, 3) con valores RGB en [0, 1].
     """
-    red_data = bt15.values - bt14.values
+    # Contra 10,35 y no contra 11,2 µm: el rango de RAMMB es de esa resta. La máscara
+    # de ceniza sí usa 11,2 - 12,3 (ash_detection), que es otra prueba.
+    red_data = bt15.values - bt13.values
     red = normalize(red_data, *ASH_RGB["red"]["range"])
 
     green_data = bt14.values - bt11.values
@@ -56,7 +58,7 @@ def generate_ash_rgb(
 
     rgb = np.dstack([red, green, blue])
 
-    mask = np.isnan(bt14.values)
+    mask = np.isnan(bt14.values) | np.isnan(bt13.values)
     rgb[mask] = 0
 
     return rgb

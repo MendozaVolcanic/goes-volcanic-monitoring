@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-11 (S40, bloque "## 0." abajo: verificación sin cambios; el cierre de S39 queda como 0-prev58, el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-25 (cierre de S41, bloque "## 0." abajo; S40 queda como 0-prev59: verificación sin cambios; el cierre de S39 queda como 0-prev58, el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,79 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S40, 2026-12-11 y 12 (altura propia en La Soufrière 2021 con la máscara nueva: DA EL ORDEN CORRECTO, con salvedad; PR 173 fusionado en main `f93c65b` y desplegado en Hugging Face, revisado en la app; validación de altura del PR 49 repetida con la máscara nueva: INTERMEDIA, 8 de 110 scans con máscara, la tri-espectral no era la causa principal del vacío; las corridas del 14-12 y del 15-12 todavía no ocurren)
+## 0. Cierre de S41, 2026-12-25 (prueba con todas las pasadas finas de primavera: SIN PODER, 2026 sin leer; S35a: 03-12 SIN PÍXEL y 10-12 NO DECIDIBLE; tres vías nuevas por explorar; D: con 21 GB libres)
+
+Rama `claude/s41-cierre`, que parte de `claude/s40-9c1bc8` (PR 175) y por eso contiene los PR 169, 170 y 172. Sin procesos ni
+agentes corriendo al cerrar. Aprobado por Nicolás el 25-12: cerrar y seguir en una coordinadora nueva, con hijas en paralelo.
+
+### a. Todo en una pantalla
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| S35a, pasada Sentinel-2B del 03-12 | medida: BOCANADA, **SIN PÍXEL**; acumulado E = 0, K = 0 | PR 171, `5dd24eee`, `s35a_sensibilidad/ESTADO.md` |
+| S35a, 08-12 y 10-12 (S2A) | NO DECIDIBLE por velo de nube; GOES no bajado | PR 171 |
+| S41, todas las pasadas finas de primavera juntas | **SIN PODER**: falsa alarma 0,276 (máximo 0,08), poder 0,782 (mínimo 0,80); 2026 no leído | PR 178, `5d420cbf`, `s41_dosis_pasadas/INFORME.md` |
+| Registro de 9 emisiones con hora, posición y tamaño | listo, sirve para las cámaras del OVDAS | PR 178, `resultados/contornos_2026-12-24.json` |
+| Búsqueda de mecanismos, sistemas y satélites | hecha, sin medir | `docs/own_volcat/s41_vias_nuevas/INFORME.md` |
+| Espacio en disco | 3,9 GB liberados en D: comprimiendo `s16\modo_dia\fuego` y `s17\paquetes` (NTFS, misma ruta); D: 21 GB y C: 46 GB libres | `Get-PSDrive`, 25-12 |
+| Rutina de los lunes | corrió el 21-12; la próxima, 28-12, puede tomar la del 15-12 (paso 2 desde el 27-12) | PR 171 |
+| PR abiertos | 169, 170, 171, 172, 175, 176, 177, 178 y el de este cierre, ninguno fusionado | `gh pr list`, 25-12 |
+
+### b. Decisiones que esperan a Nicolás
+
+| # | Pregunta | Opciones | Recomendación |
+|---|---|---|---|
+| 1 | Fusionar el PR de este cierre | sí / esperar | **Sí**: trae S37 a S41; después cerrar 169, 170, 172 y 175 y quitar sus worktrees (unos 0,8 GB) |
+| 2 | PR 177, reloj externo | fusionar y configurar cron-job.org / esperar | **Fusionar**: según el PR, GitHub ejecuta unas 5 corridas diarias de 144 |
+| 3 | PR 171, 176 y 178 | fusionar / esperar | Fusionar; el 171 se puede volver a abrir con la rutina siguiente |
+| 4 | Cuentas en EUMETSAT o NSMC para datos polares | crearlas / no | Esperar a saber si una pasada de muestra aporta; la cuenta la crea Nicolás |
+| 5 | Correo a Pavolonis y planilla de 31 horas para el OVDAS | enviar / esperar | Enviar los dos: son lo único que responde la regla de VOLCAT y la verdad del cráter |
+
+### c. Lo aprendido
+
+- Propio: las emisiones de Chillán vistas a 10 o 30 m miden casi siempre 0,3 a 1 km y cubren menos de 0,1 de píxel térmico.
+- Propio: la BTD de los píxeles del cráter baja hacia noviembre también en 2025; toda prueba entre días tiene que tratar la estación
+  antes de medir, o la confunde con pluma.
+- Regla general: antes de borrar datos únicos, probar compresión NTFS en su sitio (memoria `feedback_comprimir_antes_de_borrar`).
+- Regla general: una tarea de una sola vez que se frena queda huérfana; hay que dejar escrito quién la retoma.
+
+### d. Problemas abiertos e hipótesis
+
+- **CONFIRMADO:** `settings.json` de usuario figura en las notas con un token de GitHub por rotar; no se volvió a abrir en esta sesión, así que
+  su estado actual es SOSPECHA.
+- **SOSPECHA:** a 1,6 µm la bocanada se separa mejor que en el térmico; sin calcular.
+- **SOSPECHA:** las dos nubes del 13-11 al ENE son meteorológicas.
+- **SOSPECHA:** S35a termina NO DECIDIBLE por pocos eventos el 31-01-2027.
+- Faltan pasadas finas de primavera que no están en disco (la red falló el 24-12).
+- Las carpetas `.claude/worktrees/s41-dosis` y `clever-hamilton-ca91d3` quedaron vacías; ya no son worktrees.
+
+### e. Cerrado, no rehacer
+
+- S41 con BTD 11 menos 12 µm: SIN PODER (0,276 y 0,782). No repetir quitando el 13-11 ni la tendencia.
+- 03-12, 08-12 y 10-12 de S35a: rotulados; no se vuelven a rotular.
+- GOES-18 de perfil (S21c) y cambio entre cuadros en el térmico (H13, AUC 0,58): ya probados.
+- Los 0,7 GB de `s38\viirs_verano`, `s39\control_positivo` y `goes_s36d_l2` se conservan.
+
+### f. Prompt para la próxima sesión
+
+```text
+Eres la coordinadora de Goes (S42), programa VOLCAT propio: ¿qué ve VOLCAT en Nevados de Chillán y cómo nos acercamos?
+Verifica antes de creer: git fetch, gh pr list, y lee en este orden STATUS.md §0 de la rama claude/s41-cierre,
+docs/own_volcat/s41_vias_nuevas/INFORME.md, s41_dosis_pasadas/INFORME.md (PR 178) y s35a_sensibilidad/ESTADO.md (PR 171).
+Trabajo, en paralelo con sesiones hijas si conviene:
+ A. GOES-19 a 1,6 µm sobre las emisiones ya ubicadas: criterio escrito y empujado antes, estación tratada desde el diseño,
+    falsa alarma y poder con 2025 primero; si no pasa, SIN PODER y no se lee 2026.
+ B. METimage en SLIDER y MERSI-3: ubicar Chillán, hora real de pasada y si una emisión con hora conocida se distingue. Sólo
+    investigación, sin crear cuentas.
+ C. Popocatépetl con ABI (doi 10.1186/s13617-026-00176-5): leer el texto, umbrales y falsa alarma; qué se traslada a Chillán.
+Reglas: nunca fusionar un PR; no abrir S36a (medida única desde el 01-02-2027); no tocar D:\vrp-trabajo; piso de D: 6,5 GB;
+unidad = día; no VIIRS en el panel; nada de SSEC al repo; sin citas de Nicolás en git; sin guiones largos ni medios.
+Si no alcanza: deja cada línea con su ESTADO.md empujado y el traspaso en STATUS.md §0.
+```
+
+---
+
+## 0-prev59. S40, 2026-12-11 y 12 (altura propia en La Soufrière 2021 con la máscara nueva: DA EL ORDEN CORRECTO, con salvedad; PR 173 fusionado en main `f93c65b` y desplegado en Hugging Face, revisado en la app; validación de altura del PR 49 repetida con la máscara nueva: INTERMEDIA, 8 de 110 scans con máscara, la tri-espectral no era la causa principal del vacío; las corridas del 14-12 y del 15-12 todavía no ocurren)
 
 Rama `claude/s40-9c1bc8`, que parte de `claude/s39-be0a82` (PR 172), PR 175. Sin procesos propios corriendo. Sin cambios de código
 del dashboard; la medida nueva va en §a. El cierre de S39 sigue completo como 0-prev58 y su prompt (§f) vale para la próxima sesión.

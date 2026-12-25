@@ -877,3 +877,56 @@ def test_la_receta_de_volcat_no_dice_que_solo_dibuja_ceniza():
     from dashboard.views.modo_guardia_volcan import GRID_PANELS
     receta = next(p for p in GRID_PANELS if p["id"] == "volcat")["recipe"]
     assert "solo dibuja si detecta ceniza" not in receta and "nubes" in receta
+
+
+# ── GeoColor: resolución y hora de lo que de verdad se muestra ──────────────
+
+AHORA_GC = datetime(2026, 12, 25, 17, 51, tzinfo=timezone.utc)
+
+
+def _geocolor(monkeypatch, edad_hires, edad_rammb=10, radio=0.35,
+              render="visible_color", hay=True) -> str:
+    import dashboard.views.modo_guardia_volcan as mgv
+    import src.fetch.hires_cache as hc
+
+    dt = AHORA_GC - timedelta(minutes=edad_hires)
+    info = {"scan_dt_iso": dt.isoformat(), "scan_ts": dt.strftime("%Y%m%d%H%M%S"),
+            "render": render, "radius_deg": 0.5}
+    img = np.zeros((40, 40, 3), "uint8")
+    monkeypatch.setattr(hc, "fetch_hires_for_volcano",
+                        lambda *a, **k: (img, info) if hay else (None, None))
+    ts = (AHORA_GC - timedelta(minutes=edad_rammb)).strftime("%Y%m%d%H%M%S")
+    monkeypatch.setattr(mgv, "_recent_timestamps", lambda *a, **k: [ts])
+    monkeypatch.setattr(mgv, "_frame_with_fallback",
+                        lambda *a, **k: (img, ts, mgv.ZOOM_VOLCAN))
+    b = {"lat_min": -23.37 - radio, "lat_max": -23.37 + radio,
+         "lon_min": -67.73 - radio, "lon_max": -67.73 + radio}
+    return mgv.fetch_volcan_product("geocolor", "Lascar", -23.37, -67.73, b, AHORA_GC)[1]
+
+
+def test_la_receta_de_geocolor_no_promete_una_resolucion():
+    """Decía "hi-res 0.5 km de dia" bajo un mapa de 1,7 km por píxel a pleno día."""
+    from dashboard.views.modo_guardia_volcan import GRID_PANELS
+    assert "0.5 km" not in next(p for p in GRID_PANELS if p["id"] == "geocolor")["recipe"]
+
+
+@pytest.mark.parametrize("kw, aviso", [
+    (dict(edad_hires=20, hay=False), "sin hi-res"),
+    (dict(edad_hires=91), "sin hi-res"),
+    (dict(edad_hires=20, radio=1.0), "sin hi-res"),
+])
+def test_sin_hires_lo_dice_y_da_la_resolucion_real(monkeypatch, kw, aviso):
+    label = _geocolor(monkeypatch, **kw)
+    assert "1.7 km/px" in label and aviso in label
+
+
+def test_de_noche_no_avisa_que_falta_el_hires(monkeypatch):
+    assert "sin hi-res" not in _geocolor(monkeypatch, 20, render="ir_pseudo")
+
+
+def test_hires_mas_viejo_que_los_otros_paneles_lo_avisa(monkeypatch):
+    """Un hi-res de hasta 90 min le gana al RAMMB de 10 min: los paneles vecinos
+    muestran horas distintas y nada lo decía."""
+    label = _geocolor(monkeypatch, 70)
+    assert "0.5 km/px" in label and "60 min más viejo que los otros paneles" in label
+    assert "más viejo" not in _geocolor(monkeypatch, 20)

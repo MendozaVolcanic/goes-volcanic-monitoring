@@ -65,6 +65,9 @@ RADIUS_DEG = 0.35  # ~38 km — un volcan + sus alrededores
 # render es visible diurno (de noche el modo color cae a IR pseudo 2 km, peor
 # que el GeoColor nocturno de RAMMB con luces de ciudad). Y solo si está fresco.
 HIRES_MAX_AGE_MIN = 90
+# Desde esta diferencia con el scan mas nuevo de RAMMB el hi-res lo avisa: son
+# dos scans de 10 min, mas de lo que explica la publicacion escalonada.
+HIRES_AVISO_ATRASO_MIN = 20
 
 # ── Grilla 2x2 de la vista de volcan ─────────────────────────────────
 #
@@ -87,7 +90,7 @@ VOLCAT_REFRESH_S = 120
 
 GRID_PANELS = [
     {"id": "geocolor",     "label": "GeoColor",
-     "recipe": "Visible mejorado (CIRA) · hi-res 0.5 km de dia",
+     "recipe": "Visible mejorado (CIRA) · resolución en el título",
      "kind": "rammb"},
     {"id": "eumetsat_ash", "label": "Ash RGB",
      "recipe": "EUMETSAT B15-B14 / B14-B11 / B13",
@@ -339,6 +342,15 @@ def _zoom_res_label(zoom: int) -> str:
             2: "~5.1 km/px"}.get(zoom, "")
 
 
+def _atraso_vs_rammb_min(dt: datetime) -> int | None:
+    """Minutos entre `dt` y el scan mas nuevo que muestran los paneles RAMMB."""
+    ts = _recent_timestamps("eumetsat_ash", n=3)
+    try:
+        return int((parse_rammb_ts(ts[0]) - dt).total_seconds() / 60)
+    except Exception:
+        return None
+
+
 def fetch_volcan_product(prod_id: str, volcano_name: str,
                          lat: float, lon: float, bounds: dict,
                          now: datetime) -> tuple[np.ndarray | None, str]:
@@ -353,7 +365,9 @@ def fetch_volcan_product(prod_id: str, volcano_name: str,
     Devuelve (img, ts_label). img=None si no hay nada disponible.
     """
     # 1) GeoColor → intentar hi-res primero (solo visible diurno y fresco)
+    aviso_hires = ""
     if prod_id == "geocolor":
+        from src.process.vrp_nocturno import es_nocturno
         try:
             from src.fetch.hires_cache import fetch_hires_for_volcano
             h_arr, h_info = fetch_hires_for_volcano(volcano_name, mode="color")
@@ -376,13 +390,24 @@ def fetch_volcan_product(prod_id: str, volcano_name: str,
             img = _crop_centered(h_arr, r_view / r)
             hhmm = h_info.get("scan_ts", "")[8:12]
             t_utc = f"{hhmm[:2]}:{hhmm[2:]}" if len(hhmm) == 4 else "?"
+            _sdt = None
             try:
                 _sdt = datetime.fromisoformat(h_info.get("scan_dt_iso", ""))
                 t_str = f"{t_utc} UTC · {fmt_chile(_sdt)}"
             except Exception:
                 t_str = f"{t_utc} UTC"
-            return img, (f"{t_str} (hace {age} min) · hi-res L1b ~0.5 km/px "
-                         f"(visible, pan-sharp)")
+            # Puede ser bastante mas viejo que los paneles vecinos y se lee como
+            # la misma escena. La diferencia entre dos scans no cambia cada
+            # minuto, asi que puede ir en el titulo sin borrar la regla.
+            dif = _atraso_vs_rammb_min(_sdt) if _sdt else None
+            aviso = (f" ⚠ {dif} min más viejo que los otros paneles"
+                     if dif is not None and dif >= HIRES_AVISO_ATRASO_MIN else "")
+            return img, (f"{t_str} (hace {age} min) · hi-res L1b ~0.5 km/px"
+                         f"{aviso}")
+        # De noche el hi-res no aplica; de dia, que falte se dice.
+        if ((h_info or {}).get("render", "visible_color") == "visible_color"
+                and not es_nocturno(now, lat, lon)):
+            aviso_hires = "sin hi-res"
 
     # 2) RAMMB (Ash, SO2, y GeoColor nocturno / sin hi-res)
     img = None
@@ -409,6 +434,8 @@ def fetch_volcan_product(prod_id: str, volcano_name: str,
                 if res:
                     ts_label += f" · {res}"
                 flags = []
+                if aviso_hires:
+                    flags.append(aviso_hires)
                 if used_ts != timestamps[0]:
                     flags.append("scan previo")
                 # Aviso de zoom: sólo si el frame vino más grueso de lo que el producto

@@ -3,8 +3,8 @@ name: FRP timeline build
 # Serie intradía de FRP por volcán (fortaleza única de GOES: cadencia 10 min).
 # Diseño incremental: cada corrida baja sólo los scans NUEVOS de las últimas 3h
 # (pre-check salta los ya descargados → barato) y los agrega a la ventana
-# rodante de 48h. Corre cada 15 min para reflejar la anomalía casi en NRT
-# (latencia ~10-15 min; el scan FDCF tiene su propia latencia de ~6-8 min).
+# rodante de 48h. El cron pide cada 10 min, pero GitHub lo corre cada unas 6 h
+# (medido dic-2026, ver abajo).
 
 on:
   schedule:
@@ -47,7 +47,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.12'
           cache: 'pip'
 
       - name: Instalar dependencias
@@ -71,13 +71,14 @@ jobs:
             git commit -m "frp: rolling intraday timeline $TS"
             # Fix audit jul-2026 (W3): en REBASE, -X ours favorece a UPSTREAM
             # (descartaria el JSON recien construido); -X theirs conserva el
-            # nuestro. Retry x3 y warning visible (no fallo rojo: el ciclo
-            # siguiente se auto-sana por la ventana rodante).
+            # nuestro. Retry x3.
             ok=""
             for i in 1 2 3; do
               git pull origin main --rebase -X theirs && git push origin main && ok=1 && break
               git rebase --abort 2>/dev/null || true
               sleep $((i*5))
             done
-            [ -n "$ok" ] || echo "::warning::frp_timeline: push fallo tras 3 intentos (se recupera en el proximo ciclo)"
+            # En rojo: el ciclo siguiente lo recupera, pero tarda horas y nadie
+            # se enteraba de que lo recien calculado no se publico.
+            [ -n "$ok" ] || { echo "::error::frp_timeline: push fallo tras 3 intentos"; exit 1; }
           fi

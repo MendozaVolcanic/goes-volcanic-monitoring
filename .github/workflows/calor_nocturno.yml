@@ -48,7 +48,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.12'
           cache: 'pip'
 
       - name: Instalar dependencias
@@ -79,5 +79,7 @@ jobs:
               git rebase --abort 2>/dev/null || true
               sleep $((i*5))
             done
-            [ -n "$ok" ] || echo "::warning::calor_nocturno: push fallo tras 3 intentos (se recupera en el proximo ciclo)"
+            # En rojo: el ciclo siguiente lo recupera, pero tarda horas y nadie
+            # se enteraba de que lo recien calculado no se publico.
+            [ -n "$ok" ] || { echo "::error::calor_nocturno: push fallo tras 3 intentos"; exit 1; }
           fi

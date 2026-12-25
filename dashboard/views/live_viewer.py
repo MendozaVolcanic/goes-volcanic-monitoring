@@ -311,7 +311,7 @@ def _add_hotspots(fig, hotspots: list[dict], scan_label: str | None = None) -> N
     if not hotspots:
         return
 
-    from dashboard.map_helpers import HOTSPOT_COLOR
+    from dashboard.map_helpers import HOTSPOT_COLOR, texto_frp, texto_temp
     import math
     sizes = [
         max(8, min(28, 8 + 4 * math.log10(max(h.get("frp_mw", 1.0), 1.0))))
@@ -320,9 +320,10 @@ def _add_hotspots(fig, hotspots: list[dict], scan_label: str | None = None) -> N
     label_suffix = f" · scan {scan_label}" if scan_label else ""
     hover = [
         f"<b>Hot spot NOAA FDCF</b>{label_suffix}<br>"
-        f"FRP: <b>{h.get('frp_mw', 0):.1f} MW</b><br>"
-        f"T: {h.get('temp_k', 0):.1f} K<br>"
-        f"Área dentro del píxel: {h.get('area_km2', 0):.3f} km²<br>"
+        f"<b>{texto_frp(h)}</b><br>"
+        f"{texto_temp(h)}<br>"
+        + (f"Área dentro del píxel: {h['area_km2']:.3f} km²<br>"
+           if h.get("area_km2") else "") +
         f"Coord: {h.get('lat', 0):.3f}°, {h.get('lon', 0):.3f}°<br>"
         f"<i>Confianza: {h.get('confidence', '?')}</i>"
         for h in hotspots

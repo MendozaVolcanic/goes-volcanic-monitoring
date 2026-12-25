@@ -294,9 +294,13 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
             f"</div>", unsafe_allow_html=True,
         )
     with k2:
-        if hotspots_with_d:
-            max_frp = max(h.frp_mw for h, _d in hotspots_with_d)
-            max_t = max(h.temp_k for h, _d in hotspots_with_d)
+        con_frp = [h for h, _d in hotspots_with_d if h.frp_informada]
+        if hotspots_with_d and not con_frp:
+            kc = "#d29922"; label = "s/d"
+            sub = "NOAA marcó fuego sin informar FRP"
+        elif con_frp:
+            max_frp = max(h.frp_mw for h in con_frp)
+            max_t = max(h.temp_k for h in con_frp)
             kc = "#ff4444" if max_frp > 100 else "#d29922" if max_frp > 10 else "#3fb950"
             label = f"{max_frp:.0f} MW"
             sub = f"max T = {max_t:.0f} K"
@@ -405,12 +409,13 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
     if hotspots_with_d:
         st.markdown(f"#### 🔥 Hot spots NOAA FDCF (≤{EVENT_BBOX_KM} km del cráter, "
                     "ordenados por distancia)")
+        from dashboard.map_helpers import texto_temp
         rows = []
         for h, d in sorted(hotspots_with_d, key=lambda x: x[1]):
             rows.append({
                 "Distancia": f"{d:.1f} km",
-                "T (K)": f"{h.temp_k:.0f}",
-                "FRP (MW)": f"{h.frp_mw:.1f}",
+                "T (K)": texto_temp(h).removesuffix(" K"),
+                "FRP (MW)": f"{h.frp_mw:.1f}" if h.frp_informada else "no informada",
                 "Confianza": h.confidence,
                 "Lat": f"{h.lat:.3f}",
                 "Lon": f"{h.lon:.3f}",

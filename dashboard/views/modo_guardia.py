@@ -176,7 +176,8 @@ def _render_chile_with_hotspots(frame: dict, hotspots: list[HotSpot],
         lats = [h.lat for h in hotspots]
         lons = [h.lon for h in hotspots]
         sizes = [_hotspot_marker_size(h.frp_mw) for h in hotspots]
-        temps = [f"{h.temp_k:.0f} K · FRP {h.frp_mw:.1f} MW ({h.confidence})"
+        from dashboard.map_helpers import texto_frp, texto_temp
+        temps = [f"{texto_temp(h)} · {texto_frp(h)} (confianza {h.confidence})"
                  for h in hotspots]
         fig.add_trace(go.Scatter(
             x=lons, y=lats, mode="markers",

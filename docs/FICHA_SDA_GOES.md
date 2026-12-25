@@ -145,7 +145,15 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   - Se aceptan las categorías de la variable `Mask` del FDCF
     `HOTSPOT_MASK_VALUES = {10, 11, 12, 13, 14, 15}` (10 = bueno, 11 = saturado,
     12 = contaminado por nube, 13 = probabilidad alta, 14 = media, 15 = baja,
-    según `flag_meanings` del NetCDF y el PUG vol. 5).
+    según `flag_meanings` del NetCDF y el PUG vol. 5) y
+    sus gemelas **persistentes** `PERSISTENT_MASK_VALUES = {30, ..., 35}`: el
+    mismo fuego, que NOAA ya había visto ahí en los scans previos. Hasta dic-2026
+    se descartaban creyendo que eran nube, y son la firma de la lava sostenida
+    (Villarrica 24-10-2023: NOAA publicó 50 MW y se mostraba cero). Se rotulan
+    "persistente".
+  - Una detección **sin potencia informada** también se muestra: NOAA no publica
+    FRP para las categorías 12, 15, 32 y 35. Se lee "FRP no informada" y aporta
+    cero a las sumas de FRP, pero sí cuenta como detección.
   - Existe un modo restringido `high_conf_only` con
     `HIGH_CONF_MASK = {10, 11, 30, 31}` (30/31 = *processed temporally
     filtered*, que ya pasaron un test de persistencia en scans previos). **Está
@@ -181,7 +189,7 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   - El filtro de 30 km es un radio fijo: un incendio forestal en el flanco de un
     volcán pasa el filtro y se muestra como hot spot. La discriminación
     incendio/volcán la hace la persona, no el sistema.
-  - Con el modo de alta confianza apagado, entran detecciones de probabilidad media y baja (Mask 14/15):
+  - Con el modo de alta confianza apagado, entran detecciones de probabilidad media y baja (Mask 14/15 y 34/35):
     ganamos sensibilidad a costa de falsos positivos.
   - Cruce con VRP (MODIS/VIIRS) sigue siendo necesario para validar.
 

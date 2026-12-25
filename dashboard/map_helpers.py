@@ -116,6 +116,25 @@ def filter_hotspots_near_volcanoes(hotspots, max_km: float = HOTSPOT_NEAR_KM):
     return cerca
 
 
+def _campo(h, nombre, defecto=None):
+    return (h.get(nombre, defecto) if isinstance(h, dict)
+            else getattr(h, nombre, defecto))
+
+
+def texto_frp(h) -> str:
+    """"FRP 12.3 MW", o "FRP no informada": NOAA detecta fuego sin publicar
+    potencia en varias categorías, y ahí un "0.0 MW" sería un dato inventado."""
+    if not _campo(h, "frp_informada", True):
+        return "FRP no informada"
+    return f"FRP {_campo(h, 'frp_mw', 0.0):.1f} MW"
+
+
+def texto_temp(h) -> str:
+    """"330 K", o "T no informada" (mismo motivo que `texto_frp`)."""
+    t = _campo(h, "temp_k", 0.0)
+    return f"{t:.0f} K" if t > 0 else "T no informada"
+
+
 def nearest_hotspot(hotspots, lat: float, lon: float):
     """Hotspot mas cercano a (lat, lon) + distancia km. (None, inf) si lista vacia.
 
@@ -611,7 +630,7 @@ _CRATER_TXT = {
     "nube": "cráter con nube según NOAA",
     "no_procesado": "NOAA no procesa este cráter",
     "sin_lectura": "NOAA no procesó el cráter en este scan",
-    "fuego": "NOAA marcó fuego en el cráter, sin potencia informada",
+    "fuego": "NOAA marcó fuego en el cráter",
     None: "no se sabe si el cráter estaba a la vista",
 }
 
@@ -741,7 +760,7 @@ def kpi_hotspot_cercano(nearest, dist_km, scan_dt, ahora=None, crater=None):
                  else "#ffaa44" if dist_km < 30 else estado["color"])
         tapado = "" if crater in ("visto", "fuego") else f" · {_CRATER_TXT[crater]}"
         return (color, f"{dist_km:.0f} km",
-                f"T={nearest.temp_k:.0f}K, FRP {nearest.frp_mw:.1f}MW{tapado}")
+                f"{texto_temp(nearest)}, {texto_frp(nearest)}{tapado}")
     if estado["color"] == COLOR_DATO_VENCIDO:
         return (COLOR_DATO_VENCIDO,
                 "s/d" if crater == "fuego" else "sin dato reciente",

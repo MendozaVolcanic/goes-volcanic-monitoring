@@ -9,6 +9,7 @@ Variables clave del NetCDF:
     - 10 = fuego bueno            - 13 = probabilidad alta
     - 11 = saturado               - 14 = probabilidad media
     - 12 = contaminado por nube   - 15 = probabilidad baja
+    - 30 a 35 = las mismas seis, persistentes (vistas en scans previos)
     - 100 = procesado sin fuego; 150 a 153 = no se procesa (agua, desierto);
       200 a 245 = nube (ver `clasificar_mask`)
 - ``Power`` (float32): potencia radiativa del fuego en MW
@@ -59,8 +60,14 @@ S3_BUCKET = "noaa-goes19"
 S3_PRODUCT = "ABI-L2-FDCF"
 
 # Categorías de Mask que consideramos "hotspot real"
-# (10-15 son detecciones; 30+ son nube/no-fire/sin-datos)
+# (10-15: detección del scan. 100 en adelante: sin fuego, nube o sin procesar)
 HOTSPOT_MASK_VALUES = {10, 11, 12, 13, 14, 15}
+# 30-35 son las MISMAS seis categorías con el filtro temporal pasado: NOAA ya
+# había visto fuego en ese lugar en los scans previos ("temporally_filtered_*"
+# en `flag_meanings`). Es la firma de un volcán con lava sostenida. Hasta
+# dic-2026 se descartaban creyendo que eran nube: Villarrica, 24-10-2023 03:20
+# UTC, NOAA publicó 50 MW y el dashboard mostró cero.
+PERSISTENT_MASK_VALUES = {30, 31, 32, 33, 34, 35}
 
 # Subset de mask values con alta confianza operacional.
 # (ABI L2 Fires ReadMe NOAA — categorías 10/11 = processed,
@@ -169,6 +176,11 @@ class HotSpot:
     area_km2: float          # Sub-pixel area
     mask: int                # categoria FDCF
     confidence: str          # ver CONFIANZA
+    persistente: bool = False     # NOAA ya lo venía viendo (categorías 30-35)
+    # NOAA no publica potencia, temperatura ni área en las categorías 12, 15, 32
+    # y 35. La detección vale igual: `frp_mw` queda en 0.0 para que las sumas no
+    # se rompan, y esta marca dice que ese cero no es una medición.
+    frp_informada: bool = True
 
     def to_dict(self) -> dict:
         return {
@@ -176,6 +188,8 @@ class HotSpot:
             "frp_mw": self.frp_mw, "temp_k": self.temp_k,
             "area_km2": self.area_km2,
             "mask": self.mask, "confidence": self.confidence,
+            "persistente": self.persistente,
+            "frp_informada": self.frp_informada,
         }
 
 
@@ -212,6 +226,8 @@ CONFIANZA = {10: "buena", 11: "saturada", 12: "nublada",
 
 
 def _confidence_from_mask(mask: int) -> str:
+    if mask in PERSISTENT_MASK_VALUES:
+        return f"{CONFIANZA[mask - 20]}, persistente"
     return CONFIANZA.get(mask, "desconocida")
 
 
@@ -408,8 +424,11 @@ def extract_hotspots(
     vacia = ListaHotspots(crateres=_estado_crateres(mask, xs, ys, bounds),
                           bounds=bounds)
 
-    valid_mask_set = HIGH_CONF_MASK if high_conf_only else HOTSPOT_MASK_VALUES
-    hot_idx = np.isin(mask, list(valid_mask_set)) & np.isfinite(power)
+    valid_mask_set = (HIGH_CONF_MASK if high_conf_only
+                      else HOTSPOT_MASK_VALUES | PERSISTENT_MASK_VALUES)
+    # No se exige potencia finita: botaba en silencio toda detección de baja
+    # probabilidad o contaminada por nube, que NOAA publica sin ella.
+    hot_idx = np.isin(mask, list(valid_mask_set))
     if not hot_idx.any():
         return vacia
 
@@ -445,6 +464,8 @@ def extract_hotspots(
             temp_k=float(temp[r, c]) if np.isfinite(temp[r, c]) else 0.0,
             area_km2=float(area[r, c]) if np.isfinite(area[r, c]) else 0.0,
             mask=m_v, confidence=_confidence_from_mask(m_v),
+            persistente=m_v in PERSISTENT_MASK_VALUES,
+            frp_informada=bool(np.isfinite(power[r, c])),
         ))
     hotspots.sort(key=lambda h: h.frp_mw, reverse=True)
     return vacia.con(hotspots)

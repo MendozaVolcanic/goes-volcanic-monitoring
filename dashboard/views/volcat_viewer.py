@@ -1148,6 +1148,8 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
         "▲ cyan = volcanes monitoreados (RNVV) · color = altura del tope (km "
         f"AMSL) SOLO donde hay firma de ceniza · **fuente**: {fld['source']}."
     )
+    from src.process.parallax import texto_corrimiento
+    st.caption(f"↓ {texto_corrimiento(v_obj)}")
     with st.expander("Cómo se calculan y sus límites", expanded=False):
         from src.process.wen_rose_height import BETA_RANGE, BETA_SILICATE
         beta_txt = (f"β={BETA_SILICATE:g} para ceniza de silicato, banda con β de "

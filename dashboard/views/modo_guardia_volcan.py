@@ -1388,6 +1388,15 @@ def volcan_grid(volcan_name: str, show_wind: bool = False,
                                  radius_deg=radius_deg,
                                  show_legend=show_legend, regla=regla)
 
+    # Fijo y para todos los llamadores, también la pared de la sala: antes sólo
+    # estaba en la ayuda de la regla.
+    from src.process.parallax import texto_corrimiento
+    st.markdown(
+        f"<div style='font-size:0.75rem; color:#9aaabb; margin-top:0.2rem;'>"
+        f"↓ {texto_corrimiento(v)}</div>",
+        unsafe_allow_html=True,
+    )
+
     # Debajo de los mapas, no como quinto panel: la grilla se afino midiendo
     # (4 en una fila que entran justo en 1080p) y un quinto elemento devuelve
     # el scroll. Ademas no es del mismo tipo — los cuatro son mapas y esto es

@@ -549,7 +549,7 @@ conectarlos exige actualizar esta ficha.
 
 | Módulo | Qué haría | Quién lo usa hoy |
 |---|---|---|
-| `src/process/parallax.py` | Corregir la georreferencia de la pluma por su altura (desplazamiento geoestacionario, Vicente et al. 2002) | sólo sus tests. `parallax_correct_field` no se llama desde ninguna vista. **Consecuencia: la pluma se dibuja sin corrección de parallax; a 10 km de altura y ángulo oblicuo el error de posición es de varios km.** |
+| `src/process/parallax.py` | Corregir la georreferencia de la pluma por su altura (desplazamiento geoestacionario, Vicente et al. 2002) | sólo sus tests. `parallax_correct_field` no se llama desde ninguna vista. **Consecuencia: la pluma se dibuja sin corrección de parallax: un tope a 10 km sobre el nivel del mar aparece corrido hacia el sur 5 km en Láscar, 10 en Villarrica y 13 en Hudson. Desde dic-2026 se avisa en pantalla, con los km de cada volcán, bajo la grilla y bajo el mapa de altura propia (`texto_corrimiento`).** |
 | `src/process/wind_shear_height.py` | Estimar altura por deriva/cizalle del viento (árbitro independiente del IR) | `scripts/validate_fase3c.py` (validación offline) |
 | `src/process/bt_matching_height.py` | Módulo autónomo de cota por BT-matching | scripts de validación y tests. *(El **método** BT-matching sí está en producción, calculado dentro de `wen_rose_height.py` como `top_bt_matching_km`; lo no cableado es el módulo separado.)* |
 | `src/fetch/goes_lvtp.py` | Perfil T(z) del propio GOES-19 (LVTPF) como cross-check del GFS | `scripts/compare_lvtp_vs_gfs.py`. Ver §B.8.1: cablearlo obliga a revisar el guard de tropopausa. |

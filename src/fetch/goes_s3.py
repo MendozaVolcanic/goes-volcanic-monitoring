@@ -199,15 +199,26 @@ def download_band_at(dt: datetime, band: int, use_cache: bool = True,
     muestran con esa hora; el backfill de loops rotula el frame con ella). Ante
     un hueco NOAA, sin tope entraba un scan de hasta ~1 h. Con tope devuelve
     ``None``, que ``scene.acquire_ash_scene`` ya degrada a "sin banda".
+
+    Falla de S3 (503, corte de red, agotados los reintentos): también ``None``, con
+    el motivo en el log. Quien llama pide un scan para mostrarlo y ya sabe decir
+    "sin dato"; la excepción botaba la página entera. ``download_band`` y
+    ``list_band_files`` sí la propagan, porque los usan procesos que publican y
+    que con una lista vacía creerían que no hubo scan.
     """
-    # Unión de [dt-1h, dt, dt+1h]: el scan más cercano al borde de hora puede
-    # caer en la hora siguiente (HH:56 → (HH+1):00), no solo en la previa.
-    best = nearest_granule_key(lambda h: list_band_files(h, band), _scan_start, dt,
-                               max_gap_s=max_gap_s)
-    if best is None:
-        logger.error("No band %d files near %s", band, dt.isoformat())
+    try:
+        # Unión de [dt-1h, dt, dt+1h]: el scan más cercano al borde de hora puede
+        # caer en la hora siguiente (HH:56 → (HH+1):00), no solo en la previa.
+        best = nearest_granule_key(lambda h: list_band_files(h, band), _scan_start, dt,
+                                   max_gap_s=max_gap_s)
+        if best is None:
+            logger.error("No band %d files near %s", band, dt.isoformat())
+            return None
+        return _download_cached(best, use_cache)
+    except Exception as e:
+        logger.error("Banda %d cerca de %s: S3 falló (%s: %s)", band, dt.isoformat(),
+                     type(e).__name__, e)
         return None
-    return _download_cached(best, use_cache)
 
 
 def download_volcanic_bands(dt: datetime) -> dict[int, Path]:

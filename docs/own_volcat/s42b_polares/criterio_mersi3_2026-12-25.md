@@ -88,7 +88,7 @@ el volcán emite a diario. El 21-09 y el 17-10 tienen además otra pasada (13:15
 2. Si MERSI-3 pasó antes, la edad del **centro** supera el desfase en 2 minutos o más con los tres vientos. Si pasó después, el desfase es de 5
    minutos o menos.
 3. Cenital de 50° o menos, y cumbre visible en la imagen fina (nube de 0,50 o menos a 5 km).
-4. Señal posible: 0,35 por (aire a 600 hPa menos superficie de la referencia) por la fracción cubierta en 3 por 3, igual o más fría que el mínimo
+4. Señal posible: 0,35 por (aire a 650 hPa menos superficie de la referencia) por la fracción cubierta en 3 por 3, igual o más fría que el mínimo
    detectable de su zona, con referencia a 8 días. El 0,35 sale del 02-11: 2,2 K medidos sobre 5,9 K posibles a 650 hPa. Es un solo caso.
 
 **Referencia.** La pasada de FY-3F sin nube en 5 km más cercana en fecha, a 10 días o menos y con cenital a 10° o menos del evento.

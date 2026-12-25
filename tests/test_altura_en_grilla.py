@@ -477,3 +477,22 @@ def test_el_slot_de_sala_la_deja_apagada_y_el_subtab_la_enciende():
     assert _kw(tv[0], "mostrar_altura") in (None, False), (
         "la pared de la sala NO puede disparar una descarga de 78 MB sola")
     assert _kw(subtab[0], "mostrar_altura") is True
+
+
+# ── Cumbre, β y mapa de la altura propia ────────────────────────────────────
+
+def test_la_app_pasa_la_cumbre_y_el_aviso_se_enciende(monkeypatch, synthetic_s3):
+    """El aviso de tope bajo la cumbre existía y nunca corría: ninguna vista
+    pasaba `summit_km`. Se sube la cumbre sintética para que el tope quede bajo."""
+    import dataclasses
+
+    import dashboard.views.volcat_viewer as vv
+    import src.volcanos as cat
+    from conftest import SCAN_DT
+
+    alto = dataclasses.replace(cat.get_volcano("Lascar"), elevation=20000)
+    monkeypatch.setattr(cat, "get_volcano", lambda n: alto)
+    monkeypatch.setattr(vv, "get_volcano", lambda n: alto)
+    r = vv._wenrose_cached.__wrapped__("Lascar", 0.6, "x")
+    assert r["status"] == "ok" and r["below_summit"] is True
+    assert any("bajo la cumbre" in f for f in r["flags"]), r["flags"]

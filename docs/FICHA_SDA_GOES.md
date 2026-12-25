@@ -457,12 +457,10 @@ tanto, el aviso de posible falso positivo debe leerse como una señal débil y
 nunca como razón para descartar una detección.
 
 ### B.6 Otras cosas que el retrieval sabe y todavía no muestra (audit ago-2026 §3.4)
-- **Sin piso de terreno** en `altitudes_from_bt`: Láscar puede reportar topes
-  varios km bajo su propio cráter. `Volcano.elevation` existe en el catálogo y
-  no se usa.
-- El **desfase temporal del perfil GFS** (`time_gap_min`) se mide y se descarta
-  antes de llegar a la pantalla: el operador no sabe si el perfil es de hace 20
-  minutos o de hace 5 horas.
+- *(Resuelto en dic-2026.)* El tope no conocía la cumbre: ahora la app la pasa al
+  cálculo y un tope a más de 0,8 km bajo ella lleva el aviso "tope bajo la
+  cumbre". Se marca, no se corrige el número.
+- *(Resuelto.)* El **desfase temporal del perfil GFS** se muestra junto al tope.
 - `solar_elevation` no aplica ecuación del tiempo (error medido de hasta 4,0°),
   y gobierna el switch día/noche con umbral de 5°.
 

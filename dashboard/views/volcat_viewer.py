@@ -788,8 +788,10 @@ def _wenrose_cached(volc_name: str, radius_deg: float, bucket: str) -> dict | No
     except Exception:
         logger.exception("wen_rose_height no importable")
         return None
-    return wen_rose_top_height(datetime.now(timezone.utc), volc_name,
-                               radius_deg=radius_deg)
+    v = get_volcano(volc_name)
+    return wen_rose_top_height(
+        datetime.now(timezone.utc), volc_name, radius_deg=radius_deg,
+        summit_km=v.elevation / 1000.0 if v and v.elevation else None)
 
 
 def _fig_acha_field(field_km, lat, lon, view_bounds, title: str):

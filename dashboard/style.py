@@ -262,6 +262,10 @@ details[data-testid="stExpander"] summary {
     background: linear-gradient(90deg, rgba(0,153,136,0.12) 0%, rgba(10,13,20,0.95) 100%);
     border-left: 4px solid #009988;
 }
+.status-banner.info {
+    background: linear-gradient(90deg, rgba(139,152,165,0.14) 0%, rgba(10,13,20,0.95) 100%);
+    border-left: 4px solid #8b98a5;
+}
 .status-banner.warn {
     background: linear-gradient(90deg, rgba(238,119,51,0.12) 0%, rgba(10,13,20,0.95) 100%);
     border-left: 4px solid #EE7733;

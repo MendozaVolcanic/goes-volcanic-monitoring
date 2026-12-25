@@ -213,7 +213,12 @@ bandas de scans distintos (misregistro), falta de perfil GFS, perfil a más de
 `MAX_PROFILE_AGE_H` (3 h) del scan o con hora ilegible, y perfil sin tropopausa
 (v2.4). Hasta la ola 2 del
 audit ago-2026 ese bloque estaba duplicado en tres módulos, con el riesgo de que
-un fix a un guard se aplicara sólo a uno. Cualquier cambio a un criterio de
+un fix a un guard se aplicara sólo a uno. Desde dic-2026 también viven ahí: un
+error de red de S3 (503, corte), que se informa como "sin dato" y ya no como una
+excepción en pantalla, y el **recorte al encuadre**: la ventana que se baja es el
+rectángulo de la grilla del satélite que contiene el encuadre y sobra entre 12 y
+28 % alrededor; la máscara y el conteo de 8,4 µm usan sólo los píxeles de adentro.
+Cualquier cambio a un criterio de
 degradación va en `scene.py` y en esta ficha, mismo commit.
 
 ### A.6 Tope de desfase del gránulo S3 (sep-2026)

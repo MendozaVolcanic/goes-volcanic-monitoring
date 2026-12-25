@@ -384,3 +384,18 @@ def test_un_error_de_s3_es_sin_dato_y_no_una_excepcion(synthetic_s3, monkeypatch
     r = wen_rose_top_height(SCAN_DT, "Lascar", radius_deg=0.6)
     assert r["status"] == "no_data"
     assert f"C{banda_mala}" in r["reason"] and "S3" in r["reason"], r["reason"]
+
+
+def test_los_pixeles_fuera_del_encuadre_no_cuentan(synthetic_s3):
+    """La ventana geoestacionaria sobra alrededor del encuadre pedido: con un
+    encuadre de ±0,1° la pluma sintética (±0,14°) queda cortada, y la máscara y
+    el conteo de 8,4 µm no pueden traer los píxeles de afuera."""
+    from src.process.scene import acquire_ash_scene
+
+    e = acquire_ash_scene(SCAN_DT, "Lascar", radius_deg=0.1, with_profile=False,
+                          source="test")
+    dentro = ((e.lat >= e.bounds["lat_min"]) & (e.lat <= e.bounds["lat_max"])
+              & (e.lon >= e.bounds["lon_min"]) & (e.lon <= e.bounds["lon_max"]))
+    assert 0 < int(e.mask.sum()) < 64
+    assert not (e.mask & ~dentro).any()
+    assert e.so2_px == int(e.mask.sum())

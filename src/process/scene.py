@@ -80,6 +80,13 @@ def bounds_for(volcano, radius_deg: float) -> dict:
             "lon_max": volcano.lon + radius_deg}
 
 
+def en_encuadre(lat, lon, bounds: dict) -> np.ndarray:
+    """True donde el centro del píxel cae dentro del encuadre lat/lon. PURA."""
+    lat, lon = np.asarray(lat), np.asarray(lon)
+    return ((lat >= bounds["lat_min"]) & (lat <= bounds["lat_max"])
+            & (lon >= bounds["lon_min"]) & (lon <= bounds["lon_max"]))
+
+
 def planck_coefs(ds) -> tuple:
     """Coeficientes Planck (fk1, fk2, bc1, bc2) del NetCDF L1b — **nunca**
     hardcodeados: son por banda y por satélite. PURA."""
@@ -370,8 +377,13 @@ def acquire_ash_scene(
     def _da(a):
         return xr.DataArray(np.asarray(a), dims=("y", "x"))
 
-    mask = detect_ash_basic(_da(bts[14]), _da(bts[15])).values
-    so2_px, so2_min = so2_context(bts[11], bts[14])
+    # QUÉ: sólo cuentan los píxeles dentro del encuadre pedido.
+    # POR QUÉ: la ventana es el rectángulo de la grilla del satélite que CONTIENE
+    # el encuadre, y sobra hasta un 28 % alrededor. Un píxel de esa orilla daba un
+    # tope que la pantalla atribuía a un encuadre donde no había nada.
+    dentro = en_encuadre(lat, lon, bounds)
+    mask = detect_ash_basic(_da(bts[14]), _da(bts[15])).values & dentro
+    so2_px, so2_min = so2_context(np.where(dentro, bts[11], np.nan), bts[14])
 
     now = datetime.now(timezone.utc)
     latency_min = (now - scan_dt).total_seconds() / 60.0 if scan_dt else None

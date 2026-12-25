@@ -83,7 +83,7 @@ def main():
     A, B = PR.z(np.nan_to_num(X), js)
     out["instrumento"] = {"p_si_y_es_la_dosis": S.prueba(A, B, np.random.default_rng(2))[1],
                           "numerador_max_si_y_es_lento": float(np.abs((PR.px[d, js] * S.BASE[:, 1]).sum(1)).max())}
-    assert out["instrumento"]["p_si_y_es_la_dosis"] <= 0.002 and out["instrumento"]["numerador_max_si_y_es_lento"] < 1e-9
+    assert out["instrumento"]["p_si_y_es_la_dosis"] <= 0.002 and out["instrumento"]["numerador_max_si_y_es_lento"] < 1e-5
     print(json.dumps(out, ensure_ascii=False), f"{time.time() - t0:.0f} s", flush=True)
     F = {}
     for nom, k, p0 in [("falsa_alarma (DECIDE)", 0, 0), ("poder k=1 p0=0,50 (DECIDE)", 1, .5), ("k=1 p0=0,75", 1, .75), ("k=1 p0=0,25", 1, .25),

@@ -1,0 +1,59 @@
+{
+ "pixeles_disco_anillo_entorno": [
+  14,
+  135,
+  273
+ ],
+ "cuadros_2025_limpios": [
+  1551,
+  2196
+ ],
+ "emision_en_y": {
+  "media": 0.0054,
+  "p10_p50_p90": [
+   0.0,
+   0.001,
+   0.0191
+  ]
+ },
+ "ruido_y_p25_p50_p75_por_dia": [
+  0.0026,
+  0.0065,
+  0.0142
+ ],
+ "instrumento": {
+  "p_si_y_es_la_dosis": 0.002,
+  "numerador_max_si_y_es_lento": 7.094583213962391e-07
+ },
+ "fraccion [detecta, evaluable]": {
+  "falsa_alarma (DECIDE)": [
+   0.025,
+   1.0
+  ],
+  "poder k=1 p0=0,50 (DECIDE)": [
+   0.456,
+   1.0
+  ],
+  "k=1 p0=0,75": [
+   0.168,
+   1.0
+  ],
+  "k=1 p0=0,25": [
+   0.793,
+   1.0
+  ],
+  "k=1 p0=0": [
+   0.972,
+   1.0
+  ],
+  "k=0,5 p0=0,50": [
+   0.297,
+   1.0
+  ],
+  "k=2 p0=0,50": [
+   0.624,
+   1.0
+  ]
+ },
+ "compuerta": "SIN PODER"
+}

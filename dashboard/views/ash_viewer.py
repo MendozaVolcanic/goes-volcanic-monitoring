@@ -434,6 +434,7 @@ def render():
                     f"Ash RGB: {_n_pixeles(ash_px)} con BTD < -1 K", CATALOG,
                 )
                 st.plotly_chart(fig, width='stretch')
+                st.caption(NOTA_SENAL_SO2)
         with col_leg:
             ash_legend()
 

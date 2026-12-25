@@ -807,8 +807,9 @@ def ash_legend():
         ("#62ffc8","SO2 (dioxido de azufre)"),
         ("#e8b040","Mezcla ceniza + SO2"),
         ("#8ab4d6","Superficie terrestre"),
+        ("#a4f8ff","Desierto: parecido al SO2"),
         ("#7a6555","Nubes meteorologicas"),
-        ("#1a1a2e","Cirrus / espacio"),
+        ("#0d66a2","Cirro delgado"),
     ]
     html = '<div class="legend-container"><div class="legend-title">Interpretacion Ash RGB</div>'
     for color, label in items:
@@ -844,7 +845,8 @@ def ash_so2_legend():
     """Leyenda Ash/SO2 RGB (8.5-11-12 um).
 
     Los colores son los que da la receta: medianas de escenas reales GOES-16 (ceniza de
-    La Soufrière 2021, SO2 de Sierra Negra 2018), salvo la mezcla, que es calculada.
+    La Soufrière 2021, SO2 de Sierra Negra 2018; desierto de Atacama, GOES-19 del
+    04-11-2026), salvo la mezcla, que es calculada.
     `tests/test_ash_btd_colores.py` compara ceniza y SO2 con esas escenas.
     """
     items = [
@@ -854,6 +856,7 @@ def ash_so2_legend():
         ("#055297","Cirro delgado"),
         ("#706700","Nube espesa y fria"),
         ("#2da3cd","Mar o superficie tibia"),
+        ("#3effff","Desierto: casi igual al SO2"),
     ]
     html = '<div class="legend-container"><div class="legend-title">Ash/SO2 RGB (8.5 - 11 - 12 um)</div>'
     for color, label in items:

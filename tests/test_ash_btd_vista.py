@@ -98,6 +98,14 @@ def test_el_banner_cuenta_los_pixeles_y_los_que_estan_cerca_de_un_volcan(cache):
     assert "No confirma ceniza" in b
 
 
+def test_los_paneles_con_color_de_so2_avisan_que_el_suelo_seco_da_lo_mismo(cache):
+    """En la escena del 04-11-2026 el desierto de Atacama sale casi del color del SO2."""
+    cache["escena"] = _escena()
+    at = _correr()
+    for i in (0, 1, 3):  # Ash RGB, Ash/SO2 RGB, SO2
+        assert any("suelo seco" in c.value for c in at.tabs[i].caption), at.tabs[i].label
+
+
 def test_cero_pixeles_no_descarta_ceniza():
     texto = av.resumen_btd(0, 0, None, 1000)
     assert "no descarta ceniza" in texto.lower()

@@ -469,7 +469,12 @@ _TV_MOSAICO_CSS = f"""<style>
     height: {TV_MOSAICO_CABECERA_PX}px; overflow: hidden;
     padding-left: 100px !important; justify-content: center;
   }}
-  .st-key-tv_mosaico_leyenda .tv-legend {{ background: none !important; }}
+  .st-key-tv_mosaico_leyenda .tv-legend {{
+    background: none !important; min-height: 0 !important;
+    padding: 0 12px 0 0 !important; column-gap: 0.6em !important;
+    row-gap: 0 !important; line-height: 1.3;
+    font-size: clamp(11px, 0.72vw, 18px) !important;
+  }}
   .st-key-tv_mosaico {{
     --alto: calc(100vh - {TV_MOSAICO_CABECERA_PX}px);
     position: fixed !important; top: {TV_MOSAICO_CABECERA_PX}px;
@@ -480,6 +485,11 @@ _TV_MOSAICO_CSS = f"""<style>
   }}
   .st-key-tv_mosaico > * {{
     grid-column: span 2; width: 100% !important; margin: 0 !important;
+    height: 100% !important; overflow: hidden !important;
+  }}
+  /* este marco trae el alto de Python y recortaba la parte de abajo */
+  .st-key-tv_mosaico [data-testid="stFullScreenFrame"] {{
+    height: 100% !important;
   }}
   /* la segunda fila, de dos, va centrada */
   .st-key-tv_mosaico > *:nth-child(4) {{ grid-column: 2 / span 2; }}

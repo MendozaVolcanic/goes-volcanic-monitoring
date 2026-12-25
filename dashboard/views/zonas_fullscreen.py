@@ -1056,12 +1056,20 @@ _TV_FRANJA_CSS = f"""<style>
     position: static !important; transform: none !important;
     width: 100% !important; max-width: none !important;
   }}
+  /* Streamlit le pone -1rem abajo a cada bloque: encimaba las tiras */
+  .st-key-tv_franja [data-testid="stMarkdownContainer"] {{
+    margin-bottom: 0 !important;
+  }}
   .st-key-tv_franja .tv-legend {{
     min-height: 0 !important; margin: 0 !important; padding: 1px 0 !important;
     background: none !important; box-shadow: none !important;
     opacity: 1 !important; column-gap: 0.7em !important; row-gap: 0 !important;
     font-size: clamp(11px, 0.8vw, 20px) !important; line-height: 1.35;
   }}
+  /* los dos primeros traen el alto de Python (900 px) y en 1080 recortaban
+     los últimos 100 px del mapa */
+  .st-key-tv_cuerpo [data-testid="stElementContainer"]:has([data-testid="stPlotlyChart"]),
+  .st-key-tv_cuerpo [data-testid="stFullScreenFrame"]:has([data-testid="stPlotlyChart"]),
   .st-key-tv_cuerpo [data-testid="stPlotlyChart"],
   .st-key-tv_cuerpo [data-testid="stPlotlyChart"] > div,
   .st-key-tv_cuerpo [data-testid="stPlotlyChart"] iframe {{

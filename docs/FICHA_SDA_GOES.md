@@ -243,7 +243,11 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
   `dashboard/map_helpers.py` (`estado_volcat`, `AVISO_VOLCAT_FUENTE`). Se ve en
   la cabecera de la grilla de volcán (Modo Guardia pestaña Volcán y Vista
   Operacional pestaña Volcán) y en el resumen de los 44 volcanes de la pestaña
-  "VOLCAT por zona" del Modo Guardia. **No** está en la pared del Modo Sala.
+  "VOLCAT por zona" del Modo Guardia. En la pared del
+  Modo Sala las dos láminas VOLCAT llevan una franja con el conteo por estado,
+  los volcanes detectados y el aviso de fuente (`_resumen_volcat_html`). Es verde
+  sólo si los 44 están sin detección; un resumen de más de 10 min se muestra
+  como "sin dato reciente".
 - **Por qué existe:** nuestro detector split-window (§A.1) no ve las plumas
   débiles de Nevados de Chillán de octubre y noviembre de 2026, que VOLCAT sí
   dibuja y que el OVDAS confirmó como ceniza; reproducir VOLCAT no es posible
@@ -518,6 +522,19 @@ pero que dependen de una condición del entorno, y por eso quedan registrados:
 - **Límites conocidos:** la ventana termina en el último cuadro publicado, que
   llega con 30 a 50 min de atraso; la página muestra esa edad. Hereda todos los
   límites del render PNG de VOLCAT (§B.1, §B.7) y no corrige parallax (§C).
+
+### B.10 Imagen incompleta y edad de lo que se proyecta (dic-2026)
+- **Archivos:** `src/fetch/rammb_slider.py` (`fetch_frame_robust_detallado`,
+  `_trama_sin_dato`) y `dashboard/views/zonas_fullscreen.py` (`_hora_del_slot`).
+- **Qué decide:** nada. Fija cómo se muestra lo que falta.
+- **Tile de RAMMB que no baja:** se prefiere el scan anterior completo, rotulado
+  "scan previo". Si ninguno está completo, el hueco va con una trama diagonal
+  gris; sala, mosaico, Loop 2h y Replay dicen además qué porcentaje falta. Antes quedaba en negro, que en Ash
+  RGB se lee como nube alta y fría.
+- **Semáforo del Modo Sala:** mide la imagen más vieja de las que están en
+  pantalla, no el último scan publicado. Sin hora conocida lo dice en gris.
+- **Límite conocido:** `src/fetch/timeseries.py` calcula sus series sobre la
+  imagen sin mirar cuánto falta: un hueco cuenta como píxel sin ceniza.
 
 ---
 

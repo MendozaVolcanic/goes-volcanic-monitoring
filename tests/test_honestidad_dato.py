@@ -276,3 +276,40 @@ def test_la_vista_usa_el_mensaje_probado():
     llamadas = [n for n in ast.walk(fn) if isinstance(n, ast.Call)
                 and getattr(n.func, "id", "") == "mensaje_sin_ceniza"]
     assert len(llamadas) == 1
+
+
+# ── SO2 en la vista Ash + BTD ────────────────────────────────────────────────
+
+@pytest.mark.parametrize("px", [1, 26, 7863])
+def test_titulo_so2_con_senal_no_afirma_gas(px):
+    """Decía "N pixeles con SO2 probable": el mismo umbral se cumple en mar, estepa y desierto."""
+    from dashboard.views.ash_viewer import titulo_senal_so2
+    titulo = titulo_senal_so2(px)
+    assert f"{px:,}" in titulo and "no confirma SO2" in titulo
+    assert "probable" not in titulo and "con SO2" not in titulo
+
+
+def test_titulo_so2_sin_senal_no_afirma_ausencia_de_gas():
+    from dashboard.views.ash_viewer import titulo_senal_so2
+    titulo = titulo_senal_so2(0)
+    assert "Sin det" not in titulo and "sin SO2" not in titulo
+    assert "-3 K" in titulo
+
+
+def test_los_dos_paneles_de_so2_usan_el_titulo_probado():
+    arbol = ast.parse((VISTAS / "ash_viewer.py").read_text(encoding="utf-8"))
+    llamadas = [n for n in ast.walk(arbol) if isinstance(n, ast.Call)
+                and getattr(n.func, "id", "") == "titulo_senal_so2"]
+    assert len(llamadas) == 2
+
+
+def test_la_leyenda_de_so2_describe_la_senal_y_no_el_gas(monkeypatch):
+    """La leyenda va al lado del título: si dice "SO2 probable", el panel se contradice."""
+    import dashboard.style as estilo
+    salida = []
+    monkeypatch.setattr(estilo.st, "markdown", lambda html, **k: salida.append(html))
+    estilo.so2_legend()
+    html = "".join(salida)
+    assert "señal" in html
+    for frase in ("SO2 probable", "SO2 posible", "SO2 intenso", "sin SO2"):
+        assert frase not in html

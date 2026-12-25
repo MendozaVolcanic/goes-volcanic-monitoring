@@ -117,7 +117,7 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
 - **Archivo:** `src/process/ash_rgb.py:105` (`generate_so2_indicator`), invocado
   desde `src/process/pipeline.py:115`; se muestra en
   `dashboard/views/ash_viewer.py` (panel "SO₂" + conteo de píxeles).
-- **Qué decide:** clasifica cada píxel como "sugiere presencia de SO₂" o no.
+- **Qué decide:** marca cada píxel como con o sin señal compatible con SO₂. No confirma gas.
 - **Umbral:** BT(8,4 µm) − BT(11,2 µm) < **−3 K** sugiere SO₂ (el SO₂ absorbe
   fuertemente en 8,4 µm, lo que enfría esa banda respecto de la ventana de
   11,2 µm). El viewer cuenta los píxeles bajo ese umbral y muestra el campo
@@ -555,7 +555,9 @@ cuando no había ceniza y 6 píxeles o más del encuadre cumplían BT(8,4−11,2
 app decía "nuestra detección marcó pluma de SO₂/gas". Ese umbral también se cumple sobre
 mar, campo, estepa y desierto sin volcán emisor (§A.2). Ahora informa la señal, dice que
 no confirma gas y conserva siempre la advertencia de que no ver ceniza no significa que
-no haya pluma, que antes quedaba tapada en esa rama.
+no haya pluma, que antes quedaba tapada en esa rama. En la vista Ash + BTD, los títulos
+"pixeles con SO2 probable" y "Sin deteccion de SO2" y la leyenda del indicador pasan a
+nombrar la señal, con una nota de que no confirma ni descarta gas.
 
 ### v2.11: 2026-12-10 (se quita la prueba tri-espectral de la detección de ceniza)
 **Cambia lo que ve el operador.** La máscara de ceniza (§A.1) pasa a ser la BTD

@@ -1029,6 +1029,55 @@ def _render_tv_status(scan_dt=None, scan_label="scan",
     )
 
 
+# ── Franja superior de la sala ───────────────────────────────────────
+# QUÉ: una banda propia para el cartel, y la imagen empieza debajo. POR QUÉ: el
+# cartel flotaba sobre la imagen y tapaba los nombres de zona, los títulos de
+# producto y la hora de los paneles centrales. Los dos contenedores van fijos a
+# la ventana para que nada en flujo empuje el mapa fuera de la pantalla (la
+# pared no tiene quien la desplace). El alto crece con la pantalla, y la letra
+# también: 70 px en 640 de alto, 81 px en 1080.
+TV_FRANJA_ALTO = "max(70px, 7.5vh)"
+TV_FRANJA_TIRAS = 3
+
+_TV_FRANJA_CSS = f"""<style>
+  .st-key-tv_franja {{
+    position: fixed !important; top: 0; left: 0; right: 0; z-index: 900;
+    height: {TV_FRANJA_ALTO}; overflow: hidden;
+    display: flex; flex-direction: column; flex-wrap: nowrap;
+    justify-content: center; align-items: stretch; gap: 0 !important;
+    /* izquierda: botón Salir; derecha: reloj y semáforo */
+    padding: 0 170px 0 100px !important; background: #0a0e14;
+  }}
+  .st-key-tv_cuerpo {{
+    position: fixed !important; top: {TV_FRANJA_ALTO}; left: 0; right: 0;
+    bottom: 0; overflow: hidden; gap: 0 !important;
+  }}
+  .st-key-tv_franja [data-testid="stElementContainer"]:has(.tv-legend) {{
+    position: static !important; transform: none !important;
+    width: 100% !important; max-width: none !important;
+  }}
+  .st-key-tv_franja .tv-legend {{
+    min-height: 0 !important; margin: 0 !important; padding: 1px 0 !important;
+    background: none !important; box-shadow: none !important;
+    opacity: 1 !important; column-gap: 0.7em !important; row-gap: 0 !important;
+    font-size: clamp(11px, 0.8vw, 20px) !important; line-height: 1.35;
+  }}
+  .st-key-tv_cuerpo [data-testid="stPlotlyChart"],
+  .st-key-tv_cuerpo [data-testid="stPlotlyChart"] > div,
+  .st-key-tv_cuerpo [data-testid="stPlotlyChart"] iframe {{
+    height: calc(100vh - {TV_FRANJA_ALTO}) !important;
+  }}
+  /* Zoom de un volcán: nombre a la izquierda, leyendas a la derecha */
+  .st-key-tv_franja:has(.tv-nombre) {{
+    display: grid; grid-template-columns: max-content 1fr;
+    column-gap: 1.4rem !important; align-content: center;
+  }}
+  .st-key-tv_franja [data-testid="stElementContainer"]:has(.tv-nombre) {{
+    grid-row: 1 / span 2; align-self: center;
+  }}
+</style>"""
+
+
 def _hora_del_slot(kind: str, val, vspecs) -> tuple[str, datetime | None, dict]:
     """(qué imagen, su hora UTC, umbrales) de lo que el slot está mostrando.
 
@@ -1058,6 +1107,54 @@ def _hora_del_slot(kind: str, val, vspecs) -> tuple[str, datetime | None, dict]:
     return "VOLCAT", _mas_vieja(horas)[1], dict(ok_min=60, warn_min=120)
 
 
+def _franja_del_slot(kind: str, val, show_volcanoes: bool,
+                     show_hotspots: bool) -> int:
+    """Texto de la franja: qué se está viendo y cómo leer sus colores.
+
+    Devuelve cuántas tiras dibujó (a lo más TV_FRANJA_TIRAS)."""
+    from dashboard.map_helpers import render_compact_legend
+    if kind == "rgb":
+        render_compact_legend(
+            val, tv=True,
+            # sólo los glifos que este render dibuja de verdad (los toggles
+            # de la sala pueden apagar volcanes u hot spots)
+            symbols=(("volcano",) if show_volcanoes else ())
+                    + (("hotspot",) if show_hotspots else ()),
+            extra_left="<span style='color:#ff6644; font-weight:700; "
+                       "margin-right:0.2rem;'>🔄</span>",
+        )
+    elif kind == "volcan":
+        st.markdown(
+            f"<div class='tv-legend tv-nombre'>"
+            f"<div style='color:#ffffff; font-weight:800; font-size:1.8em; "
+            f"line-height:1.15; white-space:nowrap;'>🌋 {val.upper()}</div>"
+            f"<div style='color:#aab4c0;'>Zoom · anillos 5/10/25 km · la "
+            f"resolución va en cada panel</div></div>",
+            unsafe_allow_html=True,
+        )
+        # Los colores de Ash y SO2 sólo se entienden con su leyenda. GeoColor
+        # no lleva: su panel dice si es visible en alta resolución o RAMMB.
+        # Los hot spots se dibujan sólo en el panel Ash.
+        render_compact_legend(
+            "eumetsat_ash", tv=True,
+            symbols=("hotspot",) if show_hotspots else ())
+        render_compact_legend("jma_so2", tv=True, symbols=("volcano",))
+        return 3
+    else:
+        que = ("4 zonas (Norte, Centro, Sur, Austral)" if kind == "volcat_zonas"
+               else f"zoom a {len(val)} volcanes")
+        st.markdown(
+            f"<div class='tv-legend' style='display:flex; "
+            f"justify-content:space-between;'>"
+            f"<span style='color:#ff6644; font-weight:700;'>🔄 VOLCAT · "
+            f"Altura de pluma (km AMSL) · {que}</span>"
+            f"<span style='color:#8899aa;'>SSEC/CIMSS · Pavolonis 2013 · "
+            f"GOES-19</span></div>",
+            unsafe_allow_html=True,
+        )
+    return 1
+
+
 @st.fragment(run_every=f"{TV_SLOT_SECONDS}s")
 def _rotating_tv_zonas(show_volcanoes: bool, show_hotspots: bool,
                        height: int = 900, session_key: str = "tv_rot_idx"):
@@ -1072,7 +1169,6 @@ def _rotating_tv_zonas(show_volcanoes: bool, show_hotspots: bool,
     solucion robusta.
     """
     import time as _time
-    from dashboard.map_helpers import render_compact_legend
 
     # Marcar la sala como ACTIVA -> el hilo productor compone; al navegar a otro
     # modo esto deja de actualizarse y el productor pasa a ocioso (libera CPU
@@ -1121,69 +1217,32 @@ def _rotating_tv_zonas(show_volcanoes: bool, show_hotspots: bool,
     else:
         idx = (prev_idx + 1) % n
     st.session_state[session_key] = idx
-    kind, val, extra = slots[idx]
+    kind, val, _ = slots[idx]
 
     nombre_img, scan_dt, status_kwargs = _hora_del_slot(kind, val, _vspecs)
-    _render_tv_status(scan_dt, nombre_img, **status_kwargs)  # reloj + edad (overlay der)
-
-    if kind == "rgb":
-        render_compact_legend(
-            val, tv=True,
-            # sólo los glifos que este render dibuja de verdad (los toggles
-            # de la sala pueden apagar volcanes u hot spots)
-            symbols=(("volcano",) if show_volcanoes else ())
-                    + (("hotspot",) if show_hotspots else ()),
-            extra_left="<span style='color:#ff6644; font-weight:700; "
-                       "margin-right:0.2rem;'>🔄</span>",
-        )
-        if TV_ZONAS_RENDER == "image":
-            # Imagen compuesta estatica (robusta, sin el bug del 4to panel).
-            _render_4_zonas_image_tv(val, show_volcanoes, show_hotspots)
-        else:  # "plotly" — path previo (4 charts responsive con stable_keys)
-            _render_4_zonas_inner(val, show_volcanoes, show_hotspots,
-                                  "1x4", height, minimal=True, stable_keys=True,
-                                  uniform_size=True)
-    elif kind == "volcan":  # zoom a un volcán — sus 3 productos centrados
-        # Titulo GRANDE con el nombre del volcan (se pidio que se entienda de un
-        # vistazo que estamos viendo ese volcan), + subtitulo con los productos.
-        st.markdown(
-            f"<div class='tv-legend' style='display:flex; align-items:baseline; "
-            f"gap:0.7rem; background:rgba(17,24,34,0.85); padding:0.25rem 0.9rem; "
-            f"border-radius:4px;'>"
-            f"<span style='color:#ffffff; font-weight:800; font-size:1.7rem; "
-            f"text-shadow:0 2px 6px #000;'>🌋 {val.upper()}</span>"
-            f"<span style='color:#aab4c0; font-size:0.82rem;'>ZOOM · "
-            f"Ash · GeoColor · SO2 (centrados, anillos 5/10/25/50 km) · "
-            f"GeoColor hi-res L1b de día</span></div>",
-            unsafe_allow_html=True,
-        )
-        _render_volcan_zoom_tv(val, show_hotspots, height)
-    elif kind == "volcat_row":  # VOLCAT altura, los N volcanes en alerta en fila
-        st.markdown(
-            f"<div class='tv-legend' style='display:flex; "
-            f"justify-content:space-between; align-items:center; "
-            f"background:rgba(17,24,34,0.85); padding:0.3rem 0.8rem; "
-            f"border-radius:4px; font-size:0.82rem;'>"
-            f"<span style='color:#ff6644; font-weight:700;'>🔄 VOLCAT zoom · "
-            f"Altura de pluma (km AMSL) · {len(val)} volcanes</span>"
-            f"<span style='color:#8899aa;'>SSEC/CIMSS · Pavolonis 2013 · "
-            f"GOES-19</span></div>",
-            unsafe_allow_html=True,
-        )
-        _render_volcat_zoom_row_tv(val, height)
-    else:  # volcat_zonas — las 4 zonas VOLCAT lado a lado (grid, como RGB)
-        st.markdown(
-            f"<div class='tv-legend' style='display:flex; "
-            f"justify-content:space-between; align-items:center; "
-            f"background:rgba(17,24,34,0.85); padding:0.3rem 0.8rem; "
-            f"border-radius:4px; font-size:0.82rem;'>"
-            f"<span style='color:#ff6644; font-weight:700;'>🔄 VOLCAT · "
-            f"Altura de pluma (km AMSL) · 4 zonas (N/C/S/Austral)</span>"
-            f"<span style='color:#8899aa;'>SSEC/CIMSS · Pavolonis 2013 · "
-            f"GOES-19</span></div>",
-            unsafe_allow_html=True,
-        )
-        _render_volcat_zonas_tv(height)
+    st.markdown(_TV_FRANJA_CSS, unsafe_allow_html=True)
+    with st.container(key="tv_franja"):
+        _render_tv_status(scan_dt, nombre_img, **status_kwargs)
+        tiras = _franja_del_slot(kind, val, show_volcanoes, show_hotspots)
+        # Siempre la misma cantidad de tiras: Streamlit deja las sobrantes de
+        # la lámina anterior hasta terminar de dibujar, encimadas en la franja.
+        for _ in range(TV_FRANJA_TIRAS - tiras):
+            st.empty()
+    with st.container(key="tv_cuerpo"):
+        if kind == "rgb":
+            if TV_ZONAS_RENDER == "image":
+                # Imagen compuesta estatica (robusta, sin el bug del 4to panel).
+                _render_4_zonas_image_tv(val, show_volcanoes, show_hotspots)
+            else:  # "plotly" — path previo (4 charts responsive, stable_keys)
+                _render_4_zonas_inner(val, show_volcanoes, show_hotspots,
+                                      "1x4", height, minimal=True,
+                                      stable_keys=True, uniform_size=True)
+        elif kind == "volcan":  # zoom a un volcán: sus 3 productos centrados
+            _render_volcan_zoom_tv(val, show_hotspots, height)
+        elif kind == "volcat_row":  # VOLCAT altura, los N volcanes en fila
+            _render_volcat_zoom_row_tv(val, height)
+        else:  # volcat_zonas: las 4 zonas VOLCAT lado a lado (como RGB)
+            _render_volcat_zonas_tv(height)
 
     # NOTA: antes habia un PRE-FETCH SINCRONO del proximo slot aca. Se quito
     # (jun 2026): bloqueaba el thread del fragment DESPUES del render. El
@@ -1222,7 +1281,7 @@ def _emit_tv_png(png: bytes) -> None:
     CLAVE (fix jun 2026): antes el <img> usaba width/height:auto + max-* -> el
     navegador lo mostraba a su tamano NATIVO (~1246px) sin agrandarlo, asi que
     en una pantalla de sala grande se veia CHICO. Ahora el <img> ocupa el
-    viewport completo (100vw x 100vh) y object-fit:contain ESCALA la imagen
+    viewport completo (100vw, y el alto que deja la franja) y object-fit:contain ESCALA la imagen
     para llenar la dimension mayor preservando el aspecto (sin recorte ni
     deformacion).
 
@@ -1243,7 +1302,7 @@ def _emit_tv_png(png: bytes) -> None:
             "{width:100vw !important;}"
             ".st-key-tv_png [data-testid='stImage'] img"
             "{display:block; width:100vw !important;"
-            " height:calc(100vh - 8px) !important;"
+            f" height:calc(100vh - {TV_FRANJA_ALTO}) !important;"
             " object-fit:contain !important;}"
             "</style>",
             unsafe_allow_html=True,
@@ -1957,7 +2016,7 @@ def render():
         )
     with cols[1]:
         rotate = st.toggle(
-            "🔄 Auto-rotate (10s)", value=False, key="zonas_rotate",
+            f"🔄 Rotar productos ({ROTATION_SECONDS} s)", value=False, key="zonas_rotate",
             help=f"Cicla productos GeoColor → Ash → SO2 → ... cada "
                  f"{ROTATION_SECONDS}s. Ideal para 1 monitor en sala.",
         )

@@ -55,6 +55,40 @@ _VOLCANO_COLORS = {
 }
 
 
+# Un día completo son 144 scans de 10 min. Se acepta como completo con 9 de cada
+# 10: NOAA se salta algún scan y eso no cambia la lectura del día.
+SCANS_POR_DIA = 144
+COBERTURA_COMPLETA = 0.9
+
+# Color de las celdas SIN detección. Tres estados distintos que antes salían
+# iguales: no hay dato, se miró una parte del día, se miró el día entero.
+CELDA_SIN_DETECCION = {
+    "sin_dato": ("#5a626c", "sin dato"),
+    "incompleto": ("#6b5a2e", "día incompleto, sin detección en lo revisado"),
+    "sin_deteccion": ("#16202a", "día completo, sin detección"),
+}
+
+LIMITE_FDCF = ("FDCF no ve ceniza, gas ni calor bajo la nube, y esta serie no "
+               "separa los scans en que el cráter estaba nublado.")
+
+
+def _estado_celda(dia: dict, volcan: str, esperados: int = SCANS_POR_DIA) -> str:
+    """"deteccion" | "sin_deteccion" | "incompleto" | "sin_dato"."""
+    if dia.get(volcan, 0) > 0:
+        return "deteccion"
+    n = dia.get("_scans") or 0
+    if n == 0:
+        return "sin_dato"
+    return ("sin_deteccion" if n >= COBERTURA_COMPLETA * esperados
+            else "incompleto")
+
+
+def _esperados_hoy(ahora: datetime) -> int:
+    """Scans que ya deberían existir hoy (uno cada 10 min desde las 00 UTC)."""
+    cero = ahora.replace(hour=0, minute=0, second=0, microsecond=0)
+    return max(1, int((ahora - cero).total_seconds() // 600))
+
+
 def _build_heatmap(counts_by_day: list[dict], today: datetime) -> go.Figure:
     """Heatmap semanal: días en X, volcanes en Y, scans-con-detección como color.
 
@@ -66,18 +100,36 @@ def _build_heatmap(counts_by_day: list[dict], today: datetime) -> go.Figure:
     # el denominador), no volcanes. Se itera PRIORITY_VOLCANOES asi que no se
     # cuelan, pero queda dicho para quien agregue otra metrica.
     days = [(today - timedelta(days=i)).strftime("%d-%b") for i in range(LOOKBACK_DAYS)][::-1]
-    z = []
+    esperados = [SCANS_POR_DIA] * (LOOKBACK_DAYS - 1) + [_esperados_hoy(today)]
+    codigos = list(CELDA_SIN_DETECCION)
+    z, base, texto = [], [], []
     for name in PRIORITY_VOLCANOES:
-        row = [counts_by_day[i].get(name, 0) for i in range(LOOKBACK_DAYS)]
-        z.append(row)
+        fila_z, fila_b, fila_t = [], [], []
+        for dia, esp in zip(counts_by_day, esperados):
+            estado = _estado_celda(dia, name, esp)
+            detecta = estado == "deteccion"
+            fila_z.append(dia[name] if detecta else None)
+            fila_b.append(None if detecta else codigos.index(estado))
+            fila_t.append("" if detecta else CELDA_SIN_DETECCION[estado][1]
+                          + f" ({dia.get('_scans') or 0} de {esp} scans)")
+        z.append(fila_z); base.append(fila_b); texto.append(fila_t)
 
+    n = len(codigos)
+    escala = [[k, CELDA_SIN_DETECCION[c][0]]
+              for i, c in enumerate(codigos) for k in (i / n, (i + 1) / n)]
     fig = go.Figure(go.Heatmap(
+        z=base, x=days, y=PRIORITY_VOLCANOES, text=texto,
+        colorscale=escala, zmin=-0.5, zmax=n - 0.5, showscale=False,
+        xgap=2, ygap=2,
+        hovertemplate="<b>%{y}</b><br>%{x}<br>%{text}<extra></extra>",
+    ))
+    fig.add_trace(go.Heatmap(
         z=z,
         x=days,
         y=PRIORITY_VOLCANOES,
-        colorscale=[[0, "#0f1418"], [0.01, "#1a3322"], [0.3, "#3fb950"],
+        colorscale=[[0, "#1a3322"], [0.3, "#3fb950"],
                     [0.6, "#d29922"], [1.0, "#ff4444"]],
-        zmin=0, zmax=12,
+        zmin=0, zmax=12, xgap=2, ygap=2,
         hovertemplate=("<b>%{y}</b><br>%{x}<br>Scans con detección: "
                        "%{z}<extra></extra>"),
         colorbar=dict(title="Scans", thickness=12, len=0.6),
@@ -134,8 +186,15 @@ def _load_frp_timeline() -> dict:
 
 
 def _frp_age_hours(tl: dict) -> float | None:
-    """Antigüedad en horas de ``last_updated_utc``. None si falta o no parsea."""
-    raw = (tl or {}).get("last_updated_utc")
+    """Antigüedad en horas del dato: la del ÚLTIMO SCAN de la serie.
+
+    ``last_updated_utc`` es la hora en que corrió el robot, que publica igual
+    aunque S3 no le haya dado un solo scan nuevo; sólo se usa si la serie no
+    trae scans. None si no hay fecha que leer.
+    """
+    scans = (tl or {}).get("scans") or []
+    raw = (max(str(s.get("t", "")) for s in scans) if scans
+           else (tl or {}).get("last_updated_utc"))
     if not raw:
         return None
     try:
@@ -145,6 +204,15 @@ def _frp_age_hours(tl: dict) -> float | None:
         return (datetime.now(timezone.utc) - ts).total_seconds() / 3600.0
     except Exception:
         return None
+
+
+def _serie_vencida(tl: dict) -> bool:
+    """¿La serie es demasiado vieja para hablar del presente? Sin scans o sin
+    fecha legible, sí: no saber la edad no es estar al día."""
+    if not (tl or {}).get("scans"):
+        return True
+    edad = _frp_age_hours(tl)
+    return edad is None or edad > FRP_STALE_HOURS
 
 
 def _build_frp_timeline_fig(scans: list[dict]) -> tuple[go.Figure, dict]:
@@ -230,12 +298,16 @@ def _render_frp_timeline_section():
     # significa que nadie actualizó la serie. Avisar ANTES de cualquier lectura, para
     # que un guardia no interprete dato viejo como ausencia de actividad.
     age_h = _frp_age_hours(tl)
-    stale = age_h is not None and age_h > FRP_STALE_HOURS
+    stale = _serie_vencida(tl)
+    # Huecos: cuántos scans hay de los que debería tener la ventana.
+    esperados_v = int(tl.get("window_hours", 48) * 60 // 10)
     if stale:
+        _edad = ("no tiene fecha legible" if age_h is None
+                 else f"termina hace {age_h:.0f} h")
         st.warning(
-            f"⚠️ **Serie vencida**: el pre-cocinado tiene {age_h:.0f} h de antigüedad "
-            f"(el cron corre cada 10 min). Lo de abajo NO refleja la actividad actual — "
-            "la ausencia de señal aquí no equivale a calma térmica. Revisar el workflow "
+            f"⚠️ **Serie vencida**: el último scan {_edad}. "
+            "Lo de abajo NO refleja la actividad actual: la ausencia de señal "
+            "aquí no descarta actividad. Revisar el workflow "
             "`frp_timeline.yml`."
         )
 
@@ -255,23 +327,25 @@ def _render_frp_timeline_section():
         st.success(f"🔥 **Con señal térmica** (≤{radius:.0f} km): {activos}")
         calmos = [n for n in PRIORITY_VOLCANOES if n not in stats["active"]]
         if calmos:
-            st.caption(f"✅ Sin señal en la ventana: {', '.join(calmos)}")
+            st.caption(f"Sin señal FDCF en la ventana: {', '.join(calmos)}. "
+                       f"{LIMITE_FDCF}")
     elif not stale:
-        st.success(
-            f"✅ **Calma térmica**: 0 MW en los {len(PRIORITY_VOLCANOES)} "
-            f"volcanes prioritarios durante las últimas "
-            f"~{stats['span_h']:.0f} h ({stats['n_scans']} scans GOES). "
-            "Normal — este panel se *enciende* durante actividad efusiva con "
-            "lava expuesta (típico: Villarrica, Láscar, Nevados de Chillán)."
+        st.info(
+            f"**Sin señal FDCF**: 0 MW en los {len(PRIORITY_VOLCANOES)} "
+            f"volcanes prioritarios en {stats['n_scans']} de ~{esperados_v} "
+            f"scans de las últimas ~{stats['span_h']:.0f} h. No equivale a "
+            f"calma: {LIMITE_FDCF} Este panel se *enciende* con lava expuesta "
+            "y cielo despejado."
         )
     else:
         # Vencida y sin señal: el warning de arriba ya explicó por qué no se puede
         # concluir calma. No repetir el mensaje verde que afirmaría lo contrario.
-        st.info("Sin señal en la serie disponible — dato vencido, ver aviso arriba.")
+        st.info("Sin señal en la serie disponible — dato vencido, ver aviso arriba. "
+                + LIMITE_FDCF)
 
     src = tl.get("_source", "?")
-    age_txt = f" · hace {age_h:.1f} h" if age_h is not None else ""
-    st.caption(f"⏱️ Última actualización del pre-cocinado: {last_upd}{age_txt} "
+    age_txt = f" · último scan hace {age_h:.1f} h" if age_h is not None else ""
+    st.caption(f"⏱️ El robot corrió: {last_upd}{age_txt} "
                f"({src}) · radio de atribución {radius:.0f} km · "
                f"fuente NOAA FDCF GOES-19")
 
@@ -303,19 +377,26 @@ def render():
     # MISMO guard que la seccion intradia (vivia 90 lineas mas arriba y no se
     # reusaba): con la serie vencida, "sin deteccion" no es calma — es que nadie
     # actualizo el pre-cocinado. La conclusion de abajo depende de esto.
-    _age_h_sem = _frp_age_hours(_tl_sem)
-    _stale_sem = _age_h_sem is not None and _age_h_sem > FRP_STALE_HOURS
+    _stale_sem = _serie_vencida(_tl_sem)
 
     counts_by_day = []
-    covered_days = 0  # días cubiertos por el pre-cocinado (aunque sean 0 act.)
+    covered_days = 0  # días con al menos un scan revisado
     for i in range(LOOKBACK_DAYS):
         day_key = (today - timedelta(days=i)).strftime("%Y-%m-%d")
-        if day_key in daily:
+        if (daily.get(day_key) or {}).get("_scans"):
             covered_days += 1
         counts_by_day.insert(0, daily.get(day_key, {}))
 
     fig = _build_heatmap(counts_by_day, today)
     st.plotly_chart(fig, width='stretch', config={"displayModeBar": False})
+
+    st.markdown(
+        "<div style='font-size:0.78rem; color:#c0ccd8;'>Celdas sin detección: "
+        + " &nbsp; ".join(
+            f"<span style='display:inline-block; width:11px; height:11px; "
+            f"background:{c}; border:1px solid #889; border-radius:2px;'></span> {t}"
+            for c, t in CELDA_SIN_DETECCION.values()) + "</div>",
+        unsafe_allow_html=True)
 
     counts_today = counts_by_day[-1]  # último elemento = hoy
     # "_scans" es el DENOMINADOR (cuántos scans se bajaron hoy), no un volcán.
@@ -324,9 +405,7 @@ def render():
                      if v > 0 and not k.startswith("_")],
                     key=lambda k: -counts_today[k])
 
-    # Cobertura esperada: un scan cada 10 min desde las 00:00 UTC de hoy.
-    _esperados = max(1, int((today - today.replace(
-        hour=0, minute=0, second=0, microsecond=0)).total_seconds() // 600))
+    _esperados = _esperados_hoy(today)
     _cobertura = (scans_hoy / _esperados) if scans_hoy else 0.0
 
     if active:
@@ -335,9 +414,9 @@ def render():
             f"{len(active)} volcán(es) — "
             + ", ".join(f"{k} ({counts_today[k]} scans)" for k in active)
         )
-    elif _stale_sem or scans_hoy is None or _cobertura < 0.5:
+    elif _stale_sem or scans_hoy is None or _cobertura < COBERTURA_COMPLETA:
         # Sin detecciones PERO sin base para concluir calma: la serie está
-        # vencida, o el día tiene menos de la mitad de los scans esperados.
+        # vencida, o al día le faltan más de 1 de cada 10 scans esperados.
         # Un día con 60 de 144 scans se ve igual que uno completo en calma, y
         # esa es justamente la confusión que no puede pasar en un SDA.
         if scans_hoy is None:
@@ -348,15 +427,14 @@ def render():
                     "scans esperados")
         st.warning(
             f"⚠️ **Hoy ({today.strftime('%d-%b')})**: sin detección FDCF, pero "
-            f"{_det}. **No se puede concluir calma**: falta dato. Para "
-            "descartar actividad, mira el pulso intradía de arriba y los hot "
-            "spots en vivo del Modo Guardia."
+            f"{_det}. **Falta dato para concluir algo.** {LIMITE_FDCF}"
         )
     else:
         st.info(
-            f"✅ **Hoy ({today.strftime('%d-%b')})**: sin detección FDCF en los "
+            f"**Hoy ({today.strftime('%d-%b')})**: sin detección FDCF en los "
             f"{len(PRIORITY_VOLCANOES)} volcanes prioritarios, sobre "
-            f"**{scans_hoy} de ~{_esperados}** scans del día. Calma operacional."
+            f"**{scans_hoy} de ~{_esperados}** scans del día. No equivale "
+            f"a calma: {LIMITE_FDCF}"
         )
 
     # Cobertura por día: el denominador es lo que separa "no hubo nada" de
@@ -369,7 +447,7 @@ def render():
         _cob.append(f"{_d.strftime('%d')}: {_n if _n is not None else '—'}")
     st.caption(
         f"📊 {covered_days}/{LOOKBACK_DAYS} días con datos. Scans por día "
-        f"({' · '.join(_cob)}) — un día completo son ~144 scans de 10 min. "
+        f"({' · '.join(_cob)}); un día completo son ~{SCANS_POR_DIA} scans de 10 min. "
         "Menos scans = menos base para descartar actividad, no menos actividad. "
         "Fuente: workflow `frp_timeline.yml`."
     )
@@ -389,7 +467,7 @@ def render():
             rows.append({
                 "Volcán": name,
                 "Scans con detección": n,
-                "Estado": "🔥 Activo" if n > 0 else "✅ Calmo",
+                "Estado": "🔥 Con detección" if n > 0 else "Sin detección",
                 "Región": v.region,
                 "Elev (m)": v.elevation,
             })

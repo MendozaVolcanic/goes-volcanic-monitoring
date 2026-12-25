@@ -144,3 +144,45 @@ def test_el_texto_de_los_loops_dice_la_edad_medida(monkeypatch):
     assert "hace 5 h" in RV._edad_cache_txt.__wrapped__()
     monkeypatch.setattr(AC, "fetch_manifest", lambda: None)
     assert "sin dato" in RV._edad_cache_txt.__wrapped__()
+
+
+# ── Aviso de VOLCAT en la pared ──────────────────────────────────────────
+
+def _senales(**estados):
+    return {n: {"volcan": n, "estado": e, "edad_min": 40, "area_km2": 50,
+                "etiqueta_sector": "x"} for n, e in estados.items()}
+
+
+def test_la_pared_dice_que_volcat_es_experimental_y_que_toca_un_crater():
+    from dashboard.map_helpers import AVISO_VOLCAT_FUENTE, COLOR_CALMA
+    s = _senales(Lascar="sin_deteccion", Lastarria="sin_deteccion")
+    h = ZF._resumen_volcat_html((s, HORA), HORA)
+    assert AVISO_VOLCAT_FUENTE in h and "no toca un cráter" in h
+    assert "anclado a un cráter: 0" in h and COLOR_CALMA in h
+    s = _senales(Lascar="sin_deteccion", Copahue="detecta")
+    h = ZF._resumen_volcat_html((s, HORA), HORA)
+    assert "1 (Copahue)" in h and COLOR_CALMA not in h
+
+
+@pytest.mark.parametrize("estado", ["extenso", "atrasado", "no_disponible"])
+def test_un_volcan_fuera_de_lo_normal_quita_el_verde(estado):
+    from dashboard.map_helpers import COLOR_CALMA
+    s = _senales(Lascar="sin_deteccion", Copahue=estado)
+    assert COLOR_CALMA not in ZF._resumen_volcat_html((s, HORA), HORA)
+
+
+def test_resumen_viejo_o_ausente_no_es_calma():
+    from dashboard.map_helpers import AVISO_VOLCAT_FUENTE, COLOR_CALMA
+    viejo = (_senales(Lascar="sin_deteccion"), HORA)
+    for g, t in ((None, HORA), (viejo, HORA + timedelta(minutes=30))):
+        h = ZF._resumen_volcat_html(g, t)
+        assert "sin dato reciente" in h and COLOR_CALMA not in h
+        assert AVISO_VOLCAT_FUENTE in h
+
+
+@pytest.mark.parametrize("kind,val", [("volcat_zonas", None),
+                                      ("volcat_row", ["Llaima"])])
+def test_las_dos_laminas_volcat_llevan_el_aviso(pared, kind, val):
+    from dashboard.map_helpers import AVISO_VOLCAT_FUENTE
+    ZF._franja_del_slot(kind, val, True, True)
+    assert any(AVISO_VOLCAT_FUENTE in t for _p, _q, t in pared)

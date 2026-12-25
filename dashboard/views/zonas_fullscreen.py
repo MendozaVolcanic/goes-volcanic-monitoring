@@ -1152,7 +1152,56 @@ def _franja_del_slot(kind: str, val, show_volcanoes: bool,
             f"GOES-19</span></div>",
             unsafe_allow_html=True,
         )
+        st.markdown(_resumen_volcat_html(_TV_SENALES), unsafe_allow_html=True)
+        return 2
     return 1
+
+
+def _resumen_volcat_html(guardado: tuple | None, ahora=None) -> str:
+    """Resumen de la señal VOLCAT y su aviso, para la pared.
+
+    Qué: cuántos volcanes tienen un objeto anclado al cráter, cuáles, y el aviso
+    de que el producto es experimental. Por qué: la pared mostraba manchas de
+    cientos de km bajo el título "Altura de pluma" sin decir que ninguna tocaba
+    un volcán. Los estados y sus textos salen de `volcat_senal` y
+    `map_helpers`, los mismos de la pestaña "VOLCAT por zona".
+    """
+    from dashboard.map_helpers import (AVISO_VOLCAT_FUENTE, COLOR_SIN_DATO,
+                                       estado_volcat)
+    from dashboard.volcat_senal import resumen_nacional
+    ahora = ahora or datetime.now(timezone.utc)
+    vigente = (guardado is not None
+               and ahora - guardado[1] <= timedelta(minutes=TV_SENALES_MAX_MIN))
+    if not vigente:
+        # Un resumen viejo o ausente no puede leerse como "sin detección".
+        color, texto = COLOR_SIN_DATO, "Resumen por volcán: sin dato reciente"
+    else:
+        r = resumen_nacional(guardado[0])
+        # Manda el peor estado presente. El verde sólo sale si los demás están
+        # en cero: con un volcán sin dato no se puede hablar por todos.
+        peor = next(e for e in ("detecta", "extenso", "no_disponible",
+                                "atrasado", "sin_deteccion") if r["cuenta"][e])
+        color = estado_volcat(next(s for s in guardado[0].values()
+                                   if s["estado"] == peor))["color"]
+
+        def con_nombres(estado):
+            n = [s["volcan"] for s in r["lista"] if s["estado"] == estado]
+            if not n:
+                return "0"
+            return (f"{len(n)} ({', '.join(n[:4])}"
+                    + (f" y {len(n) - 4} más" if len(n) > 4 else "") + ")")
+
+        c = r["cuenta"]
+        texto = (f"Objeto anclado a un cráter: {con_nombres('detecta')} · "
+                 f"extenso sobre un cráter: {con_nombres('extenso')} · "
+                 f"sin detección: {c['sin_deteccion']} · "
+                 f"sin cuadro reciente: {c['atrasado']} · "
+                 f"no disponible: {c['no_disponible']}")
+    return (f"<div class='tv-legend'><span style='color:{color}; "
+            f"font-weight:700;'>● {texto}</span><br>"
+            f"<span style='color:#c0ccd8;'>{AVISO_VOLCAT_FUENTE} Una mancha que "
+            f"no toca un cráter no está asociada a ningún volcán: puede ser "
+            f"nube.</span></div>")
 
 
 @st.fragment(run_every=f"{TV_SLOT_SECONDS}s")
@@ -1269,6 +1318,9 @@ _TV_PRODUCED: dict[str, tuple[bytes, dict]] = {}
 _TV_PRODUCER: _threading.Thread | None = None
 _TV_PRODUCER_LOCK = _threading.Lock()  # arranque exactamente-una-vez del hilo
 _TV_LAST_SEEN = 0.0  # epoch de la ultima vez que se RENDERIZO la sala TV
+# ({volcán: señal VOLCAT}, hora en que se calculó) o None si aún no hay.
+_TV_SENALES: tuple | None = None
+TV_SENALES_MAX_MIN = 10    # más viejo que esto, el resumen se declara sin dato
 TV_PRODUCER_PERIOD_S = 20  # cada cuanto el productor refresca todos los slots
 TV_PRODUCER_IDLE_S = 60    # si nadie mira la sala hace mas de esto, el productor
                           # se queda OCIOSO (no compone) -> libera CPU para que
@@ -1401,6 +1453,14 @@ def prewarm_tv_caches(show_hotspots: bool = True, volcan_zooms=None):
                 _volcat_colorbar_split_vertical(meta["image_url"])
         except Exception:
             pass
+        # Resumen por volcán de la franja VOLCAT. Reutiliza los PNG recién
+        # calentados; se calcula aquí para no trabar la rotación.
+        global _TV_SENALES
+        try:
+            from dashboard.volcat_senal import senales_volcat
+            _TV_SENALES = (senales_volcat(), datetime.now(timezone.utc))
+        except Exception:
+            logger.exception("resumen VOLCAT de la sala")
         # Volcan zoom: PNG compuesto.
         for name in zooms:
             try:

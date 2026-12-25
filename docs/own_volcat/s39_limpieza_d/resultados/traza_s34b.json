@@ -1,0 +1,19 @@
+{
+ "script": "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\s34b_tarde_por_dia\\scripts\\s34b_contar.py",
+ "args": [
+  "2026-12-06"
+ ],
+ "salida": 0,
+ "rutas": [
+  "D:\\goes_cache\\etapa3_chillan\\dem_ventana.npz",
+  "D:\\goes_notas\\local_f3a7d295\\cache_rescatada\\reproducir_volcat\\latlon.npz",
+  "D:\\goes_notas\\s22\\s22b\\volcat_png\\frames",
+  "D:\\goes_notas\\s22\\volcat_png\\Chile_Central_2_km\\frames",
+  "D:\\goes_notas\\s32\\s32c\\volcat\\Chile_Central_2_km\\frames"
+ ],
+ "modulos": [
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\h29_pluma_0811\\scripts\\h29_comun.py",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\s22b_pluma_vs_nubes\\scripts\\s22b_volcat_clases.py",
+  "C:\\Users\\nmend\\OneDrive\\Escritorio\\claude\\Volcanologia\\Goes\\.claude\\worktrees\\s39-be0a82\\docs\\own_volcat\\s34b_tarde_por_dia\\scripts\\s34b_contar.py"
+ ]
+}

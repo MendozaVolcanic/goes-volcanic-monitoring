@@ -1,0 +1,102 @@
+{
+ "P01": {
+  "cuadros": 96,
+  "evento": 12
+ },
+ "P02": {
+  "cuadros": 136,
+  "evento": 10
+ },
+ "P03": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "P04": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "P05": {
+  "cuadros": 142,
+  "evento": 18
+ },
+ "P06": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "P07": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "P08": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "P09": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "P10": {
+  "cuadros": 128,
+  "evento": 18
+ },
+ "M01": {
+  "cuadros": 143,
+  "evento": 18
+ },
+ "M02": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "M03": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "M04": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "M05": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "M06": {
+  "cuadros": 141,
+  "evento": 16
+ },
+ "M07": {
+  "cuadros": 129,
+  "evento": 18
+ },
+ "M08": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "G01": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "G02": {
+  "cuadros": 96,
+  "evento": 12
+ },
+ "G03": {
+  "cuadros": 129,
+  "evento": 18
+ },
+ "G04": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "G05": {
+  "cuadros": 144,
+  "evento": 18
+ },
+ "G06": {
+  "cuadros": 137,
+  "evento": 18
+ },
+ "N01": {
+  "cuadros": 144,
+  "evento": 18
+ }
+}

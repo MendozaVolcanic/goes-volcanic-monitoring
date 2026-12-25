@@ -1,0 +1,50 @@
+{
+ "chillan_A": {
+  "pasadas": 113,
+  "mediana_dif_grados": 66.91659544816744,
+  "frac_a_30": 0.21238938053097345,
+  "nulo_mediana": 57.258494374612724,
+  "p": 0.9419058094190581,
+  "desv_rumbo_viento": 51.75767359530005
+ },
+ "chillan_B": {
+  "pasadas": 12,
+  "mediana_dif_grados": 9.97142509068577,
+  "frac_a_30": 0.9166666666666666,
+  "nulo_mediana": 22.02294744021026,
+  "p": 0.0206979302069793,
+  "desv_rumbo_viento": 21.189147009844664
+ },
+ "antuco_A": {
+  "pasadas": 114,
+  "mediana_dif_grados": 57.83086720950361,
+  "frac_a_30": 0.3684210526315789,
+  "nulo_mediana": 64.54928453777258,
+  "p": 0.11578842115788421,
+  "desv_rumbo_viento": 54.571755731958646
+ },
+ "antuco_B": {
+  "pasadas": 11,
+  "mediana_dif_grados": 112.4120084309165,
+  "frac_a_30": 0.18181818181818182,
+  "nulo_mediana": 112.4120084309165,
+  "p": 0.5292470752924707,
+  "desv_rumbo_viento": 21.145232974828357
+ },
+ "longavi_A": {
+  "pasadas": 107,
+  "mediana_dif_grados": 54.018204823920655,
+  "frac_a_30": 0.2803738317757009,
+  "nulo_mediana": 72.5502128383982,
+  "p": 0.0006999300069993001,
+  "desv_rumbo_viento": 54.53165526219575
+ },
+ "longavi_B": {
+  "pasadas": 11,
+  "mediana_dif_grados": 37.1296345559721,
+  "frac_a_30": 0.45454545454545453,
+  "nulo_mediana": 35.914145386893495,
+  "p": 0.5768423157684232,
+  "desv_rumbo_viento": 16.954535784174567
+ }
+}

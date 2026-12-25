@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang=es><meta charset=utf-8><title>VIIRS contra cámaras, Nevados de Chillán</title>
+<style>body{font-family:system-ui,sans-serif;max-width:1100px;margin:auto;padding:1rem;line-height:1.45}table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #ccc;padding:3px 7px}.si{color:#a40000}.nd{color:#777}img{max-width:100%;border:1px solid #ddd;margin:.3rem 0 1.2rem}h2{margin-top:2rem}</style>
+<h1>VIIRS pasada por pasada contra las cámaras del OVDAS, Nevados de Chillán</h1>
+<p>Del 25-11 al 07-12-2026. Regla fijada antes de mirar estas pasadas (criterio_camaras_2026-12-08.md): en cada pasada se busca, entre 24 rumbos, la cuña de 3 a 20 km del cráter donde la diferencia 11 menos 12 µm queda más fría que el resto de la corona. Si es más fría que el 95 % de las pasadas del verano 2025-26 (sin pluma), la pasada <b>MARCA</b> ese rumbo. Umbral: -0.94 K. Sin pluma, la regla marca 6% de las pasadas y 7% de los días en Chillán, y 10% de las pasadas en Antuco.</p>
+<h2>1. Primero, sólo las horas (para anotar la cámara sin ver el mapa)</h2>
+<p>Para cada hora: ¿pluma sí o no?, ¿hacia dónde?, ¿altura?, ¿nubes sobre el volcán?</p>
+<table><tr><th>Día</th><th>Hora Chile</th><th>Hora UTC</th><th>Satélite</th><th>Cámara: pluma</th><th>Rumbo</th><th>Notas</th></tr>
+<tr><td>25-11</td><td>15:12</td><td>18:12</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>25-11</td><td>15:54</td><td>18:54</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>26-11</td><td>15:36</td><td>18:36</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>27-11</td><td>15:18</td><td>18:18</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>27-11</td><td>16:12</td><td>19:12</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>28-11</td><td>14:54</td><td>17:54</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>28-11</td><td>15:54</td><td>18:54</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>29-11</td><td>15:36</td><td>18:36</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>29-11</td><td>16:18</td><td>19:18</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>30-11</td><td>15:18</td><td>18:18</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>30-11</td><td>16:00</td><td>19:00</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>01-12</td><td>15:42</td><td>18:42</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>02-12</td><td>15:24</td><td>18:24</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>02-12</td><td>16:18</td><td>19:18</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>03-12</td><td>15:00</td><td>18:00</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>03-12</td><td>16:00</td><td>19:00</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>04-12</td><td>15:42</td><td>18:42</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>05-12</td><td>15:24</td><td>18:24</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>05-12</td><td>16:06</td><td>19:06</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>06-12</td><td>15:06</td><td>18:06</td><td>N20</td><td></td><td></td><td></td></tr>
+<tr><td>06-12</td><td>15:48</td><td>18:48</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>07-12</td><td>15:30</td><td>18:30</td><td>N21</td><td></td><td></td><td></td></tr>
+<tr><td>07-12</td><td>16:24</td><td>19:24</td><td>N20</td><td></td><td></td><td></td></tr>
+</table>
+<h2>2. Lo que marcó VIIRS</h2>
+<p>Rumbo = hacia dónde iría la pluma (0° N, 90° E, 180° S, 270° O). Antuco: la misma regla en el control sin pluma, a la misma hora.</p>
+<table><tr><th>Día</th><th>Hora Chile</th><th>Hora UTC</th><th>Satélite</th><th>VIIRS</th><th>Viento GFS</th><th>Antuco</th></tr>
+<tr><td>25-11</td><td>15:12</td><td>18:12</td><td>N20</td><td>no marca</td><td>hacia 142° (SE), 3 m/s</td><td>no marca</td></tr>
+<tr><td>25-11</td><td>15:54</td><td>18:54</td><td>N21</td><td>no marca</td><td>hacia 150° (SE), 4 m/s</td><td>no marca</td></tr>
+<tr><td>26-11</td><td>15:36</td><td>18:36</td><td>N21</td><td>no marca</td><td>hacia 123° (SE), 5 m/s</td><td>no marca</td></tr>
+<tr><td>27-11</td><td>15:18</td><td>18:18</td><td>N21</td><td>no marca</td><td>hacia 124° (SE), 3 m/s</td><td>no marca</td></tr>
+<tr><td>27-11</td><td>16:12</td><td>19:12</td><td>N20</td><td>no marca</td><td>hacia 131° (SE), 3 m/s</td><td>no marca</td></tr>
+<tr><td>28-11</td><td>14:54</td><td>17:54</td><td>N21</td><td>no marca</td><td>hacia 160° (S), 7 m/s</td><td>no evaluable</td></tr>
+<tr><td>28-11</td><td>15:54</td><td>18:54</td><td>N20</td><td>no marca</td><td>hacia 159° (S), 8 m/s</td><td>no marca</td></tr>
+<tr><td>29-11</td><td>15:36</td><td>18:36</td><td>N20</td><td>no marca</td><td>hacia 149° (SE), 8 m/s</td><td>no marca</td></tr>
+<tr><td>29-11</td><td>16:18</td><td>19:18</td><td>N21</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>hacia 152° (SE), 8 m/s</td><td>no evaluable</td></tr>
+<tr><td>30-11</td><td>15:18</td><td>18:18</td><td>N20</td><td>no marca</td><td>hacia 136° (SE), 7 m/s</td><td>no marca</td></tr>
+<tr><td>30-11</td><td>16:00</td><td>19:00</td><td>N21</td><td><b class=si>MARCA hacia 135° (SE)</b></td><td>hacia 138° (SE), 7 m/s</td><td>no marca</td></tr>
+<tr><td>01-12</td><td>15:42</td><td>18:42</td><td>N21</td><td>no marca</td><td>hacia 111° (E), 3 m/s</td><td>no marca</td></tr>
+<tr><td>02-12</td><td>15:24</td><td>18:24</td><td>N21</td><td>no marca</td><td>hacia 93° (E), 6 m/s</td><td>no marca</td></tr>
+<tr><td>02-12</td><td>16:18</td><td>19:18</td><td>N20</td><td>no marca</td><td>hacia 94° (E), 6 m/s</td><td>no marca</td></tr>
+<tr><td>03-12</td><td>15:00</td><td>18:00</td><td>N21</td><td>no marca</td><td>hacia 127° (SE), 8 m/s</td><td>no marca</td></tr>
+<tr><td>03-12</td><td>16:00</td><td>19:00</td><td>N20</td><td>no marca</td><td>hacia 131° (SE), 8 m/s</td><td>no marca</td></tr>
+<tr><td>04-12</td><td>15:42</td><td>18:42</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (98%)</span></td><td>hacia 157° (SE), 14 m/s</td><td>no evaluable</td></tr>
+<tr><td>05-12</td><td>15:24</td><td>18:24</td><td>N20</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (39%)</span></td><td>hacia 148° (SE), 21 m/s</td><td>no evaluable</td></tr>
+<tr><td>05-12</td><td>16:06</td><td>19:06</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (51%)</span></td><td>hacia 146° (SE), 22 m/s</td><td>no evaluable</td></tr>
+<tr><td>06-12</td><td>15:06</td><td>18:06</td><td>N20</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>sin dato</td><td>no evaluable</td></tr>
+<tr><td>06-12</td><td>15:48</td><td>18:48</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (37%)</span></td><td>sin dato</td><td>no evaluable</td></tr>
+<tr><td>07-12</td><td>15:30</td><td>18:30</td><td>N21</td><td><span class=nd>no evaluable: nubes en el anillo de 20 a 40 km (65%)</span></td><td>sin dato</td><td>no evaluable</td></tr>
+<tr><td>07-12</td><td>16:24</td><td>19:24</td><td>N20</td><td><span class=nd>no evaluable: geometría (cumbre a más de 50°)</span></td><td>sin dato</td><td>no evaluable</td></tr>
+</table>
+<h2>3. Mapas</h2>
+<p>Izquierda: infrarrojo de 11 µm (gris oscuro = nube fría). Derecha: la diferencia 11 menos 12 µm contra su costumbre del verano 2025-26, sin pluma (azul = más frío, lo que haría una pluma con ceniza), en posición corregida por paralaje a 4,5 km. Círculos a 3 y 20 km; triángulo hueco = cráter; flecha verde = viento GFS a 650-550 hPa; líneas negras = cuña marcada (gris punteado = la más fría, sin llegar al umbral).</p>
+<img src='mapas/N20_20261125_1812.png' alt='N20 25-11 18:12 UTC'>
+<img src='mapas/N21_20261125_1854.png' alt='N21 25-11 18:54 UTC'>
+<img src='mapas/N21_20261126_1836.png' alt='N21 26-11 18:36 UTC'>
+<img src='mapas/N21_20261127_1818.png' alt='N21 27-11 18:18 UTC'>
+<img src='mapas/N20_20261127_1912.png' alt='N20 27-11 19:12 UTC'>
+<img src='mapas/N21_20261128_1754.png' alt='N21 28-11 17:54 UTC'>
+<img src='mapas/N20_20261128_1854.png' alt='N20 28-11 18:54 UTC'>
+<img src='mapas/N20_20261129_1836.png' alt='N20 29-11 18:36 UTC'>
+<img src='mapas/N21_20261129_1918.png' alt='N21 29-11 19:18 UTC'>
+<img src='mapas/N20_20261130_1818.png' alt='N20 30-11 18:18 UTC'>
+<img src='mapas/N21_20261130_1900.png' alt='N21 30-11 19:00 UTC'>
+<img src='mapas/N21_20261201_1842.png' alt='N21 01-12 18:42 UTC'>
+<img src='mapas/N21_20261202_1824.png' alt='N21 02-12 18:24 UTC'>
+<img src='mapas/N20_20261202_1918.png' alt='N20 02-12 19:18 UTC'>
+<img src='mapas/N21_20261203_1800.png' alt='N21 03-12 18:00 UTC'>
+<img src='mapas/N20_20261203_1900.png' alt='N20 03-12 19:00 UTC'>
+<img src='mapas/N20_20261204_1842.png' alt='N20 04-12 18:42 UTC'>
+<img src='mapas/N20_20261205_1824.png' alt='N20 05-12 18:24 UTC'>
+<img src='mapas/N21_20261205_1906.png' alt='N21 05-12 19:06 UTC'>
+<img src='mapas/N20_20261206_1806.png' alt='N20 06-12 18:06 UTC'>
+<img src='mapas/N21_20261206_1848.png' alt='N21 06-12 18:48 UTC'>
+<img src='mapas/N21_20261207_1830.png' alt='N21 07-12 18:30 UTC'>
+<img src='mapas/N20_20261207_1924.png' alt='N20 07-12 19:24 UTC'>
+</html>

@@ -9,7 +9,7 @@ y decide si algo merece zoom.
 Por que 5 y no 8 (pedido OVDAS, ago-2026): con 3 productos, 8 filas no entran
 en pantalla y cada panel queda demasiado chico para distinguir una pluma. Los
 5 estan en config.MOSAICO_VOLCANOES; para cualquier otro volcan del catalogo
-esta el sub-tab "Volcan (3 productos)".
+esta el sub-tab "Volcan".
 
 Auto-refresh 60s. Cada celda usa el ultimo scan de SU producto.
 """
@@ -25,7 +25,7 @@ try:
     from dashboard.style import volcano_marker
     from dashboard.utils import fmt_chile, parse_rammb_ts
     from src.fetch.rammb_slider import (
-        fetch_frame_robust, get_latest_timestamps, zoom_reducido,
+        fetch_frame_robust_detallado, get_latest_timestamps, zoom_reducido,
         ZOOM_VOLCAN, ZOOM_ZONE,
     )
     from dashboard.map_helpers import RGB_PRODUCTS
@@ -83,11 +83,12 @@ def _recent_timestamps(product: str, n: int = 5) -> list[str]:
 
 def _volcano_frame_with_fallback(product: str, timestamps: list[str],
                                   lat: float, lon: float
-                                  ) -> tuple[np.ndarray | None, str | None, int]:
+                                  ) -> tuple[np.ndarray | None, str | None, int, float]:
     """Fallback de ts + zoom: zoom=4 -> zoom=3 si zoom=4 falla.
 
     RAMMB intermitentemente no sirve algunos productos en zoom=4.
-    Devuelve (img, ts_usado, zoom_usado). zoom=0 si todo fallo.
+    Devuelve (img, ts_usado, zoom_usado, sin_dato). zoom=0 si todo fallo;
+    sin_dato es la fraccion del cuadro cuyos tiles no bajaron (va rayada).
 
     Bbox asimetrico (lon expandido por 1/cos_lat) para que la imagen
     descargada cubra una region cuadrada en km — coincide con el plot.
@@ -98,7 +99,7 @@ def _volcano_frame_with_fallback(product: str, timestamps: list[str],
         "lat_min": lat - RADIUS_DEG, "lat_max": lat + RADIUS_DEG,
         "lon_min": lon - half_lon, "lon_max": lon + half_lon,
     }
-    return fetch_frame_robust(
+    return fetch_frame_robust_detallado(
         product, timestamps, bounds,
         zoom_preferred=ZOOM_VOLCAN, zoom_fallback=ZOOM_ZONE,
     )
@@ -127,7 +128,8 @@ def _render_mini(img: np.ndarray | None, lat: float, lon: float, name: str,
                  zoom_used: int | None = None,
                  hires_render: str | None = None,
                  hires_sun_alt: float | None = None,
-                 product: str | None = None):
+                 product: str | None = None,
+                 sin_dato: float = 0.0):
     """Mini-plot cuadrado con bbox compensado por latitud.
 
     `height` se usa solo si `target_width_px=None`. Si se pasa width,
@@ -254,8 +256,17 @@ def _render_mini(img: np.ndarray | None, lat: float, lon: float, name: str,
             xanchor="right", yanchor="bottom",
             xshift=-3, yshift=3,
         )
+    if img is not None and sin_dato:
+        from dashboard.views.zonas_fullscreen import aviso_sin_dato
+        fig.add_annotation(
+            x=bounds["lon_min"], y=bounds["lat_min"], xref="x", yref="y",
+            text=aviso_sin_dato(sin_dato), showarrow=False,
+            font=dict(size=11, color="#ffaa44"),
+            bgcolor="rgba(0,0,0,0.7)", borderpad=2,
+            xanchor="left", yanchor="bottom", xshift=3, yshift=3,
+        )
     fig.update_layout(
-        height=height, margin=dict(l=0, r=0, t=0, b=0),
+        height=height, margin=dict(l=0, r=0, t=0, b=0), autosize=True,
         paper_bgcolor="#0a0e14", plot_bgcolor="#0a0e14",
     )
     if img is None:
@@ -280,7 +291,7 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
     """Grid 5 volcanes × 3 productos, auto-refresh cada 60s.
 
     Una FILA por volcán y una COLUMNA por producto (Ash / GeoColor / SO2),
-    igual que el sub-tab "Volcán (3 productos)" pero para los 5 volcanes que
+    igual que el sub-tab "Volcán (4 productos)" pero para los 5 volcanes que
     el turno mira a diario. Antes eran 8 volcanes × 1 producto seleccionable:
     con 3 productos, 8 filas no entran en pantalla y cada panel queda
     demasiado chico para distinguir una pluma. (pedido OVDAS, ago-2026)
@@ -291,7 +302,7 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
     # que pedir uno solo y reusarlo forzaría fallbacks innecesarios.
     ts_by_prod = {pid: _recent_timestamps(pid, n=5) for pid, _l, _r in RGB_PRODUCTS}
     if not any(ts_by_prod.values()):
-        st.error("RAMMB no respondió. Reintentá en unos segundos.")
+        st.error("RAMMB no respondió. Se reintenta solo en unos segundos.")
         return
 
     ref_ts = ts_by_prod.get("eumetsat_ash") or next(
@@ -318,7 +329,7 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
     )
 
     # Una leyenda por columna, alineada con el grid (mismo patrón que el
-    # sub-tab "Volcán (3 productos)"). Los anillos van siempre en el mosaico;
+    # sub-tab "Volcán (4 productos)"). Los anillos van siempre en el mosaico;
     # hot spots no se dibujan acá.
     from dashboard.map_helpers import render_compact_legend
     _leg_cols = st.columns(3)
@@ -356,23 +367,24 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
                            if info else None)
             if (arr is not None and _edad_hires is not None
                     and _edad_hires <= HIRES_MAX_AGE_MIN):
-                return job, arr, None, (-2 if hires_mode == "mono_05km" else -1), info
+                return (job, arr, None, (-2 if hires_mode == "mono_05km" else -1),
+                        info, 0.0)
         tss = ts_by_prod.get(pid) or []
         if not tss:
-            return job, None, None, 0, None
-        img, used_ts, used_zoom = _volcano_frame_with_fallback(
+            return job, None, None, 0, None, 0.0
+        img, used_ts, used_zoom, sin_dato = _volcano_frame_with_fallback(
             pid, tss, v.lat, v.lon)
-        return job, img, used_ts, used_zoom, None
+        return job, img, used_ts, used_zoom, None, sin_dato
 
     with ThreadPoolExecutor(max_workers=6) as ex:
-        results = {(n, pid): (img, uts, uz, info)
-                   for (n, _v, pid), img, uts, uz, info in ex.map(_one, jobs)}
+        results = {(job[0], job[2]): resto
+                   for job, *resto in ex.map(_one, jobs)}
 
     for name, v in volcs:
         cols = st.columns(3)
         for i, (pid, label, recipe) in enumerate(RGB_PRODUCTS):
-            img, used_ts, used_zoom, hires_info = results.get(
-                (name, pid), (None, None, 0, None))
+            img, used_ts, used_zoom, hires_info, sin_dato = results.get(
+                (name, pid), (None, None, 0, None, 0.0))
             if hires_info is not None or used_zoom in (-1, -2):
                 hires_used += 1
             elif use_hires and pid == "geocolor":
@@ -391,6 +403,7 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
                                  f"{name} · {label}" if i == 0 else label,
                                  target_width_px=cell_px, show_rings=True,
                                  zoom_used=used_zoom, product=pid,
+                                 sin_dato=sin_dato,
                                  hires_render=(hires_info or {}).get("render"),
                                  hires_sun_alt=(hires_info or {}).get("sun_alt")),
                     width='stretch',
@@ -442,61 +455,115 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
         st.caption("ℹ " + " · ".join(notes))
 
 
+# ── Mosaico de la sala: que las 5 escenas ocupen la pantalla ─────────
+# QUÉ: una fila de 5 o dos filas (3 + 2), según la forma de la ventana. POR
+# QUÉ: cada escena es cuadrada (±radio en lat y lon). En una fila el lado es
+# ancho/5 y en 16:9 deja más de la mitad de la pared vacía; en dos filas es la
+# mitad del alto. Conviene una fila sólo si ancho/5 > alto/2, o sea con la
+# ventana más ancha que 2,5 veces el alto útil. Lo decide el navegador con una
+# media query, porque el servidor no sabe qué pantalla hay enfrente.
+TV_MOSAICO_CABECERA_PX = 44
+_TV_MOSAICO_CSS = f"""<style>
+  .st-key-tv_mosaico_leyenda {{
+    position: fixed !important; top: 0; left: 0; right: 0; z-index: 900;
+    height: {TV_MOSAICO_CABECERA_PX}px; overflow: hidden;
+    padding-left: 100px !important; justify-content: center;
+  }}
+  .st-key-tv_mosaico_leyenda .tv-legend {{ background: none !important; }}
+  .st-key-tv_mosaico {{
+    --alto: calc(100vh - {TV_MOSAICO_CABECERA_PX}px);
+    position: fixed !important; top: {TV_MOSAICO_CABECERA_PX}px;
+    left: 0; right: 0; bottom: 0; overflow: hidden;
+    display: grid !important; gap: 4px !important; padding: 0 4px;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(2, calc((var(--alto) - 8px) / 2));
+  }}
+  .st-key-tv_mosaico > * {{
+    grid-column: span 2; width: 100% !important; margin: 0 !important;
+  }}
+  /* la segunda fila, de dos, va centrada */
+  .st-key-tv_mosaico > *:nth-child(4) {{ grid-column: 2 / span 2; }}
+  .st-key-tv_mosaico [data-testid="stPlotlyChart"],
+  .st-key-tv_mosaico [data-testid="stPlotlyChart"] > div,
+  .st-key-tv_mosaico iframe {{
+    height: calc((var(--alto) - 8px) / 2) !important; min-height: 0 !important;
+  }}
+  @media (min-aspect-ratio: 7/3) {{
+    .st-key-tv_mosaico {{
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: calc(var(--alto) - 4px);
+    }}
+    .st-key-tv_mosaico > *,
+    .st-key-tv_mosaico > *:nth-child(4) {{ grid-column: auto; }}
+    .st-key-tv_mosaico [data-testid="stPlotlyChart"],
+    .st-key-tv_mosaico [data-testid="stPlotlyChart"] > div,
+    .st-key-tv_mosaico iframe {{
+      height: calc(var(--alto) - 4px) !important;
+    }}
+  }}
+</style>"""
+
+
 @st.fragment(run_every=f"{ROTATION_SECONDS}s")
 def _grid_fragment_tv(session_key: str = "tv_mosaico_rot_idx"):
-    """Modo TV puro: los 5 prioritarios en UNA fila, paneles grandes,
-    rotando productos GeoColor -> Ash -> SO2 cada 10s, con anillos.
+    """Modo TV puro: los 5 prioritarios llenando la pantalla, rotando
+    productos GeoColor -> Ash -> SO2 cada ROTATION_SECONDS, con anillos.
 
-    En la sala se proyecta un producto a la vez y rota: por eso acá los 5
-    entran en una sola fila (mas ancho por panel que el viejo grid 4x2) en vez
-    de mostrar los 3 productos como hace el panel interactivo.
-
-    Sin chrome (toolbar, banner status). Solo etiqueta minimal flotante.
+    En la sala se proyecta un producto a la vez y rota, así que cada volcán
+    puede ocupar más pantalla que en el panel interactivo.
     """
     if session_key not in st.session_state:
         st.session_state[session_key] = 0
     idx = st.session_state[session_key] % len(PRODUCT_LIST_TV)
     current = PRODUCT_LIST_TV[idx]
-    next_idx = (idx + 1) % len(PRODUCT_LIST_TV)
-    st.session_state[session_key] = next_idx
+    st.session_state[session_key] = (idx + 1) % len(PRODUCT_LIST_TV)
 
     timestamps = _recent_timestamps(current, n=5)
-    scan_dt = parse_rammb_ts(timestamps[0]) if timestamps else None
+    volcs = [v for v in map(get_volcano, MOSAICO_VOLCANOES) if v is not None]
 
-    # Leyenda compacta interpretativa en el espacio negro superior.
-    # Cambia con el producto rotante. Status badge a la derecha con scan + refresh.
+    def _one(v):
+        return _volcano_frame_with_fallback(current, timestamps, v.lat, v.lon)
+
+    cuadros = []
+    if timestamps:
+        # En paralelo: en serie, con caché fría, la descarga duraba más que el
+        # turno del producto. fetch_frame_robust_detallado es thread-safe.
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=5) as ex:
+            cuadros = list(ex.map(_one, volcs))
+
+    # La edad es la de la escena MÁS VIEJA en pantalla, no la del último scan
+    # publicado: un volcán puede haber caído al scan previo.
+    usados = [ts for _img, ts, _z, _s in cuadros]
+    scan_dt = (parse_rammb_ts(min(usados)) if usados and all(usados) else None)
+
     from dashboard.map_helpers import render_compact_legend, render_scan_status_badge
-    render_compact_legend(
-        current, tv=True, symbols=("volcano",),
-        extra_left=(f"<span style='color:#ff6644; font-weight:700; "
-                    f"margin-right:0.2rem;'>🔄 Mosaico "
-                    f"{len(MOSAICO_VOLCANOES)} ·</span>"),
-        extra_right=render_scan_status_badge(scan_dt, ROTATION_SECONDS),
-    )
+    st.markdown(_TV_MOSAICO_CSS, unsafe_allow_html=True)
+    with st.container(key="tv_mosaico_leyenda"):
+        render_compact_legend(
+            current, tv=True, symbols=("volcano", "rings"),
+            extra_left=(f"<span style='color:#ff6644; font-weight:700; "
+                        f"margin-right:0.2rem;'>🔄 Mosaico "
+                        f"{len(MOSAICO_VOLCANOES)} ·</span>"),
+            extra_right=render_scan_status_badge(scan_dt, ROTATION_SECONDS),
+        )
 
     if not timestamps:
         st.error("RAMMB no respondió.")
         return
 
-    # Una fila con los 5, paneles grandes
-    rows = [MOSAICO_VOLCANOES]
-    for row_volcanos in rows:
-        cols = st.columns(len(row_volcanos))
-        for i, name in enumerate(row_volcanos):
-            v = get_volcano(name)
-            if v is None:
-                continue
-            img, _, used_zoom = _volcano_frame_with_fallback(
-                current, timestamps, v.lat, v.lon,
+    with st.container(key="tv_mosaico"):
+        for v, (img, _ts, used_zoom, sin_dato) in zip(volcs, cuadros):
+            st.plotly_chart(
+                _render_mini(img, v.lat, v.lon, v.name,
+                             target_width_px=460, show_rings=True,
+                             zoom_used=used_zoom, product=current,
+                             sin_dato=sin_dato),
+                width='stretch',
+                # responsive: el alto lo pone el CSS, no `height`.
+                config={"displayModeBar": False, "responsive": True},
+                key=f"tvmosaico_{v.name}",
             )
-            with cols[i]:
-                st.plotly_chart(
-                    _render_mini(img, v.lat, v.lon, name,
-                                 target_width_px=460, show_rings=True,
-                                 zoom_used=used_zoom, product=current),
-                    width='stretch',
-                    config={"displayModeBar": False},
-                )
 
 
 def _live_panel():
@@ -549,7 +616,7 @@ def _live_panel():
         "<div style='text-align:center; color:#445566; font-size:0.75rem; "
         "margin-top:0.8rem; padding-top:0.5rem; border-top:1px solid #223;'>"
         "<i>Sin metricas automaticas. Si algo llama la atencion en una "
-        "celda, ir a 'Modo Guardia → Volcán (3 productos)' para ver ese "
+        "celda, ir a 'Modo Guardia → Volcán (4 productos)' para ver ese "
         "volcán con anillos, viento y captura.</i></div>",
         unsafe_allow_html=True,
     )

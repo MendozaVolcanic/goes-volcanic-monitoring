@@ -1,0 +1,357 @@
+{
+ "criterio": "criterio_2026-12-02.md (70d12a4) con enmienda_1_2026-12-02.md (02908fb)",
+ "hasta": "2026-12-20",
+ "por_dia": {
+  "2026-11-28": {
+   "clase_dia": "fuera",
+   "motivo": "13 'otro' en la franja",
+   "cuadros_volcat": 143,
+   "dia": {
+    "P": 0,
+    "N": 123,
+    "otro": 20
+   },
+   "franja": {
+    "P": 0,
+    "N": 13,
+    "otro": 13
+   }
+  },
+  "2026-11-29": {
+   "clase_dia": "fuera",
+   "motivo": "6 'otro' en la franja",
+   "cuadros_volcat": 140,
+   "dia": {
+    "P": 0,
+    "N": 112,
+    "otro": 28
+   },
+   "franja": {
+    "P": 0,
+    "N": 19,
+    "otro": 6
+   }
+  },
+  "2026-11-30": {
+   "clase_dia": "fuera",
+   "motivo": "P sólo fuera de la franja",
+   "cuadros_volcat": 131,
+   "dia": {
+    "P": 1,
+    "N": 121,
+    "otro": 9
+   },
+   "franja": {
+    "P": 0,
+    "N": 22,
+    "otro": 0
+   }
+  },
+  "2026-12-01": {
+   "clase_dia": "fuera",
+   "motivo": "10 'otro' en la franja",
+   "cuadros_volcat": 105,
+   "dia": {
+    "P": 0,
+    "N": 53,
+    "otro": 52
+   },
+   "franja": {
+    "P": 0,
+    "N": 6,
+    "otro": 10
+   }
+  },
+  "2026-12-02": {
+   "clase_dia": "CON",
+   "motivo": "3 P en la franja",
+   "cuadros_volcat": 96,
+   "dia": {
+    "P": 11,
+    "N": 33,
+    "otro": 52
+   },
+   "franja": {
+    "P": 3,
+    "N": 4,
+    "otro": 11
+   }
+  },
+  "2026-12-03": {
+   "clase_dia": "CON",
+   "motivo": "2 P en la franja",
+   "cuadros_volcat": 102,
+   "dia": {
+    "P": 2,
+    "N": 83,
+    "otro": 17
+   },
+   "franja": {
+    "P": 2,
+    "N": 10,
+    "otro": 6
+   }
+  },
+  "2026-12-04": {
+   "clase_dia": "fuera",
+   "motivo": "VOLCAT en 12 de 26 cuadros de la franja",
+   "cuadros_volcat": 80,
+   "dia": {
+    "P": 0,
+    "N": 80,
+    "otro": 0
+   },
+   "franja": {
+    "P": 0,
+    "N": 12,
+    "otro": 0
+   }
+  },
+  "2026-12-05": {
+   "clase_dia": "fuera",
+   "motivo": "P sólo fuera de la franja",
+   "cuadros_volcat": 69,
+   "dia": {
+    "P": 1,
+    "N": 57,
+    "otro": 11
+   },
+   "franja": {
+    "P": 0,
+    "N": 13,
+    "otro": 0
+   }
+  },
+  "2026-12-06": {
+   "clase_dia": "SIN",
+   "motivo": "VOLCAT en 26 de 26 cuadros de la franja",
+   "cuadros_volcat": 98,
+   "dia": {
+    "P": 0,
+    "N": 98,
+    "otro": 0
+   },
+   "franja": {
+    "P": 0,
+    "N": 26,
+    "otro": 0
+   }
+  },
+  "2026-12-07": {
+   "clase_dia": "SIN",
+   "motivo": "VOLCAT en 26 de 26 cuadros de la franja",
+   "cuadros_volcat": 142,
+   "dia": {
+    "P": 0,
+    "N": 142,
+    "otro": 0
+   },
+   "franja": {
+    "P": 0,
+    "N": 26,
+    "otro": 0
+   }
+  },
+  "2026-12-08": {
+   "clase_dia": "SIN",
+   "motivo": "VOLCAT en 25 de 26 cuadros de la franja",
+   "cuadros_volcat": 136,
+   "dia": {
+    "P": 0,
+    "N": 136,
+    "otro": 0
+   },
+   "franja": {
+    "P": 0,
+    "N": 25,
+    "otro": 0
+   }
+  },
+  "2026-12-09": {
+   "clase_dia": "SIN",
+   "motivo": "VOLCAT en 23 de 26 cuadros de la franja",
+   "cuadros_volcat": 132,
+   "dia": {
+    "P": 0,
+    "N": 132,
+    "otro": 0
+   },
+   "franja": {
+    "P": 0,
+    "N": 23,
+    "otro": 0
+   }
+  },
+  "2026-12-10": {
+   "clase_dia": "SIN",
+   "motivo": "VOLCAT en 22 de 26 cuadros de la franja",
+   "cuadros_volcat": 122,
+   "dia": {
+    "P": 0,
+    "N": 110,
+    "otro": 12
+   },
+   "franja": {
+    "P": 0,
+    "N": 22,
+    "otro": 0
+   }
+  },
+  "2026-12-11": {
+   "clase_dia": "fuera",
+   "motivo": "VOLCAT en 15 de 26 cuadros de la franja",
+   "cuadros_volcat": 104,
+   "dia": {
+    "P": 0,
+    "N": 104,
+    "otro": 0
+   },
+   "franja": {
+    "P": 0,
+    "N": 15,
+    "otro": 0
+   }
+  },
+  "2026-12-12": {
+   "clase_dia": "fuera",
+   "motivo": "VOLCAT en 16 de 26 cuadros de la franja",
+   "cuadros_volcat": 95,
+   "dia": {
+    "P": 0,
+    "N": 95,
+    "otro": 0
+   },
+   "franja": {
+    "P": 0,
+    "N": 16,
+    "otro": 0
+   }
+  },
+  "2026-12-13": {
+   "clase_dia": "fuera",
+   "motivo": "VOLCAT en 15 de 26 cuadros de la franja",
+   "cuadros_volcat": 75,
+   "dia": {
+    "P": 0,
+    "N": 75,
+    "otro": 0
+   },
+   "franja": {
+    "P": 0,
+    "N": 15,
+    "otro": 0
+   }
+  },
+  "2026-12-14": {
+   "clase_dia": "fuera",
+   "motivo": "14 'otro' en la franja",
+   "cuadros_volcat": 81,
+   "dia": {
+    "P": 0,
+    "N": 67,
+    "otro": 14
+   },
+   "franja": {
+    "P": 0,
+    "N": 3,
+    "otro": 14
+   }
+  },
+  "2026-12-15": {
+   "clase_dia": "SIN",
+   "motivo": "VOLCAT en 21 de 26 cuadros de la franja",
+   "cuadros_volcat": 124,
+   "dia": {
+    "P": 0,
+    "N": 124,
+    "otro": 0
+   },
+   "franja": {
+    "P": 0,
+    "N": 21,
+    "otro": 0
+   }
+  },
+  "2026-12-16": {
+   "clase_dia": "fuera",
+   "motivo": "VOLCAT en 20 de 26 cuadros de la franja",
+   "cuadros_volcat": 118,
+   "dia": {
+    "P": 0,
+    "N": 118,
+    "otro": 0
+   },
+   "franja": {
+    "P": 0,
+    "N": 20,
+    "otro": 0
+   }
+  },
+  "2026-12-17": {
+   "clase_dia": "fuera",
+   "motivo": "P sólo fuera de la franja",
+   "cuadros_volcat": 112,
+   "dia": {
+    "P": 1,
+    "N": 101,
+    "otro": 10
+   },
+   "franja": {
+    "P": 0,
+    "N": 20,
+    "otro": 0
+   }
+  },
+  "2026-12-18": {
+   "clase_dia": "fuera",
+   "motivo": "VOLCAT en 19 de 26 cuadros de la franja",
+   "cuadros_volcat": 106,
+   "dia": {
+    "P": 0,
+    "N": 106,
+    "otro": 0
+   },
+   "franja": {
+    "P": 0,
+    "N": 19,
+    "otro": 0
+   }
+  },
+  "2026-12-19": {
+   "clase_dia": "fuera",
+   "motivo": "VOLCAT en 20 de 26 cuadros de la franja",
+   "cuadros_volcat": 112,
+   "dia": {
+    "P": 0,
+    "N": 101,
+    "otro": 11
+   },
+   "franja": {
+    "P": 0,
+    "N": 20,
+    "otro": 0
+   }
+  },
+  "2026-12-20": {
+   "clase_dia": "fuera",
+   "motivo": "VOLCAT en 17 de 26 cuadros de la franja",
+   "cuadros_volcat": 112,
+   "dia": {
+    "P": 0,
+    "N": 112,
+    "otro": 0
+   },
+   "franja": {
+    "P": 0,
+    "N": 17,
+    "otro": 0
+   }
+  }
+ },
+ "totales": {
+  "CON": 2,
+  "SIN": 6,
+  "fuera": 15
+ },
+ "nota": "gatillo (§5) además exige la compuerta del anillo en 6 cuadros de la franja (ACMF); no evaluada aquí"
+}

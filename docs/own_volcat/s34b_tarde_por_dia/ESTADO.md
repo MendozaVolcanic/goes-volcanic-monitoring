@@ -1,5 +1,42 @@
 # S34b: prueba por día de tarde. Estado al 02-12-2026 (sin medir)
 
+## Conteo semanal al 20-12-2026 (tarea programada, cosecha del 21-12)
+
+`scripts/s34b_contar.py 2026-12-20`, `resultados/s34b_conteo_2026-12-20.json`. Con la enmienda 1. Con espacio en D:
+(unos 14 GB) la cosecha se puso al día desde el 07-12 (6.432 cuadros en total desde el 29-10; 2 con error de
+descarga, que el registro no detalla). El CSV de clases sólo sumó filas (1.571 nuevas, del 07 al 20-12; ninguna fila
+anterior cambió, `git diff --numstat` 1571 / 0).
+
+| Día | Clase | Por qué | En la franja (P / N / otro) |
+|---|---|---|---|
+| 07-12 | **SIN** | VOLCAT en 26 de 26 cuadros de la franja, ningún P | 0 / 26 / 0 |
+| 08-12 | **SIN** | VOLCAT en 25 de 26 | 0 / 25 / 0 |
+| 09-12 | **SIN** | VOLCAT en 23 de 26 | 0 / 23 / 0 |
+| 10-12 | **SIN** | VOLCAT en 22 de 26; 12 "otro" fuera de la franja (enmienda 1) | 0 / 22 / 0 |
+| 11-12 | fuera | VOLCAT en 15 de 26 cuadros de la franja (pide 21) | 0 / 15 / 0 |
+| 12-12 | fuera | VOLCAT en 16 de 26 | 0 / 16 / 0 |
+| 13-12 | fuera | VOLCAT en 15 de 26 | 0 / 15 / 0 |
+| 14-12 | fuera | 14 "otro" en la franja | 0 / 3 / 14 |
+| 15-12 | **SIN** | VOLCAT en 21 de 26 (justo en el mínimo) | 0 / 21 / 0 |
+| 16-12 | fuera | VOLCAT en 20 de 26 | 0 / 20 / 0 |
+| 17-12 | fuera | P sólo fuera de la franja | 0 / 20 / 0 |
+| 18-12 | fuera | VOLCAT en 19 de 26 | 0 / 19 / 0 |
+| 19-12 | fuera | VOLCAT en 20 de 26 | 0 / 20 / 0 |
+| 20-12 | fuera | VOLCAT en 17 de 26 | 0 / 17 / 0 |
+
+**Total al 20-12: 2 CON, 6 SIN, 15 fuera.** El lado SIN ya llegó a 6; el CON sigue en 2 (el 02 y el 03-12). El gatillo
+pide 6 y 6, así que **no se midió**. En lo físico: desde el 04-12 VOLCAT no ha marcado pluma de tarde en Chillán (el
+único P, del 17-12, cae fuera de la franja). La mayoría de los días quedan fuera porque SSEC publica menos cuadros que
+en noviembre (de 75 a 124 por día, contra unos 140), no porque haya nube ("otro"): el día no junta los 21 de 26
+cuadros de la franja que pide el criterio.
+
+## Sin conteo el 14-12-2026 (tarea programada): D: bajo el piso
+
+**Falla anotada (regla 8 de la tarea).** D: quedó en 6,46 GB libres, bajo el piso de 6,5 GB, antes de la cosecha.
+`s33_cosechar_chillan_desde.py` baja PNG de VOLCAT a D:, así que no se corrió, y tampoco `s34b_contar.py` (contar sin
+cosechar dejaría días a medias en el CSV). El total sigue en el conteo al 06-12: **2 CON, 1 SIN, 6 fuera**. La
+cosecha es reanudable desde el 28-11 y se pone al día en cuanto haya espacio.
+
 ## Conteo semanal al 06-12-2026 (S37, cosecha del 07-12)
 
 `scripts/s34b_contar.py 2026-12-06`, `resultados/s34b_conteo_2026-12-06.json`. Con la enmienda 1. El CSV de clases

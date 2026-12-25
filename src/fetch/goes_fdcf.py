@@ -6,13 +6,15 @@ multi-banda (3.9 µm, 11 µm, 12 µm) con calibración dinámica.
 
 Variables clave del NetCDF:
 - ``Mask``  (5424×5424 uint8): clasificación de píxel
-    - 10/11 = fuego de buena calidad, alta confianza
-    - 12/13 = fuego con saturación
-    - 14/15 = fuego de baja confianza
-    - 30+   = nube / sin datos / fuera del disco
+    - 10 = fuego bueno            - 13 = probabilidad alta
+    - 11 = saturado               - 14 = probabilidad media
+    - 12 = contaminado por nube   - 15 = probabilidad baja
+    - 100 = procesado sin fuego; 150 a 153 = no se procesa (agua, desierto);
+      200 a 245 = nube (ver `clasificar_mask`)
 - ``Power`` (float32): potencia radiativa del fuego en MW
 - ``Temp``  (float32): temperatura de brillo del píxel caliente, K
-- ``Area``  (float32): área de superficie afectada, km² (sub-pixel)
+- ``Area``  (float32): área del fuego dentro del píxel, en **m²**. Aquí se
+  entrega en km² (`HotSpot.area_km2`)
 - ``DQF``   (uint8): flag de calidad del dato
 
 Cadencia FDCF Full Disk: cada 10 min (sigue al scan de GOES-19).
@@ -166,7 +168,7 @@ class HotSpot:
     temp_k: float            # Temperatura de brillo, K
     area_km2: float          # Sub-pixel area
     mask: int                # categoria FDCF
-    confidence: str          # 'high' | 'medium' | 'low' | 'saturated'
+    confidence: str          # ver CONFIANZA
 
     def to_dict(self) -> dict:
         return {
@@ -203,14 +205,14 @@ def _parse_scan_time(s3_path: str) -> Optional[datetime]:
         return None
 
 
+# Categoría Mask -> confianza, según `flag_meanings` del NetCDF y el PUG vol. 5.
+# En español porque las vistas la muestran tal cual.
+CONFIANZA = {10: "buena", 11: "saturada", 12: "nublada",
+             13: "alta", 14: "media", 15: "baja"}
+
+
 def _confidence_from_mask(mask: int) -> str:
-    if mask in (10, 11):
-        return "high"
-    if mask in (12, 13):
-        return "saturated"
-    if mask in (14, 15):
-        return "low"
-    return "unknown"
+    return CONFIANZA.get(mask, "desconocida")
 
 
 def _list_recent_files(s3, hours_back: int = 1) -> tuple[list[str], int]:
@@ -429,6 +431,9 @@ def extract_hotspots(
     # Temp/Area sólo se materializan si HAY hotspots que describir.
     temp = _read_block(ds, "Temp", rng)
     area = _read_block(ds, "Area", rng)
+    # NOAA publica Area en m2; mostrarla como km2 la agrandaba un millón de veces.
+    if ds["Area"].attrs.get("units", "m2") == "m2":
+        area = area / 1e6
 
     hotspots = []
     for i in range(len(rows)):

@@ -183,7 +183,7 @@ def _render_chile_with_hotspots(frame: dict, hotspots: list[HotSpot],
             marker=dict(symbol="diamond", size=sizes, color="#ff3300",
                         line=dict(color="white", width=1)),
             text=temps, hoverinfo="text",
-            name=f"Hot spots NOAA ({len(hotspots)}) — size = FRP",
+            name=f"Hot spots NOAA en el mapa ({len(hotspots)}) · tamaño = FRP",
         ))
 
     # Frontera de Chile (overlay en blanco semi-transparente)
@@ -260,13 +260,17 @@ def _live_panel(volcan_name: str, product: str = "eumetsat_ash",
     # compartido con las otras vistas: un cero VERDE solo si NOAA miro de
     # verdad. Si el producto no se pudo consultar va gris y con guion, porque
     # ese cero seria ausencia de informacion, no de anomalia termica.
-    est_hs = estado_hotspots(hotspots, hs_dt)
+    # El recuadro del mapa llega hasta Bolivia y Argentina: el número cuenta sólo
+    # los focos cercanos a un volcán y dice cuántos más hay dibujados.
+    from dashboard.map_helpers import HOTSPOT_NEAR_KM, filter_hotspots_near_volcanoes
+    est_hs = estado_hotspots(filter_hotspots_near_volcanoes(hotspots), hs_dt)
     with c1:
         st.markdown(
             f"<div style='background:#0f1418; border-left:4px solid {est_hs['color']}; "
             f"padding:0.8rem 1rem; border-radius:4px;'>"
             f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase; "
-            f"letter-spacing:0.1em;'>Hot spots Chile (NOAA FDCF)</div>"
+            f"letter-spacing:0.1em;'>Hot spots a ≤{HOTSPOT_NEAR_KM:.0f} km de un volcán "
+            f"(NOAA FDCF)</div>"
             f"<div style='font-size:1.6rem; font-weight:700; color:{est_hs['color']};'>"
             f"{est_hs['valor']}</div>"
             f"<div style='font-size:0.68rem; color:#7a8a9a;'>{est_hs['detalle']}</div>"

@@ -690,6 +690,15 @@ def estado_hotspots(hotspots, scan_dt, ahora=None, crater=None):
     except (TypeError, ValueError):
         edad = "scan sin fecha"
 
+    # El radio del conteo y lo que quedó fuera van pegados al número: cada vista
+    # cuenta con el suyo y un "2" sin radio incluía incendios de Bolivia.
+    radio = getattr(hotspots, "radio_km", None)
+    lejos = getattr(hotspots, "n_lejos", 0)
+    if radio:
+        edad = f"a ≤{radio:.0f} km de un volcán · {edad}"
+    if lejos:
+        edad += f" · {lejos} más en el mapa, lejos de los volcanes"
+
     crater = crater or crater_del_encuadre(hotspots)
     n = len(hotspots)
     if n > 0:
@@ -742,6 +751,13 @@ def kpi_hotspot_cercano(nearest, dist_km, scan_dt, ahora=None, crater=None):
     return COLOR_CALMA, "sin hotspots", "≤100 km del volcán"
 
 
+def _cerca_de_volcan(hotspots) -> int:
+    """Cuántos focos quedan a ≤HOTSPOT_NEAR_KM. Acepta objetos o dicts."""
+    from types import SimpleNamespace
+    objs = [SimpleNamespace(**h) if isinstance(h, dict) else h for h in hotspots]
+    return len(filter_hotspots_near_volcanoes(objs))
+
+
 def frase_hotspots_chile(n, scan_ts, hotspots=None):
     """Frase bajo el mapa nacional. None si no hay nada que se pueda afirmar.
 
@@ -753,10 +769,14 @@ def frase_hotspots_chile(n, scan_ts, hotspots=None):
         return None
     hora = f"{scan_ts[11:16]} UTC" if scan_ts else "s/d"
     if n > 0:
-        return (f"🔥 {n} hot spot(s) NOAA FDCF detectado(s) en Chile "
-                f"(scan {hora}). Mas info en hover de cada punto.")
+        # El recuadro del mapa incluye países vecinos: no se dice "en Chile".
+        cerca = ("" if hotspots is None else
+                 f", {_cerca_de_volcan(hotspots)} a ≤{HOTSPOT_NEAR_KM:.0f} km de un volcán")
+        return (f"🔥 {n} hot spot(s) NOAA FDCF en el mapa, que incluye países "
+                f"vecinos{cerca} (scan {hora}). Más información al pasar el "
+                "mouse por cada punto.")
     vistos = resumen_crateres(hotspots) or "No se sabe cuántos cráteres vio NOAA"
-    return (f"🔥 Sin hot spots FDCF en Chile en este scan ({hora}). {vistos}. "
+    return (f"🔥 Sin hot spots FDCF en el mapa en este scan ({hora}). {vistos}. "
             "No equivale a calma: el algoritmo sólo detecta superficies muy "
             "calientes y sin nube encima (lava expuesta, incendios), no ceniza fría.")
 

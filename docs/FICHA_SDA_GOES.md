@@ -143,18 +143,21 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   **disparan automáticamente** el retrieval de altura (ver §A.4).
 - **Umbrales / reglas:**
   - Se aceptan las categorías de la variable `Mask` del FDCF
-    `HOTSPOT_MASK_VALUES = {10, 11, 12, 13, 14, 15}` (10/11 = fuego de alta
-    confianza; 12/13 = saturado; 14/15 = baja confianza). Las categorías 30+
-    son nube / sin dato / fuera del disco.
+    `HOTSPOT_MASK_VALUES = {10, 11, 12, 13, 14, 15}` (10 = bueno, 11 = saturado,
+    12 = contaminado por nube, 13 = probabilidad alta, 14 = media, 15 = baja,
+    según `flag_meanings` del NetCDF y el PUG vol. 5).
   - Existe un modo restringido `high_conf_only` con
     `HIGH_CONF_MASK = {10, 11, 30, 31}` (30/31 = *processed temporally
     filtered*, que ya pasaron un test de persistencia en scans previos). **Está
     apagado por defecto** en todos los llamadores del dashboard, o sea que la
     vista operacional muestra también las detecciones de baja confianza,
-    etiquetadas como tales (`confidence` = high/saturated/low).
+    etiquetadas como tales (`goes_fdcf.CONFIANZA`).
   - Filtro geográfico: se descarta todo foco a más de **30 km**
     (`HOTSPOT_NEAR_KM`) de cualquier volcán del catálogo RNVV, para no
-    contaminar la vista con incendios forestales e industria.
+    contaminar la vista con incendios forestales e industria. Los conteos dicen
+    su radio al lado del número. Modo Evento y Heatmap usan 50 km. Los mapas
+    nacionales dibujan todos los focos del recuadro, que incluye países vecinos,
+    y cuentan aparte los cercanos a un volcán.
 - **Cuándo un cero se muestra en verde (dic-2026):** sólo si NOAA procesó el
   píxel del cráter en ese scan y no marcó fuego (`Mask` 100). El FDCF no detecta
   fuego bajo una nube ni en los píxeles que no procesa, y en los dos casos la
@@ -178,7 +181,7 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   - El filtro de 30 km es un radio fijo: un incendio forestal en el flanco de un
     volcán pasa el filtro y se muestra como hot spot. La discriminación
     incendio/volcán la hace la persona, no el sistema.
-  - Con el modo de alta confianza apagado, entran detecciones `low` (Mask 14/15):
+  - Con el modo de alta confianza apagado, entran detecciones de probabilidad media y baja (Mask 14/15):
     ganamos sensibilidad a costa de falsos positivos.
   - Cruce con VRP (MODIS/VIIRS) sigue siendo necesario para validar.
 

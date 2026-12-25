@@ -304,37 +304,25 @@ def _fetch_hotspots_cached(
 def _add_hotspots(fig, hotspots: list[dict], scan_label: str | None = None) -> None:
     """Agregar hot spots NOAA FDCF como scatter sobre el plot.
 
-    Color por confianza:
-      high  → rojo intenso (#ff2244)
-      saturated → naranja (#ff8800) — pixel saturado, FRP probable underestimado
-      low   → amarillo claro (#ffcc44)
-
-    Tamaño ∝ log(FRP) — los focos mas intensos se ven mas grandes.
+    Mismo diamante rojo que explica la leyenda y que dibujan las demás vistas.
+    Tamaño ∝ log(FRP): los focos más intensos se ven más grandes. La confianza
+    va en el texto al pasar el mouse.
     """
     if not hotspots:
         return
 
-    color_map = {
-        "high": "#ff2244",
-        "saturated": "#ff8800",
-        "low": "#ffcc44",
-        "unknown": "#aa6688",
-    }
-
+    from dashboard.map_helpers import HOTSPOT_COLOR
     import math
     sizes = [
         max(8, min(28, 8 + 4 * math.log10(max(h.get("frp_mw", 1.0), 1.0))))
         for h in hotspots
     ]
-    colors = [color_map.get(h.get("confidence", "unknown"), "#aa6688")
-              for h in hotspots]
-
     label_suffix = f" · scan {scan_label}" if scan_label else ""
     hover = [
         f"<b>Hot spot NOAA FDCF</b>{label_suffix}<br>"
         f"FRP: <b>{h.get('frp_mw', 0):.1f} MW</b><br>"
         f"T: {h.get('temp_k', 0):.1f} K<br>"
-        f"Area sub-pixel: {h.get('area_km2', 0):.2f} km²<br>"
+        f"Área dentro del píxel: {h.get('area_km2', 0):.3f} km²<br>"
         f"Coord: {h.get('lat', 0):.3f}°, {h.get('lon', 0):.3f}°<br>"
         f"<i>Confianza: {h.get('confidence', '?')}</i>"
         for h in hotspots
@@ -346,8 +334,8 @@ def _add_hotspots(fig, hotspots: list[dict], scan_label: str | None = None) -> N
         mode="markers",
         marker=dict(
             size=sizes,
-            color=colors,
-            symbol="circle",
+            color=HOTSPOT_COLOR,
+            symbol="diamond",
             line=dict(width=1.2, color="white"),
             opacity=0.9,
         ),
@@ -1084,7 +1072,7 @@ def _live_content():
                     render_compact_legend(
                         prod_id,
                         symbols=("volcano",)
-                                + (("hotspot",)
+                                + (("hotspot_frp",)
                                    if (show_hotspots and hotspots_nacional) else ()),
                     )
                     st.plotly_chart(fig, width='stretch')
@@ -1218,8 +1206,11 @@ def _live_content():
                             )
                             from dashboard.regla import agregar_barra_ns
                             agregar_barra_ns(fig_z, zone_bounds)
-                            render_compact_legend(prod_zona,
-                                                  symbols=("volcano",))
+                            render_compact_legend(
+                                prod_zona,
+                                symbols=("volcano",)
+                                        + (("hotspot_frp",)
+                                           if (show_hotspots and _hs_zona) else ()))
                             st.plotly_chart(fig_z, width='stretch')
 
                             # Descarga PNG + GeoTIFF por zona

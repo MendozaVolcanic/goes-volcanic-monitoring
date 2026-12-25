@@ -403,7 +403,8 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
 
     # Tabla hot spots
     if hotspots_with_d:
-        st.markdown("#### 🔥 Hot spots NOAA FDCF (≤50 km del cráter)")
+        st.markdown(f"#### 🔥 Hot spots NOAA FDCF (≤{EVENT_BBOX_KM} km del cráter, "
+                    "ordenados por distancia)")
         rows = []
         for h, d in sorted(hotspots_with_d, key=lambda x: x[1]):
             rows.append({

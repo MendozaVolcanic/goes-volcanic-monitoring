@@ -266,3 +266,32 @@ def test_cerrar_el_evento_no_lo_resucita_desde_la_url():
     at.run()
     assert not at.exception
     assert "Evento marcado hace" not in _textos(at)
+
+
+def _app_chile():
+    from datetime import datetime, timedelta, timezone
+
+    import numpy as np
+
+    import dashboard.views.modo_guardia as mg
+    from src.fetch.goes_fdcf import HotSpot, ListaHotspots
+    ahora = datetime.now(timezone.utc)
+    mg._latest_ts = lambda p="": ahora.strftime("%Y%m%d%H%M") + "20"
+    mg._chile_frame = lambda *a: {
+        "image": np.zeros((40, 40, 3), "uint8"), "dt": ahora - timedelta(minutes=20),
+        "bounds": mg.CHILE_REPROJECTED_BOUNDS}
+    bolivia = HotSpot(-17.3, -63.1, 12.0, 330.0, 0.06, 10, "buena")
+    mg._hotspots_chile = lambda: (
+        ListaHotspots([bolivia], crateres={"Villarrica": "nube", "Lascar": "visto"}),
+        ahora - timedelta(minutes=12))
+    mg._live_panel("Villarrica")
+
+
+def test_guardia_chile_no_cuenta_bolivia_ni_pinta_verde_con_nube():
+    at = AppTest.from_function(_app_chile, default_timeout=60).run()
+    texto = _textos(at)
+    assert not at.exception
+    assert "1 más en el mapa, lejos de los volcanes" in texto
+    assert "NOAA vio 1 de 2 cráteres (1 con nube)" in texto
+    assert "cráter con nube según NOAA" in texto
+    assert "#44dd88" not in texto

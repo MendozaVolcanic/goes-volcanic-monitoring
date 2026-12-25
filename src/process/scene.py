@@ -87,6 +87,19 @@ def en_encuadre(lat, lon, bounds: dict) -> np.ndarray:
             & (lon >= bounds["lon_min"]) & (lon <= bounds["lon_max"]))
 
 
+def area_pixel_km2(lat, lon) -> np.ndarray:
+    """Área en el terreno (km²) de cada píxel, del paso entre vecinos. PURA.
+
+    El píxel nominal de 2 km sólo mide 4 km² bajo el satélite: en Chile va de
+    unos 4,8 km² en Láscar a 7,5 en Hudson.
+    """
+    lat, lon = np.asarray(lat, "float64"), np.asarray(lon, "float64")
+    ky, kx = 111.2, 111.2 * np.cos(np.radians(lat))
+    por_col = np.gradient(lon, axis=1) * kx, np.gradient(lat, axis=1) * ky
+    por_fila = np.gradient(lon, axis=0) * kx, np.gradient(lat, axis=0) * ky
+    return np.abs(por_col[0] * por_fila[1] - por_col[1] * por_fila[0])
+
+
 def planck_coefs(ds) -> tuple:
     """Coeficientes Planck (fk1, fk2, bc1, bc2) del NetCDF L1b — **nunca**
     hardcodeados: son por banda y por satélite. PURA."""
@@ -146,6 +159,10 @@ class AshScene:
     @property
     def name(self) -> str:
         return self.volcano.name
+
+    @property
+    def area_km2(self) -> np.ndarray:
+        return area_pixel_km2(self.lat, self.lon)
 
     def base_out(self, percentile: float, source: str) -> dict:
         """Campos comunes del dict de salida de los tres retrievals."""

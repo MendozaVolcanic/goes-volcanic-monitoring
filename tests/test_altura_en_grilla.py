@@ -9,6 +9,7 @@ import ast
 import inspect
 import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -328,21 +329,91 @@ def test_la_tira_avisa_el_costo_antes_de_gastarlo():
     assert re.search(r"~?90\s*s", pantalla)
 
 
-def test_la_tira_dice_que_solo_mide_ceniza_ir_opaca():
-    """Validado contra la pluma de Chillan del 27-jun: a una pluma de gas/SO2
-    el retrieval le da un tope BAJO el crater. Un numero por debajo de la cota
-    significa 'no encontro ceniza IR-opaca', no 'la pluma es baja'. Sin ese
-    aviso, un operador lee un imposible fisico como una medicion.
+class _StFalso:
+    """Streamlit de mentira: junta todo lo que llega a la pantalla."""
 
-    El aviso vive en `_render_altura`, que es quien presenta el numero, y se
-    mide sobre lo que llega A LA PANTALLA: dejarlo solo en el docstring
-    satisfacia la primera version de este test sin avisarle a nadie.
-    """
-    pantalla = _texto_en_pantalla(VIEW, "_render_altura")
-    assert re.search(r"IR-opaca|IR opaca", pantalla), pantalla
-    assert re.search(r"gas|SO2|SO₂", pantalla), pantalla
-    assert re.search(r"bajo la cima|bajo el cr[áa]ter", pantalla), (
-        f"tiene que avisar explicitamente el caso 'tope bajo la cima': {pantalla!r}")
+    def __init__(self):
+        self.salida = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def columns(self, n, **k):
+        return [self] * (n if isinstance(n, int) else len(n))
+
+    def __getattr__(self, nombre):
+        return lambda *a, **k: self.salida.append(" ".join(map(str, a)))
+
+
+def _pantalla(monkeypatch, wr, acha, volcan="Villarrica", radio=0.35) -> str:
+    """Lo que lee el turno en la tira de la grilla con esos resultados."""
+    import dashboard.views.modo_guardia_volcan as mgv
+    import dashboard.views.volcat_viewer as vv
+    from src.volcanos import get_volcano
+
+    st = _StFalso()
+    for modulo in (mgv, vv):
+        monkeypatch.setattr(modulo, "st", st)
+        monkeypatch.setattr(modulo, "kpi_card",
+                            lambda v, r, **k: st.salida.append(f"{v} | {r}"))
+    mgv._render_altura(get_volcano(volcan), wr, acha, radio)
+    return "\n".join(st.salida)
+
+
+SCAN = datetime(2026, 11, 17, 16, 0, tzinfo=timezone.utc)
+SIN_CENIZA = {"status": "no_plume", "scan_dt": SCAN, "so2_px": 0, "so2_min": None}
+
+
+def _wr_un_pixel(**kw) -> dict:
+    """Villarrica 17-11-2026 16:00 UTC, sin erupción: un píxel suelto."""
+    return {**SIN_CENIZA, "status": "ok", "top_km": 5.3, "top_max_km": 5.3,
+            "top_km_lo": 5.2, "top_km_hi": 6.1, "top_bt_matching_km": 5.2,
+            "mask_px": 1, "mask_km2": 6.1, "n_corrected": 1, "n_reverted": 0,
+            "delta_km": 0.1, "beta": 0.7, "ts_k": 290.0, "ts_source": "cielo claro",
+            "confidence": "muy baja", "profile_gap_min": 20,
+            "flags": ["β-ratios sugieren composición 'hielo' (no silicato): "
+                      "posible falso positivo de ceniza"], **kw}
+
+
+def test_la_tira_muestra_la_confianza_los_avisos_y_los_pixeles(monkeypatch):
+    """El turno leía "5.3 km Wen-Rose, corregido" de UN píxel falso; el cálculo ya
+    traía confianza muy baja y el aviso de hielo, y la tira se los guardaba."""
+    texto = _pantalla(monkeypatch, _wr_un_pixel(), SIN_CENIZA)
+    assert "5.3 km" in texto and "5.2 a 6.1 km" in texto
+    assert "INDICATIVO" in texto and "muy baja" in texto
+    assert "posible falso positivo" in texto
+    assert re.search(r"\b1 px", texto) and "6 km²" in texto
+
+
+def test_la_tira_y_la_pagina_volcat_comparten_el_mismo_bloque():
+    """Eran dos copias y por eso una se guardaba los avisos."""
+    pagina = VIEWS / "volcat_viewer.py"
+    for ruta, fn in ((VIEW, "_render_altura"),
+                     (pagina, "_render_acha_indicative_section")):
+        assert "render_topes(" in ast.unparse(_cuerpo_sin_docstring(ruta, fn)), fn
+
+
+def test_sin_mascara_la_tira_no_lo_presenta_como_calma(monkeypatch):
+    texto = _pantalla(monkeypatch, SIN_CENIZA, SIN_CENIZA)
+    assert "no quiere decir que no haya pluma" in texto
+    assert "esperado sin pluma" not in texto and "±0.35°" in texto
+
+
+def test_topes_bajo_la_cima_no_se_atribuyen_a_gas(monkeypatch):
+    texto = _pantalla(monkeypatch, _wr_un_pixel(top_km=1.4, top_bt_matching_km=1.2),
+                      SIN_CENIZA, volcan="Parinacota")
+    assert "bajo la cima" in texto and "No descarta una pluma" in texto
+    assert "gas" not in texto and "SO₂" not in texto
+
+
+def test_un_metodo_caido_se_dice_aunque_el_otro_mida(monkeypatch):
+    caido = {"status": "no_data", "reason": "sin gránulo ACHA accesible"}
+    assert "sin gránulo ACHA accesible" in _pantalla(monkeypatch, _wr_un_pixel(), caido)
+    texto = _pantalla(monkeypatch, SIN_CENIZA, caido)
+    assert "NO descarta" in texto and "sin gránulo ACHA accesible" in texto
 
 
 def test_la_tira_no_la_usa_la_pared_de_la_sala():

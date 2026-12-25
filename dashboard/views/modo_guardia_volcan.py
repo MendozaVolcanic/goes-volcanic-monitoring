@@ -848,9 +848,9 @@ def _panel_volcat(volcan_name: str, height: int,
 #     decision de alerta quedan en el geologo de turno.
 #   Entradas: bandas L1b ABI C11/C14/C15 del scan (S3 noaa-goes19), perfil
 #     vertical GFS (Open-Meteo), granulo ABI-L2-ACHA2KMF, hot spots FDCF.
-#   Limite conocido y declarado en pantalla: SOLO mide ceniza IR-opaca. A una
-#     pluma de gas/SO2 le devuelve un tope por debajo del crater (validado
-#     contra Chillan, 27-jun-2026).
+#   Limite conocido y declarado en pantalla: solo mide pixeles con firma de ceniza
+#     (BTD 11-12 um < -1 K). Una pluma tenue, opaca o de gas no la da, y eso no se
+#     presenta como calma.
 #   Trazabilidad: src/process/wen_rose_height.py, src/process/acha_plume_height.py,
 #     src/process/scene.py (guards de "no reportar"), docs/FICHA_SDA_GOES.md.
 #
@@ -905,9 +905,9 @@ def _tira_altura_propia(volcan_name: str, radius_deg: float = RADIUS_DEG):
     st.markdown(
         "<div style='margin-top:0.6rem; padding-top:0.5rem; "
         "border-top:1px solid #223; font-size:0.85rem; color:#9aaabb;'>"
-        "<b style='color:#e6edf3;'>Altura de tope · cálculo propio</b> "
-        "<span style='font-size:0.75rem;'>independiente de SSEC — "
-        "Wen-Rose + BT-matching + ACHA</span></div>",
+        "<b style='color:#e6edf3;'>Altura de tope · cálculo propio "
+        "(INDICATIVO)</b> <span style='font-size:0.75rem;'>Wen-Rose + "
+        "BT-matching + ACHA. La referencia sigue siendo VOLCAT.</span></div>",
         unsafe_allow_html=True,
     )
 
@@ -917,7 +917,7 @@ def _tira_altura_propia(volcan_name: str, radius_deg: float = RADIUS_DEG):
         st.caption(
             f"▶ Disparado automáticamente: {len(hotspots)} hot spot(s) NOAA "
             f"FDCF en el encuadre. El hot spot marca anomalía térmica en el "
-            f"cráter, no pluma — el retrieval dirá si hay ceniza que medir.")
+            f"cráter, no pluma: el cálculo dirá si hay firma de ceniza que medir.")
     correr = auto or st.button(
         "Calcular altura de tope",
         key=f"btn_{key}",
@@ -952,92 +952,35 @@ def _tira_altura_propia(volcan_name: str, radius_deg: float = RADIUS_DEG):
 
 def _render_altura(v, wr: dict | None, acha: dict | None,
                    radius_deg: float = RADIUS_DEG):
-    """Presenta el resultado de los 3 metodos con sus honestidades.
+    """Presenta el resultado de los 3 metodos, igual que la pagina VOLCAT.
 
-    La honestidad que NO se puede omitir: estos retrievals solo miden ceniza
-    **IR-opaca**. A una pluma de gas/SO2 le dan un tope por debajo del crater
-    (validado contra Chillan, 27-jun-2026: el SO2 es transparente en 11 um).
-    Un numero por debajo de la cota del volcan significa "no encontro ceniza
-    IR-opaca", NO "la pluma es baja" — sin ese aviso el operador lee un
-    imposible fisico como si fuera una medicion.
-
-    `Volcano.elevation` esta en METROS (src/volcanos.py:16), por eso /1000.
+    Tres casos: no se pudo medir (nunca se lee como calma), no hay firma de
+    ceniza (`mensaje_sin_ceniza`: que no haya firma no quiere decir que no haya
+    pluma) o hay tope (`render_topes`: con pixeles, area, banda, confianza,
+    avisos y la palabra INDICATIVO).
     """
-    wr_ok = bool(wr) and wr.get("status") == "ok"
-    acha_ok = bool(acha) and acha.get("status") == "ok"
+    from dashboard.utils import fmt_both_long
+    from dashboard.views.volcat_viewer import mensaje_sin_ceniza, render_topes
 
-    if not (wr_ok or acha_ok):
-        # "No hay pluma" y "no pude medir" son estados OPUESTOS y se veian
-        # igual. Los retrievals ya distinguen `no_plume` de `no_data` + motivo
-        # (`acquire_ash_scene` en src/process/scene.py llena `reason`), y la
-        # vista hermana `volcat_viewer.py:877` ya lo leia; esta lo tiraba. Con
-        # S3 u Open-Meteo caidos el operador leia "estado esperado sin pluma
-        # activa" — justo cuando la tira se dispara sola por hot spot, o sea
-        # cuando SI hay anomalia termica. (audit 2026-08-30)
-        _motivo = None
-        for _r in (wr, acha):
-            if isinstance(_r, dict) and _r.get("status") == "no_data":
-                _motivo = _r.get("reason") or "fuente no disponible"
-                break
-        if _motivo:
-            st.warning(
-                f"**No se pudo medir el tope** (no es lo mismo que no haya "
-                f"pluma): {_motivo}. Las fuentes del retrieval —S3 de NOAA y "
-                "el perfil GFS— fallan de forma intermitente; reintenta en un "
-                "momento. **Este panel NO descarta una columna eruptiva.**")
-        else:
-            st.info(
-                f"Sin firma de ceniza IR-opaca en el encuadre (±{radius_deg:g}°) → "
-                "no hay tope que reportar. **Es el estado esperado sin pluma "
-                "activa.** Ojo: una pluma de gas/SO₂ tampoco da tope por este "
-                "camino; para eso mira el indicador SO₂ de la grilla.")
+    if any(r and r.get("status") == "ok" for r in (wr, acha)):
+        render_topes(v, wr, acha)
         return
 
-    cima_km = (v.elevation or 0) / 1000.0
-    cols = st.columns(4)
-    with cols[0]:
-        kpi_card(f"{wr['top_km']:.1f} km" if wr_ok else "—",
-                 "Wen-Rose · corregido")
-    with cols[1]:
-        bt = wr.get("top_bt_matching_km") if wr_ok else None
-        kpi_card(f"{bt:.1f} km" if bt is not None else "—",
-                 "BT-matching · cota")
-    with cols[2]:
-        kpi_card(f"{acha['top_km']:.1f} km" if acha_ok else "—",
-                 "ACHA NOAA · p95")
-    with cols[3]:
-        kpi_card(f"{cima_km:.1f} km", f"Cima de {v.name}")
-
-    # Edad del perfil GFS. Se medía en `scene.py` y se tiraba antes de llegar a
-    # la pantalla: el operador no sabía si el perfil que convierte temperatura
-    # en altura era de hace 20 minutos o de hace 5 horas. El retrieval es tan
-    # bueno como su perfil, así que el numero va JUNTO al numero que sostiene.
-    _gap = (wr or {}).get("profile_gap_min")
-    if _gap is None:
-        _gap = (acha or {}).get("profile_gap_min")
-    if _gap is not None:
-        try:
-            _g = int(_gap)
-        except (TypeError, ValueError):
-            _g = None
-        if _g is not None:
-            _aviso = " ⚠ perfil viejo" if _g > 240 else ""
-            st.caption(
-                f"Perfil GFS usado para convertir temperatura en altura: "
-                f"**{_g} min** de antigüedad{_aviso}. "
-                "GFS publica cada 6 h, así que un perfil de pocas horas es lo "
-                "normal; uno de más de 4 h merece desconfianza si el viento "
-                "cambió."
-            )
-
-    topes = [r["top_km"] for r, ok in ((wr, wr_ok), (acha, acha_ok))
-             if ok and r.get("top_km") is not None]
-    if topes and max(topes) < cima_km:
+    motivo = next((r.get("reason") or "fuente no disponible"
+                   for r in (wr or {"status": "no_data"}, acha or {"status": "no_data"})
+                   if r.get("status") == "no_data"), None)
+    if motivo:
         st.warning(
-            f"Todos los topes quedan **bajo la cima** ({cima_km:.1f} km). Eso "
-            "NO significa que la pluma sea baja: significa que el retrieval no "
-            "encontró ceniza IR-opaca. Es lo típico de una pluma de gas/SO₂ "
-            "(validado contra Chillán, 27-jun-2026).")
+            f"**No se pudo medir el tope** (no es lo mismo que no haya "
+            f"pluma): {motivo}. Las fuentes del cálculo (S3 de NOAA y el perfil "
+            "GFS) fallan de forma intermitente: reintenta en un momento. "
+            "**Este panel NO descarta una columna eruptiva.**")
+        return
+    scan_dt = wr.get("scan_dt") or acha.get("scan_dt")
+    st.info(mensaje_sin_ceniza(
+        fmt_both_long(scan_dt) if scan_dt else "sin hora", radius_deg,
+        int(wr.get("so2_px") or acha.get("so2_px") or 0),
+        wr.get("so2_min") if wr.get("so2_min") is not None else acha.get("so2_min")))
 
 
 @st.fragment(run_every=f"{RAMMB_REFRESH_S}s")

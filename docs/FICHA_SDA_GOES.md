@@ -200,11 +200,14 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   fracción de rojo del Ash RGB (`_ash_red_fraction_v2`): medida sobre los 8
   volcanes prioritarios sin actividad da 9,9–95,5 % (mediana 76 %), o sea que
   con cualquier umbral absoluto dispara siempre o nunca.
-- **Advertencia mostrada en pantalla junto al resultado:** los retrievals miden
-  **sólo ceniza IR-opaca**. Si todos los topes quedan bajo la cota del volcán, la
-  interfaz declara explícitamente que eso significa *"no se encontró ceniza
-  IR-opaca"* y no *"la pluma es baja"* — es el comportamiento típico ante una
-  pluma de gas/SO₂ (validado contra Chillán, 27-jun-2026).
+- **Lo que se muestra junto al número (dic-2026):** la página VOLCAT y la tira de la
+  grilla usan el mismo bloque (`render_topes`): topes de los tres métodos, banda,
+  píxeles y km² con firma de ceniza, cima del volcán, confianza, avisos, edad del
+  perfil GFS y la palabra INDICATIVO. Antes la tira, que es la vista de turno,
+  omitía píxeles, banda, confianza y avisos. Sin máscara, las dos dicen que la falta
+  de firma no quiere decir que no haya pluma. Si todos los topes quedan bajo la cima,
+  se dice que es imposible para una pluma del cráter, que no se use el número y que
+  no descarta una pluma; ya no se atribuye a gas.
 
 ### A.5 Dónde viven los guards de adquisición
 Los retrievals de altura comparten `src/process/scene.py` (`acquire_ash_scene`).

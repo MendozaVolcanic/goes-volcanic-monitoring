@@ -875,81 +875,19 @@ def mensaje_sin_ceniza(ts_txt: str, radius_deg: float, so2_px: int,
     return texto
 
 
-def _render_acha_indicative_section(v_obj, radius_deg: float,
-                                    key_suffix: str) -> None:
-    """Bloque de la altura propia INDICATIVA para UN volcán: tres métodos sobre
-    los mismos píxeles de ceniza — ACHA NOAA, BT-matching (cota) y Wen-Rose
-    (corrección de emisividad sobre el BT-matching).
+def render_topes(v_obj, wr: dict | None, acha: dict | None) -> None:
+    """Los topes de los tres métodos con todo lo que hay que saber para usarlos.
 
-    Detrás de un botón (baja 3 bandas L1b + el gránulo ACHA, ~varios MB) y
-    cacheado 10 min. Etiquetado sin ambigüedad: complementa, no reemplaza, al
-    VOLCAT cuantitativo de arriba.
+    La usan la página VOLCAT y la tira de la grilla de volcán. Eran dos copias y la
+    de la grilla, que es la vista de turno, mostraba un tope de un píxel sin la
+    confianza "muy baja" ni los avisos que el cálculo ya traía. Se llama sólo si al
+    menos un método dio tope.
     """
-    st.markdown(
-        '<div style="background:rgba(255,176,32,0.08); '
-        'border-left:3px solid #ffb020; padding:0.45rem 0.75rem; '
-        'border-radius:0 6px 6px 0; margin:0.5rem 0; font-size:0.78rem; '
-        'line-height:1.5;">'
-        '<b style="color:#ffb020;">⬆ Altura del tope · propia (INDICATIVO)</b> '
-        '<span style="color:#aabbc8;">— sobre los píxeles de <b>ceniza</b> del '
-        'scan: <b>(1) ACHA NOAA</b> (<code>ABI-L2-ACHA2KMF</code>) enmascarado '
-        'por nuestra detección, <b>(2) BT-matching</b> (BT 11 µm → perfil GFS, '
-        'cota inferior) y <b>(3) Wen-Rose</b> (corrige emisividad con 11/12 µm → '
-        'sube el tope en plumas semitransparentes). (2) y (3) son propios e '
-        'independientes de SSEC/NOAA. <b>No es VOLCAT</b> ni mide gas/SO₂; el '
-        'VOLCAT/SSEC de arriba sigue siendo el número de referencia.</span></div>',
-        unsafe_allow_html=True,
-    )
-
-    flag_key = f"acha_go_{v_obj.name}_{key_suffix}"
-    if st.button("Calcular tope de pluma propio (ACHA + BT-matching + Wen-Rose)",
-                 key=f"acha_btn_{v_obj.name}_{key_suffix}"):
-        st.session_state[flag_key] = True
-    if not st.session_state.get(flag_key):
-        st.caption("Producto propio NRT: aprieta para bajar las bandas del scan, "
-                   "el gránulo ACHA y el perfil GFS, y calcular el tope por los "
-                   "tres métodos. El VOLCAT de arriba sigue siendo la referencia.")
-        return
-
-    from datetime import datetime, timezone
-    bucket = datetime.now(timezone.utc).strftime("%Y%m%d%H") + \
-        str(datetime.now(timezone.utc).minute // 10)
-    acha_radius = min(float(radius_deg), 1.5)   # acotar la ventana de descarga
-    with st.spinner("Bajando bandas + ACHA + perfil GFS y calculando el tope "
-                    "(3 métodos)..."):
-        acha = _acha_plume_cached(v_obj.name, acha_radius, bucket)
-        wr = _wenrose_cached(v_obj.name, acha_radius, bucket)
-
     acha_ok = bool(acha) and acha.get("status") == "ok"
     wr_ok = bool(wr) and wr.get("status") == "ok"
-    acha_nd = (acha is None) or acha.get("status") == "no_data"
-    wr_nd = (wr is None) or wr.get("status") == "no_data"
+    cima_km = (v_obj.elevation or 0) / 1000.0
 
-    if acha_nd and wr_nd:
-        reason = (acha or wr or {}).get("reason", "sin datos accesibles")
-        st.warning(f"No pude calcular la altura propia: {reason}. "
-                   "Puede ser scan ABI atrasado o S3/Open-Meteo intermitente — "
-                   "reintentá.")
-        return
-
-    # scan/contexto: preferir ACHA (trae el contexto SO2), si no Wen-Rose.
-    primary = acha if (acha and acha.get("status") in ("ok", "no_plume")) else wr
-    scan_dt = (primary or {}).get("scan_dt")
-    ts_txt = "—"
-    if scan_dt is not None:
-        ts_txt = fmt_both_long(scan_dt)
-
-    # ── Sin ceniza por ninguno de los métodos ───────────────────────────
-    if not acha_ok and not wr_ok:
-        # El contexto SO2 puede venir de cualquiera de los dos resultados (ACHA
-        # falla a no_data sin SO2; entonces lo toma de Wen-Rose). (review jun)
-        so2_px = int((acha or {}).get("so2_px") or (wr or {}).get("so2_px") or 0)
-        so2_min = (acha or {}).get("so2_min") or (wr or {}).get("so2_min")
-        st.info(mensaje_sin_ceniza(ts_txt, acha_radius, so2_px, so2_min))
-        return
-
-    # ── Al menos un método dio tope → cross-validación 3-vías ───────────
-    cols = st.columns(4)
+    cols = st.columns(5)
     with cols[0]:
         if acha_ok:
             kpi_card(f"{acha['top_km']:.1f} km", "ACHA NOAA · p95")
@@ -968,13 +906,17 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
             base = "Wen-Rose · corregido" if n_corr > 0 else "Wen-Rose · cota (≥)"
             sub = base
             if lo is not None and hi is not None and (hi - lo) > 0.3:
-                sub = f"{base} · {lo:.1f}–{hi:.1f} km"
+                sub = f"{base} · {lo:.1f} a {hi:.1f} km"
             kpi_card(f"{wr['top_km']:.1f} km", sub)
         else:
             kpi_card("—", "Wen-Rose")
     with cols[3]:
-        mp = wr.get("mask_px") if wr_ok else (acha or {}).get("mask_px", 0)
-        kpi_card(f"{mp:,}", "Píxeles de ceniza")
+        medido = wr if wr_ok else acha
+        km2 = medido.get("mask_km2")
+        kpi_card(f"{medido.get('mask_px') or 0} px", "Con firma de ceniza"
+                 + (f" · {km2:.0f} km²" if km2 is not None else ""))
+    with cols[4]:
+        kpi_card(f"{cima_km:.1f} km", f"Cima de {v_obj.name}")
 
     def _capped_txt(r):
         nc = (r or {}).get("n_capped") or 0
@@ -1067,12 +1009,111 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
             "coincidencia entre dos métodos independientes sube la confianza."
         )
     elif acha_ok and not wr_ok:
-        low_conf = acha["mask_px"] < 3
         st.caption(
-            f"Solo ACHA tuvo retrieval (pico {acha['top_max_km']:.1f} km)."
-            + ("  ⚠ Detección muy chica (&lt; 3 px): confianza baja."
-               if low_conf else "")
-        )
+            f"Sólo ACHA dio un tope (pico {acha['top_max_km']:.1f} km). Es "
+            "**INDICATIVO** y sin nivel de confianza, porque ese nivel lo calcula "
+            "Wen-Rose: trátalo como confianza muy baja.")
+
+    for metodo, r in (("Wen-Rose y BT-matching", wr), ("ACHA", acha)):
+        if r is None or r.get("status") == "no_data":
+            st.caption(f"⚠ {metodo} no se pudo calcular: "
+                       f"{(r or {}).get('reason') or 'fuente no disponible'}.")
+
+    # Edad del perfil GFS: el tope es tan bueno como el perfil que convierte
+    # temperatura en altura.
+    gap = (wr or {}).get("profile_gap_min")
+    if gap is not None:
+        aviso = " ⚠ perfil viejo" if gap > 240 else ""
+        st.caption(
+            f"Perfil GFS usado para convertir temperatura en altura: "
+            f"**{gap:.0f} min** de diferencia con el scan{aviso}. GFS publica cada "
+            "6 h: uno de más de 4 h merece desconfianza si el viento cambió.")
+
+    topes = [r["top_km"] for r, ok in ((wr, wr_ok), (acha, acha_ok))
+             if ok and r.get("top_km") is not None]
+    if topes and max(topes) < cima_km:
+        st.warning(
+            f"Todos los topes quedan **bajo la cima** ({cima_km:.1f} km), y eso es "
+            "imposible para una pluma que sale del cráter: el cálculo midió suelo, "
+            "nube baja o una firma falsa. **No uses el número. No descarta una "
+            "pluma**: revisa GeoColor, Ash RGB y VOLCAT.")
+
+
+def _render_acha_indicative_section(v_obj, radius_deg: float,
+                                    key_suffix: str) -> None:
+    """Bloque de la altura propia INDICATIVA para UN volcán: tres métodos sobre
+    los mismos píxeles de ceniza — ACHA NOAA, BT-matching (cota) y Wen-Rose
+    (corrección de emisividad sobre el BT-matching).
+
+    Detrás de un botón (baja 3 bandas L1b + el gránulo ACHA, ~varios MB) y
+    cacheado 10 min. Etiquetado sin ambigüedad: complementa, no reemplaza, al
+    VOLCAT cuantitativo de arriba.
+    """
+    st.markdown(
+        '<div style="background:rgba(255,176,32,0.08); '
+        'border-left:3px solid #ffb020; padding:0.45rem 0.75rem; '
+        'border-radius:0 6px 6px 0; margin:0.5rem 0; font-size:0.78rem; '
+        'line-height:1.5;">'
+        '<b style="color:#ffb020;">⬆ Altura del tope · propia (INDICATIVO)</b> '
+        '<span style="color:#aabbc8;">— sobre los píxeles de <b>ceniza</b> del '
+        'scan: <b>(1) ACHA NOAA</b> (<code>ABI-L2-ACHA2KMF</code>) enmascarado '
+        'por nuestra detección, <b>(2) BT-matching</b> (BT 11 µm → perfil GFS, '
+        'cota inferior) y <b>(3) Wen-Rose</b> (corrige emisividad con 11/12 µm → '
+        'sube el tope en plumas semitransparentes). (2) y (3) son propios e '
+        'independientes de SSEC/NOAA. <b>No es VOLCAT</b> ni mide gas/SO₂; el '
+        'VOLCAT/SSEC de arriba sigue siendo el número de referencia.</span></div>',
+        unsafe_allow_html=True,
+    )
+
+    flag_key = f"acha_go_{v_obj.name}_{key_suffix}"
+    if st.button("Calcular tope de pluma propio (ACHA + BT-matching + Wen-Rose)",
+                 key=f"acha_btn_{v_obj.name}_{key_suffix}"):
+        st.session_state[flag_key] = True
+    if not st.session_state.get(flag_key):
+        st.caption("Producto propio NRT: aprieta para bajar las bandas del scan, "
+                   "el gránulo ACHA y el perfil GFS, y calcular el tope por los "
+                   "tres métodos. El VOLCAT de arriba sigue siendo la referencia.")
+        return
+
+    from datetime import datetime, timezone
+    bucket = datetime.now(timezone.utc).strftime("%Y%m%d%H") + \
+        str(datetime.now(timezone.utc).minute // 10)
+    acha_radius = min(float(radius_deg), 1.5)   # acotar la ventana de descarga
+    with st.spinner("Bajando bandas + ACHA + perfil GFS y calculando el tope "
+                    "(3 métodos)..."):
+        acha = _acha_plume_cached(v_obj.name, acha_radius, bucket)
+        wr = _wenrose_cached(v_obj.name, acha_radius, bucket)
+
+    acha_ok = bool(acha) and acha.get("status") == "ok"
+    wr_ok = bool(wr) and wr.get("status") == "ok"
+    acha_nd = (acha is None) or acha.get("status") == "no_data"
+    wr_nd = (wr is None) or wr.get("status") == "no_data"
+
+    if acha_nd and wr_nd:
+        reason = (acha or wr or {}).get("reason", "sin datos accesibles")
+        st.warning(f"No pude calcular la altura propia: {reason}. "
+                   "Puede ser scan ABI atrasado o S3/Open-Meteo intermitente — "
+                   "reintentá.")
+        return
+
+    # scan/contexto: preferir ACHA (trae el contexto SO2), si no Wen-Rose.
+    primary = acha if (acha and acha.get("status") in ("ok", "no_plume")) else wr
+    scan_dt = (primary or {}).get("scan_dt")
+    ts_txt = "—"
+    if scan_dt is not None:
+        ts_txt = fmt_both_long(scan_dt)
+
+    # ── Sin ceniza por ninguno de los métodos ───────────────────────────
+    if not acha_ok and not wr_ok:
+        # El contexto SO2 puede venir de cualquiera de los dos resultados (ACHA
+        # falla a no_data sin SO2; entonces lo toma de Wen-Rose). (review jun)
+        so2_px = int((acha or {}).get("so2_px") or (wr or {}).get("so2_px") or 0)
+        so2_min = (acha or {}).get("so2_min") or (wr or {}).get("so2_min")
+        st.info(mensaje_sin_ceniza(ts_txt, acha_radius, so2_px, so2_min))
+        return
+
+    # ── Al menos un método dio tope ─────────────────────────────────────
+    render_topes(v_obj, wr, acha)
 
     # Mapa del campo: preferir Wen-Rose (corregido), si no ACHA.
     fld = wr if wr_ok else acha

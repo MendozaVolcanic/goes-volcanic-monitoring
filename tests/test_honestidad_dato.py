@@ -10,6 +10,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 AHORA = datetime(2026, 11, 9, 12, 0, tzinfo=timezone.utc)
 VISTAS = Path(__file__).resolve().parents[1] / "dashboard" / "views"
 
@@ -234,3 +236,43 @@ def test_altura_sin_mascara_no_se_presenta_como_calma():
     fuente = (VISTAS / "volcat_viewer.py").read_text(encoding="utf-8")
     assert "esto es lo esperado" not in fuente
     assert "no quiere decir que no haya pluma" in fuente
+
+
+@pytest.mark.parametrize("so2_px, so2_min", [
+    (0, None), (5, -3.1), (6, -3.1), (26, -5.1), (63, -4.1), (7863, -9.6),
+])
+def test_sin_mascara_siempre_advierte_que_puede_haber_pluma(so2_px, so2_min):
+    """La rama del SO2 tapaba esta advertencia: con señal en 8,4 µm no aparecía nunca."""
+    from dashboard.views.volcat_viewer import mensaje_sin_ceniza
+    texto = mensaje_sin_ceniza("25-12 16:50 UTC", 1.0, so2_px, so2_min)
+    assert "no quiere decir que no haya pluma" in texto
+    assert "25-12 16:50 UTC" in texto
+
+
+@pytest.mark.parametrize("so2_px, so2_min", [(6, -3.1), (26, -5.1), (7863, -9.6)])
+def test_senal_en_84_no_se_afirma_como_pluma_de_gas(so2_px, so2_min):
+    """BT 8,4 - 11,2 µm < -3 K también sale de suelo seco y de nube: el 25-12-2026 a las 16:50 UTC
+    pasó el mínimo de 6 píxeles en el mar, el campo, la estepa y el desierto (7.863 píxeles en
+    Atacama), sin volcán emisor. El texto decía "nuestra detección marcó pluma de SO2/gas"."""
+    from dashboard.views.volcat_viewer import mensaje_sin_ceniza
+    texto = mensaje_sin_ceniza("25-12 16:50 UTC", 1.0, so2_px, so2_min)
+    assert "marcó" not in texto and "pluma de SO₂" not in texto
+    assert "no confirma gas" in texto
+    assert "suelo seco" in texto and "nube" in texto
+    assert str(so2_px) in texto and f"{so2_min:.1f}" in texto
+
+
+def test_bajo_el_minimo_de_pixeles_no_se_menciona_el_gas():
+    from dashboard.views.volcat_viewer import mensaje_sin_ceniza
+    for px, mn in ((0, None), (5, -3.1)):
+        assert "SO₂" not in mensaje_sin_ceniza("x", 1.0, px, mn)
+
+
+def test_la_vista_usa_el_mensaje_probado():
+    """Si la vista vuelve a armar el texto a mano, las pruebas de arriba no la cubren."""
+    arbol = ast.parse((VISTAS / "volcat_viewer.py").read_text(encoding="utf-8"))
+    fn = next(n for n in ast.walk(arbol) if isinstance(n, ast.FunctionDef)
+              and n.name == "_render_acha_indicative_section")
+    llamadas = [n for n in ast.walk(fn) if isinstance(n, ast.Call)
+                and getattr(n.func, "id", "") == "mensaje_sin_ceniza"]
+    assert len(llamadas) == 1

@@ -1,6 +1,6 @@
 # Ficha de Transparencia Algorítmica — Monitoreo Volcánico GOES-19 (dashboard + retrieval de altura de pluma)
 
-**Identificador interno:** SDA-GOES-01   **Versión:** v2.11, 2026-12-10
+**Identificador interno:** SDA-GOES-01   **Versión:** v2.12, 2026-12-25
 *(Resolución CPLT N°372; ver `GUIA_MAESTRA_TRANSPARENCIA_ALGORITMICA.md` del workspace)*
 
 > **Qué cambió respecto de la v1.0 (2026-07-01):** ver §"Historial de versiones" al final.
@@ -58,7 +58,8 @@
 - **Efecto de las variables principales:** BTD(11−12 µm) < −1 K dispara la
   detección de ceniza; BT(11 µm) y el perfil GFS T(z) fijan la altura; β
   (microfísica, barrido 0.55–0.95) fija el ancho de la banda de incertidumbre;
-  BT(8.4−11.2) < −3 K indica SO₂ (sin altura válida).
+  BT(8.4−11.2) < −3 K es compatible con SO₂, pero también con suelo seco o nube
+  (no confirma gas y no da altura).
 - **Categorías de datos:** imágenes satelitales GOES-19 (NOAA, dominio público),
   perfiles meteorológicos GFS (Open-Meteo), productos L2 de NOAA (ACHA, FDCF) y
   CIMSS (VOLCAT). **¿Datos personales?: No. ¿Sensibles?: No.**
@@ -126,7 +127,14 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   - Es un **indicador cualitativo, no una columna de SO₂** (no hay unidades de
     Dobson ni retrieval radiativo): sirve para ver *dónde* y *si*, no *cuánto*.
   - La banda de 8,4 µm también responde a vapor de agua y a la emisividad de la
-    superficie; sobre desierto y sobre nubes altas hay falsos positivos.
+    superficie; sobre desierto y sobre nubes altas hay falsos positivos. Conteo del
+    25-12-2026 (dos scans, recuadros de ±1°, mínimo de 6 píxeles): a las 16:50 UTC el
+    umbral se cumplió en 4 de 4 volcanes y en 5 de 6 lugares sin volcán (mar, campo,
+    estepa, pampa y desierto; 7.863 de 9.506 píxeles en Atacama); a las 06:30 UTC, en
+    2 de 4 y en 3 de 6. **No distingue por sí solo gas de fondo.**
+  - El mismo umbral agrega un aviso en la altura propia (§A.4) cuando no hay ceniza:
+    `mensaje_sin_ceniza` en `dashboard/views/volcat_viewer.py`. Informa la señal y
+    dice que no confirma gas; no es una detección.
   - **No tiene altura asociada**: una pluma de gas sin ceniza es prácticamente
     transparente en 11 µm y ningún retrieval de altura del sistema le aplica
     (ver §B.4).
@@ -540,6 +548,14 @@ conectarlos exige actualizar esta ficha.
 ---
 
 ## Historial de versiones
+
+### v2.12: 2026-12-25 (el aviso de 8,4 µm deja de afirmar que hay gas)
+**Cambia un texto que ve el operador; ningún umbral ni cálculo.** En la altura propia,
+cuando no había ceniza y 6 píxeles o más del encuadre cumplían BT(8,4−11,2) < −3 K, la
+app decía "nuestra detección marcó pluma de SO₂/gas". Ese umbral también se cumple sobre
+mar, campo, estepa y desierto sin volcán emisor (§A.2). Ahora informa la señal, dice que
+no confirma gas y conserva siempre la advertencia de que no ver ceniza no significa que
+no haya pluma, que antes quedaba tapada en esa rama.
 
 ### v2.11: 2026-12-10 (se quita la prueba tri-espectral de la detección de ceniza)
 **Cambia lo que ve el operador.** La máscara de ceniza (§A.1) pasa a ser la BTD

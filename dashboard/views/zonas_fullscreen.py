@@ -1208,8 +1208,8 @@ def _resumen_volcat_html(guardado: tuple | None, ahora=None) -> str:
     return (f"<div class='tv-legend'><span style='color:{color}; "
             f"font-weight:700;'>● {texto}</span><br>"
             f"<span style='color:#c0ccd8;'>{AVISO_VOLCAT_FUENTE} Una mancha que "
-            f"no toca un cráter no está asociada a ningún volcán: puede ser "
-            f"nube.</span></div>")
+            f"no toca un cráter no entra en este conteo: puede ser nube o una "
+            f"pluma ya desprendida.</span></div>")
 
 
 @st.fragment(run_every=f"{TV_SLOT_SECONDS}s")

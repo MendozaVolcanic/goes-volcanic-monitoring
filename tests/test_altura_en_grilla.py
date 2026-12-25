@@ -358,7 +358,8 @@ def _pantalla(monkeypatch, wr, acha, volcan="Villarrica", radio=0.35) -> str:
     for modulo in (mgv, vv):
         monkeypatch.setattr(modulo, "st", st)
         monkeypatch.setattr(modulo, "kpi_card",
-                            lambda v, r, **k: st.salida.append(f"{v} | {r}"))
+                            lambda v, r, **k: st.salida.append(f"{v} | {r}"),
+                            raising=False)
     mgv._render_altura(get_volcano(volcan), wr, acha, radio)
     return "\n".join(st.salida)
 
@@ -488,7 +489,6 @@ def test_la_app_pasa_la_cumbre_y_el_aviso_se_enciende(monkeypatch, synthetic_s3)
 
     import dashboard.views.volcat_viewer as vv
     import src.volcanos as cat
-    from conftest import SCAN_DT
 
     alto = dataclasses.replace(cat.get_volcano("Lascar"), elevation=20000)
     monkeypatch.setattr(cat, "get_volcano", lambda n: alto)

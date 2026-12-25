@@ -40,7 +40,7 @@ try:
     # compacta (con una copia por vista, la leyenda podria mentir).
     from dashboard.exports import download_buttons
     from dashboard.map_helpers import WIND_LEVELS_VIZ
-    from dashboard.style import kpi_card, volcano_marker
+    from dashboard.style import volcano_marker
     from dashboard.utils import fmt_chile, parse_rammb_ts
     from src.fetch.goes_fdcf import HotSpot, fetch_latest_hotspots
     from src.fetch.rammb_slider import (

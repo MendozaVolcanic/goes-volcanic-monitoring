@@ -963,6 +963,24 @@ def _live_content():
         """,
     }
 
+    # Viento: se pide UNA vez y fuera de las pestañas, porque lo dibujan dos de
+    # ellas. Vivía dentro de Nacional y, desde que las pestañas son perezosas,
+    # abrir Por Zona con el viento prendido caía con UnboundLocalError. La
+    # pestaña Volcán usa su propio viento, sobre el cráter.
+    wind_data_cached = None
+    wind_error = None
+    if show_wind and (visible(tab_nacional) or visible(tab4)):
+        wind_data_cached = _fetch_wind_cached(WIND_LEVELS[wind_level])
+        if not wind_data_cached:
+            wind_error = fetch_wind_diagnostic(WIND_LEVELS[wind_level])
+
+    def _avisar_viento_caido():
+        st.warning(
+            f"No se pudieron obtener vectores de viento a {wind_level}. "
+            f"Open-Meteo status={wind_error['status']}. "
+            f"Respuesta: {wind_error['response'][:200]}"
+        )
+
     # ── Tab nacional: los 3 productos apilados ────────────────────────────
     with tab_nacional:
         if visible(tab_nacional):
@@ -970,14 +988,6 @@ def _live_content():
             _sub_geo, _sub_ash, _sub_so2 = pestanas_perezosas(
                 SUBTAB_LABELS, key="op_nac_prod")
             sub_tabs = dict(zip(SUBTAB_PRODS, [_sub_geo, _sub_ash, _sub_so2]))
-
-            # Descargar viento una sola vez (compartido por los 3 productos).
-            wind_data_cached = None
-            wind_error = None
-            if show_wind:
-                wind_data_cached = _fetch_wind_cached(WIND_LEVELS[wind_level])
-                if not wind_data_cached:
-                    wind_error = fetch_wind_diagnostic(WIND_LEVELS[wind_level])
 
             # Hot spots NOAA FDCF — compartidos por los 3 productos en vista Nacional.
             # Bbox: el de la imagen reprojectada (CHILE_REPROJECTED_BOUNDS).
@@ -1034,11 +1044,7 @@ def _live_content():
                                 f"(flechas amarillas; largo ∝ velocidad)"
                             )
                         elif wind_error:
-                            st.warning(
-                                f"No se pudieron obtener vectores de viento a {wind_level}. "
-                                f"Open-Meteo status={wind_error['status']}. "
-                                f"Respuesta: {wind_error['response'][:200]}"
-                            )
+                            _avisar_viento_caido()
                     if show_hotspots and hotspots_nacional:
                         _add_hotspots(
                             fig, hotspots_nacional,
@@ -1125,6 +1131,9 @@ def _live_content():
                         f'· Zoom=3 (~3.4 km/px) · 4 zonas en paralelo</span></div>',
                         unsafe_allow_html=True,
                     )
+
+                    if show_wind and wind_error:
+                        _avisar_viento_caido()
 
                     row1_col1, row1_col2 = st.columns(2)
                     row2_col1, row2_col2 = st.columns(2)

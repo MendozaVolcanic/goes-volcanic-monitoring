@@ -12,6 +12,20 @@ testing = pytest.importorskip("streamlit.testing.v1")
 AppTest = testing.AppTest
 
 
+@pytest.fixture(autouse=True)
+def _vistas_sin_parches():
+    """Las apps de prueba reemplazan funciones de las vistas en el módulo real:
+    se restauran al terminar, o la prueba siguiente corre con las falsas."""
+    import importlib
+    mods = [importlib.import_module(f"dashboard.views.{m}") for m in
+            ("live_viewer", "modo_evento", "modo_guardia", "modo_guardia_volcan",
+             "comparador")]
+    antes = [dict(vars(m)) for m in mods]
+    yield
+    for m, v in zip(mods, antes):
+        vars(m).update(v)
+
+
 def _textos(at):
     return " ".join(m.value for tipo in ("markdown", "caption", "warning", "info",
                                          "success", "error")

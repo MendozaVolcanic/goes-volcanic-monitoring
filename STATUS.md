@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-25 (cierre de S41, bloque "## 0." abajo; S40 queda como 0-prev59: verificación sin cambios; el cierre de S39 queda como 0-prev58, el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-25 (S42, bloque "## 0." abajo; el cierre de S41 queda como 0-prev60; S40 queda como 0-prev59: verificación sin cambios; el cierre de S39 queda como 0-prev58, el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,71 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. Cierre de S41, 2026-12-25 (prueba con todas las pasadas finas de primavera: SIN PODER, 2026 sin leer; S35a: 03-12 SIN PÍXEL y 10-12 NO DECIDIBLE; tres vías nuevas por explorar; D: con 21 GB libres)
+## 0. S42, 2026-12-25 (1,6 µm: SIN PODER, 2026 sin leer; METimage en SLIDER: NO DECIDIBLE; Popocatépetl: no aporta detector; MERSI-3 de FY-3F pasó a 2, 10 y 14 min de tres emisiones y pide cuenta)
+
+Rama `claude/s42-coordinadora` (PR 180), que parte de `claude/s41-cierre` (PR 179). Las líneas A y B siguen en sus ramas, sin
+unirlas aquí. Sin procesos corriendo.
+
+### a. Todo en una pantalla
+
+| Línea | Rótulo | Lo físico | Números | Dónde |
+|---|---|---|---|---|
+| A. GOES a 1,6 µm sobre las 9 emisiones | **SIN PODER**, GOES de 2026 no se leyó | restar a cada mañana su propio fondo quita la estación, pero el volcán emite casi siempre y ese fondo también trae emisiones | falsa alarma 0,061 (máximo 0,08; 0,122 y 0 por mitades), poder 0,66 (mínimo 0,80), 0,87 si el fondo no tuviera emisiones | PR 181, `88b35111`, `s42a_c05/INFORME.md` |
+| B. METimage y MERSI-3 | **NO DECIDIBLE** | SLIDER guarda METimage desde el 08-12 y las emisiones conocidas son de octubre y noviembre; no se miró ninguna | ubicación a 1,9 km; el sello de SLIDER va unos 41 min atrasado de día | PR 182, `7de7cdde`, `s42b_polares/INFORME.md` |
+| C. Popocatépetl con ABI | no aporta detector | plumas de decenas a cientos de km; mismo artículo de la ficha de S38 | no midió falsa alarma; el suelo de Chillán de 2025 cumple su umbral de +1 K en 100 % de los cuadros despejados de noche y 51 % de día | PR 180, `s42c_popocatepetl/INFORME.md` |
+
+**Comprobado por la coordinadora:** criterio y enmienda de A anteriores al primer dato bajado, y sólo cuadros de 2025 en disco; las
+cifras de A calzan con su JSON; el paso de FY-3F del 18-10 recalculado aparte con SGP4 (14:41:10 UTC, imagen fina 14:43) y los
+del 08-11 y 13-11 (14:39 y 14:43, imagen fina 14:53); ningún archivo del 15 ni del 18-12 en `D:\goes_notas\s42\b`. No se
+repitieron el cálculo de poder de A ni el catálogo de NSMC.
+
+### b. Decisiones que esperan a Nicolás
+
+| # | Pregunta | Recomendación |
+|---|---|---|
+| 1 | Fusionar el PR 179 y cerrar 169, 170, 172 y 175 | Sí: el 179 los contiene |
+| 2 | Fusionar 177 (reloj externo), 171, 176 y 178 | Sí; después 180, 181 y 182, que parten del 179 y del 178 |
+| 3 | Pedir la cuenta de NSMC para MERSI-3 | Sí, consultando antes en SERNAGEOMIN: pide datos personales y de la institución. La de EUMETSAT aporta poco (sólo el 02-11, a 13 min) |
+| 4 | Correo a Pavolonis y planilla de 31 horas para las cámaras del OVDAS | Enviar los dos |
+| 5 | Token de GitHub en `settings.json` de usuario | Rotarlo |
+
+### c. Lo aprendido
+
+- El límite a 1,6 µm no es el contraste: una nube densa de casi 1 km se separa bien del ruido de 2025. Es que casi todos los cuadros
+  de comparación también traerían una emisión. **Saber cuántas emisiones hay por hora y cuánto duran es el dato que falta**, y lo
+  dan las cámaras del OVDAS.
+- En el térmico, el píxel de 250 m de MERSI-3 lo llena una bocanada de Chillán; el de GOES, no. Es comprobación, no detector.
+- Antes de abrir una línea por un artículo "nuevo", buscar su DOI en `s35d_literatura/bibliografia.csv`.
+
+### d. Problemas abiertos
+
+- **CONFIRMADO:** las dos mitades de 2025 en A no coinciden (falsa alarma 0,122 y 0): el 0,061 es un promedio poco firme.
+- **SIN PROBAR:** descarga de MERSI-3 con cuenta extranjera y calidad de sus bandas de 11 y 12 µm.
+- **Cuidado con S35a:** FY-3F pasa a 7 min de Landsat 9 el 05-01-2027 y a 2 min de Sentinel-2A el 09-01-2027. Si esas pasadas entran a
+  S35a, su rótulo se empuja antes de mirar MERSI-3.
+
+### e. Cerrado, no rehacer
+
+- 1,6 µm con estas pasadas: ni otra variante ni otro estadístico para pasar la compuerta. Lo reabren sólo nubes densas de 1 km o más,
+  con hora conocida y en días que no se hayan visto.
+- METimage en SLIDER para las 9 emisiones: el archivo no llega. El PNG tampoco sirve para restar 11 menos 12 µm.
+- Umbrales de ABI-Popocatépetl en Chillán.
+
+### f. Prompt para la próxima sesión
+
+```text
+Eres la coordinadora de Goes (S43), programa VOLCAT propio. No invoques /retomar: verifica tú y sigue.
+Lee STATUS.md §0 de la rama claude/s42-coordinadora y los informes s42a_c05 (PR 181) y s42b_polares (PR 182).
+Según lo que haya llegado: (a) cuenta de NSMC: escribe y empuja el criterio antes de abrir MERSI-3 del 18-10, 08-11 y 13-11;
+(b) notas de las cámaras del OVDAS: cuántas emisiones por hora y cuánto duran, y con eso recalcular qué prueba tendría poder;
+(c) nada: revisar la rutina de los lunes (S35a, 15-12 y 18-12) y no abrir líneas nuevas.
+Reglas: nunca fusionar un PR; no abrir S36a antes del 01-02-2027; no tocar D:\vrp-trabajo; piso de D: 6,5 GB; unidad = día;
+sin polares en el panel; nada de SSEC al repo; sin citas de Nicolás en git; sin guiones largos ni medios.
+```
+
+---
+
+## 0-prev60. Cierre de S41, 2026-12-25 (prueba con todas las pasadas finas de primavera: SIN PODER, 2026 sin leer; S35a: 03-12 SIN PÍXEL y 10-12 NO DECIDIBLE; tres vías nuevas por explorar; D: con 21 GB libres)
 
 Rama `claude/s41-cierre`, que parte de `claude/s40-9c1bc8` (PR 175) y por eso contiene los PR 169, 170 y 172. Sin procesos ni
 agentes corriendo al cerrar. Aprobado por Nicolás el 25-12: cerrar y seguir en una coordinadora nueva, con hijas en paralelo.

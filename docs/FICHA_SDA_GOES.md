@@ -221,6 +221,15 @@ error de red de S3 (503, corte), que se informa como "sin dato" y ya no como una
 excepción en pantalla, y el **recorte al encuadre**: la ventana que se baja es el
 rectángulo de la grilla del satélite que contiene el encuadre y sobra entre 12 y
 28 % alrededor; la máscara y el conteo de 8,4 µm usan sólo los píxeles de adentro.
+La **regla de contacto**
+(`objeto_del_volcan`): sólo dan altura los grupos de píxeles con firma que llegan
+a 30 km o menos de la cumbre; el resto se informa en pantalla con su área y su
+distancia, porque puede ser una pluma ya separada del cráter. Medida con criterio
+escrito antes (`docs/own_volcat/s43c_minimo_altura/`), en 96 scans de un año por 43
+volcanes, encuadre de ±1°: las falsas alturas bajan de 13,2 a 2,9 % (con ±0,35°, de
+3,7 a 2,9 %), y 12 de las 15 erupciones con algún píxel conservan altura, incluidas
+las cuatro que la BTD ve bien. No hay área mínima: un solo píxel (4,8 a 7,5 km²)
+sigue dando altura, con confianza "muy baja".
 Cualquier cambio a un criterio de
 degradación va en `scene.py` y en esta ficha, mismo commit.
 

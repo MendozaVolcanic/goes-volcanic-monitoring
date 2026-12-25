@@ -853,7 +853,8 @@ _SO2_CONTEXT_MIN_PX = 6
 
 
 def mensaje_sin_ceniza(ts_txt: str, radius_deg: float, so2_px: int,
-                       so2_min: float | None) -> str:
+                       so2_min: float | None,
+                       descartado: dict | None = None) -> str:
     """Texto cuando ningún método encontró ceniza en el encuadre. PURA.
 
     QUÉ: siempre advierte que puede haber pluma; si además hay señal en 8,4 µm, la
@@ -865,6 +866,16 @@ def mensaje_sin_ceniza(ts_txt: str, radius_deg: float, so2_px: int,
     nube. El 25-12-2026 a las 16:50 UTC pasó el mínimo en 5 de 6 lugares sin volcán, y el
     texto anterior lo llamaba "pluma de SO2/gas" y tapaba la advertencia (1).
     """
+    if descartado:
+        from src.process.scene import CONTACTO_KM
+        n = descartado["px"]
+        return (
+            f"Scan **{ts_txt}**: hay firma de ceniza en {n} "
+            f"píxel{'es' if n != 1 else ''} del encuadre ({descartado['km2']:.0f} km²), "
+            f"pero lo más cercano está a {descartado['dist_km']:.0f} km del volcán y "
+            f"no se le atribuye una altura (se pide contacto a {CONTACTO_KM:.0f} km o "
+            "menos). Lejos del cráter lo más común es una firma falsa, pero también "
+            "**puede ser una pluma que ya se alejó**: revisa GeoColor, Ash RGB y VOLCAT.")
     texto = (
         f"Scan **{ts_txt}**: sin firma de ceniza en el encuadre "
         f"(±{radius_deg:g}°) → sin tope que reportar. **Que no haya "
@@ -1119,7 +1130,9 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
         # falla a no_data sin SO2; entonces lo toma de Wen-Rose). (review jun)
         so2_px = int((acha or {}).get("so2_px") or (wr or {}).get("so2_px") or 0)
         so2_min = (acha or {}).get("so2_min") or (wr or {}).get("so2_min")
-        st.info(mensaje_sin_ceniza(ts_txt, acha_radius, so2_px, so2_min))
+        st.info(mensaje_sin_ceniza(ts_txt, acha_radius, so2_px, so2_min,
+                                   (wr or {}).get("descartado")
+                                   or (acha or {}).get("descartado")))
         return
 
     # ── Al menos un método dio tope ─────────────────────────────────────

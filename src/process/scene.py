@@ -100,6 +100,45 @@ def area_pixel_km2(lat, lon) -> np.ndarray:
     return np.abs(por_col[0] * por_fila[1] - por_col[1] * por_fila[0])
 
 
+# Regla para atribuir la firma de ceniza al volcán (dic-2026). Medida en
+# docs/own_volcat/s43c_minimo_altura/ con criterio escrito antes: 96 scans por 43
+# volcanes (toda altura cuenta como falsa) y 24 erupciones reales, encuadre de ±1°. Sin regla, 13,2 % de
+# falsas alturas; con contacto a 30 km, 2,9 %, sin perder ninguna de las cuatro
+# erupciones que la BTD ve. El área mínima queda en cero porque 12 km² (2 a 3
+# píxeles) baja a 0,6 % pero pierde La Soufrière del 12-04-2021.
+CONTACTO_KM = 30.0
+AREA_MIN_KM2 = 0.0
+
+
+def objeto_del_volcan(mask, lat, lon, lat0: float, lon0: float,
+                      contacto_km: float = CONTACTO_KM,
+                      area_min_km2: float = AREA_MIN_KM2) -> tuple:
+    """(máscara atribuible al volcán, lo descartado o None). PURA.
+
+    Conserva los grupos de píxeles (vecinos por lado o esquina) que llegan a
+    ``contacto_km`` o menos de la cumbre, si entre todos suman ``area_min_km2``.
+    Lo descartado va como ``{px, km2, dist_km}`` para decirlo en pantalla: una
+    pluma que ya se separó del cráter también cae ahí.
+    """
+    from scipy import ndimage
+
+    mask = np.asarray(mask, bool)
+    if not mask.any():
+        return mask, None
+    d = np.hypot((np.asarray(lat) - lat0) * 111.2,
+                 (np.asarray(lon) - lon0) * 111.2 * np.cos(np.radians(lat0)))
+    area = area_pixel_km2(lat, lon)
+    lab, _ = ndimage.label(mask, structure=np.ones((3, 3), int))
+    queda = np.isin(lab, np.unique(lab[mask & (d <= contacto_km)])) & mask
+    if area[queda].sum() < area_min_km2:
+        queda = np.zeros_like(mask)
+    fuera = mask & ~queda
+    if not fuera.any():
+        return queda, None
+    return queda, {"px": int(fuera.sum()), "km2": float(area[fuera].sum()),
+                   "dist_km": float(d[fuera].min())}
+
+
 def planck_coefs(ds) -> tuple:
     """Coeficientes Planck (fk1, fk2, bc1, bc2) del NetCDF L1b — **nunca**
     hardcodeados: son por banda y por satélite. PURA."""
@@ -155,6 +194,7 @@ class AshScene:
     sat_lon: Optional[float] = None
     perspective_h: Optional[float] = None
     ref_dt: Optional[datetime] = None             # scan de referencia usado
+    descartado: Optional[dict] = None             # firma que no toca el volcán
 
     @property
     def name(self) -> str:
@@ -173,6 +213,7 @@ class AshScene:
             "scan_dt": self.scan_dt, "latency_min": self.latency_min,
             "percentile": percentile, "source": source,
             "so2_px": self.so2_px, "so2_min": self.so2_min,
+            "descartado": self.descartado,
         }
         if self.profile is not None:
             out["tropopause_km"] = trop["z_m"] / 1000.0 if trop else None
@@ -400,6 +441,7 @@ def acquire_ash_scene(
     # tope que la pantalla atribuía a un encuadre donde no había nada.
     dentro = en_encuadre(lat, lon, bounds)
     mask = detect_ash_basic(_da(bts[14]), _da(bts[15])).values & dentro
+    mask, descartado = objeto_del_volcan(mask, lat, lon, v.lat, v.lon)
     so2_px, so2_min = so2_context(np.where(dentro, bts[11], np.nan), bts[14])
 
     now = datetime.now(timezone.utc)
@@ -409,7 +451,7 @@ def acquire_ash_scene(
         volcano=v, bounds=bounds, window=(y0, y1, x0, x1), bts=bts, mask=mask,
         lat=lat, lon=lon, scan_dt=scan_dt, latency_min=latency_min,
         so2_px=so2_px, so2_min=so2_min, coefs=coefs, sat_lon=sat_lon,
-        perspective_h=perspective_h, ref_dt=ref,
+        perspective_h=perspective_h, ref_dt=ref, descartado=descartado,
     )
 
     # ── Perfil GFS T(z) (insumo del mapeo BT→altitud) ────────────────────

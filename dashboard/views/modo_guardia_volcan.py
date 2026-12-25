@@ -1019,7 +1019,8 @@ def _render_altura(v, wr: dict | None, acha: dict | None,
     st.info(mensaje_sin_ceniza(
         fmt_both_long(scan_dt) if scan_dt else "sin hora", radius_deg,
         int(wr.get("so2_px") or acha.get("so2_px") or 0),
-        wr.get("so2_min") if wr.get("so2_min") is not None else acha.get("so2_min")))
+        wr.get("so2_min") if wr.get("so2_min") is not None else acha.get("so2_min"),
+        wr.get("descartado") or acha.get("descartado")))
 
 
 @st.fragment(run_every=f"{RAMMB_REFRESH_S}s")

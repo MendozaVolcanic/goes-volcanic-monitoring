@@ -399,3 +399,66 @@ def test_los_pixeles_fuera_del_encuadre_no_cuentan(synthetic_s3):
     assert 0 < int(e.mask.sum()) < 64
     assert not (e.mask & ~dentro).any()
     assert e.so2_px == int(e.mask.sum())
+
+
+# ── Contacto con el volcán antes de dar una altura (dic-2026) ───────────────
+
+def _mover_volcan(monkeypatch, km_al_norte):
+    """Mismo encuadre y misma pluma, con el volcán corrido hacia el norte."""
+    import dataclasses
+
+    import src.process.scene as sc
+    from src.volcanos import get_volcano
+    v = get_volcano("Lascar")
+    monkeypatch.setattr(sc, "resolve_volcano", lambda _:
+                        dataclasses.replace(v, lat=v.lat + km_al_norte / 111.2))
+
+
+def test_una_firma_lejos_del_volcan_no_da_altura(synthetic_s3, monkeypatch):
+    """Bastaba un píxel en cualquier parte del encuadre. El borde norte de la
+    pluma sintética queda a ~13 km del centro: con el volcán 60 km al norte, está
+    a unos 47 km."""
+    from src.process.wen_rose_height import wen_rose_top_height
+    _mover_volcan(monkeypatch, 60)
+    r = wen_rose_top_height(SCAN_DT, "Lascar", radius_deg=1.0)
+    assert r["status"] == "no_plume" and r["top_km"] is None
+    d = r["descartado"]
+    assert d["px"] == 64 and d["km2"] > 500 and 40 < d["dist_km"] < 50
+
+
+@pytest.mark.parametrize("km", [0, 40])
+def test_una_firma_que_toca_el_volcan_da_altura(synthetic_s3, monkeypatch, km):
+    from src.process.wen_rose_height import wen_rose_top_height
+    _mover_volcan(monkeypatch, km)
+    r = wen_rose_top_height(SCAN_DT, "Lascar", radius_deg=1.0)
+    assert r["status"] == "ok" and r["mask_px"] == 64 and r["descartado"] is None
+
+
+def test_objeto_del_volcan_separa_grupos_y_mide_en_km2():
+    from src.process.scene import objeto_del_volcan
+    lat, lon = np.meshgrid(np.arange(40) * -0.02, np.arange(40) * 0.02, indexing="ij")
+    m = np.zeros((40, 40), bool)
+    m[2:4, 2:4] = True                    # a ~6 km: 4 píxeles de ~4,9 km²
+    m[30:36, 30:36] = True                # a ~95 km
+    q, d = objeto_del_volcan(m, lat, lon, 0.0, 0.0)
+    assert int(q.sum()) == 4 and d["px"] == 36
+    assert d["km2"] == pytest.approx(36 * 2.224 ** 2, rel=0.01)
+    q, d = objeto_del_volcan(m, lat, lon, 0.0, 0.0, area_min_km2=25)
+    assert not q.any() and d["px"] == 40
+
+
+def test_la_firma_descartada_se_dice_en_pantalla(monkeypatch):
+    """Descartar no puede leerse como "sin firma": hay algo que mirar."""
+    import ast
+
+    from dashboard.views.volcat_viewer import mensaje_sin_ceniza
+    texto = mensaje_sin_ceniza("16:00 UTC", 1.0, 0, None,
+                               {"px": 24, "km2": 118.0, "dist_km": 44.0})
+    assert "sin firma de ceniza" not in texto
+    assert "24 píxeles" in texto and "118 km²" in texto and "44 km" in texto
+    assert "puede ser una pluma que ya se alejó" in texto
+    vistas = Path(__file__).parent.parent / "dashboard" / "views"
+    for f in ("modo_guardia_volcan.py", "volcat_viewer.py"):
+        ll = [n for n in ast.walk(ast.parse((vistas / f).read_text(encoding="utf-8")))
+              if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "mensaje_sin_ceniza"]
+        assert len(ll) == 1 and len(ll[0].args) == 5, f

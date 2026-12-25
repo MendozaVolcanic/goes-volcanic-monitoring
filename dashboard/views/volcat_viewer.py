@@ -1076,7 +1076,7 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
         'border-radius:0 6px 6px 0; margin:0.5rem 0; font-size:0.78rem; '
         'line-height:1.5;">'
         '<b style="color:#ffb020;">⬆ Altura del tope · propia (INDICATIVO)</b> '
-        '<span style="color:#aabbc8;">— sobre los píxeles de <b>ceniza</b> del '
+        '<span style="color:#aabbc8;">Sobre los píxeles de <b>ceniza</b> del '
         'scan: <b>(1) ACHA NOAA</b> (<code>ABI-L2-ACHA2KMF</code>) enmascarado '
         'por nuestra detección, <b>(2) BT-matching</b> (BT 11 µm → perfil GFS, '
         'cota inferior) y <b>(3) Wen-Rose</b> (corrige emisividad con 11/12 µm → '
@@ -1113,8 +1113,8 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
     if acha_nd and wr_nd:
         reason = (acha or wr or {}).get("reason", "sin datos accesibles")
         st.warning(f"No pude calcular la altura propia: {reason}. "
-                   "Puede ser scan ABI atrasado o S3/Open-Meteo intermitente — "
-                   "reintentá.")
+                   "Puede ser scan ABI atrasado o S3/Open-Meteo intermitente: "
+                   "reintenta. No descarta una pluma.")
         return
 
     # scan/contexto: preferir ACHA (trae el contexto SO2), si no Wen-Rose.

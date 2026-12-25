@@ -296,6 +296,9 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
             kc = "#ff4444" if max_frp > 100 else "#d29922" if max_frp > 10 else "#3fb950"
             label = f"{max_frp:.0f} MW"
             sub = f"max T = {max_t:.0f} K"
+        elif hs_dt is None:
+            # Sin scan no se puede decir "sin hot spot": nadie lo miró.
+            kc = "#888"; label = "s/d"; sub = "FDCF no consultable"
         else:
             kc = "#888"; label = "—"; sub = "sin hot spot"
         st.markdown(
@@ -314,8 +317,10 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
             label = f"{w500['speed']:.0f} km/h"
             sub = f"desde {w500['direction']:.0f}° (500 hPa)"
             kc = "#4a9eff"
+        elif not show_wind:
+            kc = "#888"; label = "—"; sub = "viento apagado, enciéndelo arriba"
         else:
-            kc = "#888"; label = "—"; sub = "GFS no respondió"
+            kc = "#888"; label = "s/d"; sub = "GFS no respondió"
         st.markdown(
             f"<div style='background:#0f1418; border-left:4px solid {kc}; "
             f"padding:0.7rem 0.9rem; border-radius:4px;'>"

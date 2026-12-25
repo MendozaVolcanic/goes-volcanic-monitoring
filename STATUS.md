@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-25 (cierre de S41, bloque "## 0." abajo; S40 queda como 0-prev59: verificación sin cambios; el cierre de S39 queda como 0-prev58, el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-25 (cierre de S42, bloque "## 0." abajo; el cierre de S41 queda como 0-prev60; S40 queda como 0-prev59: verificación sin cambios; el cierre de S39 queda como 0-prev58, el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,74 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. Cierre de S41, 2026-12-25 (prueba con todas las pasadas finas de primavera: SIN PODER, 2026 sin leer; S35a: 03-12 SIN PÍXEL y 10-12 NO DECIDIBLE; tres vías nuevas por explorar; D: con 21 GB libres)
+## 0. Cierre de S42, 2026-12-25 (1,6 µm, pulsos del OVDAS y polares: SIN PODER, GOES de 2026 sin leer; Popocatépetl no aporta; aparece un registro interno de cámaras del OVDAS; falta saber cuándo el cráter NO emite)
+
+Rama `claude/s42-coordinadora` (PR 180). Fusionados el 25-12, aprobado por Nicolás el 25-12: PR 179, 178, 176 y 171; con el 179 entraron 169 y 170,
+y se cerraron 172 y 175, ya contenidos. Sin procesos corriendo. El cambio del 176 está en main y **no** desplegado.
+
+### a. Todo en una pantalla
+
+| Línea | Rótulo | Lo físico | Números | Dónde |
+|---|---|---|---|---|
+| A. 1,6 µm sobre las 9 emisiones de S41 | **SIN PODER** | el fondo de cada mañana también trae emisiones | falsa alarma 0,061; poder 0,66 (mínimo 0,80); llegaría a 0,80 con emisión en 0,32 de los cuadros de fondo o menos | PR 181 |
+| D. 1,6 µm contra los pulsos vistos por cámara | **SIN PODER** | entre pulso y pulso el cráter no queda limpio; la emisión mediana lo aclara seis veces menos de lo que cambia solo | falsa alarma 0,025; poder 0,46 (0,97 si el fondo fuera limpio) | PR 183 |
+| B. METimage y MERSI-3 | SLIDER **NO DECIDIBLE**; con datos originales, **SIN PODER** hoy | a las 10:30 la resta 11 menos 12 µm cambia 0,16 K entre días y la ceniza la baja cerca de 1,5 K, pero el vapor no se ve | METimage pide 20 días despejados con pulso y 10 sin pulso; hoy no se llega | PR 182 |
+| C. Popocatépetl con ABI | no aporta detector | plumas de decenas a cientos de km | el suelo de Chillán cumple su umbral de +1 K en 100 % de los cuadros despejados de noche | PR 180 |
+
+En A y D no se leyó GOES de 2026: la medida sigue disponible para un criterio nuevo. **Comprobado por la coordinadora:** criterios anteriores al
+cálculo, sólo cuadros de 2025 en disco, cifras iguales a los JSON, pasos de FY-3F recalculados aparte. No se repitieron los cálculos de poder.
+
+### b. Registro interno de cámaras del OVDAS
+
+Existe un registro con la hora de los pulsos de 2026, en UTC (comprobado con los REAV). Está en `D:\goes_notas\s42\ovdas`. **Es interno y este
+repositorio es público: ninguna hora, cantidad, tasa ni descripción va a git.** Anota pulsos; no confirma la calma.
+
+### c. Decisiones que esperan a Nicolás
+
+| # | Pregunta | Recomendación |
+|---|---|---|
+| 1 | Pedir al OVDAS que confirme, cada 10 minutos, si el cráter emite o no | **Sí, es lo que más ayuda.** `D:\goes_notas\s42\ovdas\PLANILLA_CRATER_CADA_10_MIN.xlsx`; reemplaza en prioridad a la de 31 horas |
+| 2 | Fusionar 180, 183, 181 y 182 | Sí, en ese orden: el 183 parte del 180 |
+| 3 | PR 177, reloj externo | Sí, y configurar cron-job.org |
+| 4 | Desplegar el cambio del PR 176 en Hugging Face | Sí |
+| 5 | Token de GitHub en `settings.json` de usuario y seis copias | Rotarlo primero |
+| 6 | Cuentas EUMETSAT o NSMC | Todavía no: la prueba no tiene días suficientes |
+| 7 | Correo a Pavolonis | En pausa |
+
+### d. Lo aprendido
+
+- Cuatro pruebas chocan con lo mismo: **Chillán emite tan seguido que no hay con qué comparar.** No falta otra banda; falta saber cuándo el cráter está quieto.
+- Regla general: antes de pedir un dato a alguien, buscarlo en el PC de Nicolás (Descargas). El registro llevaba 23 días ahí.
+- Antes de abrir una línea por un artículo "nuevo", buscar su DOI en `s35d_literatura/bibliografia.csv`.
+
+### e. Problemas abiertos
+
+- **SOSPECHA:** el fondo sin pulso anotado trae emisión más de la mitad de las veces; si es así, el poder de D sería menor que 0,46.
+- **CONFIRMADO:** en A las dos mitades de 2025 no coinciden (falsa alarma 0,122 y 0).
+- **SOSPECHA:** los 0,93 de poder de METimage dependen de una sola pluma con ceniza (25-10); con mitad de vapor bajan a 0,44.
+- **Cuidado con S35a:** FY-3F coincide con Landsat 9 el 05-01-2027 y con Sentinel-2A el 09-01-2027; el rótulo de S35a va antes.
+
+### f. Cerrado, no rehacer
+
+- 1,6 µm con las pasadas de S41 o con este registro: ni otro disco, banda ni estadístico para pasar la compuerta.
+- METimage en SLIDER para las emisiones de octubre y noviembre; MERSI-3 en las tres fechas con imagen fina; umbrales de ABI-Popocatépetl.
+
+### g. Prompt para la próxima sesión
+
+```text
+Eres la coordinadora de Goes (S43), programa VOLCAT propio. No invoques /retomar: verifica tú y sigue.
+Lee STATUS.md §0 (rama claude/s42-coordinadora o main si ya se fusionó) y el informe s42d_pulsos (PR 183).
+Si volvió PLANILLA_CRATER_CADA_10_MIN.xlsx: mide qué fracción de los cuadros está sin emisión, escribe y empuja un criterio nuevo que use
+sólo minutos confirmados sin emisión como fondo, y calcula falsa alarma y poder con 2025 antes de leer 2026.
+Si no volvió: revisa la rutina de los lunes (S35a, pasadas del 15-12 y 18-12) y no abras líneas nuevas.
+Reglas: no fusionar un PR sin el sí de Nicolás; no abrir S36a antes del 01-02-2027; no tocar D:\vrp-trabajo; piso de D: 6,5 GB;
+unidad = día; sin polares en el panel; nada de SSEC ni del registro del OVDAS al repo, que es público; sin citas de Nicolás en git;
+sin guiones largos ni medios.
+```
+
+---
+
+## 0-prev60. Cierre de S41, 2026-12-25 (prueba con todas las pasadas finas de primavera: SIN PODER, 2026 sin leer; S35a: 03-12 SIN PÍXEL y 10-12 NO DECIDIBLE; tres vías nuevas por explorar; D: con 21 GB libres)
 
 Rama `claude/s41-cierre`, que parte de `claude/s40-9c1bc8` (PR 175) y por eso contiene los PR 169, 170 y 172. Sin procesos ni
 agentes corriendo al cerrar. Aprobado por Nicolás el 25-12: cerrar y seguir en una coordinadora nueva, con hijas en paralelo.

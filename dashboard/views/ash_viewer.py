@@ -36,10 +36,18 @@ ZONE_OPTIONS = {
 }
 
 
+@st.cache_data(max_entries=6, show_spinner=False)
+def _malla(lat, lon):
+    """Malla lat/lon regular del recorte. Cacheada: los cinco paneles usan la misma."""
+    from src.process.malla_latlon import malla_regular
+    return malla_regular(lat, lon)
+
+
 def _volcano_markers(fig, lat, lon, volcanoes):
     """Agregar marcadores de volcanes al grafico."""
-    vis = [v for v in volcanoes
-           if lat.min() <= v.lat <= lat.max() and lon.min() <= v.lon <= lon.max()]
+    la0, la1 = np.nanmin(lat), np.nanmax(lat)
+    lo0, lo1 = np.nanmin(lon), np.nanmax(lon)
+    vis = [v for v in volcanoes if la0 <= v.lat <= la1 and lo0 <= v.lon <= lo1]
     if not vis:
         return
     fig.add_trace(go.Scatter(
@@ -73,16 +81,18 @@ def _fig_ash_rgb(rgb, lat, lon, insight_title, volcanoes):
     import base64, io
     from PIL import Image as PILImage
 
-    lat_min = float(lat.min())
-    lat_max = float(lat.max())
-    lon_min = float(lon.min())
-    lon_max = float(lon.max())
+    from src.process.malla_latlon import en_malla
 
-    # Codificar como PNG base64 para add_layout_image
-    # add_layout_image respeta el eje Y geográfico correctamente
-    img_uint8 = (np.clip(rgb, 0, 1) * 255).astype(np.uint8)
+    lat_min, lat_max = float(np.nanmin(lat)), float(np.nanmax(lat))
+    lon_min, lon_max = float(np.nanmin(lon)), float(np.nanmax(lon))
+
+    # La celda sin píxel va transparente: negro es un color de la receta.
+    indice, _, _ = _malla(lat, lon)
+    malla = en_malla(rgb, indice)
+    alfa = np.isfinite(malla).all(axis=-1, keepdims=True)
+    rgba = np.concatenate([np.clip(np.nan_to_num(malla), 0, 1), alfa], axis=-1)
     buf = io.BytesIO()
-    PILImage.fromarray(img_uint8).save(buf, format="PNG")
+    PILImage.fromarray((rgba * 255).astype(np.uint8)).save(buf, format="PNG")
     b64 = base64.b64encode(buf.getvalue()).decode()
 
     fig = go.Figure()
@@ -111,13 +121,20 @@ def _fig_ash_rgb(rgb, lat, lon, insight_title, volcanoes):
     return fig
 
 
+def _ejes_y_valores(a, lat, lon):
+    """``x``, ``y`` y ``z`` de un Heatmap con cada píxel en su lat/lon.
+
+    ``y`` va creciente para que Plotly no invierta el eje.
+    """
+    from src.process.malla_latlon import en_malla
+    indice, lat_eje, lon_eje = _malla(lat, lon)
+    return dict(z=en_malla(a, indice)[::-1], x=lon_eje, y=lat_eje[::-1])
+
+
 def _fig_btd(btd, lat, lon, insight_title, volcanoes):
     fig = go.Figure()
-    # Flip z verticalmente y usar y creciente para evitar auto-reverse de Plotly
     fig.add_trace(go.Heatmap(
-        z=btd[::-1, :],
-        x=np.linspace(float(lon.min()), float(lon.max()), btd.shape[1]),
-        y=np.linspace(float(lat.min()), float(lat.max()), btd.shape[0]),
+        **_ejes_y_valores(btd, lat, lon),
         colorscale=BTD_COLORSCALE,
         zmin=-5, zmax=5,
         colorbar=dict(title="K", thickness=12, len=0.6,
@@ -133,9 +150,7 @@ def _fig_btd(btd, lat, lon, insight_title, volcanoes):
 def _fig_confidence(conf, lat, lon, insight_title, volcanoes):
     fig = go.Figure()
     fig.add_trace(go.Heatmap(
-        z=conf[::-1, :],
-        x=np.linspace(float(lon.min()), float(lon.max()), conf.shape[1]),
-        y=np.linspace(float(lat.min()), float(lat.max()), conf.shape[0]),
+        **_ejes_y_valores(conf, lat, lon),
         colorscale=CONF_COLORSCALE,
         zmin=0, zmax=2,
         colorbar=dict(
@@ -154,9 +169,7 @@ def _fig_so2(so2, lat, lon, insight_title, volcanoes):
     # Invertir SO2 para colorscale: más negativo = más SO2 = color más intenso
     so2_display = -so2  # flip sign so higher = more SO2
     fig.add_trace(go.Heatmap(
-        z=so2_display[::-1, :],
-        x=np.linspace(float(lon.min()), float(lon.max()), so2.shape[1]),
-        y=np.linspace(float(lat.min()), float(lat.max()), so2.shape[0]),
+        **_ejes_y_valores(so2_display, lat, lon),
         colorscale=SO2_COLORSCALE,
         zmin=-1, zmax=8,
         colorbar=dict(

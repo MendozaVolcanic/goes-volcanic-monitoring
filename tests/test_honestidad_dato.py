@@ -149,7 +149,7 @@ def test_alerta_de_edad_callada_con_imagen_al_dia():
 
 def test_alerta_de_edad_avisa_con_imagen_atrasada():
     from dashboard.map_helpers import alerta_edad
-    assert "atrasada" in alerta_edad(30)
+    assert "atrasada" in alerta_edad(35)
 
 
 def test_alerta_de_edad_respeta_la_latencia_propia_de_volcat():
@@ -232,3 +232,42 @@ def test_altura_sin_mascara_no_se_presenta_como_calma():
     fuente = (VISTAS / "volcat_viewer.py").read_text(encoding="utf-8")
     assert "esto es lo esperado" not in fuente
     assert "no quiere decir que no haya pluma" in fuente
+
+
+# ── Latencia de RAMMB: un aviso que está siempre no avisa nada ───────────────
+
+def test_la_latencia_normal_medida_no_enciende_el_aviso():
+    """Sondeo del 25-12-2026, una lectura por minuto: GeoColor y Ash 16 a 27
+    min, SO2 21 a 31,5. Con el corte en 15 min el cartel estaba siempre."""
+    from dashboard.map_helpers import alerta_edad, nivel_latencia
+    for edad in (16, 22, 27, 31):
+        assert nivel_latencia(edad) == "normal", edad
+        assert alerta_edad(edad) == "", edad
+
+
+def test_un_scan_perdido_si_avisa_y_dos_ya_es_atraso():
+    from dashboard.map_helpers import nivel_latencia
+    assert nivel_latencia(37) == "elevada"      # 27 + un scan que no llegó
+    assert nivel_latencia(47) == "atrasado"
+    assert nivel_latencia(None) == "sin_dato"
+
+
+def test_las_vistas_no_vuelven_a_poner_su_propio_corte():
+    for vista in ("live_viewer.py", "modo_guardia.py"):
+        fuente = (VISTAS / vista).read_text(encoding="utf-8")
+        assert "age_min < 15" not in fuente, vista
+
+
+def test_el_badge_de_sala_usa_el_mismo_corte():
+    from dashboard.map_helpers import render_scan_status_badge
+    assert "#3fb950" in render_scan_status_badge(_hace(25), 60, now=AHORA)
+    assert "#d29922" in render_scan_status_badge(_hace(37), 60, now=AHORA)
+    assert "#ff4444" in render_scan_status_badge(_hace(60), 60, now=AHORA)
+
+
+def test_el_selector_de_volcanes_cuenta_el_catalogo():
+    from src.volcanos import CATALOG
+    from dashboard.views import live_viewer as lv
+    n = sum(v.zone != "test" for v in CATALOG)
+    assert lv.CAPA_TODOS == f"Todos ({n})"
+    assert "43+" not in (VISTAS / "live_viewer.py").read_text(encoding="utf-8")

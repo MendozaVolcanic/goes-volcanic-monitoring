@@ -233,12 +233,12 @@ def _live_panel(volcan_name: str, product: str = "eumetsat_ash",
     # ── Status banner global con edad de scan ──
     if frame is not None:
         age_min = int((now - frame["dt"]).total_seconds() / 60)
-        if age_min < 15:
-            bnr_color, bnr_msg = "#3fb950", f"Scan hace {age_min} min · OK"
-        elif age_min < 30:
-            bnr_color, bnr_msg = "#d29922", f"Scan hace {age_min} min · RAMMB lento"
-        else:
-            bnr_color, bnr_msg = "#ff4444", f"Scan hace {age_min} min · datos atrasados"
+        from dashboard.map_helpers import COLOR_LATENCIA, nivel_latencia
+        _nivel = nivel_latencia(age_min)
+        bnr_color = COLOR_LATENCIA[_nivel]
+        bnr_msg = f"Scan hace {age_min} min · " + {
+            "normal": "al día", "elevada": "RAMMB lento",
+            "atrasado": "datos atrasados"}[_nivel]
     else:
         bnr_color, bnr_msg = "#888", "Sin scan disponible"
     st.markdown(

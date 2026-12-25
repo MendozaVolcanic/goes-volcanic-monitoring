@@ -340,7 +340,7 @@ def _render_frp_timeline_section():
     else:
         # Vencida y sin señal: el warning de arriba ya explicó por qué no se puede
         # concluir calma. No repetir el mensaje verde que afirmaría lo contrario.
-        st.info("Sin señal en la serie disponible — dato vencido, ver aviso arriba. "
+        st.info("Sin señal en la serie disponible: dato vencido, ver aviso arriba. "
                 + LIMITE_FDCF)
 
     src = tl.get("_source", "?")

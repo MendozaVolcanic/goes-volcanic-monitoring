@@ -313,6 +313,30 @@ _PRODUCT_LABELS_TV = {
 }
 
 
+# ── Latencia de RAMMB ────────────────────────────────────────────────────────
+#
+# El scan se rotula por su INICIO y RAMMB lo publica cuando ya terminó y lo
+# procesó, así que una imagen al día nunca es de hace 5 minutos. Medido el
+# 25-12-2026, una lectura por minuto (89 por producto): GeoColor y Ash RGB entre
+# 16 y 27 min, SO2 entre 21 y 31,5. Con el corte antiguo de 15 min el cartel
+# "Latencia elevada" estaba prendido siempre, y un aviso permanente no avisa.
+LATENCIA_NORMAL_MAX_MIN = 32    # hasta aquí es la operación normal del más lento
+LATENCIA_ATRASO_MIN = 45        # sobre esto faltan dos scans seguidos
+LATENCIA_PUBLICACION_MIN = 17   # lo antes que aparece un scan nuevo en RAMMB
+
+COLOR_LATENCIA = {"normal": "#3fb950", "elevada": "#d29922",
+                  "atrasado": "#ff4444", "sin_dato": "#888888"}
+
+
+def nivel_latencia(edad_min) -> str:
+    """"normal" | "elevada" | "atrasado" | "sin_dato" para un scan de RAMMB."""
+    if edad_min is None:
+        return "sin_dato"
+    if edad_min <= LATENCIA_NORMAL_MAX_MIN:
+        return "normal"
+    return "elevada" if edad_min < LATENCIA_ATRASO_MIN else "atrasado"
+
+
 def render_scan_status_badge(scan_dt, refresh_seconds: int,
                               now=None) -> str:
     """HTML compacto con hora del scan + edad + cadencia de refresh.
@@ -337,12 +361,7 @@ def render_scan_status_badge(scan_dt, refresh_seconds: int,
             f'Sin scan · refresh cada {refresh_seconds}s</span>'
         )
     age_min = int((now - scan_dt).total_seconds() / 60)
-    if age_min < 15:
-        c = "#3fb950"
-    elif age_min < 30:
-        c = "#d29922"
-    else:
-        c = "#ff4444"
+    c = COLOR_LATENCIA[nivel_latencia(age_min)]
     # Hora local con su desfase en numeros (UTC-3 verano / UTC-4 invierno).
     # Antes decia "CLT" a mano, que es la sigla de invierno, tambien en verano.
     try:
@@ -586,11 +605,13 @@ def add_chile_border(fig: go.Figure, color: str = "rgba(255,255,255,0.65)",
 COLOR_SIN_DATO = "#8b98a5"
 COLOR_DATO_VENCIDO = "#ffaa44"
 COLOR_CALMA = "#44dd88"
-# Mismo límite que el rojo de frescura de RAMMB: FDCF sale cada 10 min, así que a
-# los 30 min ya faltan al menos dos scans seguidos.
+# FDCF sale cada 10 min y llega antes que las imágenes de RAMMB: a los 30 min ya
+# faltan al menos dos scans seguidos.
 FDCF_SCAN_VENCIDO_MIN = 30
 ESCENA_ASH_VIGENTE_MIN = 30
-IMAGEN_ATRASADA_MIN = 30
+# Rótulo "atrasada" de una imagen: apenas pasa la latencia normal (el SO2 llega
+# hasta 31,5 min sin que falle nada).
+IMAGEN_ATRASADA_MIN = LATENCIA_NORMAL_MAX_MIN + 1
 
 
 class FDCFNoVerificable(Exception):

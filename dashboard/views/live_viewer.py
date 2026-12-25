@@ -44,6 +44,12 @@ except Exception:
 
 logger = logging.getLogger(__name__)
 
+# Capas de volcanes del selector. Los números salen del catálogo: escritos a mano
+# quedaron desfasados al sumar Lastarria.
+CAPA_PRIORITARIOS = f"Prioritarios ({len(PRIORITY_VOLCANOES)})"
+CAPA_TODOS = f"Todos ({sum(v.zone != 'test' for v in CATALOG)})"
+CAPA_NINGUNO = "Ninguno"
+
 # Productos a mostrar en la vista en vivo
 LIVE_PRODUCTS = [
     ("geocolor",      "GeoColor",   "#4a9eff"),
@@ -167,10 +173,10 @@ def _fetch_latest_ts_all() -> dict:
 
 
 def _make_fig(img: np.ndarray, bounds: dict, title: str,
-              highlight_volcano=None, volc_layer: str = "Prioritarios (8)") -> go.Figure:
+              highlight_volcano=None, volc_layer: str = CAPA_PRIORITARIOS) -> go.Figure:
     """Crear figura Plotly con imagen georeferenciada y volcanes.
 
-    volc_layer: "Prioritarios (8)" | "Todos (43+)" | "Ninguno".
+    volc_layer: CAPA_PRIORITARIOS | CAPA_TODOS | CAPA_NINGUNO.
     """
     import base64, io
     from PIL import Image as PILImage
@@ -185,12 +191,12 @@ def _make_fig(img: np.ndarray, bounds: dict, title: str,
     b64 = base64.b64encode(buf.getvalue()).decode()
 
     # Volcanes visibles en el area segun el layer elegido
-    if volc_layer == "Ninguno":
+    if volc_layer == CAPA_NINGUNO:
         vis = []
-    elif volc_layer == "Todos (43+)":
+    elif volc_layer == CAPA_TODOS:
         vis = [v for v in CATALOG
                if lat_min <= v.lat <= lat_max and lon_min <= v.lon <= lon_max]
-    else:  # Prioritarios (8)
+    else:  # CAPA_PRIORITARIOS
         vis = [v for v in get_priority()
                if lat_min <= v.lat <= lat_max and lon_min <= v.lon <= lon_max]
         if not vis:
@@ -433,9 +439,10 @@ def _health_banner():
     el auto-refresh que se perdió al mover el decorator desde _live_content
     (jun 2026 — bug del audit).
 
-    ✅ verde (<15 min): sistema operativo, GOES + RAMMB OK
-    ⚠ amarillo (15-30 min): latencia elevada, probablemente RAMMB lento
-    ❌ rojo (>30 min): datos atrasados, RAMMB caido o hueco en publicacion
+    ✅ verde: latencia normal (medida: 16 a 27 min, SO2 hasta 31)
+    ⚠ amarillo: no llegó el scan que tocaba, RAMMB lento
+    ❌ rojo: faltan dos scans o más, RAMMB caído o hueco en publicación
+    Los cortes y su medición están en `map_helpers.nivel_latencia`.
 
     El user veia 30+ min a veces — este banner explicita la causa
     (es RAMMB, no nosotros) sin que tenga que adivinar.
@@ -464,11 +471,13 @@ def _health_banner():
         tip = "RAMMB/CIRA no respondió. Reintentando en el próximo ciclo."
     else:
         age_min = int((now - most_recent_dt).total_seconds() / 60)
-        if age_min < 15:
+        from dashboard.map_helpers import nivel_latencia
+        _nivel = nivel_latencia(age_min)
+        if _nivel == "normal":
             color = "#3fb950"; bg = "rgba(63,185,80,0.08)"; icon = "✅"
             msg = "Sistema operativo"; sub = f"último scan hace {age_min} min"
             tip = "GOES-19 + RAMMB/CIRA al día."
-        elif age_min < 30:
+        elif _nivel == "elevada":
             color = "#d29922"; bg = "rgba(210,153,34,0.10)"; icon = "⚠"
             msg = "Latencia elevada"
             sub = f"último scan hace {age_min} min · RAMMB lento"
@@ -583,7 +592,7 @@ def _live_content():
     # redundancia. El botón refresh bajó a la fila del contador de auto-refresh.
 
     # ── Indicador de auto-refresh con contador regresivo ──────────────────
-    # Calcula el proximo scan esperado: ultimo ts + 10 min + ~4 min latencia RAMMB.
+    # Próximo scan esperado: último ts + 10 min + lo que RAMMB demora en publicar.
     # El JS en el browser decrementa un contador cada segundo sin re-run del server.
     from datetime import timedelta as _td
     from dashboard.style import render_html_iframe
@@ -597,8 +606,9 @@ def _live_content():
 
     if _ref_ts:
         _dt_last = parse_rammb_ts(_ref_ts)
-        # GOES-19 Full Disk: scan cada 10 min. RAMMB publica ~4 min despues.
-        _dt_next = _dt_last + _td(minutes=10) + _td(minutes=4)
+        # GOES-19 Full Disk: scan cada 10 min, rotulado por su inicio.
+        from dashboard.map_helpers import LATENCIA_PUBLICACION_MIN
+        _dt_next = _dt_last + _td(minutes=10 + LATENCIA_PUBLICACION_MIN)
         _target_iso = _dt_next.strftime("%Y-%m-%dT%H:%M:%SZ")
         _last_iso   = _dt_last.strftime("%H:%M UTC")
     else:
@@ -740,7 +750,7 @@ def _live_content():
     with col_vl:
         volc_layer = st.radio(
             "Volcanes",
-            ["Prioritarios (8)", "Todos (43+)", "Ninguno"],
+            [CAPA_PRIORITARIOS, CAPA_TODOS, CAPA_NINGUNO],
             index=0, horizontal=True, key="live_volc_layer",
             label_visibility="collapsed",
             help=(

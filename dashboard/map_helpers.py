@@ -15,6 +15,8 @@ import io
 import numpy as np
 import plotly.graph_objects as go
 
+from dashboard import colores_rgb
+
 
 # ── Lazy load de geometria Chile ─────────────────────────────────────
 # _COAST y _BORDER son arrays grandes (~4500 puntos c/u) que estaban
@@ -273,20 +275,10 @@ def _interp_segments(pts: list[tuple[float | None, float | None]],
 # Se renderizan como una sola fila horizontal — caben en el espacio
 # negro de la parte superior sin alterar las proporciones del grid.
 _LEGEND_ITEMS = {
-    "eumetsat_ash": [
-        ("#ff3344", "Ceniza"),
-        ("#bbff44", "Cirros / nubes altas"),
-        ("#ee9944", "Mezcla ceniza+SO2"),
-        ("#88aacc", "Superficie"),
-        ("#445566", "Nubes met."),
-    ],
-    "jma_so2": [
-        ("#44dd66", "SO2"),
-        ("#bbff44", "Cirros"),
-        ("#dd4488", "Ash + SO2"),
-        ("#88aacc", "Superficie"),
-        ("#445566", "Nubes met."),
-    ],
+    # Los dos RGB salen de la tabla única (`dashboard/colores_rgb.py`), tomada
+    # de las guías de RAMMB/CIRA. No escribir colores acá.
+    "eumetsat_ash": colores_rgb.tira("eumetsat_ash"),
+    "jma_so2": colores_rgb.tira("jma_so2"),
     # BTD split-window (11.2−12.3): versión de una línea de style.btd_legend,
     # para el backfill, que muestra varios productos lado a lado.
     "split_window_difference_10_3-12_3": [
@@ -313,8 +305,8 @@ _PRODUCT_NOTES = {
 }
 
 _PRODUCT_LABELS_TV = {
-    "eumetsat_ash": "Ash RGB · EUMETSAT B15-B14 / B14-B11 / B13",
-    "jma_so2": "SO2 RGB · JMA B07-B09 / B09-B11",
+    "eumetsat_ash": f"Ash RGB · {colores_rgb.RECETAS['eumetsat_ash']}",
+    "jma_so2": f"SO2 RGB · {colores_rgb.RECETAS['jma_so2']}",
     "geocolor": "GeoColor · Visible mejorado (CIRA)",
     "volcat": "VOLCAT · SSEC/CIMSS (Pavolonis 2013)",
     "split_window_difference_10_3-12_3": "BTD split-window · 11.2 − 12.3 µm",
@@ -394,9 +386,9 @@ VOLCANO_COLOR = "#00ffff"
 # CANONICO: lo usan el sub-tab "Volcán (3 productos)" y el mosaico, para que
 # ambos muestren los mismos productos en el mismo orden.
 RGB_PRODUCTS = [
-    ("eumetsat_ash", "Ash RGB", "EUMETSAT B15-B14 / B14-B11 / B13"),
+    ("eumetsat_ash", "Ash RGB", colores_rgb.RECETAS["eumetsat_ash"]),
     ("geocolor", "GeoColor", "Visible mejorado (CIRA)"),
-    ("jma_so2", "SO2 RGB", "JMA B07-B09 / B09-B11"),
+    ("jma_so2", "SO2 RGB", colores_rgb.RECETAS["jma_so2"]),
 ]
 
 

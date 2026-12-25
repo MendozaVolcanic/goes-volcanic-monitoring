@@ -54,7 +54,7 @@ WINDOW_OPTIONS = {
 
 PRODUCTS = {
     "eumetsat_ash": "Ash RGB (firma de ceniza)",
-    "jma_so2":      "SO2 RGB (firma de SO2)",
+    "jma_so2":      "SO2 RGB (píxeles verdes)",
 }
 
 PRODUCT_COLORS = {
@@ -384,7 +384,9 @@ def render():
             "Para el volcán seleccionado, descarga los últimos N scans RAMMB "
             "en el área del volcán y computa una métrica escalar de "
             "<b>cuánta firma de ceniza (rojo en Ash RGB)</b> o "
-            "<b>cuánta firma de SO2 (verde en SO2 RGB)</b> hay en cada scan.<br><br>"
+            "<b>cuánto verde hay en SO2 RGB</b> en cada scan. Ojo: en esa receta el "
+            "verde es sobre todo nube baja y media; el SO2 en altura sale naranja "
+            "o amarillo claro y esta serie no lo cuenta.<br><br>"
             "Útil para responder <b>'¿está empeorando o estable?'</b>. La animación "
             "muestra qué pasa ahora; esto muestra la tendencia.<br><br>"
             "<i>Nota:</i> esta métrica es un proxy rápido (% píxeles con color "
@@ -563,7 +565,8 @@ def render():
         '<div style="font-size:0.72rem; color:#445566; margin-top:0.5rem;">'
         '<b>Cómo se calcula:</b> para cada scan, contamos qué fracción de '
         'píxeles del bbox tienen el color característico del producto '
-        '(rojo en Ash RGB, verde en SO2 RGB). Es un proxy rápido y '
+        '(rojo en Ash RGB, verde en SO2 RGB). El verde de SO2 RGB también es '
+        'nube baja y media, así que esa serie no mide SO2. Es un proxy rápido y '
         'consistente entre scans, no un valor cuantitativo absoluto. '
         'Para tendencia operacional sirve; para reportes formales con '
         'unidades reales (DU, MW, área km²) hace falta calcular desde '

@@ -1290,7 +1290,7 @@ def _rotating_tv_zonas(show_volcanoes: bool, show_hotspots: bool,
             if TV_ZONAS_RENDER == "image":
                 # Imagen compuesta estatica (robusta, sin el bug del 4to panel).
                 _render_4_zonas_image_tv(val, show_volcanoes, show_hotspots)
-            else:  # "plotly" — path previo (4 charts responsive, stable_keys)
+            else:  # "plotly": path previo (4 charts responsive, stable_keys)
                 _render_4_zonas_inner(val, show_volcanoes, show_hotspots,
                                       "1x4", height, minimal=True,
                                       stable_keys=True, uniform_size=True)

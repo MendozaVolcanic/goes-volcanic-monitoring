@@ -64,7 +64,7 @@ def test_sin_hora_se_dice_y_no_va_en_verde(pantalla):
 @pytest.mark.parametrize("rotulo,espera", [
     ("16:50 UTC · 13:50 Chile (UTC-3)", datetime(2026, 12, 25, 16, 50, tzinfo=UTC)),
     ("23:50 UTC · 20:50 Chile (UTC-3)", datetime(2026, 12, 24, 23, 50, tzinfo=UTC)),
-    ("—", None),
+    ("\u2014", None),
 ])
 def test_hora_del_rotulo_cruza_el_dia(rotulo, espera):
     assert ZF._hora_de_rotulo(rotulo, NUEVA) == espera

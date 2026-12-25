@@ -90,7 +90,7 @@ VOLCAT_REFRESH_S = 120
 
 GRID_PANELS = [
     {"id": "geocolor",     "label": "GeoColor",
-     "recipe": "Visible mejorado (CIRA) · resolución en el título",
+     "recipe": "Visible mejorado (CIRA)",
      "kind": "rammb"},
     {"id": "eumetsat_ash", "label": "Ash RGB",
      "recipe": "EUMETSAT B15-B14 / B14-B11 / B13",
@@ -724,6 +724,19 @@ def _config_plotly(regla: bool) -> dict:
     return {"displayModeBar": False, "responsive": True}
 
 
+def partir_rotulo(rotulo: str) -> tuple[str, str]:
+    """(hora, resolución y avisos) del rótulo de `fetch_volcan_product`.
+
+    El título del mapa se corta en el 2x2: la hora cabe, el resto va bajo el mapa.
+    """
+    cuerpo, _, aviso = rotulo.partition(" ⚠ ")
+    partes = cuerpo.split(" · ")
+    res = [p for p in partes if "km/px" in p]
+    if aviso:
+        res.append(f"⚠ {aviso}")
+    return " · ".join(p for p in partes if "km/px" not in p), " · ".join(res)
+
+
 @st.fragment(run_every=f"{RAMMB_REFRESH_S}s")
 def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
                  show_wind: bool, show_rings: bool, height: int,
@@ -780,6 +793,7 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
     # minuto, y una figura distinta borra las lineas trazadas con la regla.
     from dashboard.map_helpers import separar_edad
     titulo, edad = separar_edad(ts_label)
+    titulo, detalle = partir_rotulo(titulo)
     st.plotly_chart(
         _render_product(img, bounds, f"{label} · {titulo}",
                         v.lat, v.lon, v.name,
@@ -792,11 +806,12 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
         # reusaria el estado (zoom/pan) de la anterior.
         key=f"vgrid_{prod_id}_{volcan_name}_{radius_deg:.2f}",
     )
+    detalle_txt = f"<b style='color:#9aa8b6;'>{detalle}</b> · " if detalle else ""
     _edad_txt = (f"<b style='color:#9aa8b6;'>Scan hace {edad} min</b> · "
                  if edad is not None else "")
     st.markdown(
         f"<div style='font-size:0.7rem; color:#556; margin-top:-0.5rem;'>"
-        f"{_edad_txt}{recipe}</div>",
+        f"{_edad_txt}{detalle_txt}{recipe}</div>",
         unsafe_allow_html=True,
     )
 

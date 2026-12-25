@@ -930,3 +930,17 @@ def test_hires_mas_viejo_que_los_otros_paneles_lo_avisa(monkeypatch):
     label = _geocolor(monkeypatch, 70)
     assert "0.5 km/px" in label and "60 min más viejo que los otros paneles" in label
     assert "más viejo" not in _geocolor(monkeypatch, 20)
+
+
+def test_la_resolucion_y_los_avisos_van_bajo_el_mapa_y_no_en_el_titulo():
+    """En el 2x2 el título se corta a unos 45 caracteres: visto en la app, el aviso
+    de hora distinta quedaba fuera de la pantalla."""
+    from dashboard.views.modo_guardia_volcan import partir_rotulo
+    assert partir_rotulo("19:40 UTC · 16:40 Chile (UTC-3) · hi-res L1b ~0.5 km/px "
+                         "⚠ 60 min más viejo que los otros paneles") == (
+        "19:40 UTC · 16:40 Chile (UTC-3)",
+        "hi-res L1b ~0.5 km/px · ⚠ 60 min más viejo que los otros paneles")
+    assert partir_rotulo("20:40 UTC · 17:40 Chile (UTC-3) · ~3.4 km/px") == (
+        "20:40 UTC · 17:40 Chile (UTC-3)", "~3.4 km/px")
+    assert partir_rotulo("—") == ("—", "")
+    assert "partir_rotulo(" in _func_source(VIEW, "_panel_rammb")

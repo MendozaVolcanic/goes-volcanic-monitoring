@@ -837,9 +837,42 @@ def _fig_acha_field(field_km, lat, lon, view_bounds, title: str):
     return fig
 
 
-# Mínimo de píxeles con firma SO2 (BT 8.4−11.2 < umbral) para etiquetar una
-# detección sin ceniza como "pluma de SO2/gas" en vez de "sin pluma". (review jun)
+# Mínimo de píxeles con señal en 8,4 µm (BT 8.4−11.2 < umbral) para mencionarla
+# cuando no hay máscara de ceniza. Es un aviso de contexto, no una detección de gas.
 _SO2_CONTEXT_MIN_PX = 6
+
+
+def mensaje_sin_ceniza(ts_txt: str, radius_deg: float, so2_px: int,
+                       so2_min: float | None) -> str:
+    """Texto cuando ningún método encontró ceniza en el encuadre. PURA.
+
+    QUÉ: siempre advierte que puede haber pluma; si además hay señal en 8,4 µm, la
+    informa sin afirmar que sea gas.
+    POR QUÉ: (1) la máscara es BTD 11-12 µm < -1 K y una pluma tenue o con poca ceniza
+    no llega a ese umbral (la diaria de Nevados de Chillán no baja de -0,5 K en los
+    cuadros con VOLCAT; S40 vio máscara en 8 de 110 scans con VOLCAT dibujando pluma).
+    (2) BT 8,4-11,2 µm < -3 K también sale de suelo seco (emite menos en 8,4 µm) y de
+    nube. El 25-12-2026 a las 16:50 UTC pasó el mínimo en 5 de 6 lugares sin volcán, y el
+    texto anterior lo llamaba "pluma de SO2/gas" y tapaba la advertencia (1).
+    """
+    texto = (
+        f"Scan **{ts_txt}**: sin firma de ceniza en el encuadre "
+        f"(±{radius_deg:g}°) → sin tope que reportar. **Que no haya "
+        "firma no quiere decir que no haya pluma**: una pluma tenue o con "
+        "poca ceniza (como la diaria de Nevados de Chillán) no baja la "
+        "diferencia 11−12 µm de −1 K y queda bajo lo que este método ve. "
+        "Revisa GeoColor, Ash RGB y VOLCAT."
+    )
+    if so2_px >= _SO2_CONTEXT_MIN_PX:
+        minimo = f", mínimo {so2_min:.1f} K" if so2_min is not None else ""
+        texto += (
+            f"\n\nAdemás hay señal en 8,4 µm ({so2_px} píxeles en todo el "
+            f"encuadre{minimo}). **Por sí sola no confirma gas**: el SO₂ la "
+            "produce, pero también el suelo seco y la nube. Mira en el "
+            "indicador SO₂ si nace en el cráter y sigue al viento. Si es gas, "
+            "la altura propia no aplica: el SO₂ es transparente en 11 µm."
+        )
+    return texto
 
 
 def _render_acha_indicative_section(v_obj, radius_deg: float,
@@ -911,32 +944,8 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
         # El contexto SO2 puede venir de cualquiera de los dos resultados (ACHA
         # falla a no_data sin SO2; entonces lo toma de Wen-Rose). (review jun)
         so2_px = int((acha or {}).get("so2_px") or (wr or {}).get("so2_px") or 0)
-        if so2_px >= _SO2_CONTEXT_MIN_PX:
-            so2_min = (acha or {}).get("so2_min") or (wr or {}).get("so2_min")
-            so2_txt = f" (mín BT 8.4−11.2 µm ≈ {so2_min:.1f} K)" if so2_min else ""
-            st.info(
-                f"Scan **{ts_txt}**: nuestra detección marcó **pluma de SO₂/gas** "
-                f"(~{so2_px} píxeles{so2_txt}) pero **sin ceniza silicatada "
-                "IR-opaca**. La altura propia **no aplica a plumas de gas**: el "
-                "SO₂ es transparente en 11 µm, así que los tres métodos darían "
-                "alturas espurias (por debajo del cráter). Para el SO₂ usa el "
-                "**indicador SO₂** (Modo Guardia / RGB). *(Validado con la pluma "
-                "de Chillán del 27-jun.)*"
-            )
-        else:
-            # QUÉ: sin píxeles de máscara no hay altura, y el texto no lo presenta como calma.
-            # POR QUÉ: la máscara es BTD 11-12 µm < -1 K; una pluma tenue o con poca ceniza
-            # no llega a ese umbral (la diaria de Nevados de Chillán no baja de -0,5 K en
-            # los cuadros con VOLCAT; S40 vio máscara en 8 de 110 scans con VOLCAT dibujando
-            # pluma). "Esto es lo esperado" invitaba a leer "no hay pluma" (ausencia ≠ calma).
-            st.info(
-                f"Scan **{ts_txt}**: sin firma de ceniza en el encuadre "
-                f"(±{acha_radius:g}°) → sin tope que reportar. **Que no haya "
-                "firma no quiere decir que no haya pluma**: una pluma tenue o con "
-                "poca ceniza (como la diaria de Nevados de Chillán) no baja la "
-                "diferencia 11−12 µm de −1 K y queda bajo lo que este método ve. "
-                "Revisa GeoColor, Ash RGB y VOLCAT."
-            )
+        so2_min = (acha or {}).get("so2_min") or (wr or {}).get("so2_min")
+        st.info(mensaje_sin_ceniza(ts_txt, acha_radius, so2_px, so2_min))
         return
 
     # ── Al menos un método dio tope → cross-validación 3-vías ───────────

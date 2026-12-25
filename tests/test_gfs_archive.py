@@ -101,6 +101,35 @@ def test_grid_index_wraps_negative_lon():
     assert a == b
 
 
+def test_el_decode_no_deja_archivos_en_la_carpeta_temporal(monkeypatch, tmp_path):
+    """Antes escribía un GRIB temporal de ~30 MB por lectura; en Windows eccodes lo
+    retiene, el borrado fallaba en silencio y se juntaban GB en TEMP. Se decodifican
+    dos mensajes pegados, igual que los registros que baja `_collect_raw`."""
+    eccodes = pytest.importorskip("eccodes")
+    import tempfile
+
+    from src.fetch.gfs_archive import _decode_values_at_point
+
+    raw = b""
+    for valor in (250.0, 280.0):
+        gid = eccodes.codes_grib_new_from_samples("regular_ll_pl_grib2")
+        n = eccodes.codes_get_size(gid, "values")
+        eccodes.codes_set_values(gid, [valor] * n)
+        raw += eccodes.codes_get_message(gid)
+        eccodes.codes_release(gid)
+
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    creados = []
+    import builtins
+    abrir = builtins.open
+    monkeypatch.setattr(builtins, "open", lambda f, *a, **k: (
+        creados.append(str(f)) if "gfsarch" in str(f) else None, abrir(f, *a, **k))[1])
+    vals = _decode_values_at_point(raw, 40.0, 10.0)
+    monkeypatch.undo()
+    assert vals == pytest.approx([250.0, 280.0], abs=0.01)
+    assert creados == [] and list(tmp_path.iterdir()) == []
+
+
 # ── Contrato del dato real (RED + eccodes; skip si falta alguno) ────────────
 
 def _deps_ok() -> bool:

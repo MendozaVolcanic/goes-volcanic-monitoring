@@ -81,7 +81,8 @@ def main():
         for _ in range(N_LIB):
             vv, hh = rng.uniform(0, S.VMAX), rng.uniform(S.H0, S.H1)
             sen[d].append(sum(proyecta(PL[d], em[d].pinta(mm[j], vv, hh, existe=True)[0], j) for j in (0, 1)))
-    ims = [em[ds[rng.integers(len(ds))]].pinta(0.0, 0.0, rng.uniform(S.H0, S.H1))[0] for _ in range(N_LIB)]
+    # criterio §4: el fondo se sortea entre los siete días, también los de plantilla no útil (la corrida 1 usó sólo cinco)
+    ims = [em[S.DECIDEN[rng.integers(len(S.DECIDEN))]].pinta(0.0, 0.0, rng.uniform(S.H0, S.H1))[0] for _ in range(N_LIB)]
     for d in ds:
         fon[d] = [[proyecta(PL[d], im, j) for j in (0, 1)] for im in ims]
     print("biblioteca", f"{time.time() - T0:.0f} s", flush=True)

@@ -291,7 +291,7 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
     """Grid 5 volcanes × 3 productos, auto-refresh cada 60s.
 
     Una FILA por volcán y una COLUMNA por producto (Ash / GeoColor / SO2),
-    igual que el sub-tab "Volcán (4 productos)" pero para los 5 volcanes que
+    igual que el sub-tab "Volcán" pero para los 5 volcanes que
     el turno mira a diario. Antes eran 8 volcanes × 1 producto seleccionable:
     con 3 productos, 8 filas no entran en pantalla y cada panel queda
     demasiado chico para distinguir una pluma. (pedido OVDAS, ago-2026)
@@ -329,7 +329,7 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
     )
 
     # Una leyenda por columna, alineada con el grid (mismo patrón que el
-    # sub-tab "Volcán (4 productos)"). Los anillos van siempre en el mosaico;
+    # sub-tab "Volcán"). Los anillos van siempre en el mosaico;
     # hot spots no se dibujan acá.
     from dashboard.map_helpers import render_compact_legend
     _leg_cols = st.columns(3)
@@ -616,7 +616,7 @@ def _live_panel():
         "<div style='text-align:center; color:#445566; font-size:0.75rem; "
         "margin-top:0.8rem; padding-top:0.5rem; border-top:1px solid #223;'>"
         "<i>Sin metricas automaticas. Si algo llama la atencion en una "
-        "celda, ir a 'Modo Guardia → Volcán (4 productos)' para ver ese "
+        "celda, ir a 'Modo Guardia → Volcán' para ver ese "
         "volcán con anillos, viento y captura.</i></div>",
         unsafe_allow_html=True,
     )

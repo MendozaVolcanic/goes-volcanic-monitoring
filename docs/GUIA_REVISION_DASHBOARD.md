@@ -1,8 +1,8 @@
-# Guía de revisión del dashboard GOES — qué mirar y cómo interpretarlo
+# Guía de revisión del dashboard GOES: qué mirar y cómo interpretarlo
 
 > Para el geólogo de guardia (OVDAS/SERNAGEOMIN). Objetivo: saber **qué revisar**
 > en cada vista, **cómo interpretarlo** y **qué NO sobre-leer**. Última actualización:
-> 2026-08-30. App: https://mendozavolcanic-goes-volcanic-monitoring.hf.space
+> 2026-12-25. App: https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ## Regla de oro (leer siempre)
 
@@ -16,118 +16,119 @@
 
 ---
 
-## Vista por vista — qué revisar
+## Vista por vista: qué revisar
 
-Son **11 vistas**, todas con permalink `?vista=<slug>` (se puede pegar el link en
-el chat del turno y cae en la misma pantalla). Cada una tiene su expander
-"📖 Cómo interpretar" arriba; esto es el resumen de guardia.
+Son **11 vistas**. Cada una se abre directo con `?vista=<nombre>` y trae su manual en
+"📖 Cómo interpretar". Esto es el resumen de guardia.
 
-### 1. 🌎 Vista Operacional — `?vista=operacional`
-El visor en vivo, auto-refresh 60 s. Sub-tabs Nacional / Zona / Volcán, más el
-tab 🔬 Volcán con los 4 productos a la vez.
-- **Ash RGB**: tonos **rojo/rosa** = ceniza probable. Cirros y nieve dan falsos
-  positivos 30-60 % en invierno chileno — cruzar con BTD y SO₂.
-- **SO₂ (JMA)**: **verde intenso = SO₂ denso**; verde-amarillo = SO₂ con ceniza;
-  **rosado/magenta = ceniza**, no gas. (El magenta acá engaña: es la misma firma
-  térmica del Ash RGB.)
-- **GeoColor 0.5 km**: contexto visible diurno; de noche pasa a IR pseudo-color.
-- Toggles: viento GFS (vectores 300/500/850 hPa) y hot spots FDCF (diamantes, FRP).
-- **Qué revisar:** ¿hay ceniza (rojo Ash + BTD negativo) o sólo SO₂? ¿coincide un
-  hot spot con actividad reportada?
-- **Qué NO sobre-leer:** el rojo del Ash RGB solo. Sin BTD negativo ni movimiento
-  desde el cráter en el loop, es cirro hasta que se demuestre lo contrario.
+### 1. 🌎 Vista Operacional: `?vista=operacional`
+El último scan, con consulta cada 60 s. Pestañas Nacional, Por Zona Volcánica y Volcán
+(los 4 productos a la vez, cualquier volcán, radio de 0,35° a 3°, regla en km).
+- **Ash RGB**: **rojo a magenta** = ceniza probable; verde brillante = SO₂; celeste =
+  superficie; azul oscuro a negro = cirro; café = nube de hielo espesa. Cirros y nieve
+  dan falsos positivos en invierno.
+- **SO₂ RGB (JMA)**: el SO₂ en altura sale **naranja** (fondo frío) o **amarillo claro**
+  (fondo cálido); el SO₂ bajo, **verde claro**, parecido a la nube baja. **El verde por
+  sí solo suele ser nube baja y media.** Fuente: `docs/Quick_Guide_SO2_RGB.pdf`.
+- **GeoColor**: color casi real de día; de noche, infrarrojo.
+- **Señal VOLCAT del volcán** (cabecera de la pestaña Volcán): dice si VOLCAT dibuja un
+  objeto que toca un disco de 10 km en torno al cráter. Verde es "sin detección en el
+  último cuadro", **no "sin pluma"**. Un objeto de más de 2.000 km² puede ser un sistema
+  meteorológico.
+- **Calor nocturno en el cráter** (misma cabecera): sólo de noche y sobre unos 10 MW.
+  "Bajo el límite" no es un volcán frío.
+- **Qué revisar:** ¿hay color de ceniza que nace en el cráter y sigue al viento? ¿Lo
+  apoya la BTD de la vista Ash + BTD?
+- **Qué NO concluir:** ceniza sólo por el rojo, ni calma sólo porque no hay color.
 
-### 2. 🛡 Modo Guardia — `?vista=guardia`
-Vista de sala, pensada para proyectar. Tres sub-tabs:
-- **Por Zona Volcánica** — las 4 zonas (Norte, Centro, Sur, Austral) lado a lado,
-  mismo producto y mismo timestamp.
-- **Mosaico** — los prioritarios con sus 3 productos en la misma fila.
-- **Volcán (4 productos)** — GeoColor, Ash RGB, SO₂ y VOLCAT juntos, en orden de
-  lectura de emergencia: ¿hay columna? → ¿es ceniza? → ¿es gas fresco? → ¿qué altura?
-- El botón rojo **Modo Sala** entra a fullscreen y rota productos cada 10 s.
-- **Qué NO sobre-leer:** el **panel VOLCAT vacío es el estado normal**. VOLCAT
-  sólo dibuja cuando detecta ceniza; su ausencia no es una falla del sistema.
+### 2. 🛡 Modo Guardia: `?vista=guardia`
+Vista de sala, con seis pestañas:
+- **Vigilancia diaria**: las 4 zonas con el mismo producto.
+- **Chile (vista nacional)**: el país completo.
+- **VOLCAT por zona**: señal VOLCAT de los 44 volcanes y los mapas por zona.
+- **Mosaico 5 prioritarios**: cinco volcanes con sus 3 productos.
+- **Volcán (4 productos)**: GeoColor, Ash RGB, SO₂ RGB y VOLCAT, para los 8 prioritarios.
+- **Loop 2h**: los últimos 12 scans de un volcán.
+- **Modo Sala** (botón rojo) proyecta a pantalla completa: la de 4 zonas cambia de lámina
+  cada 12 s, la de Chile cada 15 s, el mosaico cada 10 s y la de un volcán queda fija.
+- **Qué NO concluir:** el **panel VOLCAT vacío es lo normal** y tampoco descarta una
+  pluma chica.
 
-### 3. 🔀 Comparador — `?vista=comparador`
-Dos productos lado a lado (mismo volcán y timestamp) o modo **sustracción** RGB−RGB.
-- **Uso clásico:** descartar cirro. Si la señal roja del Ash aparece también en
-  GeoColor como pluma que se mueve desde el cráter, es ceniza; si está sólo en
-  Ash, muy probablemente es cirro o nieve.
-- **Qué NO sobre-leer:** la sustracción se hace en RGB normalizado, **no en
-  Kelvin**. Para diferencias cuantitativas ir a "Ash + BTD".
+### 3. 🔀 Comparador: `?vista=comparador`
+Dos imágenes del **mismo producto**: Antes / Después, 2 Volcanes, Diff Temporal (resta de
+dos momentos) y vs Baseline (la misma hora de hace 1 a 21 días).
+- **Uso:** ver si algo apareció o se movió desde el cráter.
+- **Qué NO concluir:** la resta es de colores, no de kelvin, y también marca nubes que se
+  movieron. No compara dos productos; para eso, la pestaña Volcán de Vista Operacional.
 
-### 4. 🚨 Modo Evento — `?vista=evento`
-Pantalla focalizada para **crisis activa**: todo sobre un volcán sin navegar tabs.
-Header con countdown desde el inicio marcado, grid de 3 productos, y **tabla de
-hot spots FDCF dentro de 50 km ordenados por FRP (MW)** — la magnitud cuantitativa
-de la anomalía térmica.
-- **Qué revisar:** que el FRP suba o baje entre scans, no su valor absoluto.
-- **Qué NO sobre-leer:** el FRP no es tasa de emisión de ceniza. Una explosiva con
-  ceniza fría puede no calentar el píxel y dar FRP cero con columna de 10 km.
+### 4. 🚨 Modo Evento: `?vista=evento`
+Un volcán en crisis, sólo entre los 8 prioritarios: 3 productos, viento, anillos y tabla de
+**hot spots a 50 km, ordenados por distancia al cráter**. No muestra altura VOLCAT. La
+marca de inicio vive en tu sesión: no viaja en el enlace y se pierde al recargar.
+- **Qué revisar:** si el FRP (potencia radiativa, MW) sube o baja entre scans.
+- **Qué NO concluir:** el FRP no es tasa de ceniza. Una explosión con ceniza fría puede
+  dar cero con columna presente.
 
-### 5. 📅 Heatmap actividad — `?vista=heatmap`
-Dos escalas del mismo dato FDCF: el **pulso térmico intradía** (curva de FRP a
-cadencia ~10 min — el aporte único de un geoestacionario) y el **panorama semanal**
-(nº de scans con detección por volcán y día = persistencia).
-- **Qué NO sobre-leer:** este panel está en **cero la mayor parte del tiempo** y
-  eso es correcto. FDCF se enciende con lava expuesta, no con ceniza. Celdas
-  aisladas suelen ser incendios cercanos o reflejo solar especular.
+### 5. 📅 Heatmap actividad: `?vista=heatmap`
+Hot spots de los 8 prioritarios: curva de FRP de 48 h y número de scans con detección por
+día, en 7 días.
+- **Qué NO concluir:** está en **cero casi siempre**. Se enciende con lava expuesta, no
+  con ceniza ni gas. Una celda aislada suele ser un incendio o un reflejo del sol.
 
-### 6. 🔁 Replay reciente — `?vista=replay`
-Animación pre-cocinada de las últimas horas de un volcán, con slider frame a frame.
-Es la vista de **entrega de turno**: qué pasó mientras no mirabas.
+### 6. 🔁 Replay por fecha: `?vista=replay` (en el menú, "Replay reciente")
+Cualquier volcán, en el día y la ventana horaria que elijas, scan por scan. La vista dice
+hasta dónde llega el archivo: medido el 15-11-2026, continuo desde el 01-09-2026 más días
+sueltos. Si un día no está, lo informa y no muestra otro.
 
-### 7. 📅 Backfill histórico — `?vista=backfill`
-Reconstrucción de eventos pasados desde L1b crudo, fuera de la ventana del archive
-de RAMMB (~28 días). Se alimenta del workflow manual `backfill_build.yml`.
-- **Qué NO sobre-leer:** el perfil GFS que usa el retrieval de altura es NRT, no de
-  archivo, así que **la altura propia sobre un evento viejo no es confiable**.
+### 7. 📅 Backfill histórico: `?vista=backfill`
+Eventos ya armados (hoy Villarrica 7-jun-2026 y Láscar 8-feb-2026), con hot spots y altura
+VOLCAT si se guardaron.
+- **Qué NO concluir:** no trae altura propia. Los hot spots y la altura faltan si el
+  evento se armó sin ellos; no es que no los hubiera.
 
-### 8. 🌡 Ash + BTD (temperaturas K) — `?vista=ash`
-La versión **cuantitativa**: números físicos desde bandas L1b, no composite.
-BT(11,2 µm), BTD split-window (**< −1,0 K** = candidato a ceniza, umbral Prata
-1989) y la pestaña Señal BTD (débil entre −1 y −0,5 K, candidato bajo −1 K). Un
-candidato no confirma ceniza: cirros y nieve dan la misma BTD. Desde dic-2026 no
-hay prueba tri-espectral con 8,4 µm: borraba la ceniza de las erupciones grandes.
-El hover da el valor exacto en Kelvin. Es acá donde se resuelve la duda que el Ash RGB deja abierta.
+### 8. 🌡 Ash + BTD (temperaturas K): `?vista=ash`
+Cálculo propio en kelvin. En el mapa **BTD, rojo y naranja son negativos (posible ceniza
+bajo −1 K); celeste y azul son positivos (nube)**. La pestaña Señal BTD separa débil (−1 a
+−0,5 K) y candidato (bajo −1 K).
+- **Qué revisar primero:** la hora de la escena; puede ser una guardada.
+- **Qué NO concluir:** un candidato no confirma ceniza (cirros y nieve dan lo mismo), y la
+  falta de señal no la descarta (plumas espesas, con hielo o de 1 a 2 km). No leas ceniza
+  ni gas en los colores de la pestaña Ash/SO2 RGB.
 
-### 9. 📏 VOLCAT (altura pluma) — `?vista=volcat`
-El corazón cuantitativo. Productos SSEC: Ash_Height (km AMSL), Loading (g/m²),
-Probability (%), Reff (µm). **Filtrar por Probability > 60 %.** Incluye el overlay
-de VAA activos y, debajo, la sección de altura propia (ver más abajo).
-- **Qué NO sobre-leer:** lo que se muestra es el **render PNG** del producto, no el
-  dato gridded certificado; y sólo 3 volcanes chilenos tienen sector dedicado — el
-  resto cae en un regional de 2 km.
+### 9. 📏 VOLCAT (altura pluma): `?vista=volcat`
+Altura (km sobre el nivel del mar), carga (g/m²), probabilidad (%) y radio (µm) de SSEC.
+**Filtra por probabilidad sobre 60 %.** Incluye el Loop VOLCAT (2 h a 16 días), los avisos
+VAA y la altura propia. Los cuadros llegan 30 a 50 min después del scan.
+- **Qué NO concluir:** es una imagen, no el dato numérico certificado, y sólo 3 volcanes
+  chilenos tienen sector propio. **Que no haya VAA no dice nada del volcán.**
 
-### 10. 🎞 Loops descargables — `?vista=loops`
-Genera MP4 / GIF / ZIP de frames por volcán, producto y ventana. Para informes,
-presentación de turno o comunicación pública. Loops > 6 h: generar por tramos.
+### 10. 🎞 Loops descargables: `?vista=loops`
+Animación de los últimos 1 a 12 h (Chile, zona o volcán) en MP4, GIF o ZIP de imágenes.
 
-### 11. 📈 Series de tiempo — `?vista=series`
-Tendencia por volcán de la fracción de píxeles con firma de ceniza/SO₂ (1-24 h),
-con thumbnails del PICO y del ÚLTIMO scan.
-- **Qué NO sobre-leer — importante:** el "% ash" es un indicador **de color**, no
-  un retrieval radiativo. Medido sobre los 8 prioritarios **sin actividad** da
-  entre 10 % y 95 %. Sirve para mirar la **variación** de una curva; **ningún
-  umbral absoluto sobre este número significa nada**.
+### 11. 📈 Series de tiempo: `?vista=series`
+Porcentaje de píxeles con el **color** de ceniza, o verdes en SO₂ RGB, en 1 a 24 h. No trae
+hot spots ni FRP.
+- **Qué NO concluir:** medido sobre los 8 prioritarios **sin actividad** da entre 10 % y
+  95 %: mira la **variación**, nunca un umbral. La serie de SO₂ cuenta sobre todo nube baja.
 
 > **Slugs viejos que siguen funcionando** (redirigen solos, no rompen bookmarks):
 > `?vista=live` → operacional · `?vista=zonas` → guardia · `?vista=animacion` → loops.
 
 ---
 
-## La sección "Altura del tope · propia (INDICATIVO)" — cómo leerla
+## La sección "Altura del tope · propia (INDICATIVO)": cómo leerla
 
-Aparece tras apretar el botón (baja bandas + ACHA + perfil GFS). Muestra **3 métodos
+Aparece tras apretar el botón (baja bandas + ACHA + perfil GFS), o sola si hay un hot spot
+en el encuadre de la pestaña Volcán. Muestra **3 métodos
 sobre los MISMOS píxeles de ceniza** de un scan:
 
 | KPI | Qué es | Cómo leerlo |
 |---|---|---|
 | **ACHA NOAA** | Altura de tope de nube de NOAA (L2, Heidinger OE), 2 km | Referencia externa; puede decir "sin retrieval" sobre ceniza fina |
-| **BT-matching · cota** | BT(11µm) del tope → perfil GFS T(z) | **Cota inferior** — subestima plumas semitransparentes |
+| **BT-matching · cota** | BT(11µm) del tope → perfil GFS T(z) | **Cota inferior**: subestima plumas semitransparentes |
 | **Wen-Rose · corregido** | Corrige emisividad con 11/12 µm → tope más frío | **El número propio de referencia**; sube sobre la cota |
 
-**Línea de confianza** (debajo de los KPI): `baja / media` (nunca "alta" — es
+**Línea de confianza** (debajo de los KPI): `baja / media` (nunca "alta": es
 indicativo) + confirmaciones y avisos:
 - **`CO₂ 13.3µm ✓ semitransp.`** → un canal INDEPENDIENTE confirma que la pluma es
   semitransparente ⇒ la corrección Wen-Rose es real (buena señal).
@@ -144,33 +145,34 @@ indicativo) + confirmaciones y avisos:
   - `detección chica (N px)`: pocas muestras → estadístico ruidoso.
 
 **Sesgo conocido a tener en cuenta:** los retrievals IR de altura **subestiman
-sistemáticamente ~0.4–0.8 km** (el IR recibe emisión de toda la capa, no solo del
-tope). Wen-Rose corrige parte de eso; aun así, tratá el número como **piso indicativo**.
+sistemáticamente ~0.4-0.8 km** (el IR recibe emisión de toda la capa, no solo del
+tope). Wen-Rose corrige parte de eso; aun así, trata el número como **piso indicativo**.
 
 **Cuándo confiar más:** los 3 métodos concuerdan (|Δ| ≤ 2.5 km) + CO₂ ✓ + β-ratios ✓
-silicato + tope en 3–12 km + varios píxeles. **Cuándo desconfiar:** β dice no-silicato,
-tope fuera de 3–12 km, pocos píxeles, o solo SO₂ sin ceniza.
+silicato + tope en 3-12 km + varios píxeles. **Cuándo desconfiar:** β dice no-silicato,
+tope fuera de 3-12 km, pocos píxeles, o solo SO₂ sin ceniza.
 
 ---
 
 ## Checklist rápido de guardia
 
-1. ¿Hay ceniza (Ash RGB rojo **y** BTD negativo) o solo SO₂/gas?
+1. ¿Hay color de ceniza (Ash RGB rojo a magenta) que nace en el cráter y sigue al viento?
+   ¿Lo apoya la BTD (rojo en su mapa, bajo −1 K)? Una BTD sin señal no lo descarta.
 2. Si hay ceniza: ¿qué dice VOLCAT Ash_Height (Probability > 60%)? Ese es el número.
 3. Cross-check propio (INDICATIVO): ¿Wen-Rose y ACHA concuerdan? ¿CO₂ y β-ratios
-   confirman (semitransp. + silicato)? ¿el tope cae en 3–12 km?
+   confirman (semitransp. + silicato)? ¿el tope cae en 3-12 km?
 4. ¿Algún flag ⚠ activo? Ajustar la confianza en consecuencia.
-5. ¿Hay VAA activo o hot spot que corrobore?
+5. ¿Hay VAA activo, hot spot o calor nocturno que corrobore? Que falten no descarta nada.
 6. Recordar: número cuantitativo = **VOLCAT**; lo propio = respaldo indicativo.
 
 ---
 
 ## Notas de resolución y límites (para no sobre-vender)
 
-- Ceniza/altura = **2 km** (máximo IR de GOES-19). Para 250 m hay que pedir sectores
-  a SSEC (ver `docs/EMAIL_SSEC_sectores_chillan_villarrica.md`: reactivar
+- Ceniza/altura = **2 km** (máximo IR de GOES-19). Un sector VOLCAT de 250 m es una
+  grilla más fina, no un dato más fino. Para tener más sectores hay que pedirlos a SSEC (ver `docs/EMAIL_SSEC_sectores_chillan_villarrica.md`: reactivar
   `Villarrica_250_m` + crear Chillán + acceso al dato gridded/NetCDF).
-- La altura propia es **INDICATIVA** — método térmico de 2 canales, sin optimal
+- La altura propia es **INDICATIVA**: método térmico de 2 canales, sin optimal
   estimation ni RTM (eso lo tiene VOLCAT). Detalle técnico: `docs/own_volcat/`.
 - **Pendiente (no cableado aún):** árbitro de altura por **cizalla de viento**
-  (Fase 3c) — se activará como 4º método cuando se valide en un evento real.
+  (Fase 3c): se activará como 4º método cuando se valide en un evento real.

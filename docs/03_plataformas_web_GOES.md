@@ -2,6 +2,8 @@
 
 ## 1. SSEC/CIMSS Volcanic Cloud Monitoring (VOLCAT)
 
+> El dashboard lee VOLCAT del portal `volcano.ssec.wisc.edu/imagery/` (`src/fetch/volcat_api.py`) y usa RealEarth para los avisos VAA.
+
 **URL:** https://volcano.ssec.wisc.edu/
 
 ### Productos
@@ -44,7 +46,7 @@ https://realearth.ssec.wisc.edu/cgi-bin/mapserv?map={PRODUCT_ID}.map&service=wms
 - **THREDDS:** `https://realearth.ssec.wisc.edu/thredds/catalog.xml`
 
 ### Notas
-- Datos retenidos ~28 días en el portal
+- Datos retenidos unos 30 días en el portal
 - Imágenes vía API con bounds llevan watermark
 - VOLCAT NetCDF en Zenodo: CC-BY-4.0
 - GitLab VOLCAT: https://gitlab.ssec.wisc.edu/volcat
@@ -99,6 +101,9 @@ El SLIDER NO tiene API oficial pública. Para acceso programático/bulk, usar AW
 - Datos experimentales, no operacionales 24/7
 
 ### Productos Volcánicos Operacionales
+
+> **Aviso (dic-2026):** el producto de ceniza ABI-VAA no se distribuye en S3 para GOES-19 ni GOES-18.
+
 - **ABI-VAA (Volcanic Ash Algorithm)**: Usa 5 canales IR (7.3, 8.5, 11, 12, 13.3 um)
   - Altura de nube de ceniza
   - Carga másica de ceniza

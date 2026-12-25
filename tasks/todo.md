@@ -1,5 +1,7 @@
 # GOES Volcanic Monitoring Dashboard - Plan de Implementación
 
+> **Documento histórico.** Plan inicial de abril de 2026. Sus casillas nunca se actualizaron y la arquitectura cambió: no es una lista de pendientes. El estado vigente está en [`STATUS.md`](../STATUS.md) y lo que hoy hace la app, en [`INTEGRATION.md`](../INTEGRATION.md).
+
 ## Visión General
 
 Dashboard NRT para monitoreo de volcanes chilenos usando imágenes GOES-19.

@@ -1,15 +1,17 @@
-# Deploy localhost — Servidor Observatorio SERNAGEOMIN
+# Deploy localhost: Servidor Observatorio SERNAGEOMIN
 
 Guía paso-a-paso para correr el dashboard en un servidor del observatorio
-(Windows o Linux) sin depender de Streamlit Cloud. Útil cuando:
+(Windows o Linux) sin depender de Hugging Face, que es donde está publicado hoy
+(ver [`DEPLOY_HF_SPACES.md`](DEPLOY_HF_SPACES.md)). Sirve cuando:
 
-- Necesitamos uptime garantizado (Streamlit Cloud free tiene sleep mode + restarts).
-- Queremos acceso desde la red interna sin pasar por internet.
-- Vamos a iterar cambios rápidos sin esperar redeploy de Streamlit Cloud.
+- Se quiere controlar cuándo se reinicia la app.
+- Se quiere abrirla desde la red interna. El servidor igual necesita internet para bajar
+  los datos.
+- Se quieren probar cambios antes de publicarlos.
 
 ## Requisitos
 
-- **Python 3.12** (estable, recomendado por el proyecto — ver `runtime.txt`).
+- **Python 3.12** (estable, recomendado por el proyecto: ver `runtime.txt`).
   - Windows: descargar de python.org, instalar con "Add to PATH".
   - Linux: `apt install python3.12 python3.12-venv` (Ubuntu/Debian) o equivalente.
 - **Git** instalado.
@@ -29,13 +31,14 @@ cd goes-volcanic-monitoring
 py -3.12 -m venv .venv
 .venv\Scripts\activate
 
-# 3. Instalar dependencias (hay 2 archivos: el principal incluye Streamlit + Plotly)
-pip install --upgrade pip
+# 3. Instalar dependencias (pytest no viene en requirements.txt y lo pide el paso 4)
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+pip install pytest
 
 # 4. Verificar que los tests pasan
 python -m pytest tests/ -q
-# Debería mostrar: 44 passed in ~3s
+# Demora varios minutos. La última línea no debe tener "failed" ni "error".
 
 # 5. Correr el dashboard local
 streamlit run dashboard/app.py
@@ -56,9 +59,10 @@ cd goes-volcanic-monitoring
 python3.12 -m venv .venv
 source .venv/bin/activate
 
-# 3. Dependencias
+# 3. Dependencias (pytest es para el paso 4)
 pip install --upgrade pip
 pip install -r requirements.txt
+pip install pytest
 
 # 4. Tests
 python -m pytest tests/ -q
@@ -70,13 +74,13 @@ streamlit run dashboard/app.py
 # http://<ip-del-servidor>:8501
 ```
 
-> Si Streamlit no escucha en todas las interfaces, agregar
-> `--server.address=0.0.0.0` al comando.
+> El script `scripts/setup_localhost.ps1` no instala pytest: su paso de pruebas avisa
+> que falló. Córrelo con `-SkipTests` o instala pytest en el entorno.
 
 ## Acceso desde otras máquinas del observatorio
 
-Por defecto Streamlit escucha en `127.0.0.1` (solo local). Para que
-otros equipos de la red puedan acceder:
+Sin `--server.address`, Streamlit escucha en todas las interfaces de red. Para dejarlo
+explícito:
 
 ```bash
 streamlit run dashboard/app.py \
@@ -87,7 +91,9 @@ streamlit run dashboard/app.py \
 
 Después acceder desde otras máquinas a `http://<ip-del-servidor>:8501`.
 
-> Verificar que el firewall permita TCP 8501 entrante.
+> Verificar que el firewall permita TCP 8501 entrante. La app no pide clave: cualquiera
+> que llegue a ese puerto la ve. Para usarla sólo en el mismo equipo, pon
+> `--server.address=127.0.0.1`.
 
 ## Mantener corriendo 24/7 (auto-arranque)
 
@@ -163,7 +169,7 @@ Cuando hay cambios nuevos en GitHub:
 ```bash
 cd /opt/goes-volcanic-monitoring         # o C:\georiesgos\goes-volcanic-monitoring
 git pull origin main
-.venv/bin/pip install -r requirements.txt --upgrade   # si cambió
+.venv/bin/pip install -r requirements.txt --upgrade   # Linux; en Windows: .venv\Scripts\pip.exe
 sudo systemctl restart goes-dashboard    # Linux
 nssm restart GoesDashboard               # Windows
 ```
@@ -172,53 +178,38 @@ nssm restart GoesDashboard               # Windows
 > página. El restart formal solo es necesario después de actualizar
 > dependencias.
 
-## Cache local (opcional, mejora performance)
+## Memoria de descargas
 
-El dashboard usa `@st.cache_data` con TTLs cortos por defecto (ver
-`src/cache_ttl.py`). Para evitar re-bajar tiles de RAMMB/SSEC repetidos
-entre sesiones del browser, opcionalmente:
+No hay nada que configurar. La app guarda en memoria lo que baja, con los tiempos de
+`src/cache_ttl.py`, y lo comparte entre las sesiones abiertas. Al reiniciar se vacía.
+La opción `client.caching` que aparecía aquí ya no existe en Streamlit. La configuración
+del proyecto está en `.streamlit/config.toml`.
 
-```bash
-# Linux/macOS: aumentar persist cache de Streamlit
-mkdir -p ~/.streamlit
-cat > ~/.streamlit/config.toml << 'EOF'
-[server]
-maxUploadSize = 200
+## Diferencias con Hugging Face
 
-[client]
-caching = true
-
-[browser]
-gatherUsageStats = false
-EOF
-```
-
-## Diferencias clave vs Streamlit Cloud
-
-| Aspecto | Streamlit Cloud (free) | Localhost observatorio |
+| Aspecto | Hugging Face (gratis) | Servidor propio |
 |---|---|---|
-| Uptime | ~95% (sleep mode + restarts) | 99%+ (controlado por sysadmin) |
-| Latencia | Depende de Cloudflare + cold start | LAN interna (1 ms) |
-| Python version | Definida por `runtime.txt` | Vos elegís |
+| Disponibilidad | Se duerme tras unas 48 h sin visitas; hay un flujo que lo evita | Depende de quien administra el servidor |
+| Demora del dato | La misma: la ponen NOAA, RAMMB y SSEC | La misma |
+| Python | 3.12, por el `Dockerfile` | 3.12, instalado en el equipo |
 | Acceso | Internet público con URL pública | LAN interna (o VPN) |
-| Costo | $0 | $0 + electricidad servidor |
-| Deploy | Git push automático | Git pull + restart manual |
+| Costo | $0 | El del servidor |
+| Publicar | `bash scripts/deploy_hf.sh` | `git pull` y reiniciar |
 | Workflows GitHub Actions | Funcionan igual | Funcionan igual (independientes del deploy) |
 
 > Los GitHub Actions (animation_cache, hires_visible, etc.) corren en
 > infraestructura de GitHub independientemente de dónde se hospede el
-> dashboard. Localhost simplemente lee los releases generados igual que
-> Streamlit Cloud.
+> dashboard. El servidor propio lee lo que generan igual que Hugging Face.
 
 ## Troubleshooting
 
 ### `KeyError: 'dashboard.style'` (race condition Python 3.14)
 - **Causa**: usaste Python 3.14 que tiene bug en importlib.
-- **Fix**: cambiá a Python 3.12 (`pyenv install 3.12` o el equivalente).
+- **Fix**: cambia a Python 3.12 (`pyenv install 3.12` o el equivalente).
 
 ### Streamlit no inicia: `address already in use`
-- Otro proceso ya escucha en 8501. Cambiá puerto: `--server.port=8502`.
-- O matá el proceso anterior: Windows `netstat -ano | findstr 8501`,
+- Otro proceso ya escucha en 8501. Cambia el puerto: `--server.port=8502`.
+- O cierra el proceso anterior: Windows `netstat -ano | findstr 8501`,
   Linux `lsof -i :8501`.
 
 ### Slow first load

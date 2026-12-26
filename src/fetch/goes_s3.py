@@ -15,7 +15,6 @@ import s3fs
 import xarray as xr
 
 from src.config import (
-    CACHE_DIR,
     GOES_BUCKET,
     PRODUCTS,
     RAW_DIR,

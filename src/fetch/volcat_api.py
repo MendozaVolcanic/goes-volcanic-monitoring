@@ -269,12 +269,10 @@ def volcat_latest(
     # Fallback: si pedimos un satelite especifico y no hay cobertura
     # (caso Hawai con GOES-19), reintentar con "all" para no quedar sin
     # imagen. Asi Chile usa GOES-19 y Hawai cae a GOES-18 transparente.
-    used_sat = sat
     if not frames and sat != "all":
         logger.info("VOLCAT: sin frames %s para %s, fallback a sat=all",
                     sat, sector)
         frames, coords = _query_frames(sector, instr, image_type, "all")
-        used_sat = "all"
     if not frames:
         return None
     last = frames[-1]

@@ -38,7 +38,7 @@ Cadencia: 10 min. Latencia: ~13 min (timestamp ``c`` = creación del archivo).
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Optional
 
 import numpy as np

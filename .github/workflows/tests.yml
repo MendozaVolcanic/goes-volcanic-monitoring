@@ -70,7 +70,8 @@ jobs:
       - name: Los scripts de los cron importan
         run: |
           for s in build_frp_timeline build_calor_nocturno build_hires_cache \
-                   build_hires_loop_cache build_animation_cache build_backfill; do
+                   build_hires_loop_cache build_animation_cache build_backfill \
+                   generate_lascar_report; do
             echo "== $s"
             PYTHONPATH=. python -c "import importlib; importlib.import_module('scripts.$s')"
           done

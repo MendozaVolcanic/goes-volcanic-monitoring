@@ -171,6 +171,26 @@ def _fig_so2(so2, lat, lon, insight_title, volcanoes):
     return fig
 
 
+def titulo_senal_so2(px: int) -> str:
+    """Título de los dos paneles de SO2 según los píxeles con BT 8,4-11,2 µm < -3 K. PURA.
+
+    QUÉ: informa la señal, sin afirmar que haya gas ni que no lo haya.
+    POR QUÉ: el suelo seco y la nube también cumplen ese umbral (ficha SDA §A.2: el
+    25-12-2026 se cumplió en 5 de 6 lugares sin volcán), y una pluma de gas tenue puede no
+    alcanzarlo.
+    """
+    if px > 0:
+        return f"{px:,} píxeles bajo -3 K en 8,4 µm: no confirma SO2"
+    return "Ningún píxel bajo -3 K en 8,4 µm"
+
+
+NOTA_SENAL_SO2 = (
+    "La señal en 8,4 µm no confirma gas: el SO2 la produce, pero también el suelo "
+    "seco y la nube. Es más creíble si nace en un cráter y sigue al viento. Que no "
+    "haya señal tampoco descarta gas tenue."
+)
+
+
 def _compute_insight(btd_arr):
     """Generar titulo-insight basado en los datos (no descripcion generica).
 
@@ -322,16 +342,12 @@ def render():
         col_img2a, col_leg2a = st.columns([5, 1.2])
         with col_img2a:
             if "ash_so2_rgb" in data:
-                so2_title = (
-                    f"{so2_px} pixeles con SO2 probable (BTD < -3K)"
-                    if so2_px > 0
-                    else "Sin deteccion de SO2 — imagen Ash/SO2 RGB"
-                )
                 fig = _fig_ash_rgb(
                     data["ash_so2_rgb"], data["lat"], data["lon"],
-                    so2_title, CATALOG,
+                    titulo_senal_so2(so2_px), CATALOG,
                 )
                 st.plotly_chart(fig, width='stretch')
+                st.caption(NOTA_SENAL_SO2)
             else:
                 info_panel("Producto Ash/SO2 RGB no disponible en cache. Descarga una imagen fresca.")
         with col_leg2a:
@@ -351,13 +367,10 @@ def render():
         col_img4, col_leg4 = st.columns([5, 1.2])
         with col_img4:
             if so2_arr.size:
-                so2_map_title = (
-                    f"{so2_px} pixeles con SO2 (BTD 8.4-11.2 < -3K)"
-                    if so2_px > 0
-                    else "Sin deteccion de SO2 en la region"
-                )
-                fig = _fig_so2(so2_arr, data["lat"], data["lon"], so2_map_title, CATALOG)
+                fig = _fig_so2(so2_arr, data["lat"], data["lon"],
+                               titulo_senal_so2(so2_px), CATALOG)
                 st.plotly_chart(fig, width='stretch')
+                st.caption(NOTA_SENAL_SO2)
             else:
                 info_panel("Datos SO2 no disponibles. Descarga una imagen fresca.")
         with col_leg4:

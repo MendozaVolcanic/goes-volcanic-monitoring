@@ -861,12 +861,12 @@ def ash_so2_legend():
 
 
 def so2_legend():
-    """Leyenda indicador SO2."""
+    """Leyenda del indicador SO2: nombra la señal, no el gas (suelo seco y nube la dan igual)."""
     items = [
-        ("#660022","< -5 K = SO2 intenso"),
-        (C_ASH,    "-5 a -3 K = SO2 probable"),
-        ("#EE7733","-3 a -1 K = SO2 posible"),
-        ("#334455","> -1 K = sin SO2"),
+        ("#660022","< -5 K = señal fuerte"),
+        (C_ASH,    "-5 a -3 K = bajo el umbral"),
+        ("#EE7733","-3 a -1 K = señal débil"),
+        ("#334455","> -1 K = sin señal"),
     ]
     html = '<div class="legend-container"><div class="legend-title">SO2 Index (BT 8.4 - BT 11.2 um)</div>'
     for color, label in items:

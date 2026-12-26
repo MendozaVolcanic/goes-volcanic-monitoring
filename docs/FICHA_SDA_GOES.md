@@ -324,7 +324,7 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
   "VOLCAT por zona" del Modo Guardia. En la pared del
   Modo Sala las dos láminas VOLCAT llevan una franja con el conteo por estado,
   los volcanes detectados y el aviso de fuente (`_resumen_volcat_html`). Es verde
-  sólo si los 44 están sin detección; un resumen de más de 10 min se muestra
+  sólo si los 44 están sin detección y NOAA vio despejados sus cráteres; un resumen de más de 10 min se muestra
   como "sin dato reciente".
 - **Por qué existe:** nuestro detector split-window (§A.1) no ve las plumas
   débiles de Nevados de Chillán de octubre y noviembre de 2026, que VOLCAT sí
@@ -342,7 +342,8 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
     sector. Puede ser un sistema meteorológico o la nube de una erupción
     grande: se muestra aparte y se pide revisar el loop, no se descarta;
   - **sin detección**: cuadro de menos de 120 min sin objeto anclado (o con uno
-    de menos de 12 km²). Es el estado normal y el único en verde;
+    de menos de 12 km²). Es el estado normal y el único en verde, y sólo si NOAA vio
+    el cráter despejado (§A.3); con nube, sin procesar o sin consulta va en gris;
   - **atrasado**: sin objeto, pero el cuadro tiene 120 min o más;
   - **no disponible**: SSEC no respondió, no publicó, el PNG no bajó o no se
     pudo leer, el volcán cae fuera del sector, o 12 km² o más del disco del
@@ -650,6 +651,22 @@ conectarlos exige actualizar esta ficha.
 ---
 
 ## Historial de versiones
+
+### v2.15: 2026-12-26 (lo que se dice con el cráter tapado, viento y cotas)
+**No cambia ningún umbral ni máscara.**
+- **Señal VOLCAT (§A.7):** "sin detección" sale en verde sólo si NOAA vio el cráter
+  despejado. Con nube, sin procesar o sin consulta sale en gris y dice que no descarta
+  ceniza: en la cabecera del volcán, en el resumen de los 44 y en la pared de la sala.
+- **Calor nocturno (§A.8):** la regla validada es la misma. El texto ya no dice que el
+  cráter estaba visible: la regla descarta nube fría, no una nube baja tibia. El 25-12-2026
+  NOAA marcaba nube en 96 de 115 casos que la regla contaba como útiles (una noche).
+- **Viento:** en la vista de un volcán se muestran sólo los niveles que pasan sobre la
+  cumbre, o hasta 500 m bajo ella. Ese margen es propio, sin referencia.
+- **Cotas:** Macá pasa de 2.960 a 2.265 m (RNVV) y Corcovado de 2.300 a 2.072 m (modelo de
+  terreno Copernicus de 30 m). Entran al aviso de tope bajo la cumbre y a la posición
+  aparente del cráter.
+- **Archivos:** el GeoTIFF ya no marca el 0 como sin dato, y la captura y los PNG van en
+  kilómetros iguales en los dos ejes.
 
 ### v2.14: 2026-12-26 (lo que corre solo: scans, reintentos y serie de calor)
 **No cambia ningún umbral, máscara ni altura.**

@@ -94,9 +94,11 @@ Wisconsin, dibuja un objeto que toca un disco de 10 km en torno al cráter en su
 - **Naranja**: detecta un objeto anclado al cráter, con área, tope y edad.
 - **Ámbar, objeto extenso** (más de 2.000 km²): puede ser un sistema meteorológico
   o la nube de una erupción grande. Revisa el loop VOLCAT.
-- **Verde, sin detección**: el cuadro es reciente y no hay nada anclado. No dice que
-  el cráter esté a la vista: bajo nube también sale verde. **No descarta una pluma
-  chica**: la mayoría de los volcanes se mira con píxel de 2 km.
+- **Verde, sin detección**: el cuadro es reciente, no hay nada anclado y NOAA vio el
+  cráter despejado. **No descarta una pluma chica**: la mayoría de los volcanes se
+  mira con píxel de 2 km.
+- **Gris, sin detección con el cráter tapado**: NOAA marcó nube, o no procesó el
+  cráter. No descarta ceniza.
 - **Ámbar, sin cuadro reciente** (120 min o más) y **gris, no disponible**: no se
   sabe. También es gris si el cráter está en negro, el color que VOLCAT usa para 18 a
   20 km y que no se distingue del fondo.
@@ -105,8 +107,9 @@ Wisconsin, dibuja un objeto que toca un disco de 10 km en torno al cráter en su
 
 **Calor nocturno en el cráter**: indicador propio a 3,9 µm, sólo de noche.
 - **Rojo anaranjado**: el cráter emitió más de unos **10 MW** en al menos 2 cuadros
-  de la noche y en una cuarta parte o más de los cuadros con el cráter visible.
-- **Azul, bajo el límite**: se vio el cráter y no pasó ese umbral. **No es un
+  de la noche y en una cuarta parte o más de los cuadros sin nube fría encima.
+- **Azul, bajo el límite**: no se midió calor sobre ese umbral. Una nube baja y tibia
+  puede tapar el cráter sin que el indicador lo note. **No es un
   volcán frío**: una actividad débil, como un lago de lava chico, queda aquí.
 - **Gris**: sin dato (nube o cuadros que faltan) o de día, cuando no se evalúa.
 - Usa un cuadro cada 30 min. Mira siempre hasta qué hora llega la serie.

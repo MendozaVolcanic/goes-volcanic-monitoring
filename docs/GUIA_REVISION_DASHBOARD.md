@@ -36,7 +36,8 @@ El último scan, con consulta cada 60 s. Pestañas Nacional, Por Zona Volcánica
 - De noche, en Ash RGB, el suelo seco tira a gris o rosado: no es nube baja ni ceniza.
 - **Señal VOLCAT del volcán** (cabecera de la pestaña Volcán): dice si VOLCAT dibuja un
   objeto que toca un disco de 10 km en torno al cráter. Verde es "sin detección en el
-  último cuadro", **no "sin pluma"**, y sale igual con el cráter bajo nube. Un objeto de más de 2.000 km² puede ser un sistema
+  último cuadro" con el cráter despejado según NOAA, **no "sin pluma"**; con el cráter
+  tapado sale gris. Un objeto de más de 2.000 km² puede ser un sistema
   meteorológico.
 - **Hot spots del volcán** (misma cabecera): el 0 va en verde sólo si NOAA vio el cráter.
   Con nube sale gris. "FRP no informada" es una detección válida sin potencia publicada.

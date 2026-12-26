@@ -1167,6 +1167,18 @@ def _con_aviso_corrimiento(img, v):
     return out
 
 
+def _aviso_luz_fija(volcan: str, ahora=None) -> str:
+    """Aviso de la luz junto al cráter de Villarrica, sólo de noche."""
+    from dashboard.map_helpers import AVISO_LUZ_VILLARRICA
+    from src.process.vrp_nocturno import es_nocturno
+    from src.volcanos import get_volcano
+    v = get_volcano("Villarrica")
+    if volcan != v.name or not es_nocturno(
+            ahora or datetime.now(timezone.utc), v.lat, v.lon):
+        return ""
+    return f"<div style='color:#ffb020;'>GeoColor: {AVISO_LUZ_VILLARRICA}</div>"
+
+
 def _franja_del_slot(kind: str, val, show_volcanoes: bool,
                      show_hotspots: bool) -> int:
     """Texto de la franja: qué se está viendo y cómo leer sus colores.
@@ -1192,12 +1204,13 @@ def _franja_del_slot(kind: str, val, show_volcanoes: bool,
             f"<div style='color:#ffffff; font-weight:800; font-size:1.8em; "
             f"line-height:1.15; white-space:nowrap;'>🌋 {val.upper()}</div>"
             f"<div style='color:#aab4c0;'>Zoom · anillos 5/10/25 km · la "
-            f"resolución va en cada panel</div></div>",
+            f"resolución va en cada panel</div>{_aviso_luz_fija(val)}</div>",
             unsafe_allow_html=True,
         )
         # Los colores de Ash y SO2 sólo se entienden con su leyenda. GeoColor
         # no lleva: su panel dice si es visible en alta resolución o RAMMB.
-        # Los hot spots se dibujan sólo en el panel Ash.
+        # Los hot spots se dibujan sólo en el panel Ash. La luz fija de Villarrica se
+        # avisa junto al nombre: en la pared parece incandescencia.
         render_compact_legend(
             "eumetsat_ash", tv=True,
             symbols=("hotspot",) if show_hotspots else ())
@@ -1230,7 +1243,7 @@ def _resumen_volcat_html(guardado: tuple | None, ahora=None) -> str:
     """
     from dashboard.map_helpers import (AVISO_VOLCAT_FUENTE, COLOR_SIN_DATO,
                                        estado_volcat)
-    from dashboard.volcat_senal import resumen_nacional
+    from dashboard.volcat_senal import resumen_nacional, tapado
     ahora = ahora or datetime.now(timezone.utc)
     vigente = (guardado is not None
                and ahora - guardado[1] <= timedelta(minutes=TV_SENALES_MAX_MIN))
@@ -1243,8 +1256,10 @@ def _resumen_volcat_html(guardado: tuple | None, ahora=None) -> str:
         # en cero: con un volcán sin dato no se puede hablar por todos.
         peor = next(e for e in ("detecta", "extenso", "no_disponible",
                                 "atrasado", "sin_deteccion") if r["cuenta"][e])
-        color = estado_volcat(next(s for s in guardado[0].values()
-                                   if s["estado"] == peor))["color"]
+        # Entre los "sin detección" manda el tapado: con un cráter bajo nube el
+        # verde hablaría por un volcán que nadie vio.
+        color = estado_volcat(max((s for s in guardado[0].values()
+                                   if s["estado"] == peor), key=tapado))["color"]
 
         def con_nombres(estado):
             n = [s["volcan"] for s in r["lista"] if s["estado"] == estado]
@@ -1256,7 +1271,8 @@ def _resumen_volcat_html(guardado: tuple | None, ahora=None) -> str:
         c = r["cuenta"]
         texto = (f"Objeto anclado a un cráter: {con_nombres('detecta')} · "
                  f"extenso sobre un cráter: {con_nombres('extenso')} · "
-                 f"sin detección: {c['sin_deteccion']} · "
+                 f"sin detección: {c['sin_deteccion']}, con el cráter tapado o "
+                 f"sin ver {r['tapados']} · "
                  f"sin cuadro reciente: {c['atrasado']} · "
                  f"no disponible: {c['no_disponible']}")
     return (f"<div class='tv-legend'><span style='color:{color}; "
@@ -1519,8 +1535,9 @@ def prewarm_tv_caches(show_hotspots: bool = True, volcan_zooms=None):
         # calentados; se calcula aquí para no trabar la rotación.
         global _TV_SENALES
         try:
-            from dashboard.volcat_senal import senales_volcat
-            _TV_SENALES = (senales_volcat(), datetime.now(timezone.utc))
+            from dashboard.volcat_senal import crateres_nacionales, senales_volcat
+            _TV_SENALES = (senales_volcat(crateres=crateres_nacionales()),
+                           datetime.now(timezone.utc))
         except Exception:
             logger.exception("resumen VOLCAT de la sala")
         # Volcan zoom: PNG compuesto.

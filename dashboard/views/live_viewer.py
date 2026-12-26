@@ -1108,8 +1108,8 @@ def _live_content():
                          "para seguir una pluma que ya se alejó del cráter.")
             with col_vw:
                 _vg_wind = st.toggle("💨 Viento", value=False, key="vg_wind",
-                                     help="Vectores GFS 300/500/850 hPa sobre el "
-                                          "cráter. Cache 1h.")
+                                     help="Vectores GFS de los niveles que pasan "
+                                          "sobre la cumbre.")
             with col_vr:
                 _vg_rings = st.toggle("⊙ Anillos", value=False, key="vg_rings",
                                       help="Anillos de distancia desde el cráter. "

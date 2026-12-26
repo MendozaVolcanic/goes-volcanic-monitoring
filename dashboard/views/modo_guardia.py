@@ -576,10 +576,10 @@ def _senal_volcat_nacional():
     no es calma.
     """
     from dashboard.map_helpers import AVISO_VOLCAT_FUENTE, estado_volcat
-    from dashboard.volcat_senal import (html_senal, resumen_nacional,
-                                        senales_volcat)
+    from dashboard.volcat_senal import (crateres_nacionales, html_senal,
+                                        resumen_nacional, senales_volcat)
 
-    senales = senales_volcat()
+    senales = senales_volcat(crateres=crateres_nacionales())
     r = resumen_nacional(senales)
     c = r["cuenta"]
     st.markdown(
@@ -589,7 +589,8 @@ def _senal_volcat_nacional():
         "</div><div style='font-size:0.8rem; color:#9aaabb;'>"
         f"{c['detecta']} con objeto anclado al cráter · "
         f"{c['extenso']} con objeto extenso · "
-        f"{c['sin_deteccion']} sin detección (normal) · "
+        f"{c['sin_deteccion']} sin detección, {r['tapados']} de ellos con el "
+        "cráter tapado o sin ver según NOAA (no descarta ceniza) · "
         f"{c['atrasado']} sin cuadro reciente · "
         f"{c['no_disponible']} no disponible · "
         "último cuadro de cada sector, objeto que toca un disco de 10 km del "
@@ -702,7 +703,7 @@ def _volcan_subtab():
     with cols[1]:
         show_wind = st.toggle(
             "💨 Viento", value=False, key="mg_wind",
-            help="Vectores GFS en 300/500/850 hPa sobre el crater. Cache 1h.",
+            help="Vectores GFS de los niveles que pasan sobre la cumbre.",
         )
     with cols[2]:
         show_rings = st.toggle(
@@ -897,6 +898,12 @@ def render():
             from dashboard.views.modo_guardia_volcan import GRID_PANELS_TV, volcan_grid
             from dashboard.map_helpers import render_compact_legend, render_scan_status_badge
             volcan_name = st.query_params.get("volcan", "Villarrica")
+            from dashboard.map_helpers import AVISO_LUZ_VILLARRICA
+            from src.process.vrp_nocturno import es_nocturno
+            from src.volcanos import get_volcano
+            _v = get_volcano("Villarrica")
+            luz_fija = (volcan_name == "Villarrica" and es_nocturno(
+                datetime.now(timezone.utc), _v.lat, _v.lon))
             # Leyenda combinada: muestra los 3 productos uno al lado del otro
             # en una sola fila — coincide con el grid de 3 columnas debajo.
             # En el ultimo (jma_so2) inyectamos el badge scan-status para
@@ -917,6 +924,8 @@ def render():
                         extra_right=render_scan_status_badge(
                             scan_dt, REFRESH_SECONDS,
                         ) if i == 2 else "",
+                        aviso=(AVISO_LUZ_VILLARRICA
+                               if prod == "geocolor" and luz_fija else ""),
                     )
             # fullscreen=True FIJO: en este camino el query param siempre
             # vale "1" (lo setea _go_tv) y sin pasarlo la grilla caia en

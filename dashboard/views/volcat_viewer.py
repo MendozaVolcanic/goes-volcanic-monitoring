@@ -971,6 +971,12 @@ def render_topes(v_obj, wr: dict | None, acha: dict | None) -> None:
                 f"**cota {wr['top_km']:.1f} km** como límite inferior (el tope real "
                 f"puede ser mayor; ver banda y CO₂). {ts_part}{lat_part}."
             )
+        elif (wr.get("n_sin_contraste") or 0) > 0:
+            st.caption(
+                f"**{wr['n_sin_contraste']:,} de {wr.get('mask_px', 0):,} píxeles** "
+                f"están tan tibios como el fondo: no se sabe si la pluma es opaca y "
+                f"Wen-Rose no pudo corregir. El tope de **{wr['top_km']:.1f} km** es "
+                f"un límite inferior. {ts_part}{lat_part}.")
         else:
             st.caption(
                 f"Todos los píxeles resultaron **opacos** → Wen-Rose = BT-matching "

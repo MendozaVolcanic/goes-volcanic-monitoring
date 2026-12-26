@@ -248,10 +248,15 @@ def _hotspots_volcan_seguro(lat_min, lat_max, lon_min, lon_max):
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def _wind_at_volcano(lat: float, lon: float) -> dict[str, dict]:
-    """Viento en los 3 niveles para una coord. Cache 1h (GFS publica c/6h)."""
+def _wind_at_volcano(lat: float, lon: float, cota_m: float) -> dict[str, dict]:
+    """Viento sobre el cráter, por nivel. Cache 1h (GFS publica c/6h).
+
+    Sólo los niveles que pasan sobre la cumbre (`niveles_sobre_cumbre`): los de
+    más abajo ni se piden.
+    """
+    from dashboard.map_helpers import niveles_sobre_cumbre
     out = {}
-    for level_id, _label, _color in WIND_LEVELS_VIZ:
+    for level_id in niveles_sobre_cumbre(cota_m):
         w = fetch_wind_point(lat, lon, level=level_id)
         if w is not None:
             out[level_id] = w
@@ -525,6 +530,7 @@ def _render_product(img: np.ndarray | None, bounds: dict, product_label: str,
 
     # Vectores de viento (solo en la primera columna por defecto)
     if show_wind and wind_data:
+        from dashboard.map_helpers import texto_viento
         for level_id, level_label, color in WIND_LEVELS_VIZ:
             w = wind_data.get(level_id)
             if w is None:
@@ -535,7 +541,7 @@ def _render_product(img: np.ndarray | None, bounds: dict, product_label: str,
                 line=dict(color=color, width=3),
                 hovertemplate=(
                     f"<b>{level_label}</b><br>"
-                    f"{w['speed']:.0f} km/h desde {w['direction']:.0f}°<extra></extra>"
+                    f"{texto_viento(w)}<extra></extra>"
                 ),
                 showlegend=False,
             ))
@@ -646,11 +652,14 @@ def _build_capture_png(volcan_name: str, volcan_lat: float, volcan_lon: float,
               fill=(220, 220, 220), font=f_sub)
     y = 65
     if wind_data:
+        from dashboard.map_helpers import niveles_sobre_cumbre, texto_viento
         for level_id, label, color_hex in WIND_LEVELS_VIZ:
             w = wind_data.get(level_id)
             color = tuple(int(color_hex[i:i+2], 16) for i in (1, 3, 5))
             if w:
-                txt = f"{label}: {w['speed']:.0f} km/h desde {w['direction']:.0f}°"
+                txt = f"{label}: {texto_viento(w)}"
+            elif level_id not in niveles_sobre_cumbre(elevation):
+                txt = f"{label}: bajo la cumbre, no se muestra"
             else:
                 txt = f"{label}: sin dato"
             draw.text((wind_x, y), txt, fill=color, font=f_small)
@@ -777,7 +786,7 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
     if prod_id == "eumetsat_ash":
         hs, _ = _hotspots_volcan_seguro(bounds["lat_min"], bounds["lat_max"],
                                  bounds["lon_min"], bounds["lon_max"])
-    wind = _wind_at_volcano(v.lat, v.lon) if show_wind else {}
+    wind = _wind_at_volcano(v.lat, v.lon, v.elevation) if show_wind else {}
 
     if show_legend:
         from dashboard.map_helpers import render_compact_legend
@@ -787,6 +796,7 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
                      + (("hotspot",) if prod_id == "eumetsat_ash" else ())
                      + (("rings",) if show_rings else ())
                      + (("wind",) if (show_wind and wind) else ())),
+            niveles_viento=tuple(wind),
         )
 
     img, ts_label = fetch_volcan_product(
@@ -1070,15 +1080,17 @@ def _grid_header(volcan_name: str, show_wind: bool,
                                    bounds["lon_min"], bounds["lon_max"])
     from dashboard.map_helpers import estado_hotspots
     est_hs = estado_hotspots(hotspots, hs_dt, ahora=now)
-    wind = _wind_at_volcano(v.lat, v.lon) if show_wind else {}
+    wind = _wind_at_volcano(v.lat, v.lon, v.elevation) if show_wind else {}
     wind_summary = ""
     if wind:
+        from dashboard.map_helpers import niveles_sobre_cumbre, texto_viento
         bits = []
         for level_id, _label, _c in WIND_LEVELS_VIZ:
             w = wind.get(level_id)
             if w:
-                bits.append(
-                    f"{level_id} {w['speed']:.0f} km/h@{w['direction']:.0f}°")
+                bits.append(f"{level_id} {texto_viento(w)}")
+            elif level_id not in niveles_sobre_cumbre(v.elevation):
+                bits.append(f"{level_id} bajo la cumbre, no se muestra")
         if bits:
             wind_summary = " · " + " · ".join(bits)
     # Señal VOLCAT del volcán (nov-2026): va en la cabecera y no en el panel
@@ -1243,7 +1255,7 @@ def _capture_button(v, show_wind: bool, radius_deg: float = RADIUS_DEG):
                                    bounds["lon_min"], bounds["lon_max"])
     from dashboard.map_helpers import estado_hotspots
     est_hs = estado_hotspots(hotspots, hs_dt, ahora=now)
-    wind = _wind_at_volcano(v.lat, v.lon) if show_wind else {}
+    wind = _wind_at_volcano(v.lat, v.lon, v.elevation) if show_wind else {}
     captured = []
     for panel in GRID_PANELS_TV:
         img, ts_label = fetch_volcan_product(

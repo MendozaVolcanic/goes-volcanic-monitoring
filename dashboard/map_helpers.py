@@ -418,6 +418,31 @@ WIND_LEVELS_VIZ = [
     ("850hPa", "850 hPa (~1.5 km)", "#44dd88"),  # capa límite
 ]
 
+# Altura de cada nivel en la atmósfera estándar (US Standard Atmosphere 1976).
+ALTURA_NIVEL_M = {"300hPa": 9164, "500hPa": 5574, "850hPa": 1457}
+# La altura real de un nivel cambia con la latitud y la estación. Margen PROPIO,
+# sin referencia: evita esconder 500 hPa en Láscar (5.592 m) por 18 m.
+MARGEN_NIVEL_M = 500
+
+
+def niveles_sobre_cumbre(cota_m) -> tuple[str, ...]:
+    """Niveles de viento que pasan sobre el cráter, o a lo más 500 m bajo él.
+
+    El viento de un nivel que queda bajo la cumbre no mueve lo que sale del cráter,
+    y en el altiplano 850 hPa (~1,5 km) está bajo el suelo: ahí el número es una
+    extrapolación del modelo, no aire que exista.
+    """
+    return tuple(n for n, _, _ in WIND_LEVELS_VIZ
+                 if ALTURA_NIVEL_M[n] >= cota_m - MARGEN_NIVEL_M)
+
+
+def texto_viento(w: dict) -> str:
+    """"20 km/h desde 250° (O)": la dirección es de DÓNDE viene el viento."""
+    rumbos = ("N", "NE", "E", "SE", "S", "SO", "O", "NO")
+    r = rumbos[int((w["direction"] % 360) / 45 + 0.5) % 8]
+    return f"{w['speed']:.0f} km/h desde {w['direction']:.0f}° ({r})"
+
+
 HOTSPOT_COLOR = "#ff3300"
 VOLCANO_COLOR = "#00ffff"
 
@@ -466,7 +491,7 @@ def _svg(inner: str, size: int = 13) -> str:
             f'style="flex:none;">{inner}</svg>')
 
 
-def _symbol_html(key: str) -> str:
+def _symbol_html(key: str, niveles_viento: tuple | None = None) -> str:
     """Glifo + texto de un símbolo del mapa. '' si la clave no existe."""
     if key == "volcano":
         return (_svg(f'<polygon points="6,1.6 10.8,10.4 1.2,10.4" fill="none" '
@@ -484,11 +509,14 @@ def _symbol_html(key: str) -> str:
                      'stroke-dasharray="2 1.6"/>')
                 + "Anillos de distancia (rótulo en km)")
     if key == "wind":
+        dibujados = [(n, c) for n, _lbl, c in WIND_LEVELS_VIZ
+                     if niveles_viento is None or n in niveles_viento]
         arrows = "".join(
             _svg(f'<path d="M1,6 L9,6 M6.5,3.2 L9.6,6 L6.5,8.8" fill="none" '
                  f'stroke="{c}" stroke-width="1.5"/>', size=14)
-            for _lvl, _lbl, c in WIND_LEVELS_VIZ)
-        return arrows + "Viento GFS 300/500/850 hPa"
+            for _lvl, c in dibujados)
+        nombres = "/".join(n.removesuffix("hPa") for n, _c in dibujados)
+        return arrows + f"Viento GFS {nombres} hPa, hacia dónde sopla"
     return ""
 
 
@@ -496,7 +524,8 @@ def render_compact_legend(product: str, extra_left: str = "",
                           extra_right: str = "",
                           height_px: int = 36,
                           symbols: tuple = (),
-                          tv: bool = False) -> None:
+                          tv: bool = False,
+                          niveles_viento: tuple | None = None) -> None:
     """Leyenda compacta horizontal: cómo leer el producto y sus símbolos.
 
     Una sola tira, arriba del mapa, con el mínimo para interpretar lo que se
@@ -516,6 +545,7 @@ def render_compact_legend(product: str, extra_left: str = "",
         tv:          True en Modo Sala — agrega la clase `tv-legend`, que el
                      CSS de TV convierte en overlay translúcido sobre el mapa
                      para no restarle alto al grid.
+        niveles_viento: niveles que el mapa dibuja de verdad (None = los tres).
     """
     import streamlit as st
     items = _LEGEND_ITEMS.get(product, [])
@@ -551,7 +581,7 @@ def render_compact_legend(product: str, extra_left: str = "",
                  'padding-left:0.7rem; display:flex; gap:0.8rem; '
                  'align-items:center; flex-wrap:wrap;">')
         for key in symbols:
-            frag = _symbol_html(key)
+            frag = _symbol_html(key, niveles_viento)
             if frag:
                 html += (f'<span style="display:flex; align-items:center; '
                          f'gap:4px;">{frag}</span>')

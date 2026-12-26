@@ -123,3 +123,39 @@ def test_la_leyenda_de_geocolor_dice_infrarrojo_y_nube_baja():
     nota = _PRODUCT_NOTES["geocolor"]
     for t in ("infrarrojo", "celeste = nube baja", "luces fijas"):
         assert t in nota
+
+
+# ── Viento: sólo el que pasa sobre el cráter, y desde dónde viene ───────────
+
+VIENTO = {"speed": 20.0, "direction": 250.0, "u": 18.8, "v": 6.8}
+
+
+def test_los_niveles_bajo_la_cumbre_no_se_muestran():
+    from dashboard.map_helpers import niveles_sobre_cumbre
+    from src.volcanos import get_volcano
+    assert niveles_sobre_cumbre(get_volcano("Lascar").elevation) == ("300hPa", "500hPa")
+    assert niveles_sobre_cumbre(get_volcano("Parinacota").elevation) == ("300hPa",)
+    assert "850hPa" in niveles_sobre_cumbre(get_volcano("Chaiten").elevation)
+
+
+def test_no_se_pide_el_viento_bajo_la_cumbre(monkeypatch):
+    import dashboard.views.modo_guardia_volcan as mgv
+    pedidos = []
+    monkeypatch.setattr(mgv, "fetch_wind_point",
+                        lambda *a, level: pedidos.append(level) or dict(VIENTO))
+    assert set(mgv._wind_at_volcano.__wrapped__(-23.37, -67.73, 5592)) == {
+        "300hPa", "500hPa"}
+    assert "850hPa" not in pedidos
+
+
+def test_la_cabecera_dice_desde_donde_viene_y_que_nivel_falta(monkeypatch):
+    html = _cabecera(monkeypatch, "visto", {"300hPa": VIENTO, "500hPa": VIENTO}, "Lascar")
+    assert "500hPa 20 km/h desde 250° (O)" in html and "@" not in html
+    assert "850hPa bajo la cumbre" in html
+
+
+def test_la_leyenda_nombra_solo_los_niveles_dibujados():
+    from dashboard.map_helpers import WIND_LEVELS_VIZ, _symbol_html
+    s = _symbol_html("wind", ("300hPa", "500hPa"))
+    assert "300/500 hPa" in s and "850" not in s and WIND_LEVELS_VIZ[2][2] not in s
+    assert "300/500/850 hPa" in _symbol_html("wind")

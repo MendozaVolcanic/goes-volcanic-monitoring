@@ -237,7 +237,7 @@ VOLCAT_PRODUCTS = {
         "icon":     "⬆",
         "long":     """
 - **Unidad**: km sobre el nivel del mar (AMSL).
-- **Algoritmo**: Pavolonis et al. 2013 — ajuste simultáneo de
+- **Algoritmo**: Pavolonis et al. 2013: ajuste simultáneo de
   temperatura del tope, espesor óptico y radio efectivo contra
   forward model RTM. Tc → altura usando perfil GFS de temperatura.
 - **Precisión**: ±1-2 km en plumas opacas, ±3-4 km en plumas
@@ -745,7 +745,7 @@ def _parse_volcat_dt(s: str | None) -> str:
     """'2026-04-25_17-20-30' -> '2026-04-25 17:20 UTC (...CL)'."""
     dt = _volcat_dt_obj(s)
     if dt is None:
-        return s or "—"
+        return s or "s/d"
     return fmt_both_long(dt)
 
 
@@ -913,10 +913,10 @@ def render_topes(v_obj, wr: dict | None, acha: dict | None) -> None:
         if acha_ok:
             kpi_card(f"{acha['top_km']:.1f} km", "ACHA NOAA · p95")
         else:
-            kpi_card("—", "ACHA (sin retrieval)")
+            kpi_card("s/d", "ACHA (sin retrieval)")
     with cols[1]:
         bt_cota = wr.get("top_bt_matching_km") if wr_ok else None
-        kpi_card(f"{bt_cota:.1f} km" if bt_cota is not None else "—",
+        kpi_card(f"{bt_cota:.1f} km" if bt_cota is not None else "s/d",
                  "BT-matching · cota")
     with cols[2]:
         if wr_ok:
@@ -930,7 +930,7 @@ def render_topes(v_obj, wr: dict | None, acha: dict | None) -> None:
                 sub = f"{base} · {lo:.1f} a {hi:.1f} km"
             kpi_card(f"{wr['top_km']:.1f} km", sub)
         else:
-            kpi_card("—", "Wen-Rose")
+            kpi_card("s/d", "Wen-Rose")
     with cols[3]:
         medido = wr if wr_ok else acha
         km2 = medido.get("mask_km2")
@@ -950,7 +950,7 @@ def render_topes(v_obj, wr: dict | None, acha: dict | None) -> None:
         d = wr.get("delta_km")
         n_corr = wr.get("n_corrected") or 0
         ts_k = wr.get("ts_k")
-        ts_src = wr.get("ts_source", "—")
+        ts_src = wr.get("ts_source", "s/d")
         lat_min = wr.get("latency_min")
         ts_part = (f"Ts fondo ≈ {ts_k:.0f} K [{ts_src}]" if ts_k is not None
                    else "Ts no disponible")
@@ -1014,7 +1014,7 @@ def render_topes(v_obj, wr: dict | None, acha: dict | None) -> None:
                 f'<div style="font-size:0.74rem; color:#8899aa; '
                 f'margin:-0.3rem 0 0.4rem 0;">Confianza del tope: '
                 f'<b style="color:{conf_color};">{conf}</b> '
-                f'<span style="color:#66737f;">(INDICATIVO — nunca reemplaza al '
+                f'<span style="color:#66737f;">(INDICATIVO, nunca reemplaza al '
                 f'VOLCAT cuantitativo)</span>{co2_html}{comp_html}{flags_html}</div>',
                 unsafe_allow_html=True,
             )
@@ -1023,10 +1023,10 @@ def render_topes(v_obj, wr: dict | None, acha: dict | None) -> None:
     if acha_ok and wr_ok:
         da = wr["top_km"] - acha["top_km"]
         agree = ("✓ concuerdan (|Δ| ≤ 2.5 km)" if abs(da) <= 2.5
-                 else "⚠ discrepan > 2.5 km — revisar")
+                 else "⚠ discrepan > 2.5 km, revisar")
         st.caption(
             f"Cross-check: Δ(Wen-Rose − ACHA NOAA) = **{da:+.1f} km** · {agree}. "
-            "ACHA es un retrieval de altura de nube genérico (OE de NOAA) — "
+            "ACHA es un retrieval de altura de nube genérico (OE de NOAA): "
             "coincidencia entre dos métodos independientes sube la confianza."
         )
     elif acha_ok and not wr_ok:
@@ -1120,7 +1120,7 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
     # scan/contexto: preferir ACHA (trae el contexto SO2), si no Wen-Rose.
     primary = acha if (acha and acha.get("status") in ("ok", "no_plume")) else wr
     scan_dt = (primary or {}).get("scan_dt")
-    ts_txt = "—"
+    ts_txt = "s/d"
     if scan_dt is not None:
         ts_txt = fmt_both_long(scan_dt)
 
@@ -1178,7 +1178,7 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
             "(*good*+*marginal*+*opaque*). Latencia ~13 min.\n"
             "2. **BT-matching propio** (Fase 3a): la BT(11 µm) del tope **opaco** ≈ "
             "su temperatura efectiva; se la busca en el **perfil GFS T(z)** "
-            "(Open-Meteo) y se interpola a altitud. **Cota inferior** — subestima "
+            "(Open-Meteo) y se interpola a altitud. **Cota inferior**: subestima "
             "plumas semi-transparentes.\n"
             "3. **Wen-Rose propio** (Fase 3b, *Wen & Rose 1994*): usa la "
             "diferencia espectral 11 vs 12 µm para **despejar la emisividad** y "
@@ -1188,11 +1188,11 @@ def _render_acha_indicative_section(v_obj, radius_deg: float,
             "Misma física que VOLCAT, sin optimal estimation ni RTM.\n\n"
             "- **Tope reportado**: percentil 95 (robusto) + pico de referencia.\n"
             "- **No miden gas**: una pluma de SO₂/gas (transparente en 11 µm) NO "
-            "da altura válida — se reporta aparte.\n"
+            "da altura válida y se reporta aparte.\n"
             "- **Sesgo conocido (literatura)**: los retrievals IR de altura "
-            "**subestiman sistemáticamente ~0.4–0.8 km** (Pavolonis 2020; Saint "
+            "**subestiman sistemáticamente ~0.4 a 0.8 km** (Pavolonis 2020; Saint "
             "2024) porque el IR recibe emisión de toda la capa, no solo del tope; "
-            "el Wen-Rose corrige parte de eso. La altura es **fiable en 3–12 km**; "
+            "el Wen-Rose corrige parte de eso. La altura es **fiable en 3 a 12 km**; "
             "fuera de esa banda la confianza baja (avisos automáticos).\n"
             "- **Cuantitativo validado**: el primario sigue siendo el "
             "**VOLCAT/SSEC** de arriba (Pavolonis 2013)."
@@ -1403,8 +1403,8 @@ def _render_volcat_loop(enc: dict, sector: str, instr: str, product: str,
     render_compact_legend("volcat", symbols=("volcano",))
     sector_txt = etiqueta_sector_volcat(sector)
     st.caption(
-        f"Sector **{sector_txt}** · sin dibujo = VOLCAT no detecta ceniza, "
-        "no es una falla · cada cuadro lleva hora UTC y de Chile, barra de "
+        f"Sector **{sector_txt}** · sin dibujo = VOLCAT no marcó nada: "
+        "no es una falla y no descarta ceniza · cada cuadro lleva hora UTC y de Chile, barra de "
         f"escala en km{' (vertical, N-S)' if enc['barra'] == 'ns' else ''} "
         "y la escala de color del producto. Los cuadros que SSEC "
         "no publicó **no se rellenan**: el siguiente avisa el salto.")
@@ -1586,7 +1586,7 @@ def _render_height_section(key_suffix: str = "tab") -> None:
         "Ver por", ["Volcán", "Zona"], horizontal=True,
         index=1,  # default = Zona (la zona default es Norte) al abrir la vista
         key=f"volcat_height_modo_{key_suffix}",
-        help="Volcán = sector dedicado del volcán elegido. "
+        help="Volcán = el sector VOLCAT que cubre al volcán elegido. "
              "Zona = sector regional completo (Norte/Centro/Sur).",
     )
 
@@ -1614,7 +1614,7 @@ def _render_height_section(key_suffix: str = "tab") -> None:
             sel_raw = st.selectbox(
                 "Volcán", volc_options, index=0,
                 key=f"volcat_height_volcano_{key_suffix}",
-                help="★ = volcán prioritario (con sector dedicado en VOLCAT)",
+                help="★ = volcán prioritario. Sólo Copahue, Calbuco y Planchón-Peteroa tienen sector VOLCAT dedicado",
             )
             volc_name_h = sel_raw.replace("★ ", "")
             # Control de acercamiento: radio del encuadre alrededor del volcan.
@@ -1652,7 +1652,7 @@ def _render_height_section(key_suffix: str = "tab") -> None:
         f'font-size:0.78rem; line-height:1.45;">'
         f'<span style="color:#4a9eff; font-weight:700;">'
         f'{sel_meta["icon"]} {sel_meta["label_es"]}</span> '
-        f'<span style="color:#aabbc8;">— {sel_meta["short"]}</span>'
+        f'<span style="color:#aabbc8;">· {sel_meta["short"]}</span>'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -1700,14 +1700,14 @@ def _render_height_section(key_suffix: str = "tab") -> None:
     with kh2:
         kpi_card(sector.replace("_", " "), "Sector VOLCAT")
     with kh3:
-        short_ts = meta.get("datetime", "—").split("_")[-1].replace("-", ":")
+        short_ts = meta.get("datetime", "s/d").split("_")[-1].replace("-", ":")
         from datetime import datetime, timezone
         from dashboard.map_helpers import alerta_edad
         _dt_scan = _volcat_dt_obj(meta.get("datetime"))
         _edad = (int((datetime.now(timezone.utc) - _dt_scan).total_seconds() / 60)
                  if _dt_scan else None)
         # 120 min: SSEC publica con 30 a 50 min de latencia normal.
-        kpi_card(short_ts[:5] + " UTC" if len(short_ts) >= 5 else "—",
+        kpi_card(short_ts[:5] + " UTC" if len(short_ts) >= 5 else "s/d",
                  (f"Hora del scan · hace {_edad} min{alerta_edad(_edad, 120)}"
                   if _edad is not None else "Hora del scan"))
 
@@ -1822,7 +1822,7 @@ def _render_height_section(key_suffix: str = "tab") -> None:
 def _parse_timestamp(ts_str):
     """Convertir timestamp SSEC (YYYYMMDD.HHMMSS) a legible con hora local."""
     if not ts_str:
-        return "—"
+        return "s/d"
     try:
         from datetime import datetime, timezone
         date_part = ts_str.split(".")[0]
@@ -1891,7 +1891,7 @@ def _render_ssec_rgb_block():
     """
     st.caption(
         "Estos Ash/SO2 RGB vienen de **SSEC RealEarth** y son equivalentes a "
-        "los de **Modo Guardia** (que usan RAMMB/CIRA) — misma idea, otro "
+        "los de **Modo Guardia** (que usan RAMMB/CIRA): misma idea, otro "
         "proveedor. Utiles solo como respaldo si RAMMB no responde."
     )
     c1, c2 = st.columns([1.5, 1])
@@ -1915,7 +1915,7 @@ def _render_ssec_rgb_block():
             f'</div></div>',
             unsafe_allow_html=True,
         )
-        st.info("Apreta **Obtener imagenes SSEC** para descargar los RGB Full Disk (~10s).")
+        st.info("Aprieta **Obtener imágenes SSEC** para descargar los RGB Full Disk (~10s).")
         return
 
     with st.spinner("Descargando productos SSEC (Ash RGB + SO2 RGB)..."):
@@ -1941,7 +1941,7 @@ def _render_ssec_rgb_block():
             if ash_img is not None:
                 fig = _fig_ssec_image(
                     ash_img, bounds,
-                    f"Ash RGB — SSEC/CIMSS GOES-19 ({ts_display})", CATALOG,
+                    f"Ash RGB · SSEC/CIMSS GOES-19 ({ts_display})", CATALOG,
                 )
                 st.plotly_chart(fig, width='stretch')
                 _ssec_png_download(
@@ -1958,7 +1958,7 @@ def _render_ssec_rgb_block():
             if so2_img is not None:
                 fig = _fig_ssec_image(
                     so2_img, bounds,
-                    f"SO2 RGB — SSEC/CIMSS GOES-19 ({_parse_timestamp(so2_ts)})", CATALOG,
+                    f"SO2 RGB · SSEC/CIMSS GOES-19 ({_parse_timestamp(so2_ts)})", CATALOG,
                 )
                 st.plotly_chart(fig, width='stretch')
                 _ssec_png_download(
@@ -1975,7 +1975,7 @@ def render():
     from dashboard.manuals import render_manual
     render_manual("volcat")
     header(
-        "VOLCAT — Altura de pluma (SSEC/CIMSS)",
+        "VOLCAT: altura de pluma (SSEC/CIMSS)",
         "Caracterizacion cuantitativa de pluma via algoritmo Pavolonis 2013 &middot; GOES-19",
     )
 
@@ -1997,5 +1997,5 @@ def render():
     ):
         _render_ssec_rgb_block()
         st.markdown("---")
-        st.markdown("**Avisos de ceniza volcánica (VAA) — global**")
+        st.markdown("**Avisos de ceniza volcánica (VAA), global**")
         _render_vaa_block()

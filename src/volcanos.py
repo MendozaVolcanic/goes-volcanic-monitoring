@@ -74,13 +74,15 @@ CATALOG = [
     Volcano("Chaiten", -42.83, -72.65, 1122, "Los Lagos", "austral", 3),
     # Corregido en dic-2026: estaba 58 km al este (-72.08). RNVV -43.19, -72.79;
     # Smithsonian 358050 -43.189, -72.794. La cota no coincide entre fuentes: RNVV
-    # 2960, Smithsonian 1826, OpenStreetMap 2300. El modelo de terreno de 90 m da
-    # 2008 en la cumbre, y suaviza los picos: se conserva 2300.
-    Volcano("Corcovado", -43.19, -72.79, 2300, "Los Lagos", "austral", 0),
+    # 2960, Smithsonian 1826, OpenStreetMap 2300. El modelo de terreno Copernicus de
+    # 30 m da 2072 en la cumbre (-43.194, -72.794), y ninguna ficha calza: va 2072.
+    Volcano("Corcovado", -43.19, -72.79, 2072, "Los Lagos", "austral", 0),
     Volcano("Melimoyu", -44.08, -72.87, 2400, "Aysén", "austral", 0),
     Volcano("Mentolat", -44.70, -73.08, 1660, "Aysén", "austral", 0),
     Volcano("Cay", -45.07, -72.97, 2090, "Aysén", "austral", 0),
-    Volcano("Maca", -45.10, -73.20, 2960, "Aysén", "austral", 0),
+    # Cota de la ficha RNVV. Estaba en 2960 (la de Smithsonian); el modelo de terreno
+    # Copernicus de 30 m da 2301 en la cumbre (-45.105, -73.170).
+    Volcano("Maca", -45.10, -73.20, 2265, "Aysén", "austral", 0),
     Volcano("Hudson", -45.90, -72.97, 1905, "Aysén", "austral", 3),
 
     # ── TEMPORALES para testing de productos ceniza/SO2 ──

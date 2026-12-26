@@ -86,3 +86,35 @@ def test_calor_nocturno_no_mezcla_c07_y_c14_de_dos_scans(monkeypatch):
     monkeypatch.setattr(S, "_leer_banda", lambda *a: ({}, ()))
     with pytest.raises(OSError, match="scans distintos"):
         S.leer_s3(t, {})
+
+
+# ── Releases: un solo camino de publicación (C08, C10, M6, M7) ───────────────
+
+ACCION = RAIZ / ".github" / "actions" / "gh-release-snapshot" / "action.yml"
+
+
+def _codigo(p: Path) -> str:
+    """El YAML sin sus comentarios: nombrar un comando en uno no es usarlo."""
+    return "\n".join(l for l in p.read_text(encoding="utf-8").splitlines()
+                     if not l.lstrip().startswith("#"))
+
+
+def test_ningun_workflow_toca_un_release_sin_la_accion():
+    """Quien publica a mano se salta el grupo, la subida antes de podar y la guarda de
+    carpeta vacía."""
+    import re
+    patron = re.compile(r"gh\s+release\s+(upload|create|delete|edit)|gh\s+api\s[^\n]*releases"
+                        r"|softprops/action-gh-release|actions/create-release")
+    culpables = [p.name for p in (RAIZ / ".github" / "workflows").glob("*.yml")
+                 if patron.search(_codigo(p))]
+    assert not culpables
+
+
+def test_la_accion_no_borra_el_release_entero_y_poda_solo_lo_viejo():
+    import re
+    codigo = _codigo(ACCION)
+    assert not re.search(r"gh\s+release\s+delete\s", codigo)
+    assert not re.search(r"gh\s+api\b", codigo)
+    poda = codigo[codigo.index("gh release delete-asset"):]
+    assert 'select(.updatedAt < \\"$SINCE\\")' in poda, (
+        "sin la condición de frescura se borra lo recién subido si la API cambia un nombre")

@@ -158,3 +158,14 @@ def test_ningun_robot_que_publica_se_cancela_a_medio_camino():
         if "gh-release-snapshot" in _codigo(p) or "git push" in _codigo(p):
             c = yaml.safe_load(p.read_text(encoding="utf-8")).get("concurrency") or {}
             assert c.get("cancel-in-progress", False) is False, p.name
+
+
+def test_el_frp_de_un_volcan_no_suma_focos_lejanos():
+    """X13. Sin el radio, un incendio a 200 km aparece como calor del volcán."""
+    from types import SimpleNamespace as N
+
+    from src.fetch.frp_timeline import sum_frp_per_volcano
+    v = N(name="V", lat=-39.42, lon=-71.93)
+    km = 1 / 111.0
+    focos = [N(lat=v.lat + d * km, lon=v.lon, frp_mw=10.0) for d in (0, 49, 51, 200)]
+    assert sum_frp_per_volcano(focos, [v], radius_km=50.0) == ({"V": 20.0}, {"V": 2})

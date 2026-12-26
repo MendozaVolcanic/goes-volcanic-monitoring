@@ -122,12 +122,64 @@ def _circle_points(lat0: float, lon0: float, radius_km: float, n: int = 48):
     return (lat0 + dlat).tolist(), (lon0 + dlon).tolist()
 
 
+# Colores del infrarrojo propio (`src/process/geocolor_lite.bt_to_pseudo_color_ir`:
+# blanco bajo 240 K; sobre eso, café que se oscurece hasta 300 K).
+EXPLICACION_IR = ("Infrarrojo propio (10,3 µm), no color real: blanco es nube alta y "
+                  "fría (bajo 240 K); café, más oscuro mientras más tibio.")
+
+
+def rotulo_hires(img, info: dict, ref_dt: datetime | None = None) -> tuple[str, str]:
+    """(texto, color) del rótulo de una celda hi-res: qué es, resolución y hora.
+
+    Por qué: de noche la misma opción entrega un infrarrojo de 2 km y se rotulaba
+    "1 km/px", más fino que RAMMB cuando es más grueso. La resolución se mide en la
+    imagen (`radius_deg` a cada lado), no se escribe a mano. La hora va siempre: el
+    hi-res puede ser hasta HIRES_MAX_AGE_MIN más viejo que las celdas vecinas.
+    """
+    from dashboard.views.modo_guardia_volcan import HIRES_AVISO_ATRASO_MIN
+    info = info or {}
+    que, color = {
+        "ir_pseudo": ("INFRARROJO PROPIO", "#ffaa55"),
+        "visible_mono": ("HI-RES MONO", "#00ddff"),
+        "visible_color": ("HI-RES COLOR", "#33aaff"),
+    }.get(info.get("render"), ("HI-RES", "#33aaff"))
+    km_px = 2 * float(info.get("radius_deg") or 0.5) * 111.0 / img.shape[0]
+    texto = f"{que} · ~{km_px:.1f} km/px".replace(".", ",")
+    try:
+        dt = datetime.fromisoformat(info["scan_dt_iso"])
+        dt = dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except (KeyError, TypeError, ValueError):
+        return texto + " · sin hora ⚠", "#ffaa55"
+    texto += f" · {dt:%H:%M} UTC"
+    atraso = int((ref_dt - dt).total_seconds() / 60) if ref_dt else 0
+    if atraso >= HIRES_AVISO_ATRASO_MIN:
+        return texto + f" ⚠ {atraso} min más viejo", "#ffaa55"
+    return texto, color
+
+
+def es_zoom_reducido(product: str, zoom_usado: int) -> bool:
+    """True si RAMMB entregó menos detalle del que publica. Los códigos negativos
+    son hi-res propio: no es RAMMB, así que no hay nada reducido."""
+    return bool(zoom_usado and zoom_usado > 0
+                and zoom_reducido(product, zoom_usado, ZOOM_VOLCAN))
+
+
+def aviso_sin_hires(modo: str) -> str:
+    """Por qué ninguna celda GeoColor salió en hi-res, sin culpar a nadie a ciegas."""
+    from dashboard.views.modo_guardia_volcan import HIRES_MAX_AGE_MIN
+    if modo == "mono_05km":
+        return ("**Hi-res mono: no hay imagen vigente.** Se arma sólo de día, porque usa "
+                f"luz visible, y aquí vale {HIRES_MAX_AGE_MIN} min. Lo que ves es "
+                "GeoColor de RAMMB.")
+    return (f"**Hi-res color: no hay imagen de menos de {HIRES_MAX_AGE_MIN} min.** El "
+            "proceso que la arma puede estar atrasado. Lo que ves es GeoColor de RAMMB.")
+
+
 def _render_mini(img: np.ndarray | None, lat: float, lon: float, name: str,
                  height: int = 420, show_rings: bool = False,
                  target_width_px: int | None = None,
                  zoom_used: int | None = None,
-                 hires_render: str | None = None,
-                 hires_sun_alt: float | None = None,
+                 rotulo: tuple[str, str] | None = None,
                  product: str | None = None,
                  sin_dato: float = 0.0):
     """Mini-plot cuadrado con bbox compensado por latitud.
@@ -210,33 +262,11 @@ def _render_mini(img: np.ndarray | None, lat: float, lon: float, name: str,
         xanchor="left", yanchor="top",
         xshift=4, yshift=-4,
     )
-    # Badge de zoom usado + tipo de render (esquina inferior derecha):
-    #   -2 = hi-res mono 0.5 km/px (cyan), -1 = hi-res color 1 km/px (azul),
-    #    4 = RAMMB max (verde),  3 = RAMMB fallback (naranja).
-    # Para hi-res, distinguir explicitamente VIS vs IR — clave porque a sol
-    # bajo el pipeline cae a IR pseudo-color y la imagen se ve sepia/amarillo
-    # (confuso si el usuario espera color real).
-    if zoom_used is not None and zoom_used != 0:
-        if zoom_used == -2:
-            badge_color = "#00ddff"
-            badge_text = "HI-RES MONO · 0.5km/px (4×)"
-            if hires_sun_alt is not None:
-                badge_text += f" · ☀{hires_sun_alt:.0f}°"
-        elif zoom_used == -1:
-            # Render: visible_color (TrueColor), ir_pseudo (sol bajo -> IR), o None
-            if hires_render == "ir_pseudo":
-                badge_color = "#ffaa55"  # naranja: alerta visible no disponible
-                badge_text = "HI-RES IR · 1km/px"
-                if hires_sun_alt is not None:
-                    badge_text += f" · ☀{hires_sun_alt:.0f}° (noche/twilight)"
-            elif hires_render == "visible_color":
-                badge_color = "#33aaff"
-                badge_text = "HI-RES VIS · 1km/px"
-                if hires_sun_alt is not None:
-                    badge_text += f" · ☀{hires_sun_alt:.0f}°"
-            else:
-                badge_color = "#33aaff"
-                badge_text = "HI-RES NOAA · 1km/px"
+    # Rótulo abajo a la derecha: el del hi-res propio viene armado
+    # (`rotulo_hires`); el de RAMMB dice zoom y resolución.
+    if rotulo or zoom_used:
+        if rotulo:
+            badge_text, badge_color = rotulo
         else:
             kmpx = {4: "1.7", 3: "3.4", 2: "6.8"}.get(zoom_used, "?")
             badge_text = f"z={zoom_used} · {kmpx}km/px"
@@ -307,12 +337,13 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
 
     ref_ts = ts_by_prod.get("eumetsat_ash") or next(
         (t for t in ts_by_prod.values() if t), [])
+    scan_dt = None
     try:
         scan_dt = parse_rammb_ts(ref_ts[0])
         age_min = int((now - scan_dt).total_seconds() / 60)
         scan_label = f"{scan_dt.strftime('%H:%M UTC')} (hace {age_min} min)"
     except Exception:
-        scan_label = ref_ts[0] if ref_ts else "—"
+        scan_label = ref_ts[0] if ref_ts else "sin hora"
 
     rings_str = " / ".join(str(r) for r in RING_RADII_KM)
     st.markdown(
@@ -335,6 +366,12 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
     _leg_cols = st.columns(3)
     for _c, (_pid, _lbl, _rec) in zip(_leg_cols, RGB_PRODUCTS):
         with _c:
+            if use_hires and _pid == "geocolor":
+                # La tira de GeoColor nombra a CIRA; aquí la imagen es propia o de
+                # RAMMB según la celda, y cada una lo dice.
+                st.caption("GeoColor: cada celda dice abajo si es hi-res propio "
+                           "(NOAA L1b), con su hora, o RAMMB.")
+                continue
             render_compact_legend(_pid, height_px=32,
                                   symbols=("volcano", "rings"))
 
@@ -385,6 +422,11 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
         for i, (pid, label, recipe) in enumerate(RGB_PRODUCTS):
             img, used_ts, used_zoom, hires_info, sin_dato = results.get(
                 (name, pid), (None, None, 0, None, 0.0))
+            rotulo = (rotulo_hires(img, hires_info, scan_dt)
+                      if hires_info is not None else None)
+            if hires_info is not None:
+                recipe = (EXPLICACION_IR if hires_info.get("render") == "ir_pseudo"
+                          else "Visible, armado por nosotros con NOAA L1b")
             if hires_info is not None or used_zoom in (-1, -2):
                 hires_used += 1
             elif use_hires and pid == "geocolor":
@@ -392,7 +434,7 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
             tss = ts_by_prod.get(pid) or []
             if used_ts and tss and used_ts != tss[0]:
                 fallback_ts += 1
-            if used_zoom and zoom_reducido(pid, used_zoom, ZOOM_VOLCAN):
+            if es_zoom_reducido(pid, used_zoom):
                 fallback_zoom += 1
             with cols[i]:
                 st.plotly_chart(
@@ -403,9 +445,7 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
                                  f"{name} · {label}" if i == 0 else label,
                                  target_width_px=cell_px, show_rings=True,
                                  zoom_used=used_zoom, product=pid,
-                                 sin_dato=sin_dato,
-                                 hires_render=(hires_info or {}).get("render"),
-                                 hires_sun_alt=(hires_info or {}).get("sun_alt")),
+                                 sin_dato=sin_dato, rotulo=rotulo),
                     width='stretch',
                     config={"displayModeBar": False},
                     key=f"mosaico_{name}_{pid}",
@@ -419,26 +459,7 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
     if use_hires:
         # Distinguir 3 casos al user: todo OK / parcial fallback / TODO fallback
         if hires_used == 0:
-            # Caso especial mono_05km: el workflow del cron OOMs en runner
-            # GH free porque banda 2 nativa (21696×21696) requiere ~7 GB RAM
-            # solo para get_lat_lon. Por eso el cache mono esta SIEMPRE vacio
-            # y siempre cae a RAMMB. El user no nota diferencia con RAMMB
-            # normal — por eso un mensaje explicito.
-            if hires_mode == "mono_05km":
-                st.warning(
-                    "⚠ **Hi-res mono (0.5 km/px) NO disponible actualmente** — el "
-                    "workflow falla por OOM en runner GH free (banda 2 nativa "
-                    "requiere ~7 GB RAM). Lo que ves es **RAMMB fallback**. "
-                    "Para activar el modo mono real: correr `python scripts/build_hires_cache.py "
-                    "--mode mono_05km` desde el localhost del observatorio (más RAM)."
-                )
-            else:
-                st.warning(
-                    f"⚠ **Hi-res color sin datos disponibles** "
-                    f"({hires_fallback}/{len(MOSAICO_VOLCANOES)} paneles GeoColor "
-                    "cayeron a RAMMB). El cache puede estar viejo o el cron tardó. "
-                    "Re-trigger del workflow `hires_visible_cache.yml` en GitHub Actions."
-                )
+            st.warning(aviso_sin_hires(hires_mode))
         else:
             st.caption(
                 f"🔬 Hi-res NOAA activo (sólo GeoColor) · {hires_used}/"
@@ -586,14 +607,13 @@ def _live_panel():
     with cols_top[0]:
         hires_mode = st.radio(
             "Resolucion",
-            ["RAMMB normal", "Hi-res color (1 km/px)",
-             "Hi-res mono (0.5 km/px) ⚠"],
+            ["RAMMB normal", "Hi-res color", "Hi-res mono (sólo de día)"],
             index=0, key="mosaico_hires_mode", horizontal=True,
-            help="RAMMB normal: tiles CIRA 1.7 km/px (siempre disponible).\n"
-                 "Hi-res color: NOAA L1b TrueColor 1km/px diurno + IR nocturno.\n"
-                 "Hi-res mono: NOAA L1b banda 2 sola 0.5 km/px (4x zoom real). "
-                 "⚠ ACTUALMENTE NO DISPONIBLE en cloud (OOM workflow GH free) — "
-                 "cae a RAMMB normal. Requiere localhost del observatorio.",
+            help="RAMMB normal: GeoColor de CIRA, a unos 1,7 km por píxel.\n\n"
+                 "Hi-res color: armado por nosotros con datos NOAA L1b. De día, "
+                 "visible a 0,5 km; de noche, infrarrojo de 2 km, más grueso que "
+                 "RAMMB.\n\n"
+                 "Hi-res mono: sólo la banda visible más fina, 0,5 km, de día.",
         )
     with cols_top[1]:
         # El tamaño óptimo depende del ANCHO de la pantalla (ver CELL_SIZES):
@@ -611,12 +631,11 @@ def _live_panel():
         )
     with cols_top[2]:
         if "mono" in hires_mode:
-            st.caption("⚠ Mono 0.5km/px no disponible cloud — vas a ver RAMMB. "
-                       "Requiere correr local desde el observatorio.")
-        elif hires_mode == "Hi-res color (1 km/px)":
-            st.caption("ℹ Color 1km/px = TrueColor diurno o IR nocturno · "
-                       "1.7x mejor que RAMMB. Aplica sólo a la columna "
-                       "GeoColor (Ash y SO2 no tienen equivalente hi-res).")
+            st.caption("ℹ Sólo la columna GeoColor, y sólo de día: usa luz visible. "
+                       "Sin imagen vigente, la celda vuelve a RAMMB.")
+        elif hires_mode == "Hi-res color":
+            st.caption("ℹ Sólo la columna GeoColor. De día, visible a 0,5 km; de "
+                       "noche, un infrarrojo de 2 km: para la noche conviene RAMMB.")
 
     use_hires = hires_mode != "RAMMB normal"
     hires_mode_arg = "mono_05km" if "mono" in hires_mode else "color"
@@ -625,7 +644,7 @@ def _live_panel():
     st.markdown(
         "<div style='text-align:center; color:#445566; font-size:0.75rem; "
         "margin-top:0.8rem; padding-top:0.5rem; border-top:1px solid #223;'>"
-        "<i>Sin metricas automaticas. Si algo llama la atencion en una "
+        "<i>Sin métricas automáticas. Si algo llama la atención en una "
         "celda, ir a 'Modo Guardia → Volcán' para ver ese "
         "volcán con anillos, viento y captura.</i></div>",
         unsafe_allow_html=True,
@@ -648,7 +667,7 @@ def render():
         "<div style='font-size:1.5rem; font-weight:800; color:#ff6644;'>"
         "🗺 MOSAICO CHILE</div>"
         "<div style='font-size:0.85rem; color:#7a8a9a;'>"
-        "5 prioritarios × 3 productos · zoom volcan</div></div>",
+        "5 prioritarios × 3 productos</div></div>",
         unsafe_allow_html=True,
     )
     _live_panel()

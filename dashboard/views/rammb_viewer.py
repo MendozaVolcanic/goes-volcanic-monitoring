@@ -115,6 +115,38 @@ def _geo_polyline(draw, pts, xy, color, width):
         prev = cur
 
 
+def _razon_km(bounds: dict) -> float:
+    """Cuántas veces más mide un grado de latitud que uno de longitud, en km.
+
+    Por qué: las imágenes vienen en grados. Dibujadas con un grado igual en los dos
+    ejes, en Villarrica las distancias norte a sur salían 23 % cortas contra la
+    barra de escala. Vale para el encuadre de un volcán (hasta 3° a cada lado).
+    """
+    from dashboard.regla import km_por_grado_lat, km_por_grado_lon
+    lat = (bounds["lat_min"] + bounds["lat_max"]) / 2
+    return km_por_grado_lat(lat) / km_por_grado_lon(lat)
+
+
+def _resumen_loop(frames: list[dict], ahora, historico: bool = False) -> dict:
+    """Edad del último cuadro CARGADO y tramo real que cubre el loop.
+
+    Por qué: el cartel medía el último scan de RAMMB y quedaba verde sobre un loop
+    cuyo cuadro más nuevo era de hace horas; y la ventana se calculaba como
+    cuadros por 10 min, falso si faltan cuadros. `historico`: el operador pidió un
+    tramo pasado, así que su edad no es un atraso.
+    """
+    from dashboard.map_helpers import alerta_edad, clase_banner_edad
+    primero, ultimo = (parse_rammb_ts(frames[i]["ts"]) for i in (0, -1))
+    edad = int((ahora - ultimo).total_seconds() / 60)
+    tramo = int((ultimo - primero).total_seconds() / 60)
+    return {
+        "clase": "ok" if historico else clase_banner_edad(edad),
+        "alerta": "" if historico else alerta_edad(edad),
+        "tramo": f"{tramo // 60} h {tramo % 60:02d} min" if tramo >= 60 else f"{tramo} min",
+        "ultimo": f"último cuadro: {_frame_label(frames[-1]['ts'])}",
+    }
+
+
 def _compose_loop_frame(frame: dict, meta: dict | None = None,
                         min_width: int = 720, max_width: int = 1280
                         ) -> PILImage.Image:
@@ -135,6 +167,12 @@ def _compose_loop_frame(frame: dict, meta: dict | None = None,
     meta = meta or {}
 
     img = PILImage.fromarray(arr).convert("RGB")
+    if bounds and meta.get("focus"):
+        # Km iguales en los dos ejes: el alto sale del encuadre, no de los píxeles.
+        alto = (img.width * _razon_km(bounds)
+                * (bounds["lat_max"] - bounds["lat_min"])
+                / (bounds["lon_max"] - bounds["lon_min"]))
+        img = img.resize((img.width, max(1, round(alto))), PILImage.LANCZOS)
     if img.width < min_width:
         img = img.resize((min_width, int(img.height * min_width / img.width)),
                          PILImage.LANCZOS)
@@ -469,11 +507,13 @@ def _wind_arrow_traces(center_lat: float, center_lon: float,
 
 def _build_animation(frames: list[dict], bounds: dict, height: int = 700,
                       wind_data: dict | None = None,
-                      wind_center: tuple[float, float] | None = None) -> go.Figure:
+                      wind_center: tuple[float, float] | None = None,
+                      km_iguales: bool = False) -> go.Figure:
     """Construir figura Plotly animada con los frames (mas antiguo -> mas reciente).
 
     Si se pasa wind_data + wind_center, agrega flechas de viento (300/500/850 hPa)
     como traces estaticos visibles en todos los frames de la animacion.
+    km_iguales: encuadre de un volcan, con un km igual en los dos ejes.
     """
     lat_min = bounds["lat_min"]
     lat_max = bounds["lat_max"]
@@ -544,7 +584,8 @@ def _build_animation(frames: list[dict], bounds: dict, height: int = 700,
             xaxis_title="Longitud", yaxis_title="Latitud",
             # constrain="domain": sin esto Plotly ensancha el RANGO para cumplir
             # el aspecto de scaleanchor, en vez de encoger el area de dibujo.
-            yaxis=dict(scaleanchor="x", scaleratio=1,
+            yaxis=dict(scaleanchor="x",
+                       scaleratio=_razon_km(bounds) if km_iguales else 1,
                        range=[lat_min, lat_max], constrain="domain"),
             xaxis=dict(range=[lon_min, lon_max], constrain="domain"),
             height=height,
@@ -780,27 +821,15 @@ def _fetch_bounds_frames(product: str, n_frames: int, zoom: int,
 @st.cache_data(ttl=300, show_spinner=False)
 def _fetch_latest_ts_label(product: str) -> str:
     times = get_latest_timestamps(product, n=1)
-    return _frame_label(times[0]) if times else "—"
-
-
-def _edad_ultimo_scan_min(product: str) -> int | None:
-    """Minutos desde el último scan publicado del producto, o None si no se sabe."""
-    from datetime import datetime, timezone
-    from dashboard.utils import parse_rammb_ts
-    try:
-        times = get_latest_timestamps(product, n=1)
-        scan = parse_rammb_ts(times[0])
-        return int((datetime.now(timezone.utc) - scan).total_seconds() / 60)
-    except (IndexError, TypeError, ValueError):
-        return None
+    return _frame_label(times[0]) if times else "sin dato"
 
 
 def render():
     from dashboard.manuals import render_manual
     render_manual("loops")
     header(
-        "Animacion RAMMB/CIRA — GOES-19",
-        "Loops de los ultimos scans &middot; Nacional, por zona o por volcan",
+        "Loops descargables",
+        "Animaciones de los últimos scans &middot; Chile, una zona o un volcán",
     )
     refresh_info_badge(context="animation")
     # El loop de VOLCAT no vive aca: esta vista esta armada sobre la cache y la
@@ -870,13 +899,12 @@ def render():
                                key="anim_radius")
         if product == "geocolor":
             hires_loop = st.checkbox(
-                "✨ 0.5 km hi-res (loop pan-sharpened L1b — solo ★ prioritarios)",
+                "✨ 0,5 km hi-res (sólo volcanes ★)",
                 value=False, key="anim_hires_loop",
-                help="Usa el cache rolling de frames GeoColor 0.5 km/px (L1b "
-                     "pan-sharpened, 4× RAMMB) en vez de RAMMB ~1.7 km. Solo "
-                     "para los 8 volcanes ★ y cadencia ~30 min (loop mas "
-                     "espaciado). Radio fijo ±0.5°. Si aun no hay frames "
-                     "cacheados, cae a RAMMB.")
+                help="Color visible de 0,5 km armado por nosotros (NOAA L1b), en vez "
+                     "de los ~1,7 km de RAMMB. Un proceso automático guarda un cuadro "
+                     "por corrida y GitHub lo atrasa: puede haber uno o dos cuadros "
+                     "en 12 h. Radio fijo ±0,5°. Sin cuadros guardados, usa RAMMB.")
 
     # Rango temporal personalizado (opcional): ventana inicio/fin dentro de las
     # ~12 h que retiene el cache, en vez del preset "ultimas N horas".
@@ -888,7 +916,7 @@ def render():
     range_h = None
     if range_on:
         range_h = st.slider(
-            "Ventana del loop — horas hacia atras (reciente → antiguo)",
+            "Ventana del loop: horas hacia atrás (reciente → antiguo)",
             0.0, 12.0, (0.0, 2.0), 0.5, key="anim_range_h",
             help="(0, 2) = de ahora hasta 2 h atras. (2, 4) = de 2 h a 4 h atras.")
 
@@ -1005,11 +1033,9 @@ def render():
                     scope_label = f"{v.name} (±{rr}°) · 0.5 km hi-res"
                     height = 720
                 else:
-                    st.info(f"Loop hi-res 0.5 km aun no disponible para {v.name}: "
-                            "el cache rolling recien arranca y se llena hasta 12 h "
-                            "(1 frame cada ~30 min). Por ahora uso RAMMB ~1.7 km. "
-                            "Para un loop de 12 h destilda el hi-res y usa el "
-                            "preset/rango con RAMMB (retiene ~12 h).")
+                    st.info(f"No hay cuadros hi-res guardados para {v.name} en las "
+                            "últimas 12 h (el proceso que los arma corre con atraso). "
+                            "Lo que ves es RAMMB, a unos 1,7 km por píxel.")
             if frames is None:
                 r = sel["radius"]
                 vb = {
@@ -1057,22 +1083,26 @@ def render():
                   if t_old <= parse_rammb_ts(f["ts"]) <= t_recent]
         if not frames:
             st.warning(
-                "No hay frames RAMMB en esa ventana (el cache retiene ~12 h). "
-                "Proba un rango mas reciente o usa un preset de Duracion.")
+                "No hay cuadros de RAMMB en esa ventana (se guardan unas 12 h). "
+                "Prueba un rango más reciente o usa una Duración fija.")
             return
 
     if used_hires_loop:
         st.caption(
-            f"✨ Loop hi-res 0.5 km: {len(frames)} frame(s) en el cache rolling "
-            "(uno por corrida del proceso automatico, que GitHub atrasa: pueden "
-            "faltar horas; retiene hasta 12 h). La "
-            "ventana/preset y el radio no aplican al hi-res — se muestran todos "
-            "los frames disponibles. Para mas frames AHORA, destilda el hi-res "
-            "(RAMMB ~1.7 km ya retiene ~12 h).")
+            f"✨ Loop hi-res 0,5 km: {len(frames)} cuadro(s) guardados, uno por "
+            "corrida del proceso automático. GitHub lo atrasa, así que pueden faltar "
+            "horas entre un cuadro y otro. Se muestran todos (hasta 12 h): la "
+            "duración, el rango y el radio no aplican. Para un loop con más cuadros, "
+            "desmarca el hi-res y usa RAMMB.")
 
     # ── KPIs (ahora con hora local ademas de UTC) ─────────────────────────
     dt_first = parse_rammb_ts(frames[0]["ts"])
     dt_last  = parse_rammb_ts(frames[-1]["ts"])
+    from datetime import datetime, timezone
+    resumen = _resumen_loop(
+        frames, datetime.now(timezone.utc),
+        historico=bool(sel.get("range_on") and (sel.get("range_h") or (0,))[0] > 0
+                       and not used_hires_loop))
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         kpi_card(str(len(frames)), "Frames cargados")
@@ -1089,36 +1119,28 @@ def render():
             delta=fmt_chile(dt_last),
         )
     with k4:
-        kpi_card(f"{len(frames)*10} min", "Ventana")
+        kpi_card(resumen["tramo"], "Del primer al último cuadro")
 
     st.markdown("<div style='height:0.3rem'></div>", unsafe_allow_html=True)
 
-    # Status banner con scope + hora UTC + Chile. OJO: el label del producto sale de
-    # sel["product"] (el CARGADO), así que la hora debe recomputarse para ESE
-    # producto, no para el valor vivo del selector `product` (que puede diferir
-    # si el usuario lo cambió sin re-presionar "Cargar"): si no, el banner
-    # mostraría "Ash RGB · <hora del último scan de SO2>". Cacheado (ttl 300).
-    latest_ts_label_loaded = _fetch_latest_ts_label(sel["product"])
-    from dashboard.map_helpers import alerta_edad, clase_banner_edad
-    _edad_scan = _edad_ultimo_scan_min(sel["product"])
-    _clase = clase_banner_edad(_edad_scan)
+    # Cartel del loop CARGADO: producto, cobertura y hora de sus propios cuadros, no
+    # lo que esté marcado ahora en los selectores ni lo último que publicó RAMMB.
+    _clase = resumen["clase"]
     _icono = "&#10003;" if _clase == "ok" else "&#9888;"
     st.markdown(
         f'<div class="status-banner {_clase}">'
-        f'<b>{_icono} {len(frames)} frames{alerta_edad(_edad_scan)} &middot; '
+        f'<b>{_icono} {len(frames)} cuadros{resumen["alerta"]} &middot; '
         f'{PRODUCT_LABELS[sel["product"]]} &middot; {scope_label}</b>'
         f'<span style="color:#556677; font-size:0.78rem;">'
-        f'{latest_ts_label_loaded}</span>'
+        f'{resumen["ultimo"]}</span>'
         f'</div>',
         unsafe_allow_html=True,
     )
 
     st.markdown(
         '<div style="font-size:0.78rem; color:#556677; margin:0.3rem 0 0.5rem 0;">'
-        'Controles: presiona <b>▶ Play</b> arriba a la izquierda del plot · '
-        'slider inferior (UTC) para navegar frame por frame · '
-        '<i>atajos de teclado pendientes — sesión dedicada futura</i> '
-        '(refactor de la animación a Streamlit-state, ~300 LOC)</div>',
+        'Controles: <b>▶ Play</b> y <b>⏸ Pausa</b> bajo el mapa · la barra de '
+        'abajo (UTC) recorre cuadro por cuadro</div>',
         unsafe_allow_html=True,
     )
 
@@ -1132,7 +1154,8 @@ def render():
         wind_data = _wind_for_volcano(cy, cx)
         wind_center = (cy, cx)
     fig = _build_animation(frames, bounds, height=height,
-                           wind_data=wind_data, wind_center=wind_center)
+                           wind_data=wind_data, wind_center=wind_center,
+                           km_iguales=scope_sel == "Por volcan")
     from dashboard.map_helpers import render_compact_legend
     render_compact_legend(
         sel["product"],

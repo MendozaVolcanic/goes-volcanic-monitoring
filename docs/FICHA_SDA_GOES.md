@@ -652,7 +652,8 @@ máscara de ceniza.**
 rótulos de confianza según `flag_meanings`. Se incluyen las categorías 30 a 35
 (persistentes) y las detecciones sin potencia informada, que en todas las vistas y en el
 informe de Láscar dicen "no informada" y no un cero. **La serie FRP y el Heatmap tienen un
-escalón en FECHA_PENDIENTE**, la primera corrida del robot con estas categorías: los datos
+escalón en la primera corrida del robot posterior al 26-12-2026 04:10 UTC**, hora en que
+estas categorías entraron a main (aprobado por Nicolás el 26-12-2026): los datos
 anteriores se guardaron con el criterio viejo y no se recalcularon, así que un alza que
 parta ese día no prueba más actividad. La altura propia se dispara con más frecuencia por
 el mismo motivo.

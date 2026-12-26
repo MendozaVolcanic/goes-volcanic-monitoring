@@ -99,12 +99,13 @@ def _pie_geocolor(monkeypatch, volcan, noche, leyenda=False):
         def plotly_chart(self, *a, **k):
             pass
     monkeypatch.setattr(mgv, "st", St())
-    monkeypatch.setattr(mh, "render_compact_legend", lambda *a, **k: None)
+    monkeypatch.setattr(mh, "render_compact_legend",
+                        leyenda if callable(leyenda) else lambda *a, **k: None)
     monkeypatch.setattr(mgv, "fetch_volcan_product", lambda *a: (None, "03:20 UTC"))
     monkeypatch.setattr(vn, "es_nocturno", lambda *a: noche)
     receta = next(p for p in mgv.GRID_PANELS if p["id"] == "geocolor")["recipe"]
     mgv._panel_rammb.__wrapped__("geocolor", "GeoColor", receta, volcan, False,
-                                 False, 300, show_legend=leyenda)
+                                 False, 300, show_legend=bool(leyenda))
     return salida[-1]
 
 
@@ -228,3 +229,21 @@ def test_sin_guiones_largos_en_el_texto_de_la_vista_de_volcan():
                   and id(n) not in docs and "gotcha" not in n.value
                   and any(c in n.value for c in "\u2014\u2013")]
     assert not malos, malos
+
+
+@pytest.mark.parametrize("volcan, noche, sale", [
+    ("Villarrica", True, True), ("Villarrica", False, False), ("Lascar", True, False)])
+def test_la_tira_avisa_de_la_luz_solo_en_villarrica_y_de_noche(monkeypatch, volcan,
+                                                              noche, sale):
+    """El pie puede quedar bajo el borde: el aviso corto va arriba del mapa."""
+    import streamlit
+
+    import dashboard.map_helpers as mh
+    tira, dibujar = [], mh.render_compact_legend
+    monkeypatch.setattr(streamlit, "markdown", lambda t, **k: tira.append(t))
+
+    def _leyenda(*a, **k):
+        dibujar(*a, **k)
+    with monkeypatch.context() as m:
+        _pie_geocolor(m, volcan, noche, leyenda=_leyenda)
+    assert ("probable mapa fijo de luces" in "".join(tira)) is sale

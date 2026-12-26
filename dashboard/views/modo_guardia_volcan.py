@@ -153,10 +153,10 @@ PANEL_HEIGHT_TV_ROW = 620
 # 490 desde nov-2026 (antes 470): la cabecera suma la línea de la señal VOLCAT
 # y su aviso de fuente. Medido a 1920x1080 el 19-11-2026: el primer plot pasó a
 # y=520..570 y el borde inferior del Ash RGB quedaba en 1075 de 1080.
-# 570 desde el 26-12-2026 (antes 490): la cabecera suma el calor nocturno y el pie
-# de GeoColor, tres renglones de noche en Villarrica. Medido a 1920x1080: el primer
-# plot parte en y=618 y ese pie terminaba en 1155 de 1080.
-GRID_CHROME_PAGE_PX = 570
+# 515 desde el 26-12-2026 (antes 490): la cabecera suma el calor nocturno. Medido a
+# 1920x1080: el primer plot parte en y=618 y terminaba en 1103 de 1080. Descuenta
+# sólo lo que le falta al MAPA; el pie puede quedar bajo el borde, la imagen manda.
+GRID_CHROME_PAGE_PX = 515
 GRID_CHROME_TV_PX = 100
 GRID_CHROME_ROW_PX = 105
 # De esos 105, la leyenda compacta se lleva 64 (medido en el DOM a 1920x1080).
@@ -808,8 +808,11 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
                                  bounds["lon_min"], bounds["lon_max"])
     wind = _wind_at_volcano(v.lat, v.lon, v.elevation) if show_wind else {}
 
+    from src.process.vrp_nocturno import es_nocturno
+    geocolor_noche = prod_id == "geocolor" and es_nocturno(now, v.lat, v.lon)
     if show_legend:
-        from dashboard.map_helpers import render_compact_legend
+        from dashboard.map_helpers import (AVISO_LUZ_VILLARRICA,
+                                           render_compact_legend)
         render_compact_legend(
             prod_id, height_px=30,
             symbols=(("volcano",)
@@ -817,6 +820,8 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
                      + (("rings",) if show_rings else ())
                      + (("wind",) if (show_wind and wind) else ())),
             niveles_viento=tuple(wind),
+            aviso=(AVISO_LUZ_VILLARRICA
+                   if geocolor_noche and v.name == "Villarrica" else ""),
         )
 
     img, ts_label = fetch_volcan_product(
@@ -838,19 +843,15 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
         # reusaria el estado (zoom/pan) de la anterior.
         key=f"vgrid_{prod_id}_{volcan_name}_{radius_deg:.2f}",
     )
-    if prod_id == "geocolor":
-        from src.process.vrp_nocturno import es_nocturno
-        if es_nocturno(now, v.lat, v.lon):
-            from dashboard.map_helpers import (NOTA_GEOCOLOR_NOCHE,
-                                               nota_geocolor_noche)
-            nota = nota_geocolor_noche(v.name)
-            if show_legend:
-                # La tira de arriba ya explica el celeste y las luces: repetirlo
-                # aquí empuja el aviso propio del volcán fuera de la pantalla.
-                nota = nota.removeprefix(NOTA_GEOCOLOR_NOCHE).strip()
-            # En el gris del pie el aviso no se lee.
-            recipe = (f"CIRA, infrarrojo de noche. "
-                      f"<span style='color:#d8b45a;'>{nota}</span>")
+    if geocolor_noche:
+        from dashboard.map_helpers import NOTA_GEOCOLOR_NOCHE, nota_geocolor_noche
+        nota = nota_geocolor_noche(v.name)
+        if show_legend:
+            # La tira de arriba ya explica el celeste y las luces.
+            nota = nota.removeprefix(NOTA_GEOCOLOR_NOCHE).strip()
+        # En el gris del pie el aviso no se lee.
+        recipe = (f"CIRA, infrarrojo de noche. "
+                  f"<span style='color:#d8b45a;'>{nota}</span>")
     detalle_txt = f"<b style='color:#9aa8b6;'>{detalle}</b> · " if detalle else ""
     _edad_txt = (f"<b style='color:#9aa8b6;'>Scan hace {edad} min</b> · "
                  if edad is not None else "")

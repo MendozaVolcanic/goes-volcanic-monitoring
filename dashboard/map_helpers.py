@@ -319,6 +319,11 @@ NOTA_LUZ_VILLARRICA = ("⚠ La luz junto al cráter de Villarrica probablemente 
                        "a dic 2026). No afirma ni descarta incandescencia.")
 
 
+# El mismo aviso, corto, para la tira de arriba del mapa: el pie puede quedar bajo
+# el borde de la pantalla.
+AVISO_LUZ_VILLARRICA = "⚠ luz junto al cráter: probable mapa fijo de luces"
+
+
 def nota_geocolor_noche(volcan: str) -> str:
     """Pie del GeoColor nocturno de un volcán, con el aviso propio de Villarrica."""
     return (f"{NOTA_GEOCOLOR_NOCHE} {NOTA_LUZ_VILLARRICA}"
@@ -536,7 +541,8 @@ def render_compact_legend(product: str, extra_left: str = "",
                           height_px: int = 36,
                           symbols: tuple = (),
                           tv: bool = False,
-                          niveles_viento: tuple | None = None) -> None:
+                          niveles_viento: tuple | None = None,
+                          aviso: str = "") -> None:
     """Leyenda compacta horizontal: cómo leer el producto y sus símbolos.
 
     Una sola tira, arriba del mapa, con el mínimo para interpretar lo que se
@@ -556,6 +562,8 @@ def render_compact_legend(product: str, extra_left: str = "",
         tv:          True en Modo Sala — agrega la clase `tv-legend`, que el
                      CSS de TV convierte en overlay translúcido sobre el mapa
                      para no restarle alto al grid.
+        aviso:       texto corto en ámbar pegado al nombre del producto, en el
+                     espacio libre de esa fila para no sumar otra.
         niveles_viento: niveles que el mapa dibuja de verdad (None = los tres).
     """
     import streamlit as st
@@ -577,6 +585,9 @@ def render_compact_legend(product: str, extra_left: str = "",
         f'border-right:1px solid #334; padding-right:0.7rem; '
         f'margin-right:0.2rem;">{label}</span>'
     )
+    if aviso:
+        html += (f'<span style="color:#d8b45a; font-size:0.7rem;">'
+                 f'{aviso}</span>')
     for color, txt in items:
         html += (
             f'<span style="display:flex; align-items:center; gap:4px;">'

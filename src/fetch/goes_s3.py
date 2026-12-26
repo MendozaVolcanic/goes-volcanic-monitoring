@@ -185,6 +185,22 @@ def _scan_start(remote_path: str) -> datetime | None:
         return None
 
 
+def download_band_near(dt: datetime, band: int, use_cache: bool = True,
+                       max_gap_s: float | None = SCAN_MAX_GAP_S) -> Path | None:
+    """`download_band_at` para los procesos que PUBLICAN: elige el mismo scan, pero
+    una falla de S3 se propaga. ``None`` es sólo "no hay scan a menos de
+    ``max_gap_s``"; con la falla tragada, un robot publicaría un release vacío.
+    """
+    # Unión de [dt-1h, dt, dt+1h]: el scan más cercano al borde de hora puede
+    # caer en la hora siguiente (HH:56 → (HH+1):00), no solo en la previa.
+    best = nearest_granule_key(lambda h: list_band_files(h, band), _scan_start, dt,
+                               max_gap_s=max_gap_s)
+    if best is None:
+        logger.error("No band %d files near %s", band, dt.isoformat())
+        return None
+    return _download_cached(best, use_cache)
+
+
 def download_band_at(dt: datetime, band: int, use_cache: bool = True,
                      max_gap_s: float | None = SCAN_MAX_GAP_S) -> Path | None:
     """Descargar la banda del scan MÁS CERCANO a `dt` (no el último de la hora).
@@ -202,19 +218,12 @@ def download_band_at(dt: datetime, band: int, use_cache: bool = True,
 
     Falla de S3 (503, corte de red, agotados los reintentos): también ``None``, con
     el motivo en el log. Quien llama pide un scan para mostrarlo y ya sabe decir
-    "sin dato"; la excepción botaba la página entera. ``download_band`` y
-    ``list_band_files`` sí la propagan, porque los usan procesos que publican y
-    que con una lista vacía creerían que no hubo scan.
+    "sin dato"; la excepción botaba la página entera. ``download_band_near``,
+    ``download_band`` y ``list_band_files`` sí la propagan, porque los usan procesos
+    que publican y que con una lista vacía creerían que no hubo scan.
     """
     try:
-        # Unión de [dt-1h, dt, dt+1h]: el scan más cercano al borde de hora puede
-        # caer en la hora siguiente (HH:56 → (HH+1):00), no solo en la previa.
-        best = nearest_granule_key(lambda h: list_band_files(h, band), _scan_start, dt,
-                                   max_gap_s=max_gap_s)
-        if best is None:
-            logger.error("No band %d files near %s", band, dt.isoformat())
-            return None
-        return _download_cached(best, use_cache)
+        return download_band_near(dt, band, use_cache, max_gap_s)
     except Exception as e:
         logger.error("Banda %d cerca de %s: S3 falló (%s: %s)", band, dt.isoformat(),
                      type(e).__name__, e)

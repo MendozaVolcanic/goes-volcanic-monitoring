@@ -28,8 +28,8 @@ sys.path.insert(0, str(ROOT))
 
 from PIL import Image
 
-from src.fetch.goes_s3 import get_latest_time
-from src.process.hires_pipeline import build_hires_for_scopes
+from src.fetch.goes_s3 import latest_complete_scan
+from src.process.hires_pipeline import BANDS_HIRES, build_hires_for_scopes, hora_sello
 from src.volcanos import get_priority
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -65,14 +65,14 @@ def main() -> int:
         for p in OUT_DIR.glob("*"):
             p.unlink()
 
-    # 1. Determinar el scan mas reciente disponible en S3
-    dt = get_latest_time()
+    # 1. El scan mas reciente que ya tiene TODAS las bandas. El mas nuevo a secas
+    #    puede estar a medio subir, y sus bandas salian de scans distintos.
+    dt = latest_complete_scan([2] if args.mode == "mono_05km" else BANDS_HIRES)
     if dt is None:
-        # Fallback: ahora -1h (S3 publica con ~3-5 min latencia)
         dt = datetime.now(timezone.utc) - timedelta(minutes=15)
-        log.warning("get_latest_time fallo, usando %s", dt)
+        log.warning("sin scan completo en S3, usando el mas cercano a %s", dt)
     else:
-        log.info("Scan mas reciente disponible S3: %s", dt.isoformat())
+        log.info("Scan completo mas reciente en S3: %s", dt.isoformat())
 
     # 2. Construir scopes para los 8 prioritarios
     priority = get_priority()
@@ -90,7 +90,10 @@ def main() -> int:
         dt, scopes, radius_deg=RADIUS_DEG, mode=args.mode,
     )
 
-    # 4. Guardar — sufijo del filename indica el mode
+    # La hora que se sella es la del scan que se uso, no la que se pidio.
+    dt = hora_sello(results_meta, dt)
+
+    # 4. Guardar: sufijo del filename indica el mode
     ts_str = dt.strftime("%Y%m%d%H%M%S")
     suffix = "hires_mono" if args.mode == "mono_05km" else "hires"
     available = []

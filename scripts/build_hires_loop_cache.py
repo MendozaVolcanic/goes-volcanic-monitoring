@@ -33,8 +33,8 @@ sys.path.insert(0, str(ROOT))
 import requests
 from PIL import Image
 
-from src.fetch.goes_s3 import get_latest_time
-from src.process.hires_pipeline import build_hires_for_scopes
+from src.fetch.goes_s3 import latest_complete_scan
+from src.process.hires_pipeline import BANDS_HIRES, build_hires_for_scopes, hora_sello
 from src.volcanos import get_priority
 
 logging.basicConfig(level=logging.INFO,
@@ -94,10 +94,14 @@ def _any_daylight(dt: datetime, volcs, min_sun: float = 5.0) -> bool:
 
 
 def _generate_scan(dt: datetime, scopes: dict) -> tuple[str, dict[str, bytes]]:
-    """Frames 0.5km VISIBLES de un scan -> (ts_str, {slug: png_bytes})."""
-    ts_str = dt.strftime("%Y%m%d%H%M%S")
+    """Frames 0.5km VISIBLES de un scan -> (ts_str, {slug: png_bytes}).
+
+    ts_str es la hora del scan que se uso, no la pedida: con un hueco de NOAA el mas
+    cercano puede estar a 30 min, y el frame quedaba con la hora del hueco.
+    """
     images, meta = build_hires_for_scopes(dt, scopes, radius_deg=RADIUS_DEG,
                                           mode="color")
+    ts_str = hora_sello(meta, dt).strftime("%Y%m%d%H%M%S")
     out = {}
     for slug, arr in images.items():
         if arr is not None and meta.get(slug, {}).get("render") == "visible_color":
@@ -134,10 +138,10 @@ def main() -> int:
     for p in OUT_DIR.glob("*"):
         p.unlink()
 
-    base = get_latest_time()
+    base = latest_complete_scan(BANDS_HIRES)
     if base is None:
         base = datetime.now(timezone.utc) - timedelta(minutes=15)
-        log.warning("get_latest_time fallo, uso %s", base)
+        log.warning("sin scan completo en S3, uso el mas cercano a %s", base)
 
     priority = get_priority()
     scopes = {_slug(v.name): {"lat": v.lat, "lon": v.lon, "name": v.name}
@@ -162,11 +166,8 @@ def main() -> int:
     explicit = bool(args.start_utc and args.end_utc)
     backfill = explicit or args.backfill_hours > 0
     if backfill:
-        # Backfill puntual -> scan EXACTO por minuto (no el ultimo de la hora)
-        # y umbral solar bajable (para incluir amanecer/atardecer si se pide).
+        # Umbral solar bajable (para incluir amanecer/atardecer si se pide).
         import src.process.hires_pipeline as HP
-        from src.fetch.goes_s3 import download_band_at
-        HP.download_band = download_band_at
         HP.DAY_NIGHT_THRESHOLD_DEG = args.min_sun
 
     if explicit:

@@ -1,6 +1,6 @@
 """GIF ad-hoc: SO2 RGB + Ash RGB de Nevados de Chillan, 2026-06-15 11:00-17:00 UTC.
 
-Ventana de 37 frames (cada 10 min) del archivo RAMMB/CIRA (guarda ~28 dias).
+Ventana de 37 frames (cada 10 min) del archivo RAMMB/CIRA (borra lo viejo).
 Productos jma_so2 y eumetsat_ash NO tienen tiles zoom 4 -> techo zoom 3
 (~3.4 km/px). El GeoColor 0.5 km va por otra via (cache hi-res / artifact).
 

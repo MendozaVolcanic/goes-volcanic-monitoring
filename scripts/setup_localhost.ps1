@@ -62,9 +62,11 @@ Write-Host "==> Instalando dependencias..." -ForegroundColor Cyan
 # 5. Tests (opcional)
 if (-not $SkipTests) {
     Write-Host "==> Corriendo tests..." -ForegroundColor Cyan
+    # pytest no va en requirements.txt: la app no lo usa en produccion.
+    & "$venvPath\Scripts\pip.exe" install pytest pytest-xdist
     & "$venvPath\Scripts\python.exe" -m pytest tests/ -q
     if ($LASTEXITCODE -ne 0) {
-        Write-Warning "Tests fallaron — revisar antes de continuar"
+        Write-Warning "Tests fallaron: revisar antes de continuar"
     } else {
         Write-Host "  Tests OK" -ForegroundColor Green
     }

@@ -41,8 +41,11 @@ from typing import Optional
 import numpy as np
 
 from src.fetch.cache_inmutable import CacheInmutable
-from src.fetch.granule_select import (SCAN_MAX_GAP_S, nearest_granule_key,
-                                      get_s3 as _get_s3)
+from src.fetch.granule_select import (S3_RETRIES_L2, SCAN_MAX_GAP_S,
+                                      get_s3 as _get_s3, list_l2_hour,
+                                      nearest_granule_key,
+                                      parse_scan_time as _parse_scan_time,
+                                      retry_s3)
 
 # Constantes fisicas canonical desde src/config (con try/except fallback,
 # mismo patron que MOSAICO_RADIUS_DEG en dashboard/views/).
@@ -193,32 +196,6 @@ class HotSpot:
         }
 
 
-def _parse_scan_time(s3_path: str) -> Optional[datetime]:
-    """Extraer datetime UTC del nombre del archivo NOAA.
-
-    Nombre tipico:
-        OR_ABI-L2-FDCF-M6_G19_s20261151200216_e20261151209524_c20261151210037.nc
-                                 ^^^^^^^^^^^^^^^
-                                 s = start time
-                                 yyyy=2026 doy=115 hh=12 mm=00 ss=21
-    """
-    try:
-        name = s3_path.split("/")[-1]
-        token = [t for t in name.split("_") if t.startswith("s") and len(t) >= 14][0]
-        yyyy = int(token[1:5])
-        doy  = int(token[5:8])
-        hh   = int(token[8:10])
-        mm   = int(token[10:12])
-        ss   = int(token[12:14])
-        # 1 enero del año + (doy - 1) dias da el dia correcto.
-        # Ej: 2026 doy=115 -> 25 abril 2026
-        base = datetime(yyyy, 1, 1, hh, mm, ss, tzinfo=timezone.utc)
-        return base + timedelta(days=doy - 1)
-    except Exception as e:
-        logger.warning("No pude parsear timestamp de %s: %s", s3_path, e)
-        return None
-
-
 # Categoría Mask -> confianza, según `flag_meanings` del NetCDF y el PUG vol. 5.
 # En español porque las vistas la muestran tal cual.
 CONFIANZA = {10: "buena", 11: "saturada", 12: "nublada",
@@ -243,23 +220,12 @@ def _list_recent_files(s3, hours_back: int = 1) -> tuple[list[str], int]:
     """
     now = datetime.now(timezone.utc)
     keys: list[str] = []
-    n_fallos = 0
+    errores: list = []
     for h in range(hours_back + 1):
-        t = now - timedelta(hours=h)
-        prefix = (
-            f"{S3_BUCKET}/{S3_PRODUCT}/"
-            f"{t.year}/{t.timetuple().tm_yday:03d}/{t.hour:02d}/"
-        )
-        try:
-            keys.extend(s3.ls(prefix))
-        except FileNotFoundError:
-            continue
-        except Exception as e:
-            n_fallos += 1
-            logger.warning("FDCF: no pude listar %s: %s", prefix, e)
+        keys.extend(_list_files_at_hour(s3, now - timedelta(hours=h), errores))
     # Ordenar por nombre (los archivos NOAA llevan timestamp en el nombre)
     keys.sort(reverse=True)
-    return keys, n_fallos
+    return keys, len(errores)
 
 
 def _abi_to_latlon(
@@ -345,8 +311,12 @@ _GRANULOS = CacheInmutable("granulos_fdcf", max_bytes=16 * 1024 * 1024)
 
 
 def _bajar_granulo(s3, key: str) -> bytes:
-    with s3.open(key, "rb") as f:
-        return f.read()
+    """Con reintento: un corte breve dejaba el scan "no consultable" un minuto entero.
+    Si se agotan los intentos, la falla sale de aquí y no se memoriza."""
+    def leer():
+        with s3.open(key, "rb") as f:
+            return f.read()
+    return retry_s3(leer, what=f"get {key.split('/')[-1]}", intentos=S3_RETRIES_L2)
 
 
 def _abrir_granulo(s3, key: str):
@@ -584,19 +554,7 @@ def _list_files_at_hour(s3, dt: datetime, errores: Optional[list] = None) -> lis
     de retorno tiene que seguir siendo ``list[str]`` porque
     ``nearest_granule_key`` la invoca como callback de listado.
     """
-    prefix = (
-        f"{S3_BUCKET}/{S3_PRODUCT}/"
-        f"{dt.year}/{dt.timetuple().tm_yday:03d}/{dt.hour:02d}/"
-    )
-    try:
-        return sorted(s3.ls(prefix))
-    except FileNotFoundError:
-        return []
-    except Exception as e:
-        logger.warning("FDCF: no pude listar %s: %s", prefix, e)
-        if errores is not None:
-            errores.append((prefix, repr(e)))
-        return []
+    return list_l2_hour(s3, f"{S3_BUCKET}/{S3_PRODUCT}", dt, errores)
 
 
 def fetch_hotspots_at_time(

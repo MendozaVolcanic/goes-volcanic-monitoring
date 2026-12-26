@@ -1,6 +1,6 @@
 # Fase 3b — Retrieval de altura Wen & Rose 1994 (corrección de emisividad 2 canales)
 
-**Fecha:** 2026-06-28 · **Estado:** DESPLEGADO y validado (Láscar 27-jun) · actualizado post-audit jul-2026 (F1 CO₂ gate, F2 β)
+**Fecha:** 2026-06-28 · **Estado:** DESPLEGADO; probado en un caso (Láscar 27-jun) sin altura independiente con qué compararlo, así que NO está validado · actualizado post-audit jul-2026 (F1 CO₂ gate, F2 β)
 **Depende de:** Fase 2 (`src/fetch/gfs_profile.py`, perfil GFS T(z)) y Fase 3a
 (`src/process/bt_matching_height.py`, BT-matching). **Mantiene** VOLCAT/SSEC como
 primario cuantitativo; esto es **INDICATIVO**.

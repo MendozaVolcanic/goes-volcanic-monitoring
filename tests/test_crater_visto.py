@@ -144,7 +144,8 @@ def test_kpi_cercano_depende_del_crater(crater, verde):
     lejano = SimpleNamespace(temp_k=330.0, frp_mw=5.0)
     for hs, d in ((None, float("inf")), (lejano, 60.0)):
         color, _, detalle = kpi_hotspot_cercano(hs, d, SCAN, ahora=AHORA, crater=crater)
-        assert (color == VERDE) is verde, (crater, d)
+        # Un foco a 60 km nunca va en verde, ni con el cráter a la vista (S44b).
+        assert (color == VERDE) is (verde and hs is None), (crater, d)
         if crater == "nube":
             assert "cráter con nube" in detalle
 

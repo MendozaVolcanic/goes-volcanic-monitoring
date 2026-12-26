@@ -15,14 +15,15 @@ import s3fs
 import xarray as xr
 
 from src.config import (
-    CACHE_DIR,
     GOES_BUCKET,
     PRODUCTS,
     RAW_DIR,
     VOLCANIC_BANDS,
 )
-from src.fetch import _backoff
-from src.fetch.granule_select import SCAN_MAX_GAP_S, get_s3, nearest_granule_key
+from src.fetch import _backoff  # noqa: F401  (las pruebas lo parchean desde aquí)
+from src.fetch.granule_select import (S3_RETRIES as _S3_RETRIES,  # noqa: F401
+                                      SCAN_MAX_GAP_S, get_s3, nearest_granule_key,
+                                      retry_s3 as _retry_s3)
 
 logger = logging.getLogger(__name__)
 
@@ -42,41 +43,6 @@ def _get_fs() -> s3fs.S3FileSystem:
     if _fs is None:
         _fs = get_s3()
     return _fs
-
-
-# Reintentos de S3: la conexión a noaa-goes19 se cae de forma INTERMITENTE
-# (EndpointConnectionError, read timeout) al bajar/listar muchos objetos seguidos
-# — sin retry, un corte transitorio tumbaba una descarga NRT o un barrido entero
-# (mismo patrón que el fetcher GFS-archive). FileNotFoundError NO se reintenta: es
-# "el objeto no existe", no un fallo de red.
-_S3_RETRIES = 4
-
-
-def _retry_s3(fn, *args, what: str = "", **kwargs):
-    """Ejecutar una operación S3 reintentando fallos TRANSITORIOS de red.
-
-    Propaga ``FileNotFoundError`` de inmediato (no es transitorio). Tras agotar los
-    reintentos, relanza la última excepción. Función utilitaria (testeable con un
-    ``fn`` falso que falla N veces).
-
-    Entre intentos espera con backoff exponencial y jitter (``_backoff``): antes
-    los 4 intentos salían en milisegundos, que no sobreviven a un corte de un par
-    de segundos y, ante un 503 SlowDown, agravan el throttle de S3. No espera
-    después del último intento: sólo atrasaría el error.
-    """
-    last = None
-    for attempt in range(_S3_RETRIES):
-        try:
-            return fn(*args, **kwargs)
-        except FileNotFoundError:
-            raise
-        except Exception as e:
-            last = e
-            logger.warning("S3 %s intento %d/%d: %s", what or getattr(fn, "__name__", "op"),
-                           attempt + 1, _S3_RETRIES, e)
-            if attempt < _S3_RETRIES - 1:
-                _backoff.pause_before_retry(attempt)
-    raise last
 
 
 # Locks por-archivo para descarga ATÓMICA. Antes download_band/mcmip/fdc hacían
@@ -185,6 +151,22 @@ def _scan_start(remote_path: str) -> datetime | None:
         return None
 
 
+def download_band_near(dt: datetime, band: int, use_cache: bool = True,
+                       max_gap_s: float | None = SCAN_MAX_GAP_S) -> Path | None:
+    """`download_band_at` para los procesos que PUBLICAN: elige el mismo scan, pero
+    una falla de S3 se propaga. ``None`` es sólo "no hay scan a menos de
+    ``max_gap_s``"; con la falla tragada, un robot publicaría un release vacío.
+    """
+    # Unión de [dt-1h, dt, dt+1h]: el scan más cercano al borde de hora puede
+    # caer en la hora siguiente (HH:56 → (HH+1):00), no solo en la previa.
+    best = nearest_granule_key(lambda h: list_band_files(h, band), _scan_start, dt,
+                               max_gap_s=max_gap_s)
+    if best is None:
+        logger.error("No band %d files near %s", band, dt.isoformat())
+        return None
+    return _download_cached(best, use_cache)
+
+
 def download_band_at(dt: datetime, band: int, use_cache: bool = True,
                      max_gap_s: float | None = SCAN_MAX_GAP_S) -> Path | None:
     """Descargar la banda del scan MÁS CERCANO a `dt` (no el último de la hora).
@@ -202,19 +184,12 @@ def download_band_at(dt: datetime, band: int, use_cache: bool = True,
 
     Falla de S3 (503, corte de red, agotados los reintentos): también ``None``, con
     el motivo en el log. Quien llama pide un scan para mostrarlo y ya sabe decir
-    "sin dato"; la excepción botaba la página entera. ``download_band`` y
-    ``list_band_files`` sí la propagan, porque los usan procesos que publican y
-    que con una lista vacía creerían que no hubo scan.
+    "sin dato"; la excepción botaba la página entera. ``download_band_near``,
+    ``download_band`` y ``list_band_files`` sí la propagan, porque los usan procesos
+    que publican y que con una lista vacía creerían que no hubo scan.
     """
     try:
-        # Unión de [dt-1h, dt, dt+1h]: el scan más cercano al borde de hora puede
-        # caer en la hora siguiente (HH:56 → (HH+1):00), no solo en la previa.
-        best = nearest_granule_key(lambda h: list_band_files(h, band), _scan_start, dt,
-                                   max_gap_s=max_gap_s)
-        if best is None:
-            logger.error("No band %d files near %s", band, dt.isoformat())
-            return None
-        return _download_cached(best, use_cache)
+        return download_band_near(dt, band, use_cache, max_gap_s)
     except Exception as e:
         logger.error("Banda %d cerca de %s: S3 falló (%s: %s)", band, dt.isoformat(),
                      type(e).__name__, e)

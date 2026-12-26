@@ -50,7 +50,9 @@ TABLA_RGB = {
                  "Nube media y espesa.", en_tira=False),
         ColorRGB("#236e64", "Nube media delgada", "verde oscuro",
                  "Nube media y delgada.", en_tira=False),
-        ColorRGB("#57b6d1", "Superficie", "celeste",
+        # La tira lo dice porque de noche, en Atacama, casi todo el suelo queda más
+        # cerca del recuadro de "Nube baja" que de este (medido el 26-12-2026).
+        ColorRGB("#57b6d1", "Superficie (suelo de noche: gris o rosado)", "celeste",
                  "Mar o suelo despejado. De noche el suelo tira a gris o rosado.",
                  de_recuadro=False),
     ],
@@ -82,7 +84,18 @@ NOTAS = {
                      "nube alta espesa café, cirro azul oscuro a negro."),
     "jma_so2": ("SO2 RGB: SO2 en altura naranja o amarillo claro, SO2 bajo verde "
                 "claro; el verde común es nube baja o media."),
+    # Guía rápida de CIRA (QuickGuide_CIRA_GeoColor_2025update.pdf): de noche la
+    # nube baja va en celeste, y las luces salen de una base fija del sensor VIIRS
+    # (un corte de luz no se ve).
+    "geocolor": ("GeoColor: color casi real de día. De noche es infrarrojo: el celeste "
+                 "es nube baja y las luces doradas son una capa fija, no lo que el "
+                 "satélite ve ahora."),
 }
+
+
+def nota(producto: str) -> str:
+    """La frase del producto sin repetir su nombre, para listas ya rotuladas."""
+    return NOTAS[producto].split(": ", 1)[1]
 
 _TITULO = {
     "eumetsat_ash": ("Cómo leer Ash RGB: qué colores indican ceniza", "#ff8866"),

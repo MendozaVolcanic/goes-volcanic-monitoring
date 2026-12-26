@@ -30,10 +30,14 @@ El último scan, con consulta cada 60 s. Pestañas Nacional, Por Zona Volcánica
 - **SO₂ RGB (JMA)**: el SO₂ en altura sale **naranja** (fondo frío) o **amarillo claro**
   (fondo cálido); el SO₂ bajo, **verde claro**, parecido a la nube baja. **El verde por
   sí solo suele ser nube baja y media.** Fuente: `docs/Quick_Guide_SO2_RGB.pdf`.
-- **GeoColor**: color casi real de día; de noche, infrarrojo.
+- **GeoColor**: color casi real de día; de noche, infrarrojo: el celeste es nube baja y
+  las **luces doradas son una capa fija**, no lo que se ve en ese momento. Hay una junto al
+  cráter de Villarrica (origen sin confirmar): no la leas como incandescencia.
+- De noche, en Ash RGB, el suelo seco tira a gris o rosado: no es nube baja ni ceniza.
 - **Señal VOLCAT del volcán** (cabecera de la pestaña Volcán): dice si VOLCAT dibuja un
   objeto que toca un disco de 10 km en torno al cráter. Verde es "sin detección en el
-  último cuadro", **no "sin pluma"**, y sale igual con el cráter bajo nube. Un objeto de más de 2.000 km² puede ser un sistema
+  último cuadro" con el cráter despejado según NOAA, **no "sin pluma"**; con el cráter
+  tapado sale gris. Un objeto de más de 2.000 km² puede ser un sistema
   meteorológico.
 - **Hot spots del volcán** (misma cabecera): el 0 va en verde sólo si NOAA vio el cráter.
   Con nube sale gris. "FRP no informada" es una detección válida sin potencia publicada.
@@ -52,7 +56,10 @@ Vista de sala, con seis pestañas:
 - **Volcán (4 productos)**: GeoColor, Ash RGB, SO₂ RGB y VOLCAT, para los 8 prioritarios.
 - **Loop 2h**: los últimos 12 scans de un volcán.
 - **Modo Sala** (botón rojo) proyecta a pantalla completa: la de 4 zonas cambia de lámina
-  cada 12 s, la de Chile cada 15 s, el mosaico cada 10 s y la de un volcán queda fija.
+  cada 12 s, la de Chile cada 15 s, el mosaico cada 10 s y la de un volcán queda fija. El
+  semáforo mide la imagen más vieja: verde hasta 32 min, ámbar después, rojo desde 45.
+- Una **pluma alta aparece corrida hacia el sur** (unos 10 km en Villarrica con el tope a
+  10 km): las imágenes no lo corrigen.
 - **Qué NO concluir:** el **panel VOLCAT vacío es lo normal** y tampoco descarta una
   pluma chica.
 
@@ -100,13 +107,14 @@ bajo −1 K); celeste y azul son positivos (nube)**. La pestaña Señal BTD sepa
 
 ### 9. 📏 VOLCAT (altura pluma): `?vista=volcat`
 Altura (km sobre el nivel del mar), carga (g/m²), probabilidad (%) y radio (µm) de SSEC.
+Dibuja lo que toma por ceniza o polvo, y a veces es nube: revisa si nace en el cráter.
 **Filtra por probabilidad sobre 60 %.** Incluye el Loop VOLCAT (2 h a 16 días), los avisos
 VAA y la altura propia. Los cuadros llegan 30 a 50 min después del scan.
 - **Qué NO concluir:** es una imagen, no el dato numérico certificado, y sólo 3 volcanes
   chilenos tienen sector propio. **Que no haya VAA no dice nada del volcán.**
 
 ### 10. 🎞 Loops descargables: `?vista=loops`
-Animación de los últimos 1 a 12 h (Chile, zona o volcán) en MP4, GIF o ZIP de imágenes.
+Animación de las últimas 1 a 12 h (Chile, zona o volcán) en MP4, GIF o ZIP de imágenes.
 
 ### 11. 📈 Series de tiempo: `?vista=series`
 Porcentaje de píxeles con el **color** de ceniza, o verdes en SO₂ RGB, en 1 a 24 h. No trae

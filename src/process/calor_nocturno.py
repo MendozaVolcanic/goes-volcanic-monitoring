@@ -31,7 +31,8 @@ Esquema de ``data/calor_nocturno.json``::
      "actualizado_utc": "2026-11-23T15:02Z",
      "ultimo_cuadro_utc": "2026-11-23T14:30Z",   # cuadro más nuevo ya resuelto
      "cuadros": {"2026-11-23T05:00Z": {"Nevados de Chillan": [vrp_mw, bt14_k, n_cal], ...}},
-     "sin_granulo": ["2026-11-20T03:30Z"]}       # cuadros que NOAA no publicó
+     "sin_granulo": ["2026-11-20T03:30Z"],       # cuadros que NOAA no publicó
+     "sitios": {"Lascar": [-23.37, -67.73, 5592.0], ...}}  # dónde se midió cada uno
 
 Un cuadro sólo trae los volcanes que estaban de noche. ``vrp_mw`` y ``bt14_k`` van en
 ``null`` cuando el cuadro no se pudo evaluar (banda vacía, anillo sin datos).

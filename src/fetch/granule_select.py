@@ -33,6 +33,8 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Callable, Optional
 
+from src.fetch import _backoff
+
 logger = logging.getLogger(__name__)
 
 # Expiración del cache de LISTADOS de s3fs, en segundos.
@@ -61,6 +63,81 @@ def get_s3(anon: bool = True):
     """
     import s3fs
     return s3fs.S3FileSystem(anon=anon, listings_expiry_time=S3_LISTINGS_EXPIRY_S)
+
+
+# Reintentos de S3: la conexión a noaa-goes19 se cae de forma INTERMITENTE
+# (EndpointConnectionError, read timeout) al bajar o listar muchos objetos seguidos.
+# Sin reintento, un corte transitorio tumbaba una descarga NRT o un barrido entero.
+# FileNotFoundError NO se reintenta: es "el objeto no existe", no una falla de red.
+S3_RETRIES = 4
+# Los lectores L2 (FDCF, ACHA, LVTPF) corren dentro de una vista que se refresca
+# sola: con 3 intentos la espera agregada no pasa de 3 s por carpeta o gránulo.
+S3_RETRIES_L2 = 3
+
+
+def retry_s3(fn, *args, what: str = "", intentos: int = S3_RETRIES, **kwargs):
+    """Ejecutar una operación S3 reintentando fallas TRANSITORIAS de red.
+
+    Propaga ``FileNotFoundError`` de inmediato (no es transitorio). Agotados los
+    reintentos, relanza la última excepción: quien llama decide qué es "sin dato",
+    y esta función nunca lo convierte en una lista vacía.
+
+    Entre intentos espera con backoff exponencial y jitter (``_backoff``): antes
+    los intentos salían en milisegundos, que no sobreviven a un corte de un par
+    de segundos y, ante un 503 SlowDown, agravan el throttle de S3. No espera
+    después del último intento: sólo atrasaría el error.
+    """
+    last = None
+    for attempt in range(intentos):
+        try:
+            return fn(*args, **kwargs)
+        except FileNotFoundError:
+            raise
+        except Exception as e:
+            last = e
+            logger.warning("S3 %s intento %d/%d: %s", what or getattr(fn, "__name__", "op"),
+                           attempt + 1, intentos, e)
+            if attempt < intentos - 1:
+                _backoff.pause_before_retry(attempt)
+    raise last
+
+
+def parse_scan_time(s3_path: str) -> Optional[datetime]:
+    """Inicio de scan (UTC) desde el nombre de un gránulo L2 de NOAA.
+
+    Nombre típico:
+        OR_ABI-L2-FDCF-M6_G19_s20261151200216_e20261151209524_c20261151210037.nc
+                                 s = inicio: yyyy=2026 doy=115 hh=12 mm=00 ss=21
+    """
+    try:
+        name = s3_path.split("/")[-1]
+        token = [t for t in name.split("_") if t.startswith("s") and len(t) >= 14][0]
+        base = datetime(int(token[1:5]), 1, 1, int(token[8:10]), int(token[10:12]),
+                        int(token[12:14]), tzinfo=timezone.utc)
+        return base + timedelta(days=int(token[5:8]) - 1)
+    except Exception as e:
+        logger.warning("No pude parsear timestamp de %s: %s", s3_path, e)
+        return None
+
+
+def list_l2_hour(s3, bucket_producto: str, dt: datetime,
+                 errores: Optional[list] = None) -> list[str]:
+    """Gránulos L2 de la carpeta horaria de ``dt``, en orden de nombre.
+
+    Una carpeta que no existe y una que no se pudo consultar dan las dos ``[]``,
+    pero significan cosas opuestas ("NOAA todavía no publicó" contra "S3 no
+    contestó"). La falla se anota en ``errores`` para que el llamador las separe.
+    """
+    prefix = (f"{bucket_producto}/{dt.year}/{dt.timetuple().tm_yday:03d}/{dt.hour:02d}/")
+    try:
+        return sorted(retry_s3(s3.ls, prefix, what=f"ls {prefix}", intentos=S3_RETRIES_L2))
+    except FileNotFoundError:
+        return []
+    except Exception as e:
+        logger.warning("no pude listar %s: %s", prefix, e)
+        if errores is not None:
+            errores.append((prefix, repr(e)))
+        return []
 
 
 # Tope de desfase, en segundos, entre el instante pedido y el inicio de scan del

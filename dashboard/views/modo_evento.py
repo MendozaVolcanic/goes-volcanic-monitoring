@@ -103,6 +103,17 @@ def _array_to_data_url(arr):
 
 
 
+def anillos_en_cuadro(lat: float) -> list[int]:
+    """Los anillos que caben enteros en el cuadro, que no se agranda por ellos.
+
+    El cuadro son ±RADIUS_DEG en los dos ejes y un grado de longitud mide menos:
+    manda el semiancho este-oeste. Los de 50 y 100 km se dibujaban fuera de la
+    imagen y la ayuda los prometía igual.
+    """
+    semiancho_km = RADIUS_DEG * 111.0 * float(np.cos(np.radians(lat)))
+    return [r for r in RING_RADII_KM if r <= semiancho_km]
+
+
 def _circle_points(lat0: float, lon0: float, radius_km: float, n: int = 64):
     theta = np.linspace(0, 2 * np.pi, n)
     dlat = (radius_km / 111.0) * np.cos(theta)
@@ -142,7 +153,7 @@ def _ash_fig(img: np.ndarray | None, lat: float, lon: float, label: str,
 
     # Anillos de distancia (debajo de marcadores y vientos)
     if show_rings:
-        for r_km in RING_RADII_KM:
+        for r_km in anillos_en_cuadro(lat):
             lats, lons = _circle_points(lat, lon, r_km)
             fig.add_trace(go.Scatter(
                 x=lons, y=lats, mode="lines",
@@ -492,13 +503,16 @@ def render():
             index=PRIORITY_VOLCANOES.index(initial),
             key="evento_volcan",
         )
+    _anillos = anillos_en_cuadro(get_volcano(volcan).lat)
+    _txt_anillos = f"{', '.join(map(str, _anillos[:-1]))} y {_anillos[-1]}"
     with cols[1]:
         show_rings = st.toggle(
             "⊙ Anillos",
             value=True,  # ON por default — util para medir largo de pluma
             key="evento_rings",
-            help=f"Anillos de distancia {RING_RADII_KM} km. "
-                 "Útil para estimar largo de pluma volcánica visible.",
+            help=f"Anillos a {_txt_anillos} km del cráter, los que caben en el "
+                 "cuadro. Para medir más lejos usa la regla de Vista Operacional, "
+                 "pestaña Volcán, y agranda el radio.",
         )
     with cols[2]:
         show_wind = st.toggle(

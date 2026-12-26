@@ -242,7 +242,7 @@ pestaña Volcán.
 - **Tabla de hot spots de NOAA** a 50 km o menos, **ordenada por distancia al
   cráter**. Trae temperatura y FRP (potencia radiativa del fuego, en MW), o "no
   informada" si NOAA no la publica. El FRP máximo está en el recuadro de arriba.
-- **⊙ Anillos**: 5, 10 y 25 km. Los de 50 y 100 km quedan fuera del cuadro.
+- **⊙ Anillos**: 5, 10 y 25 km, los que caben en el cuadro.
 - **💨 Viento**: parte apagado; al prenderlo dibuja 300, 500 y 850 hPa sobre el Ash
   RGB.
 

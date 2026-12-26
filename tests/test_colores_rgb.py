@@ -59,9 +59,30 @@ def test_la_tira_y_el_desplegable_salen_de_la_misma_tabla():
 
 def test_la_receta_escrita_es_la_de_la_guia():
     from dashboard.map_helpers import _PRODUCT_LABELS_TV, RGB_PRODUCTS
+    from dashboard.colores_rgb import RECETAS
+    from dashboard.views.modo_guardia_volcan import GRID_PANELS
     receta = {p: r for p, _l, r in RGB_PRODUCTS}
-    for texto in (receta["jma_so2"], _PRODUCT_LABELS_TV["jma_so2"]):
+    grilla = {p["id"]: p["recipe"] for p in GRID_PANELS}
+    for texto in (receta["jma_so2"], _PRODUCT_LABELS_TV["jma_so2"], grilla["jma_so2"]):
         assert "B09-B10 / B13-B11 / B13" in texto
+    assert {p: grilla[p] for p in RECETAS} == RECETAS
+
+
+def test_la_leyenda_lateral_sale_de_la_misma_tabla(monkeypatch):
+    """`style.ash_legend` (Ash + BTD y VOLCAT) tenía su propia lista: "Superficie" gris
+    azulado y "Nubes" café, sin separar nube alta de nube baja."""
+    import dashboard.style as estilo
+    salida = []
+    monkeypatch.setattr(estilo.st, "markdown", lambda html, **k: salida.append(html))
+    estilo.ash_legend()
+    pares = dict(re.findall(r'background:(#[0-9a-f]{6})"></div><span>(.*?)</span>',
+                            "".join(salida)))
+    por_rotulo = {t: c for c, t in pares.items()}
+    for f in _filas("eumetsat_ash"):
+        if f.en_tira:
+            assert f.corto in por_rotulo, f.corto
+            if f.corto != "SO2":      # el suyo es medido: ver ash_legend
+                assert por_rotulo[f.corto] == f.color
 
 
 def test_no_quedan_las_frases_falsas():

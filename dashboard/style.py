@@ -801,16 +801,17 @@ style="color:#4a9eff;">RAMMB/CIRA SLIDER</a> — Colorado State University.
 
 
 def ash_legend():
-    """Leyenda Ash RGB con colores calibrados."""
-    items = [
-        (C_ASH,    "Ceniza volcanica"),
-        ("#62ffc8","SO2 (dioxido de azufre)"),
-        ("#e8b040","Mezcla ceniza + SO2"),
-        ("#8ab4d6","Superficie terrestre"),
-        ("#a4f8ff","Desierto: parecido al SO2"),
-        ("#7a6555","Nubes meteorologicas"),
-        ("#0d66a2","Cirro delgado"),
-    ]
+    """Leyenda Ash RGB: la tabla única (`dashboard/colores_rgb.py`) y dos ajustes.
+
+    El verde de la guía queda más lejos del SO2 real (Sierra Negra 2018) que el
+    recuadro de "Nube baja": con él, el SO2 se leería como nube. Por eso el SO2 va
+    con el color de esa escena, y se agrega el desierto, que la guía no trae.
+    `tests/test_ash_btd_colores.py` lo compara con escenas reales.
+    """
+    from dashboard.colores_rgb import tira
+    items = [("#62ffc8" if rotulo == "SO2" else color, rotulo)
+             for color, rotulo in tira("eumetsat_ash")]
+    items.append(("#a4f8ff", "Desierto: parecido al SO2"))
     html = '<div class="legend-container"><div class="legend-title">Interpretacion Ash RGB</div>'
     for color, label in items:
         html += (

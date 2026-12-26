@@ -39,6 +39,7 @@ try:
     # WIND_LEVELS_VIZ: CANONICO en map_helpers, compartido con la leyenda
     # compacta (con una copia por vista, la leyenda podria mentir).
     from dashboard.exports import download_buttons
+    from dashboard.colores_rgb import RECETAS
     from dashboard.map_helpers import WIND_LEVELS_VIZ
     from dashboard.style import volcano_marker
     from dashboard.utils import fmt_chile, parse_rammb_ts
@@ -93,10 +94,10 @@ GRID_PANELS = [
      "recipe": "Visible mejorado (CIRA)",
      "kind": "rammb"},
     {"id": "eumetsat_ash", "label": "Ash RGB",
-     "recipe": "EUMETSAT B15-B14 / B14-B11 / B13",
+     "recipe": RECETAS["eumetsat_ash"],
      "kind": "rammb"},
     {"id": "jma_so2",      "label": "SO2 RGB",
-     "recipe": "JMA B07-B09 / B09-B11",
+     "recipe": RECETAS["jma_so2"],
      "kind": "rammb"},
     {"id": "volcat",       "label": "VOLCAT · altura de pluma",
      "recipe": "SSEC/CIMSS (Pavolonis 2013) · dibuja ceniza o polvo, a veces nubes",

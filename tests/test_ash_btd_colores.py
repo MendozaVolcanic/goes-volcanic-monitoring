@@ -78,13 +78,15 @@ def _muestras(fn, monkeypatch):
     return {t: np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)]) / 255 for c, t in pares}
 
 
-@pytest.mark.parametrize("leyenda,receta", [
-    ("ash_legend", _ash), ("ash_so2_legend", _ash_so2)])
-@pytest.mark.parametrize("caso,rotulo", [("ceniza", "Ceniza"), ("so2", "SO2 (")])
+@pytest.mark.parametrize("leyenda,receta,caso,rotulo", [
+    ("ash_legend", _ash, "ceniza", "Ceniza"),
+    ("ash_legend", _ash, "so2", "SO2"),
+    ("ash_so2_legend", _ash_so2, "ceniza", "Ceniza volcanica"),
+    ("ash_so2_legend", _ash_so2, "so2", "SO2 (dioxido de azufre)")])
 def test_la_leyenda_nombra_el_color_que_sale(monkeypatch, leyenda, receta, caso, rotulo):
     """El cuadrito más parecido al color real tiene que ser el que lo nombra."""
     b, firma = _real(caso)
     color = _color(receta(b), firma)
     muestras = _muestras(leyenda, monkeypatch)
     mejor = min(muestras, key=lambda t: np.linalg.norm(muestras[t] - color))
-    assert mejor.startswith(rotulo), f"{color.round(2)} se lee como «{mejor}»"
+    assert mejor == rotulo, f"{color.round(2)} se lee como «{mejor}»"

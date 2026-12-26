@@ -298,16 +298,36 @@ _LEGEND_ITEMS = {
 
 # Nota corta en vez de swatches, para los productos sin código de color.
 _PRODUCT_NOTES = {
-    "geocolor": "color real de día · IR + luces de ciudad de noche",
+    "geocolor": ("día: color real · noche: infrarrojo, celeste = nube baja, "
+                 "luces fijas (no en vivo)"),
     # VOLCAT trae su propia barra de color por producto (altura, carga,
     # probabilidad, radio): repetirla acá la duplicaría con distinta escala.
     "volcat": "escala cuantitativa en la barra de color de cada panel",
 }
 
+# Fuente: guía rápida de GeoColor de CIRA/RAMMB (19-10-2017). De noche compone la
+# banda 13 y la diferencia 10,3 - 3,9 µm sobre "a static city lights background"
+# hecho con la banda Día/Noche de VIIRS; la nube baja de agua va en celeste y las
+# luces en dorado. La guía avisa que un corte de luz no se ve: el mapa es fijo.
+NOTA_GEOCOLOR_NOCHE = ("Infrarrojo de noche: celeste = nube baja. Las luces doradas "
+                       "son un mapa fijo de ciudades, no lo que se ve ahora.")
+# Único de 43 volcanes con una luz de ese mapa a menos de 4 km del cráter (mismo
+# píxel, 1,1 km al E y 0,9 km al N, en las noches revisadas del 29-10 al
+# 12-12-2026, incluso a través de nube).
+NOTA_LUZ_VILLARRICA = ("⚠ La luz junto al cráter de Villarrica es de ese mapa: sale "
+                       "igual todas las noches y no prueba incandescencia.")
+
+
+def nota_geocolor_noche(volcan: str) -> str:
+    """Pie del GeoColor nocturno de un volcán, con el aviso propio de Villarrica."""
+    return (f"{NOTA_GEOCOLOR_NOCHE} {NOTA_LUZ_VILLARRICA}"
+            if volcan == "Villarrica" else NOTA_GEOCOLOR_NOCHE)
+
+
 _PRODUCT_LABELS_TV = {
     "eumetsat_ash": f"Ash RGB · {colores_rgb.RECETAS['eumetsat_ash']}",
     "jma_so2": f"SO2 RGB · {colores_rgb.RECETAS['jma_so2']}",
-    "geocolor": "GeoColor · Visible mejorado (CIRA)",
+    "geocolor": "GeoColor · CIRA",
     "volcat": "VOLCAT · SSEC/CIMSS (Pavolonis 2013)",
     "split_window_difference_10_3-12_3": "BTD split-window · 11.2 − 12.3 µm",
 }
@@ -406,7 +426,7 @@ VOLCANO_COLOR = "#00ffff"
 # ambos muestren los mismos productos en el mismo orden.
 RGB_PRODUCTS = [
     ("eumetsat_ash", "Ash RGB", colores_rgb.RECETAS["eumetsat_ash"]),
-    ("geocolor", "GeoColor", "Visible mejorado (CIRA)"),
+    ("geocolor", "GeoColor", "CIRA: visible de día, infrarrojo de noche"),
     ("jma_so2", "SO2 RGB", colores_rgb.RECETAS["jma_so2"]),
 ]
 

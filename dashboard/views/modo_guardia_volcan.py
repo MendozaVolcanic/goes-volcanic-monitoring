@@ -91,7 +91,7 @@ VOLCAT_REFRESH_S = 120
 
 GRID_PANELS = [
     {"id": "geocolor",     "label": "GeoColor",
-     "recipe": "Visible mejorado (CIRA)",
+     "recipe": "CIRA: visible de día, infrarrojo de noche",
      "kind": "rammb"},
     {"id": "eumetsat_ash", "label": "Ash RGB",
      "recipe": RECETAS["eumetsat_ash"],
@@ -808,6 +808,11 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
         # reusaria el estado (zoom/pan) de la anterior.
         key=f"vgrid_{prod_id}_{volcan_name}_{radius_deg:.2f}",
     )
+    if prod_id == "geocolor":
+        from src.process.vrp_nocturno import es_nocturno
+        if es_nocturno(now, v.lat, v.lon):
+            from dashboard.map_helpers import nota_geocolor_noche
+            recipe = f"{recipe}. {nota_geocolor_noche(v.name)}"
     detalle_txt = f"<b style='color:#9aa8b6;'>{detalle}</b> · " if detalle else ""
     _edad_txt = (f"<b style='color:#9aa8b6;'>Scan hace {edad} min</b> · "
                  if edad is not None else "")

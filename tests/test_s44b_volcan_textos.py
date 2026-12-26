@@ -23,3 +23,62 @@ def test_bajo_el_limite_avisa_de_la_nube_baja():
     e = estado_calor_nocturno({"estado": "bajo_limite", "n_visibles": 12})
     assert "nube baja" in e["detalle"]
     assert not e["titulo"].startswith("Sin calor")
+
+
+# ── Señal VOLCAT: "sin detección" con el cráter tapado ──────────────────────
+
+def _volcat(**kw):
+    from dashboard.map_helpers import estado_volcat
+    return estado_volcat({"estado": "sin_deteccion", "edad_min": 40,
+                          "etiqueta_sector": "X (regional 2 km)", **kw})
+
+
+@pytest.mark.parametrize("crater, motivo", [
+    ("nube", "nube"), ("no_procesado", "no procesa"),
+    ("sin_lectura", "no procesó"), (None, "no se sabe")])
+def test_volcat_sin_deteccion_con_crater_tapado_es_gris(crater, motivo):
+    from dashboard.map_helpers import COLOR_SIN_DATO
+    e = _volcat(crater=crater)
+    assert e["color"] == COLOR_SIN_DATO
+    assert motivo in e["detalle"] and "no descarta ceniza" in e["detalle"]
+    assert "estado normal" not in e["detalle"]
+
+
+def test_volcat_sin_deteccion_con_crater_visto_es_verde():
+    from dashboard.map_helpers import COLOR_CALMA
+    assert _volcat(crater="visto")["color"] == COLOR_CALMA
+
+
+def test_volcat_dice_si_nadie_reviso_la_nube():
+    assert "sin revisar si había nube" in _volcat()["detalle"]
+
+
+def _cabecera(monkeypatch, crater, viento=None, volcan="Villarrica"):
+    """HTML de la cabecera de la grilla, sin red."""
+    import dashboard.volcat_senal as vs
+    import dashboard.views.modo_guardia_volcan as mgv
+    from src.fetch.goes_fdcf import ListaHotspots
+    from src.volcanos import get_volcano
+    v = get_volcano(volcan)
+    hs = ListaHotspots([], crateres={v.name: crater}, bounds={
+        "lat_min": v.lat - .35, "lat_max": v.lat + .35,
+        "lon_min": v.lon - .35, "lon_max": v.lon + .35})
+    salida = []
+
+    class St:
+        def markdown(self, t, **k):
+            salida.append(t)
+    monkeypatch.setattr(mgv, "st", St())
+    monkeypatch.setattr(mgv, "_hotspots_volcan_seguro",
+                        lambda *a: (hs, datetime.now(timezone.utc)))
+    monkeypatch.setattr(mgv, "_wind_at_volcano", lambda *a: viento or {})
+    monkeypatch.setattr(vs, "senal_volcat", lambda *a, **k: {
+        "estado": "sin_deteccion", "edad_min": 40, "etiqueta_sector": "X"})
+    mgv._grid_header.__wrapped__(volcan, bool(viento))
+    return "\n".join(salida)
+
+
+def test_la_cabecera_le_pasa_a_volcat_el_estado_del_crater(monkeypatch):
+    from dashboard.map_helpers import COLOR_CALMA
+    assert COLOR_CALMA not in _cabecera(monkeypatch, "nube")
+    assert COLOR_CALMA in _cabecera(monkeypatch, "visto")

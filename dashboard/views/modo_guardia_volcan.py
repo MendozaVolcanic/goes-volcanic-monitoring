@@ -1087,6 +1087,11 @@ def _grid_header(volcan_name: str, show_wind: bool,
         logger.exception("senal VOLCAT %s", volcan_name)
         senal = {"estado": "no_disponible",
                  "motivo": "error interno al leer la señal"}
+    if senal:
+        # Mismo estado del cráter que ya usa el conteo de hot spots de arriba:
+        # cero descargas. Con el cráter tapado, "sin detección" no va en verde.
+        from dashboard.map_helpers import crater_del_encuadre
+        senal["crater"] = crater_del_encuadre(hotspots)
     senal_html = html_senal(senal, compacto=True) if senal else ""
     # Calor nocturno en el cráter (ficha §A.8): debajo de VOLCAT y con su formato,
     # porque también es un estado del VOLCÁN y no del mapa. Apagado por defecto:

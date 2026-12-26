@@ -974,7 +974,11 @@ def estado_volcat(senal: dict) -> dict:
       (o un manto del sector). Puede ser un sistema meteorológico o la nube de
       una erupción grande: se pide mirar el loop, no se descarta.
     - ``sin_deteccion`` -> verde, el ÚNICO verde: SSEC publicó hace poco y no
-      dibujó nada que toque el cráter. Es el estado normal.
+      dibujó nada que toque el cráter. Es el estado normal. Si el llamador pone
+      ``senal["crater"]`` (estado del cráter según NOAA, `crater_del_encuadre`) y
+      ese cráter no estaba a la vista, sale gris: bajo la nube VOLCAT tampoco ve
+      la ceniza, y ese "nada" no es calma. Sin la clave, el texto dice que no se
+      miró la nube.
     - ``atrasado`` -> ámbar: el "nada" es viejo y no describe el presente.
     - ``no_disponible`` -> gris "s/d". Nunca verde: no saber no es calma.
     """
@@ -1004,8 +1008,16 @@ def estado_volcat(senal: dict) -> dict:
         detalle = (f"{tam}: puede ser un sistema meteorológico o la nube de una "
                    f"erupción grande, revisa el loop VOLCAT · {edad}{atrasada}")
     elif estado == "sin_deteccion":
-        color = COLOR_CALMA
-        detalle = f"nada anclado al cráter, es el estado normal · {edad}"
+        crater = senal.get("crater")
+        if "crater" in senal and crater not in ("visto", "fuego"):
+            color = COLOR_SIN_DATO
+            detalle = (f"nada anclado, pero {_CRATER_TXT[crater]}: no descarta "
+                       f"ceniza · {edad}")
+        else:
+            color = COLOR_CALMA
+            nube = "" if crater else ", sin revisar si había nube encima"
+            detalle = (f"nada anclado al cráter{nube}, es el estado normal · "
+                       f"{edad}")
     elif estado == "atrasado":
         color = COLOR_DATO_VENCIDO
         detalle = (f"{edad}: no dice nada de lo que pasa ahora "

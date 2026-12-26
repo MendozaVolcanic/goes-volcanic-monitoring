@@ -1,6 +1,6 @@
 # Ficha de Transparencia Algorítmica — Monitoreo Volcánico GOES-19 (dashboard + retrieval de altura de pluma)
 
-**Identificador interno:** SDA-GOES-01   **Versión:** v2.11, 2026-12-10
+**Identificador interno:** SDA-GOES-01   **Versión:** v2.12, 2026-12-25
 *(Resolución CPLT N°372; ver `GUIA_MAESTRA_TRANSPARENCIA_ALGORITMICA.md` del workspace)*
 
 > **Qué cambió respecto de la v1.0 (2026-07-01):** ver §"Historial de versiones" al final.
@@ -58,7 +58,8 @@
 - **Efecto de las variables principales:** BTD(11−12 µm) < −1 K dispara la
   detección de ceniza; BT(11 µm) y el perfil GFS T(z) fijan la altura; β
   (microfísica, barrido 0.55–0.95) fija el ancho de la banda de incertidumbre;
-  BT(8.4−11.2) < −3 K indica SO₂ (sin altura válida).
+  BT(8.4−11.2) < −3 K es compatible con SO₂, pero también con suelo seco o nube
+  (no confirma gas y no da altura).
 - **Categorías de datos:** imágenes satelitales GOES-19 (NOAA, dominio público),
   perfiles meteorológicos GFS (Open-Meteo), productos L2 de NOAA (ACHA, FDCF) y
   CIMSS (VOLCAT). **¿Datos personales?: No. ¿Sensibles?: No.**
@@ -111,12 +112,35 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   03-06-2018 ni Sangay 20-09-2020. (3) No ve las plumas diarias de 1 a 2 km de
   Nevados de Chillán (1 de 20 eventos chicos y medianos en S39). (4) No detecta
   gas/SO₂.
+- **Cómo se muestra en la vista Ash + BTD** (`dashboard/views/ash_viewer.py`):
+  - *Lugar.* La grilla del satélite es curva en lat/lon. Cada píxel se lleva a una
+    malla regular de 0,019° con el vecino más cercano, sin interpolar
+    (`src/process/malla_latlon.py`); la celda sin píxel a 4,5 km o menos queda vacía.
+    Hasta dic-2026 el recorte se estiraba como rectángulo y en "Chile completo" el
+    píxel de cada volcán se dibujaba a entre 370 y 620 km de su triángulo.
+  - *Hora.* La escena lleva el inicio real de su scan y sus cuatro bandas son del
+    mismo scan; si falta una, no se arma (`src/process/pipeline.py`). El botón pide el
+    último scan completo. Una escena de más de 30 min no se abre sola.
+  - *Texto.* El banner informa cuántos píxeles de la región tienen BTD < −1 K y
+    cuántos están a 100 km o menos de un volcán (`resumen_btd`). Nunca va en verde ni
+    afirma calma: antes decía "Sin actividad significativa" con hasta 100 píxeles, y
+    en el control positivo S39 la erupción con más píxeles tuvo 91, mientras el
+    desierto frío del 11-11-2026 09:00 UTC sumó 709 sin erupción. Los 100 km son los
+    del control S39 y sirven para mirar el mapa, no son un criterio de detección.
+- **Colores** (`src/process/ash_rgb.py`, rangos en `src/config.py`): son una ayuda
+  visual, ninguna decisión sale de ellos. El Ash RGB sigue la guía RAMMB/CIRA (rojo =
+  12,3 − 10,35 µm; hasta dic-2026 restaba 11,2 µm con ese rango). El Ash/SO₂ RGB sigue
+  la receta EUMETSAT (rojo = 12,3 − 11,2; verde = 11,2 − 8,4 µm); hasta dic-2026 tenía
+  esos dos signos invertidos y la ceniza salía verde y el SO₂ magenta, al revés de su
+  leyenda. `tests/test_ash_btd_colores.py` lo fija con recortes reales de La Soufrière
+  2021 (ceniza) y Sierra Negra 2018 (SO₂). El suelo del desierto da casi el mismo
+  color que el SO₂ en las dos recetas (§A.2).
 
 ### A.2 Indicador de SO₂ — BTD(8,4 − 11,2 µm)
-- **Archivo:** `src/process/ash_rgb.py:105` (`generate_so2_indicator`), invocado
-  desde `src/process/pipeline.py:115`; se muestra en
+- **Archivo:** `src/process/ash_rgb.py` (`generate_so2_indicator`), invocado
+  desde `src/process/pipeline.py`; se muestra en
   `dashboard/views/ash_viewer.py` (panel "SO₂" + conteo de píxeles).
-- **Qué decide:** clasifica cada píxel como "sugiere presencia de SO₂" o no.
+- **Qué decide:** marca cada píxel como con o sin señal compatible con SO₂. No confirma gas.
 - **Umbral:** BT(8,4 µm) − BT(11,2 µm) < **−3 K** sugiere SO₂ (el SO₂ absorbe
   fuertemente en 8,4 µm, lo que enfría esa banda respecto de la ventana de
   11,2 µm). El viewer cuenta los píxeles bajo ese umbral y muestra el campo
@@ -126,7 +150,14 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   - Es un **indicador cualitativo, no una columna de SO₂** (no hay unidades de
     Dobson ni retrieval radiativo): sirve para ver *dónde* y *si*, no *cuánto*.
   - La banda de 8,4 µm también responde a vapor de agua y a la emisividad de la
-    superficie; sobre desierto y sobre nubes altas hay falsos positivos.
+    superficie; sobre desierto y sobre nubes altas hay falsos positivos. Conteo del
+    25-12-2026 (dos scans, recuadros de ±1°, mínimo de 6 píxeles): a las 16:50 UTC el
+    umbral se cumplió en 4 de 4 volcanes y en 5 de 6 lugares sin volcán (mar, campo,
+    estepa, pampa y desierto; 7.863 de 9.506 píxeles en Atacama); a las 06:30 UTC, en
+    2 de 4 y en 3 de 6. **No distingue por sí solo gas de fondo.**
+  - El mismo umbral agrega un aviso en la altura propia (§A.4) cuando no hay ceniza:
+    `mensaje_sin_ceniza` en `dashboard/views/volcat_viewer.py`. Informa la señal y
+    dice que no confirma gas; no es una detección.
   - **No tiene altura asociada**: una pluma de gas sin ceniza es prácticamente
     transparente en 11 µm y ningún retrieval de altura del sistema le aplica
     (ver §B.4).
@@ -216,11 +247,14 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   fracción de rojo del Ash RGB (`_ash_red_fraction_v2`): medida sobre los 8
   volcanes prioritarios sin actividad da 9,9–95,5 % (mediana 76 %), o sea que
   con cualquier umbral absoluto dispara siempre o nunca.
-- **Advertencia mostrada en pantalla junto al resultado:** los retrievals miden
-  **sólo ceniza IR-opaca**. Si todos los topes quedan bajo la cota del volcán, la
-  interfaz declara explícitamente que eso significa *"no se encontró ceniza
-  IR-opaca"* y no *"la pluma es baja"* — es el comportamiento típico ante una
-  pluma de gas/SO₂ (validado contra Chillán, 27-jun-2026).
+- **Lo que se muestra junto al número (dic-2026):** la página VOLCAT y la tira de la
+  grilla usan el mismo bloque (`render_topes`): topes de los tres métodos, banda,
+  píxeles y km² con firma de ceniza, cima del volcán, confianza, avisos, edad del
+  perfil GFS y la palabra INDICATIVO. Antes la tira, que es la vista de turno,
+  omitía píxeles, banda, confianza y avisos. Sin máscara, las dos dicen que la falta
+  de firma no quiere decir que no haya pluma. Si todos los topes quedan bajo la cima,
+  se dice que es imposible para una pluma del cráter, que no se use el número y que
+  no descarta una pluma; ya no se atribuye a gas.
 
 ### A.5 Dónde viven los guards de adquisición
 Los retrievals de altura comparten `src/process/scene.py` (`acquire_ash_scene`).
@@ -229,7 +263,21 @@ bandas de scans distintos (misregistro), falta de perfil GFS, perfil a más de
 `MAX_PROFILE_AGE_H` (3 h) del scan o con hora ilegible, y perfil sin tropopausa
 (v2.4). Hasta la ola 2 del
 audit ago-2026 ese bloque estaba duplicado en tres módulos, con el riesgo de que
-un fix a un guard se aplicara sólo a uno. Cualquier cambio a un criterio de
+un fix a un guard se aplicara sólo a uno. Desde dic-2026 también viven ahí: un
+error de red de S3 (503, corte), que se informa como "sin dato" y ya no como una
+excepción en pantalla, y el **recorte al encuadre**: la ventana que se baja es el
+rectángulo de la grilla del satélite que contiene el encuadre y sobra entre 12 y
+28 % alrededor; la máscara y el conteo de 8,4 µm usan sólo los píxeles de adentro.
+La **regla de contacto**
+(`objeto_del_volcan`): sólo dan altura los grupos de píxeles con firma que llegan
+a 30 km o menos de la cumbre; el resto se informa en pantalla con su área y su
+distancia, porque puede ser una pluma ya separada del cráter. Medida con criterio
+escrito antes (`docs/own_volcat/s43c_minimo_altura/`), en 96 scans de un año por 43
+volcanes, encuadre de ±1°: las falsas alturas bajan de 13,2 a 2,9 % (con ±0,35°, de
+3,7 a 2,9 %), y 12 de las 15 erupciones con algún píxel conservan altura, incluidas
+las cuatro que la BTD ve bien. No hay área mínima: un solo píxel (4,8 a 7,5 km²)
+sigue dando altura, con confianza "muy baja".
+Cualquier cambio a un criterio de
 degradación va en `scene.py` y en esta ficha, mismo commit.
 
 ### A.6 Tope de desfase del gránulo S3 (sep-2026)
@@ -287,7 +335,12 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
     de menos de 12 km²). Es el estado normal y el único en verde;
   - **atrasado**: sin objeto, pero el cuadro tiene 120 min o más;
   - **no disponible**: SSEC no respondió, no publicó, el PNG no bajó o no se
-    pudo leer, o el volcán cae fuera del sector. En gris, nunca verde.
+    pudo leer, el volcán cae fuera del sector, o 12 km² o más del disco del
+    cráter están en **negro puro**: es el color de la barra de SSEC para 18 a
+    20 km y este lector no lo distingue del fondo IR, así que antes salía como
+    "sin detección". Medido el 25-12-2026 en 192 cuadros de 6 sectores (8 días,
+    uno cada 6 h, 1.376 lecturas de cráter sin erupción): ninguna tenía negro
+    puro sobre 30 % del disco. En gris, nunca verde.
 - **Umbrales nuestros y su porqué:**
   - **2.000 km² (objeto extenso):** la pluma anclada más grande de Chillán en
     2.181 cuadros del 01 al 16-11 midió ~270 km²; las de los sectores de 250 m
@@ -306,9 +359,14 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
   - **120 min (atrasado):** el mismo límite de `alerta_edad` para VOLCAT; SSEC
     publica con 30 a 50 min de atraso por diseño.
 - **Georreferencia:** CE lineal (segundos de arco por píxel) y estereográfica
-  polar para Chile_South_2_km (9 volcanes de Huequi a Hudson). Comprobada el
-  19-11-2026 contra la capa de volcanes de SSEC: los 44 volcanes caen a 0 a 2
-  píxeles del marcador de SSEC.
+  polar para Chile_South_2_km (9 volcanes de Huequi a Hudson). Comprobada de nuevo
+  el 25-12-2026 contra la capa de volcanes de SSEC: los 41 volcanes de los sectores
+  regionales caen a 2,2 píxeles o menos de esa capa. La comprobación del 19-11-2026
+  decía lo mismo de los 44 y estaba equivocada en dos, porque la capa trae también los
+  nombres escritos: Corcovado, 58 km al este de su cumbre, caía sobre las letras, y
+  Tatara-San Pedro estaba a 7,6 píxeles. Las dos coordenadas se corrigieron y ahora
+  `tests/test_catalogo_referencia.py` compara los 44 con las fichas de la RNVV y con el
+  Smithsonian.
 - **Costo:** cero descargas extra; lee el mismo PNG que ya baja el panel VOLCAT
   y lo clasifica una vez por cuadro y sector. Los 6 sectores se consultan en
   paralelo.
@@ -460,12 +518,10 @@ tanto, el aviso de posible falso positivo debe leerse como una señal débil y
 nunca como razón para descartar una detección.
 
 ### B.6 Otras cosas que el retrieval sabe y todavía no muestra (audit ago-2026 §3.4)
-- **Sin piso de terreno** en `altitudes_from_bt`: Láscar puede reportar topes
-  varios km bajo su propio cráter. `Volcano.elevation` existe en el catálogo y
-  no se usa.
-- El **desfase temporal del perfil GFS** (`time_gap_min`) se mide y se descarta
-  antes de llegar a la pantalla: el operador no sabe si el perfil es de hace 20
-  minutos o de hace 5 horas.
+- *(Resuelto en dic-2026.)* El tope no conocía la cumbre: ahora la app la pasa al
+  cálculo y un tope a más de 0,8 km bajo ella lleva el aviso "tope bajo la
+  cumbre". Se marca, no se corrige el número.
+- *(Resuelto.)* El **desfase temporal del perfil GFS** se muestra junto al tope.
 - `solar_elevation` no aplica ecuación del tiempo (error medido de hasta 4,0°),
   y gobierna el switch día/noche con umbral de 5°.
 
@@ -554,7 +610,7 @@ conectarlos exige actualizar esta ficha.
 
 | Módulo | Qué haría | Quién lo usa hoy |
 |---|---|---|
-| `src/process/parallax.py` | Corregir la georreferencia de la pluma por su altura (desplazamiento geoestacionario, Vicente et al. 2002) | sólo sus tests. `parallax_correct_field` no se llama desde ninguna vista. **Consecuencia: la pluma se dibuja sin corrección de parallax; a 10 km de altura y ángulo oblicuo el error de posición es de varios km.** |
+| `src/process/parallax.py` | Corregir la georreferencia de la pluma por su altura (desplazamiento geoestacionario, Vicente et al. 2002) | sólo sus tests. `parallax_correct_field` no se llama desde ninguna vista. **Consecuencia: la pluma se dibuja sin corrección de parallax: un tope a 10 km sobre el nivel del mar aparece corrido hacia el sur 5 km en Láscar, 10 en Villarrica y 13 en Hudson. Desde dic-2026 se avisa en pantalla, con los km de cada volcán, bajo la grilla y bajo el mapa de altura propia (`texto_corrimiento`).** |
 | `src/process/wind_shear_height.py` | Estimar altura por deriva/cizalle del viento (árbitro independiente del IR) | `scripts/validate_fase3c.py` (validación offline) |
 | `src/process/bt_matching_height.py` | Módulo autónomo de cota por BT-matching | scripts de validación y tests. *(El **método** BT-matching sí está en producción, calculado dentro de `wen_rose_height.py` como `top_bt_matching_km`; lo no cableado es el módulo separado.)* |
 | `src/fetch/goes_lvtp.py` | Perfil T(z) del propio GOES-19 (LVTPF) como cross-check del GFS | `scripts/compare_lvtp_vs_gfs.py`. Ver §B.8.1: cablearlo obliga a revisar el guard de tropopausa. |
@@ -564,6 +620,16 @@ conectarlos exige actualizar esta ficha.
 ---
 
 ## Historial de versiones
+
+### v2.12: 2026-12-25 (el aviso de 8,4 µm deja de afirmar que hay gas)
+**Cambia un texto que ve el operador; ningún umbral ni cálculo.** En la altura propia,
+cuando no había ceniza y 6 píxeles o más del encuadre cumplían BT(8,4−11,2) < −3 K, la
+app decía "nuestra detección marcó pluma de SO₂/gas". Ese umbral también se cumple sobre
+mar, campo, estepa y desierto sin volcán emisor (§A.2). Ahora informa la señal, dice que
+no confirma gas y conserva siempre la advertencia de que no ver ceniza no significa que
+no haya pluma, que antes quedaba tapada en esa rama. En la vista Ash + BTD, los títulos
+"pixeles con SO2 probable" y "Sin deteccion de SO2" y la leyenda del indicador pasan a
+nombrar la señal, con una nota de que no confirma ni descarta gas.
 
 ### v2.11: 2026-12-10 (se quita la prueba tri-espectral de la detección de ceniza)
 **Cambia lo que ve el operador.** La máscara de ceniza (§A.1) pasa a ser la BTD

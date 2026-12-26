@@ -590,7 +590,8 @@ def wen_rose_top_height(
 
     out.update({
         "field_km": field_wr, "field_bt_km": field_bt,
-        "mask_px": n, "n_corrected": n_corrected, "n_reverted": n_reverted,
+        "mask_px": n, "mask_km2": float(np.nansum(scene.area_km2[valid])),
+        "n_corrected": n_corrected, "n_reverted": n_reverted,
     })
 
     if n == 0:

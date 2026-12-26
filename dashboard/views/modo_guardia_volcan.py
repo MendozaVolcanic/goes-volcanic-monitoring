@@ -40,7 +40,7 @@ try:
     # compacta (con una copia por vista, la leyenda podria mentir).
     from dashboard.exports import download_buttons
     from dashboard.map_helpers import WIND_LEVELS_VIZ
-    from dashboard.style import kpi_card, volcano_marker
+    from dashboard.style import volcano_marker
     from dashboard.utils import fmt_chile, parse_rammb_ts
     from src.fetch.goes_fdcf import HotSpot, fetch_latest_hotspots
     from src.fetch.rammb_slider import (
@@ -65,6 +65,9 @@ RADIUS_DEG = 0.35  # ~38 km — un volcan + sus alrededores
 # render es visible diurno (de noche el modo color cae a IR pseudo 2 km, peor
 # que el GeoColor nocturno de RAMMB con luces de ciudad). Y solo si está fresco.
 HIRES_MAX_AGE_MIN = 90
+# Desde esta diferencia con el scan mas nuevo de RAMMB el hi-res lo avisa: son
+# dos scans de 10 min, mas de lo que explica la publicacion escalonada.
+HIRES_AVISO_ATRASO_MIN = 20
 
 # ── Grilla 2x2 de la vista de volcan ─────────────────────────────────
 #
@@ -87,7 +90,7 @@ VOLCAT_REFRESH_S = 120
 
 GRID_PANELS = [
     {"id": "geocolor",     "label": "GeoColor",
-     "recipe": "Visible mejorado (CIRA) · hi-res 0.5 km de dia",
+     "recipe": "Visible mejorado (CIRA)",
      "kind": "rammb"},
     {"id": "eumetsat_ash", "label": "Ash RGB",
      "recipe": "EUMETSAT B15-B14 / B14-B11 / B13",
@@ -96,7 +99,7 @@ GRID_PANELS = [
      "recipe": "JMA B07-B09 / B09-B11",
      "kind": "rammb"},
     {"id": "volcat",       "label": "VOLCAT · altura de pluma",
-     "recipe": "SSEC/CIMSS (Pavolonis 2013) · solo dibuja si detecta ceniza",
+     "recipe": "SSEC/CIMSS (Pavolonis 2013) · dibuja ceniza o polvo, a veces nubes",
      "kind": "volcat"},
 ]
 
@@ -339,6 +342,15 @@ def _zoom_res_label(zoom: int) -> str:
             2: "~5.1 km/px"}.get(zoom, "")
 
 
+def _atraso_vs_rammb_min(dt: datetime) -> int | None:
+    """Minutos entre `dt` y el scan mas nuevo que muestran los paneles RAMMB."""
+    ts = _recent_timestamps("eumetsat_ash", n=3)
+    try:
+        return int((parse_rammb_ts(ts[0]) - dt).total_seconds() / 60)
+    except Exception:
+        return None
+
+
 def fetch_volcan_product(prod_id: str, volcano_name: str,
                          lat: float, lon: float, bounds: dict,
                          now: datetime) -> tuple[np.ndarray | None, str]:
@@ -353,7 +365,9 @@ def fetch_volcan_product(prod_id: str, volcano_name: str,
     Devuelve (img, ts_label). img=None si no hay nada disponible.
     """
     # 1) GeoColor → intentar hi-res primero (solo visible diurno y fresco)
+    aviso_hires = ""
     if prod_id == "geocolor":
+        from src.process.vrp_nocturno import es_nocturno
         try:
             from src.fetch.hires_cache import fetch_hires_for_volcano
             h_arr, h_info = fetch_hires_for_volcano(volcano_name, mode="color")
@@ -376,13 +390,24 @@ def fetch_volcan_product(prod_id: str, volcano_name: str,
             img = _crop_centered(h_arr, r_view / r)
             hhmm = h_info.get("scan_ts", "")[8:12]
             t_utc = f"{hhmm[:2]}:{hhmm[2:]}" if len(hhmm) == 4 else "?"
+            _sdt = None
             try:
                 _sdt = datetime.fromisoformat(h_info.get("scan_dt_iso", ""))
                 t_str = f"{t_utc} UTC · {fmt_chile(_sdt)}"
             except Exception:
                 t_str = f"{t_utc} UTC"
-            return img, (f"{t_str} (hace {age} min) · hi-res L1b ~0.5 km/px "
-                         f"(visible, pan-sharp)")
+            # Puede ser bastante mas viejo que los paneles vecinos y se lee como
+            # la misma escena. La diferencia entre dos scans no cambia cada
+            # minuto, asi que puede ir en el titulo sin borrar la regla.
+            dif = _atraso_vs_rammb_min(_sdt) if _sdt else None
+            aviso = (f" ⚠ {dif} min más viejo que los otros paneles"
+                     if dif is not None and dif >= HIRES_AVISO_ATRASO_MIN else "")
+            return img, (f"{t_str} (hace {age} min) · hi-res L1b ~0.5 km/px"
+                         f"{aviso}")
+        # De noche el hi-res no aplica; de dia, que falte se dice.
+        if ((h_info or {}).get("render", "visible_color") == "visible_color"
+                and not es_nocturno(now, lat, lon)):
+            aviso_hires = "sin hi-res"
 
     # 2) RAMMB (Ash, SO2, y GeoColor nocturno / sin hi-res)
     img = None
@@ -409,6 +434,8 @@ def fetch_volcan_product(prod_id: str, volcano_name: str,
                 if res:
                     ts_label += f" · {res}"
                 flags = []
+                if aviso_hires:
+                    flags.append(aviso_hires)
                 if used_ts != timestamps[0]:
                     flags.append("scan previo")
                 # Aviso de zoom: sólo si el frame vino más grueso de lo que el producto
@@ -697,6 +724,19 @@ def _config_plotly(regla: bool) -> dict:
     return {"displayModeBar": False, "responsive": True}
 
 
+def partir_rotulo(rotulo: str) -> tuple[str, str]:
+    """(hora, resolución y avisos) del rótulo de `fetch_volcan_product`.
+
+    El título del mapa se corta en el 2x2: la hora cabe, el resto va bajo el mapa.
+    """
+    cuerpo, _, aviso = rotulo.partition(" ⚠ ")
+    partes = cuerpo.split(" · ")
+    res = [p for p in partes if "km/px" in p]
+    if aviso:
+        res.append(f"⚠ {aviso}")
+    return " · ".join(p for p in partes if "km/px" not in p), " · ".join(res)
+
+
 @st.fragment(run_every=f"{RAMMB_REFRESH_S}s")
 def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
                  show_wind: bool, show_rings: bool, height: int,
@@ -753,6 +793,7 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
     # minuto, y una figura distinta borra las lineas trazadas con la regla.
     from dashboard.map_helpers import separar_edad
     titulo, edad = separar_edad(ts_label)
+    titulo, detalle = partir_rotulo(titulo)
     st.plotly_chart(
         _render_product(img, bounds, f"{label} · {titulo}",
                         v.lat, v.lon, v.name,
@@ -765,11 +806,12 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
         # reusaria el estado (zoom/pan) de la anterior.
         key=f"vgrid_{prod_id}_{volcan_name}_{radius_deg:.2f}",
     )
+    detalle_txt = f"<b style='color:#9aa8b6;'>{detalle}</b> · " if detalle else ""
     _edad_txt = (f"<b style='color:#9aa8b6;'>Scan hace {edad} min</b> · "
                  if edad is not None else "")
     st.markdown(
         f"<div style='font-size:0.7rem; color:#556; margin-top:-0.5rem;'>"
-        f"{_edad_txt}{recipe}</div>",
+        f"{_edad_txt}{detalle_txt}{recipe}</div>",
         unsafe_allow_html=True,
     )
 
@@ -811,8 +853,8 @@ def _panel_volcat(volcan_name: str, height: int,
       Calbuco y Planchon-Peteroa tienen sector dedicado; los otros 40 caen en
       un regional, donde la pluma se ve mucho mas gruesa y la altura es mas
       incierta.
-    - Que el panel vacio es lo NORMAL: VOLCAT solo dibuja cuando detecta
-      ceniza.
+    - Que el panel vacio es lo NORMAL, pero solo si hay cuadro: con SSEC
+      caido la falta de dibujo no dice nada. Y que VOLCAT tambien pinta nubes.
     """
     from dashboard.map_helpers import render_compact_legend
     from src.fetch.volcat_api import resolve_volcat_sector
@@ -824,10 +866,22 @@ def _panel_volcat(volcan_name: str, height: int,
 
     sector, _instr = resolve_volcat_sector(v)
     render_compact_legend("volcat", height_px=30, symbols=("volcano",))
+    # Las mismas dos llamadas (cacheadas) que hace _render_volcat_zoom_tv: el
+    # pie tiene que saber si el cuadro esta antes de explicar que no haya dibujo.
+    from dashboard.views.volcat_viewer import _volcat_latest_cached, _volcat_map_only
+    try:
+        meta = _volcat_latest_cached(sector, _instr, "Ash_Height")
+        hay_cuadro = bool(meta and _volcat_map_only(
+            meta["image_url"], meta.get("latlon_url"), meta.get("coords") or {}))
+    except Exception:
+        logger.exception("cuadro VOLCAT %s", sector)
+        hay_cuadro = False
+    pie = ("sin dibujo = VOLCAT no marcó nada en este cuadro: no es una falla y "
+           "no descarta una pluma chica. También pinta nubes y polvo"
+           if hay_cuadro else "no hay cuadro que mirar. No descarta ceniza")
     st.markdown(
         f"<div style='font-size:0.7rem; color:#7a8a9a; margin-bottom:0.2rem;'>"
-        f"Sector <b>{etiqueta_sector_volcat(sector)}</b>"
-        f" · sin dibujo = VOLCAT no detecta ceniza, no es una falla</div>",
+        f"Sector <b>{etiqueta_sector_volcat(sector)}</b> · {pie}</div>",
         unsafe_allow_html=True,
     )
 
@@ -848,9 +902,9 @@ def _panel_volcat(volcan_name: str, height: int,
 #     decision de alerta quedan en el geologo de turno.
 #   Entradas: bandas L1b ABI C11/C14/C15 del scan (S3 noaa-goes19), perfil
 #     vertical GFS (Open-Meteo), granulo ABI-L2-ACHA2KMF, hot spots FDCF.
-#   Limite conocido y declarado en pantalla: SOLO mide ceniza IR-opaca. A una
-#     pluma de gas/SO2 le devuelve un tope por debajo del crater (validado
-#     contra Chillan, 27-jun-2026).
+#   Limite conocido y declarado en pantalla: solo mide pixeles con firma de ceniza
+#     (BTD 11-12 um < -1 K). Una pluma tenue, opaca o de gas no la da, y eso no se
+#     presenta como calma.
 #   Trazabilidad: src/process/wen_rose_height.py, src/process/acha_plume_height.py,
 #     src/process/scene.py (guards de "no reportar"), docs/FICHA_SDA_GOES.md.
 #
@@ -905,9 +959,9 @@ def _tira_altura_propia(volcan_name: str, radius_deg: float = RADIUS_DEG):
     st.markdown(
         "<div style='margin-top:0.6rem; padding-top:0.5rem; "
         "border-top:1px solid #223; font-size:0.85rem; color:#9aaabb;'>"
-        "<b style='color:#e6edf3;'>Altura de tope · cálculo propio</b> "
-        "<span style='font-size:0.75rem;'>independiente de SSEC — "
-        "Wen-Rose + BT-matching + ACHA</span></div>",
+        "<b style='color:#e6edf3;'>Altura de tope · cálculo propio "
+        "(INDICATIVO)</b> <span style='font-size:0.75rem;'>Wen-Rose + "
+        "BT-matching + ACHA. La referencia sigue siendo VOLCAT.</span></div>",
         unsafe_allow_html=True,
     )
 
@@ -917,7 +971,7 @@ def _tira_altura_propia(volcan_name: str, radius_deg: float = RADIUS_DEG):
         st.caption(
             f"▶ Disparado automáticamente: {len(hotspots)} hot spot(s) NOAA "
             f"FDCF en el encuadre. El hot spot marca anomalía térmica en el "
-            f"cráter, no pluma — el retrieval dirá si hay ceniza que medir.")
+            f"cráter, no pluma: el cálculo dirá si hay firma de ceniza que medir.")
     correr = auto or st.button(
         "Calcular altura de tope",
         key=f"btn_{key}",
@@ -952,92 +1006,36 @@ def _tira_altura_propia(volcan_name: str, radius_deg: float = RADIUS_DEG):
 
 def _render_altura(v, wr: dict | None, acha: dict | None,
                    radius_deg: float = RADIUS_DEG):
-    """Presenta el resultado de los 3 metodos con sus honestidades.
+    """Presenta el resultado de los 3 metodos, igual que la pagina VOLCAT.
 
-    La honestidad que NO se puede omitir: estos retrievals solo miden ceniza
-    **IR-opaca**. A una pluma de gas/SO2 le dan un tope por debajo del crater
-    (validado contra Chillan, 27-jun-2026: el SO2 es transparente en 11 um).
-    Un numero por debajo de la cota del volcan significa "no encontro ceniza
-    IR-opaca", NO "la pluma es baja" — sin ese aviso el operador lee un
-    imposible fisico como si fuera una medicion.
-
-    `Volcano.elevation` esta en METROS (src/volcanos.py:16), por eso /1000.
+    Tres casos: no se pudo medir (nunca se lee como calma), no hay firma de
+    ceniza (`mensaje_sin_ceniza`: que no haya firma no quiere decir que no haya
+    pluma) o hay tope (`render_topes`: con pixeles, area, banda, confianza,
+    avisos y la palabra INDICATIVO).
     """
-    wr_ok = bool(wr) and wr.get("status") == "ok"
-    acha_ok = bool(acha) and acha.get("status") == "ok"
+    from dashboard.utils import fmt_both_long
+    from dashboard.views.volcat_viewer import mensaje_sin_ceniza, render_topes
 
-    if not (wr_ok or acha_ok):
-        # "No hay pluma" y "no pude medir" son estados OPUESTOS y se veian
-        # igual. Los retrievals ya distinguen `no_plume` de `no_data` + motivo
-        # (`acquire_ash_scene` en src/process/scene.py llena `reason`), y la
-        # vista hermana `volcat_viewer.py:877` ya lo leia; esta lo tiraba. Con
-        # S3 u Open-Meteo caidos el operador leia "estado esperado sin pluma
-        # activa" — justo cuando la tira se dispara sola por hot spot, o sea
-        # cuando SI hay anomalia termica. (audit 2026-08-30)
-        _motivo = None
-        for _r in (wr, acha):
-            if isinstance(_r, dict) and _r.get("status") == "no_data":
-                _motivo = _r.get("reason") or "fuente no disponible"
-                break
-        if _motivo:
-            st.warning(
-                f"**No se pudo medir el tope** (no es lo mismo que no haya "
-                f"pluma): {_motivo}. Las fuentes del retrieval —S3 de NOAA y "
-                "el perfil GFS— fallan de forma intermitente; reintenta en un "
-                "momento. **Este panel NO descarta una columna eruptiva.**")
-        else:
-            st.info(
-                f"Sin firma de ceniza IR-opaca en el encuadre (±{radius_deg:g}°) → "
-                "no hay tope que reportar. **Es el estado esperado sin pluma "
-                "activa.** Ojo: una pluma de gas/SO₂ tampoco da tope por este "
-                "camino; para eso mira el indicador SO₂ de la grilla.")
+    if any(r and r.get("status") == "ok" for r in (wr, acha)):
+        render_topes(v, wr, acha)
         return
 
-    cima_km = (v.elevation or 0) / 1000.0
-    cols = st.columns(4)
-    with cols[0]:
-        kpi_card(f"{wr['top_km']:.1f} km" if wr_ok else "—",
-                 "Wen-Rose · corregido")
-    with cols[1]:
-        bt = wr.get("top_bt_matching_km") if wr_ok else None
-        kpi_card(f"{bt:.1f} km" if bt is not None else "—",
-                 "BT-matching · cota")
-    with cols[2]:
-        kpi_card(f"{acha['top_km']:.1f} km" if acha_ok else "—",
-                 "ACHA NOAA · p95")
-    with cols[3]:
-        kpi_card(f"{cima_km:.1f} km", f"Cima de {v.name}")
-
-    # Edad del perfil GFS. Se medía en `scene.py` y se tiraba antes de llegar a
-    # la pantalla: el operador no sabía si el perfil que convierte temperatura
-    # en altura era de hace 20 minutos o de hace 5 horas. El retrieval es tan
-    # bueno como su perfil, así que el numero va JUNTO al numero que sostiene.
-    _gap = (wr or {}).get("profile_gap_min")
-    if _gap is None:
-        _gap = (acha or {}).get("profile_gap_min")
-    if _gap is not None:
-        try:
-            _g = int(_gap)
-        except (TypeError, ValueError):
-            _g = None
-        if _g is not None:
-            _aviso = " ⚠ perfil viejo" if _g > 240 else ""
-            st.caption(
-                f"Perfil GFS usado para convertir temperatura en altura: "
-                f"**{_g} min** de antigüedad{_aviso}. "
-                "GFS publica cada 6 h, así que un perfil de pocas horas es lo "
-                "normal; uno de más de 4 h merece desconfianza si el viento "
-                "cambió."
-            )
-
-    topes = [r["top_km"] for r, ok in ((wr, wr_ok), (acha, acha_ok))
-             if ok and r.get("top_km") is not None]
-    if topes and max(topes) < cima_km:
+    motivo = next((r.get("reason") or "fuente no disponible"
+                   for r in (wr or {"status": "no_data"}, acha or {"status": "no_data"})
+                   if r.get("status") == "no_data"), None)
+    if motivo:
         st.warning(
-            f"Todos los topes quedan **bajo la cima** ({cima_km:.1f} km). Eso "
-            "NO significa que la pluma sea baja: significa que el retrieval no "
-            "encontró ceniza IR-opaca. Es lo típico de una pluma de gas/SO₂ "
-            "(validado contra Chillán, 27-jun-2026).")
+            f"**No se pudo medir el tope** (no es lo mismo que no haya "
+            f"pluma): {motivo}. Las fuentes del cálculo (S3 de NOAA y el perfil "
+            "GFS) fallan de forma intermitente: reintenta en un momento. "
+            "**Este panel NO descarta una columna eruptiva.**")
+        return
+    scan_dt = wr.get("scan_dt") or acha.get("scan_dt")
+    st.info(mensaje_sin_ceniza(
+        fmt_both_long(scan_dt) if scan_dt else "sin hora", radius_deg,
+        int(wr.get("so2_px") or acha.get("so2_px") or 0),
+        wr.get("so2_min") if wr.get("so2_min") is not None else acha.get("so2_min"),
+        wr.get("descartado") or acha.get("descartado")))
 
 
 @st.fragment(run_every=f"{RAMMB_REFRESH_S}s")
@@ -1444,6 +1442,15 @@ def volcan_grid(volcan_name: str, show_wind: bool = False,
                                  volcan_name, show_wind, show_rings, height,
                                  radius_deg=radius_deg,
                                  show_legend=show_legend, regla=regla)
+
+    # Fijo y para todos los llamadores, también la pared de la sala: antes sólo
+    # estaba en la ayuda de la regla.
+    from src.process.parallax import texto_corrimiento
+    st.markdown(
+        f"<div style='font-size:0.75rem; color:#9aaabb; margin-top:0.2rem;'>"
+        f"↓ {texto_corrimiento(v)}</div>",
+        unsafe_allow_html=True,
+    )
 
     # Debajo de los mapas, no como quinto panel: la grilla se afino midiendo
     # (4 en una fila que entran justo en 1080p) y un quinto elemento devuelve

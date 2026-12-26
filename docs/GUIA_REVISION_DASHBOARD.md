@@ -11,7 +11,8 @@
 - **Resolución máxima del sensor:** ceniza/altura = **2 km** (IR de GOES-19, es el
   máximo físico); imagen visible/GeoColor = **0.5 km**. No hay ceniza IR más fina.
 - **Ceniza ≠ gas.** Una pluma de SO₂/gas es transparente en 11 µm → NO da altura
-  válida. Si el dashboard dice "pluma de SO₂/gas sin ceniza", es correcto, no un bug.
+  válida. Si el dashboard avisa "señal en 8,4 µm", **no confirma gas**: el suelo seco y la
+  nube también la dan. Es gas sólo si nace en el cráter y sigue al viento.
 
 ---
 

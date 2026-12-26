@@ -614,13 +614,21 @@ def _build_capture_png(volcan_name: str, volcan_lat: float, volcan_lon: float,
                        product_imgs: list[tuple[str, np.ndarray | None, str]],
                        wind_data: dict, hotspots_txt: str,
                        generated_utc: datetime,
-                       radius_deg: float = RADIUS_DEG) -> bytes:
+                       radius_deg: float = RADIUS_DEG, hotspots=None) -> bytes:
     """Compone una imagen A4-landscape con los 3 productos + header.
+
+    Cada escena va en km iguales en los dos ejes, con triangulo y barra de
+    escala, y los `hotspots` sobre Ash RGB: lo mismo que se ve en la grilla.
 
     No usa kaleido (evitamos dep ~80MB). Hace composite directo con PIL.
     Las imagenes de cada producto llenan el panel (no thumbnail tiny).
     """
     from PIL import Image, ImageDraw
+
+    from dashboard.exports import (URL_APP, escena_en_km, partir_en_lineas,
+                                   texto_png)
+    bounds = {"lat_min": volcan_lat - radius_deg, "lat_max": volcan_lat + radius_deg,
+              "lon_min": volcan_lon - radius_deg, "lon_max": volcan_lon + radius_deg}
 
     # Lienzo: 1800x1200 px (~A4 landscape 150 DPI)
     W, H = 1800, 1200
@@ -640,14 +648,14 @@ def _build_capture_png(volcan_name: str, volcan_lat: float, volcan_lon: float,
               fill=(180, 180, 200), font=f_sub)
     # El ENCUADRE va impreso: el radio es ajustable, y sin el nadie puede decir
     # despues a que escena corresponde este PNG cuando aparece en un informe.
-    draw.text((40, 115),
-              f"Captura UTC: {generated_utc.strftime('%Y-%m-%d %H:%M:%S')} · "
-              f"Encuadre {etiqueta_encuadre(radius_deg)} · "
-              f"Hot spots NOAA en bbox: {hotspots_txt}",
-              fill=(150, 160, 180), font=f_small)
+    wind_x = W - 620
+    linea = (f"Captura UTC: {generated_utc.strftime('%Y-%m-%d %H:%M:%S')} · "
+             f"Encuadre {etiqueta_encuadre(radius_deg)} · "
+             f"Hot spots NOAA en el encuadre: {hotspots_txt}")
+    for i, ln in enumerate(partir_en_lineas(draw, linea, f_small, wind_x - 80)):
+        draw.text((40, 115 + 25 * i), ln, fill=(150, 160, 180), font=f_small)
 
     # Viento (esquina derecha)
-    wind_x = W - 520
     draw.text((wind_x, 30), "Viento GFS sobre el cráter",
               fill=(220, 220, 220), font=f_sub)
     y = 65
@@ -678,7 +686,7 @@ def _build_capture_png(volcan_name: str, volcan_lat: float, volcan_lon: float,
 
     # Area util para la imagen dentro del panel (despues del header del panel)
     inner_pad = 10
-    label_h = 70  # header del panel (label + ts_label)
+    label_h = 122  # header del panel (label + hora + resolucion y avisos)
     img_box_w = panel_w - 2 * inner_pad
     img_box_h = panel_h - label_h - inner_pad
 
@@ -690,16 +698,18 @@ def _build_capture_png(volcan_name: str, volcan_lat: float, volcan_lon: float,
         # Header del panel
         draw.text((x + inner_pad, y0 + 8), label,
                   fill=(255, 102, 68), font=f_label)
-        draw.text((x + inner_pad, y0 + 42), ts_label,
-                  fill=(140, 150, 170), font=f_small)
+        hora, detalle = partir_rotulo(ts_label)
+        renglones = [ln for t in (hora, texto_png(detalle))
+                     for ln in partir_en_lineas(draw, t, f_small, img_box_w)]
+        for k, ln in enumerate(renglones):
+            draw.text((x + inner_pad, y0 + 42 + 25 * k), ln,
+                      fill=(140, 150, 170), font=f_small)
         # Imagen llenando area util preservando aspect ratio
         if img_arr is not None:
-            img = Image.fromarray(img_arr.astype(np.uint8))
-            iw, ih = img.size
-            scale = min(img_box_w / iw, img_box_h / ih)
-            new_w = max(1, int(iw * scale))
-            new_h = max(1, int(ih * scale))
-            img = img.resize((new_w, new_h), Image.LANCZOS)
+            img = escena_en_km(img_arr, bounds, (volcan_lat, volcan_lon),
+                               caja=(img_box_w, img_box_h),
+                               hotspots=hotspots if label == "Ash RGB" else None)
+            new_w, new_h = img.size
             ix = x + inner_pad + (img_box_w - new_w) // 2
             iy = y0 + label_h + (img_box_h - new_h) // 2
             canvas.paste(img, (ix, iy))
@@ -710,9 +720,16 @@ def _build_capture_png(volcan_name: str, volcan_lat: float, volcan_lon: float,
                       txt, fill=(120, 120, 140), font=f_label)
 
     # Footer
+    from src.process.vrp_nocturno import es_nocturno
+    if es_nocturno(generated_utc, volcan_lat, volcan_lon):
+        from dashboard.map_helpers import nota_geocolor_noche
+        f_nota = _load_font(16)
+        nota = "GeoColor: " + texto_png(nota_geocolor_noche(volcan_name))
+        for i, ln in enumerate(partir_en_lineas(draw, nota, f_nota, W - 80)):
+            draw.text((40, H - 112 + 22 * i), ln, fill=(200, 190, 150), font=f_nota)
     draw.text((40, H - 50),
               "GOES-19 · RAMMB/CIRA · NOAA FDCF · Open-Meteo GFS · "
-              "SERNAGEOMIN · goesvolcanic.streamlit.app",
+              f"SERNAGEOMIN · {URL_APP}",
               fill=(100, 110, 130), font=f_small)
     draw.text((40, H - 25),
               "Imagen sin métricas automáticas. La interpretación queda al experto.",
@@ -1179,6 +1196,7 @@ def _slug(texto: str) -> str:
     return "".join(c for c in limpio if c.isalnum() or c in "-_")
 
 
+@st.fragment(run_every=f"{RAMMB_REFRESH_S}s")
 def _download_expander(v, radius_deg: float = RADIUS_DEG):
     """PNG + GeoTIFF por producto, en un expander CERRADO.
 
@@ -1198,7 +1216,12 @@ def _download_expander(v, radius_deg: float = RADIUS_DEG):
 
     Las imagenes salen de `fetch_volcan_product`, que las sirve de su cache
     (igual que `_capture_button`): abrir el expander no dispara descargas.
+
+    Es un fragment con la cadencia de los paneles: sin eso, los archivos eran de
+    la escena de cuando se abrio la pagina y no de la que esta en pantalla.
     """
+    from dashboard.map_helpers import nota_geocolor_noche, separar_edad
+    from src.process.vrp_nocturno import es_nocturno
     now = datetime.now(timezone.utc)
     bounds = {
         "lat_min": v.lat - radius_deg, "lat_max": v.lat + radius_deg,
@@ -1218,9 +1241,14 @@ def _download_expander(v, radius_deg: float = RADIUS_DEG):
             if img is None:
                 st.caption(f"{panel['label']}: sin imagen disponible")
                 continue
+            # "(hace 4 min)" impreso en un archivo deja de ser cierto al rato.
+            ts_label, _ = separar_edad(ts_label)
+            if panel["id"] == "geocolor" and es_nocturno(now, v.lat, v.lon):
+                ts_label += f" - {nota_geocolor_noche(v.name)}"
             download_buttons(
                 img,
                 bounds=bounds,
+                centro=(v.lat, v.lon),
                 base_filename=(
                     f"goes19_{panel['id']}_{_slug(v.name)}_"
                     f"{now.strftime('%Y%m%d_%H%M')}Z_"
@@ -1236,8 +1264,8 @@ def _download_expander(v, radius_deg: float = RADIUS_DEG):
             )
 
 
-def _capture_button(v, show_wind: bool, radius_deg: float = RADIUS_DEG):
-    """Boton de captura PNG con los 3 productos RAMMB + header.
+def _captura_png(v, show_wind: bool, radius_deg: float = RADIUS_DEG) -> bytes:
+    """PNG con los 3 productos RAMMB + header, de la escena de ESTE instante.
 
     Re-pide las imagenes a `fetch_volcan_product`, que las sirve de su cache
     (TTL 7200 s por ts) — no hace falta compartir estado entre los fragments.
@@ -1259,24 +1287,35 @@ def _capture_button(v, show_wind: bool, radius_deg: float = RADIUS_DEG):
         img, ts_label = fetch_volcan_product(
             panel["id"], v.name, v.lat, v.lon, bounds, now)
         captured.append((panel["label"], img, ts_label))
-    try:
-        png_bytes = _build_capture_png(
-            v.name, v.lat, v.lon, v.elevation, v.region,
-            captured, wind, f"{est_hs['valor']} ({est_hs['detalle']})",
-            now, radius_deg,
-        )
-        st.download_button(
-            label="📸 Descargar captura PNG (este momento)",
-            data=png_bytes,
-            # El encuadre va en el nombre: dos capturas del mismo minuto a
-            # radios distintos no pueden pisarse en la carpeta de descargas.
-            file_name=(f"{_slug(v.name)}_{now.strftime('%Y%m%d_%H%M')}_UTC_"
-                       f"{sufijo_encuadre(radius_deg)}.png"),
-            mime="image/png",
-            width='stretch',
-        )
-    except Exception as e:
-        st.warning(f"No se pudo construir captura: {e}")
+    return _build_capture_png(
+        v.name, v.lat, v.lon, v.elevation, v.region,
+        captured, wind, f"{est_hs['valor']} ({est_hs['detalle']})",
+        now, radius_deg, hotspots=hotspots,
+    )
+
+
+@st.fragment(run_every=f"{RAMMB_REFRESH_S}s")
+def _capture_button(v, show_wind: bool, radius_deg: float = RADIUS_DEG):
+    """Boton de captura PNG. La imagen se arma AL APRETAR (`_captura_png`).
+
+    Antes se armaba al dibujar la pagina y "este momento" traia un scan mas viejo
+    que el de los paneles, que se refrescan solos. El fragment solo mantiene al dia
+    la hora del nombre del archivo.
+    """
+    now = datetime.now(timezone.utc)
+    st.download_button(
+        label="📸 Descargar captura PNG (este momento)",
+        data=lambda: _captura_png(v, show_wind, radius_deg),
+        # El encuadre va en el nombre: dos capturas del mismo minuto a
+        # radios distintos no pueden pisarse en la carpeta de descargas.
+        file_name=(f"{_slug(v.name)}_{now.strftime('%Y%m%d_%H%M')}_UTC_"
+                   f"{sufijo_encuadre(radius_deg)}.png"),
+        mime="image/png",
+        width='stretch',
+        # Sin rerun: el de fabrica borraba de la pantalla la altura calculada.
+        on_click="ignore",
+        key=f"captura_{_slug(v.name)}_{sufijo_encuadre(radius_deg)}",
+    )
 
 
 def _resolve_per_row(per_row: int | None, fullscreen: bool) -> int:

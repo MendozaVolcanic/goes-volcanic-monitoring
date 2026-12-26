@@ -28,7 +28,7 @@ def build_geotiff_bytes(
     img: np.ndarray,
     bounds: dict,
     description: Optional[str] = None,
-    nodata: Optional[int] = 0,
+    nodata: Optional[int] = None,
 ) -> bytes:
     """Convertir numpy (H,W,3) RGB uint8 a GeoTIFF georeferenciado en EPSG:4326.
 
@@ -37,8 +37,9 @@ def build_geotiff_bytes(
                 reproyectada a grilla lat/lon regular (no proyeccion ABI).
         bounds: dict con 'lat_min','lat_max','lon_min','lon_max' (grados).
         description: Tag opcional para metadata GeoTIFF (p.ej. timestamp UTC).
-        nodata: Valor a marcar como nodata (default 0 = pixeles negros del
-                relleno de tile que no cubre).
+        nodata: Valor a marcar como sin dato. Por defecto ninguno: en un RGB el 0
+                es un color valido (en SO2 el rojo vale 0 en casi toda la escena)
+                y un SIG no pinta el pixel si le falta una banda.
 
     Returns:
         bytes: contenido binario del .tif.

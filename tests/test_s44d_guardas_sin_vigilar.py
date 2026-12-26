@@ -118,3 +118,34 @@ def test_la_accion_no_borra_el_release_entero_y_poda_solo_lo_viejo():
     poda = codigo[codigo.index("gh release delete-asset"):]
     assert 'select(.updatedAt < \\"$SINCE\\")' in poda, (
         "sin la condición de frescura se borra lo recién subido si la API cambia un nombre")
+
+
+def test_el_perfil_gfs_archivado_pone_cada_valor_en_su_nivel(monkeypatch):
+    """P05. Sin red ni eccodes: cada mensaje dice de qué variable y nivel es."""
+    from src.fetch import gfs_archive as G
+    niveles = [p for p in G.GFS_LEVELS_HPA if p != 500]  # uno que el archivo no trae
+    recs = [{"var": v, "level": f"{p} mb", "start": 0, "end": 1}
+            for p in niveles for v in ("TMP", "HGT")]
+    monkeypatch.setattr(G, "_get_s3", lambda: None)
+    monkeypatch.setattr(G, "_resolve", lambda s3, dt: (recs, "g", 9, dt, 0.0))
+    monkeypatch.setattr(G, "_read_range", lambda *a: b"")
+    monkeypatch.setattr(G, "_decode_values_at_point", lambda *a: [
+        {"TMP": 200.0 + float(r["level"][:-3]) / 10,
+         "HGT": 20000.0 - 19 * float(r["level"][:-3])}[r["var"]] for r in recs])
+    r = G.fetch_gfs_profile_archive(-23.4, -67.7, datetime(2026, 12, 1, tzinfo=timezone.utc))
+    assert {n["p_hPa"] for n in r["levels"]} == set(niveles)
+    for n in r["levels"]:
+        assert n["T_K"] == pytest.approx(200 + n["p_hPa"] / 10)
+        assert n["z_m"] == pytest.approx(20000 - 19 * n["p_hPa"])
+
+
+@pytest.mark.parametrize("desfase_min,hay", [(0, True), (10, False)])
+def test_la_cizalla_no_mezcla_bandas_de_dos_scans(synthetic_s3, monkeypatch, desfase_min, hay):
+    """H19. La máscara sale de restar C14 y C15: de scans distintos, inventa pluma."""
+    import src.fetch.goes_s3 as goes_s3
+    from src.process.wind_shear_height import _ash_mask_at
+    from src.volcanos import get_volcano
+    t = datetime(2026, 7, 1, 12, 0, tzinfo=timezone.utc)
+    monkeypatch.setattr(goes_s3, "_scan_start", lambda n: t + timedelta(
+        minutes=desfase_min if "C15" in n else 0))
+    assert (_ash_mask_at(t, get_volcano("Lascar"), 0.4) is not None) is hay

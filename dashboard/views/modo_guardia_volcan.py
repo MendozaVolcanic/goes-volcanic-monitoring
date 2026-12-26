@@ -982,8 +982,10 @@ def _tira_altura_propia(volcan_name: str, radius_deg: float = RADIUS_DEG):
              f"erupción freática puede dar columna sin anomalía térmica.")
 
     if not correr:
-        from dashboard.map_helpers import aviso_altura_sin_disparo
-        st.caption(aviso_altura_sin_disparo(hs_dt, ALTURA_COSTO_TXT))
+        from dashboard.map_helpers import (aviso_altura_sin_disparo,
+                                           crater_del_encuadre)
+        st.caption(aviso_altura_sin_disparo(
+            hs_dt, ALTURA_COSTO_TXT, crater=crater_del_encuadre(hotspots)))
         return
 
     # Import perezoso entre vistas (gotcha Streamlit Cloud, ver CLAUDE.md) y

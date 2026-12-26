@@ -103,6 +103,27 @@ def test_tira_de_altura_dice_sin_hot_spot_si_noaa_miro():
     assert "Sin hot spot" in aviso_altura_sin_disparo(_hace(12), "78 MB")
 
 
+@pytest.mark.parametrize("crater, motivo", [
+    ("nube", "nube"), ("no_procesado", "no procesa"), ("sin_lectura", "no procesó"),
+    (None, "no se sabe")])
+def test_la_tira_de_altura_dice_si_el_crater_estaba_tapado(crater, motivo):
+    """"Sin hot spot en el encuadre" a secas se leía como cráter frío aunque NOAA no lo
+    hubiera podido ver."""
+    from dashboard.map_helpers import aviso_altura_sin_disparo
+    texto = aviso_altura_sin_disparo(_hace(12), "78 MB", crater=crater)
+    assert motivo in texto and "no descarta" in texto
+    visto = aviso_altura_sin_disparo(_hace(12), "78 MB", crater="visto")
+    assert "cráter a la vista" in visto and "no descarta" not in visto
+
+
+def test_la_tira_de_altura_le_pasa_el_estado_del_crater():
+    arbol = ast.parse((VISTAS / "modo_guardia_volcan.py").read_text(encoding="utf-8"))
+    llamada, = [n for n in ast.walk(arbol) if isinstance(n, ast.Call)
+                and getattr(n.func, "id", "") == "aviso_altura_sin_disparo"]
+    assert [ast.unparse(k.value) for k in llamada.keywords if k.arg == "crater"] == [
+        "crater_del_encuadre(hotspots)"]
+
+
 def test_vaa_caido_no_se_lee_como_condiciones_normales():
     from dashboard.map_helpers import mensaje_vaa
     texto = mensaje_vaa(None)

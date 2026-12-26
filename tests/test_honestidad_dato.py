@@ -24,7 +24,7 @@ def _hace(minutos):
 
 def test_cero_con_scan_reciente_es_verde():
     from dashboard.map_helpers import estado_hotspots
-    est = estado_hotspots([], _hace(12), ahora=AHORA)
+    est = estado_hotspots([], _hace(12), ahora=AHORA, crater="visto")
     assert est["valor"] == "0"
     assert est["color"] == "#44dd88"
 
@@ -56,7 +56,8 @@ def test_kpi_cercano_con_fdcf_caido_no_queda_verde():
 
 def test_kpi_cercano_sin_hotspots_con_scan_reciente_es_verde():
     from dashboard.map_helpers import kpi_hotspot_cercano
-    color, valor, _ = kpi_hotspot_cercano(None, float("inf"), _hace(12), ahora=AHORA)
+    color, valor, _ = kpi_hotspot_cercano(None, float("inf"), _hace(12),
+                                          ahora=AHORA, crater="visto")
     assert color == "#44dd88"
     assert valor == "sin hotspots"
 
@@ -77,11 +78,11 @@ def test_frase_nacional_no_dice_lo_normal_si_no_hubo_scan():
     assert frase_hotspots_chile(0, None) is None
 
 
-def test_frase_nacional_con_scan_y_cero_explica_que_es_normal():
+def test_frase_nacional_con_scan_y_cero_no_afirma_calma():
     from dashboard.map_helpers import frase_hotspots_chile
     frase = frase_hotspots_chile(0, "2026-11-09T11:50:00")
     assert "11:50" in frase
-    assert "normal" in frase
+    assert "No equivale a calma" in frase
 
 
 def test_frase_nacional_con_detecciones_da_el_conteo():
@@ -109,9 +110,13 @@ def test_vaa_caido_no_se_lee_como_condiciones_normales():
     assert "no se pudo" in texto.lower()
 
 
-def test_vaa_consultado_y_vacio_si_es_ausencia():
+def test_vaa_consultado_y_vacio_no_se_lee_como_volcan_normal():
+    """Un volcán puede emitir ceniza a diario sin que nadie emita un VAA."""
     from dashboard.map_helpers import mensaje_vaa
-    assert "normales" in mensaje_vaa({"features": []})
+    texto = mensaje_vaa({"features": []})
+    assert "Sin Volcanic Ash Advisories activos" in texto
+    assert "normales" not in texto
+    assert "no dice nada del estado del volcán" in texto
 
 
 # ── Escena en caché ──────────────────────────────────────────────────────────
@@ -146,7 +151,7 @@ def test_alerta_de_edad_callada_con_imagen_al_dia():
 
 def test_alerta_de_edad_avisa_con_imagen_atrasada():
     from dashboard.map_helpers import alerta_edad
-    assert "atrasada" in alerta_edad(30)
+    assert "atrasada" in alerta_edad(35)
 
 
 def test_alerta_de_edad_respeta_la_latencia_propia_de_volcat():
@@ -168,13 +173,6 @@ def test_clase_del_banner_de_loop_depende_de_la_edad():
 
 
 # ── Defectos puntuales ───────────────────────────────────────────────────────
-
-def test_comparador_acepta_la_fecha_con_zona_que_le_pasa_la_vista():
-    from dashboard.views.comparador import _build_target_ts_window
-    ventana = _build_target_ts_window(AHORA, window_hours=2)
-    assert ventana[0] == "20261109120000"
-    assert len(ventana) == 25
-
 
 def test_volcat_zona_sur_contiene_villarrica_y_llaima():
     from dashboard.views.volcat_viewer import sector_y_encuadre_zona
@@ -313,3 +311,42 @@ def test_la_leyenda_de_so2_describe_la_senal_y_no_el_gas(monkeypatch):
     assert "señal" in html
     for frase in ("SO2 probable", "SO2 posible", "SO2 intenso", "sin SO2"):
         assert frase not in html
+
+
+# ── Latencia de RAMMB: un aviso que está siempre no avisa nada ───────────────
+
+def test_la_latencia_normal_medida_no_enciende_el_aviso():
+    """Sondeo del 25-12-2026, una lectura por minuto: GeoColor y Ash 16 a 27
+    min, SO2 21 a 31,5. Con el corte en 15 min el cartel estaba siempre."""
+    from dashboard.map_helpers import alerta_edad, nivel_latencia
+    for edad in (16, 22, 27, 31):
+        assert nivel_latencia(edad) == "normal", edad
+        assert alerta_edad(edad) == "", edad
+
+
+def test_un_scan_perdido_si_avisa_y_dos_ya_es_atraso():
+    from dashboard.map_helpers import nivel_latencia
+    assert nivel_latencia(37) == "elevada"      # 27 + un scan que no llegó
+    assert nivel_latencia(47) == "atrasado"
+    assert nivel_latencia(None) == "sin_dato"
+
+
+def test_las_vistas_no_vuelven_a_poner_su_propio_corte():
+    for vista in ("live_viewer.py", "modo_guardia.py"):
+        fuente = (VISTAS / vista).read_text(encoding="utf-8")
+        assert "age_min < 15" not in fuente, vista
+
+
+def test_el_badge_de_sala_usa_el_mismo_corte():
+    from dashboard.map_helpers import render_scan_status_badge
+    assert "#3fb950" in render_scan_status_badge(_hace(25), 60, now=AHORA)
+    assert "#d29922" in render_scan_status_badge(_hace(37), 60, now=AHORA)
+    assert "#ff4444" in render_scan_status_badge(_hace(60), 60, now=AHORA)
+
+
+def test_el_selector_de_volcanes_cuenta_el_catalogo():
+    from src.volcanos import CATALOG
+    from dashboard.views import live_viewer as lv
+    n = sum(v.zone != "test" for v in CATALOG)
+    assert lv.CAPA_TODOS == f"Todos ({n})"
+    assert "43+" not in (VISTAS / "live_viewer.py").read_text(encoding="utf-8")

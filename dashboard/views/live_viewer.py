@@ -44,6 +44,12 @@ except Exception:
 
 logger = logging.getLogger(__name__)
 
+# Capas de volcanes del selector. Los números salen del catálogo: escritos a mano
+# quedaron desfasados al sumar Lastarria.
+CAPA_PRIORITARIOS = f"Prioritarios ({len(PRIORITY_VOLCANOES)})"
+CAPA_TODOS = f"Todos ({sum(v.zone != 'test' for v in CATALOG)})"
+CAPA_NINGUNO = "Ninguno"
+
 # Productos a mostrar en la vista en vivo
 LIVE_PRODUCTS = [
     ("geocolor",      "GeoColor",   "#4a9eff"),
@@ -167,10 +173,10 @@ def _fetch_latest_ts_all() -> dict:
 
 
 def _make_fig(img: np.ndarray, bounds: dict, title: str,
-              highlight_volcano=None, volc_layer: str = "Prioritarios (8)") -> go.Figure:
+              highlight_volcano=None, volc_layer: str = CAPA_PRIORITARIOS) -> go.Figure:
     """Crear figura Plotly con imagen georeferenciada y volcanes.
 
-    volc_layer: "Prioritarios (8)" | "Todos (43+)" | "Ninguno".
+    volc_layer: CAPA_PRIORITARIOS | CAPA_TODOS | CAPA_NINGUNO.
     """
     import base64, io
     from PIL import Image as PILImage
@@ -185,12 +191,12 @@ def _make_fig(img: np.ndarray, bounds: dict, title: str,
     b64 = base64.b64encode(buf.getvalue()).decode()
 
     # Volcanes visibles en el area segun el layer elegido
-    if volc_layer == "Ninguno":
+    if volc_layer == CAPA_NINGUNO:
         vis = []
-    elif volc_layer == "Todos (43+)":
+    elif volc_layer == CAPA_TODOS:
         vis = [v for v in CATALOG
                if lat_min <= v.lat <= lat_max and lon_min <= v.lon <= lon_max]
-    else:  # Prioritarios (8)
+    else:  # CAPA_PRIORITARIOS
         vis = [v for v in get_priority()
                if lat_min <= v.lat <= lat_max and lon_min <= v.lon <= lon_max]
         if not vis:
@@ -297,43 +303,33 @@ def _fetch_hotspots_cached(
     from dashboard.map_helpers import hotspots_verificados
     hotspots, scan_dt = hotspots_verificados(
         *fetch_latest_hotspots(bounds=bounds, hours_back=2))
-    return [h.to_dict() for h in hotspots], scan_dt.isoformat()
+    # `.con` conserva qué cráteres vio NOAA: de ahí sale lo que vale un cero.
+    return (hotspots.con([h.to_dict() for h in hotspots]), scan_dt.isoformat())
 
 
 def _add_hotspots(fig, hotspots: list[dict], scan_label: str | None = None) -> None:
     """Agregar hot spots NOAA FDCF como scatter sobre el plot.
 
-    Color por confianza:
-      high  → rojo intenso (#ff2244)
-      saturated → naranja (#ff8800) — pixel saturado, FRP probable underestimado
-      low   → amarillo claro (#ffcc44)
-
-    Tamaño ∝ log(FRP) — los focos mas intensos se ven mas grandes.
+    Mismo diamante rojo que explica la leyenda y que dibujan las demás vistas.
+    Tamaño ∝ log(FRP): los focos más intensos se ven más grandes. La confianza
+    va en el texto al pasar el mouse.
     """
     if not hotspots:
         return
 
-    color_map = {
-        "high": "#ff2244",
-        "saturated": "#ff8800",
-        "low": "#ffcc44",
-        "unknown": "#aa6688",
-    }
-
+    from dashboard.map_helpers import HOTSPOT_COLOR, texto_frp, texto_temp
     import math
     sizes = [
         max(8, min(28, 8 + 4 * math.log10(max(h.get("frp_mw", 1.0), 1.0))))
         for h in hotspots
     ]
-    colors = [color_map.get(h.get("confidence", "unknown"), "#aa6688")
-              for h in hotspots]
-
     label_suffix = f" · scan {scan_label}" if scan_label else ""
     hover = [
         f"<b>Hot spot NOAA FDCF</b>{label_suffix}<br>"
-        f"FRP: <b>{h.get('frp_mw', 0):.1f} MW</b><br>"
-        f"T: {h.get('temp_k', 0):.1f} K<br>"
-        f"Area sub-pixel: {h.get('area_km2', 0):.2f} km²<br>"
+        f"<b>{texto_frp(h)}</b><br>"
+        f"{texto_temp(h)}<br>"
+        + (f"Área dentro del píxel: {h['area_km2']:.3f} km²<br>"
+           if h.get("area_km2") else "") +
         f"Coord: {h.get('lat', 0):.3f}°, {h.get('lon', 0):.3f}°<br>"
         f"<i>Confianza: {h.get('confidence', '?')}</i>"
         for h in hotspots
@@ -345,8 +341,8 @@ def _add_hotspots(fig, hotspots: list[dict], scan_label: str | None = None) -> N
         mode="markers",
         marker=dict(
             size=sizes,
-            color=colors,
-            symbol="circle",
+            color=HOTSPOT_COLOR,
+            symbol="diamond",
             line=dict(width=1.2, color="white"),
             opacity=0.9,
         ),
@@ -443,9 +439,10 @@ def _health_banner():
     el auto-refresh que se perdió al mover el decorator desde _live_content
     (jun 2026 — bug del audit).
 
-    ✅ verde (<15 min): sistema operativo, GOES + RAMMB OK
-    ⚠ amarillo (15-30 min): latencia elevada, probablemente RAMMB lento
-    ❌ rojo (>30 min): datos atrasados, RAMMB caido o hueco en publicacion
+    ✅ verde: latencia normal (medida: 16 a 27 min, SO2 hasta 31)
+    ⚠ amarillo: no llegó el scan que tocaba, RAMMB lento
+    ❌ rojo: faltan dos scans o más, RAMMB caído o hueco en publicación
+    Los cortes y su medición están en `map_helpers.nivel_latencia`.
 
     El user veia 30+ min a veces — este banner explicita la causa
     (es RAMMB, no nosotros) sin que tenga que adivinar.
@@ -474,11 +471,13 @@ def _health_banner():
         tip = "RAMMB/CIRA no respondió. Reintentando en el próximo ciclo."
     else:
         age_min = int((now - most_recent_dt).total_seconds() / 60)
-        if age_min < 15:
+        from dashboard.map_helpers import nivel_latencia
+        _nivel = nivel_latencia(age_min)
+        if _nivel == "normal":
             color = "#3fb950"; bg = "rgba(63,185,80,0.08)"; icon = "✅"
             msg = "Sistema operativo"; sub = f"último scan hace {age_min} min"
             tip = "GOES-19 + RAMMB/CIRA al día."
-        elif age_min < 30:
+        elif _nivel == "elevada":
             color = "#d29922"; bg = "rgba(210,153,34,0.10)"; icon = "⚠"
             msg = "Latencia elevada"
             sub = f"último scan hace {age_min} min · RAMMB lento"
@@ -593,7 +592,7 @@ def _live_content():
     # redundancia. El botón refresh bajó a la fila del contador de auto-refresh.
 
     # ── Indicador de auto-refresh con contador regresivo ──────────────────
-    # Calcula el proximo scan esperado: ultimo ts + 10 min + ~4 min latencia RAMMB.
+    # Próximo scan esperado: último ts + 10 min + lo que RAMMB demora en publicar.
     # El JS en el browser decrementa un contador cada segundo sin re-run del server.
     from datetime import timedelta as _td
     from dashboard.style import render_html_iframe
@@ -607,8 +606,9 @@ def _live_content():
 
     if _ref_ts:
         _dt_last = parse_rammb_ts(_ref_ts)
-        # GOES-19 Full Disk: scan cada 10 min. RAMMB publica ~4 min despues.
-        _dt_next = _dt_last + _td(minutes=10) + _td(minutes=4)
+        # GOES-19 Full Disk: scan cada 10 min, rotulado por su inicio.
+        from dashboard.map_helpers import LATENCIA_PUBLICACION_MIN
+        _dt_next = _dt_last + _td(minutes=10 + LATENCIA_PUBLICACION_MIN)
         _target_iso = _dt_next.strftime("%Y-%m-%dT%H:%M:%SZ")
         _last_iso   = _dt_last.strftime("%H:%M UTC")
     else:
@@ -750,7 +750,7 @@ def _live_content():
     with col_vl:
         volc_layer = st.radio(
             "Volcanes",
-            ["Prioritarios (8)", "Todos (43+)", "Ninguno"],
+            [CAPA_PRIORITARIOS, CAPA_TODOS, CAPA_NINGUNO],
             index=0, horizontal=True, key="live_volc_layer",
             label_visibility="collapsed",
             help=(
@@ -771,197 +771,48 @@ def _live_content():
     # st.rerun que dispara _health_banner con cada scan nuevo, que en
     # Streamlit 1.56 las devolvía a Nacional). Ver dashboard/pestanas.py.
     from dashboard.pestanas import pestanas_perezosas, visible
-    tab_nacional, tab4, tab5 = pestanas_perezosas([
-        "🌎 Nacional",
-        "🗺️ Por Zona Volcánica",
-        "🔬 Volcán",
-    ], key="op_tab")
+    from dashboard.navegacion import (adoptar_pestana_de_url,
+                                      publicar_pestana_en_url, volcan_de_url)
+    _pestanas = {
+        "nacional": "🌎 Nacional",
+        "zona": "🗺️ Por Zona Volcánica",
+        "volcan": "🔬 Volcán",
+    }
+    adoptar_pestana_de_url(st.session_state, st.query_params, "op_tab",
+                           _pestanas, con_volcan="volcan")
+    tab_nacional, tab4, tab5 = pestanas_perezosas(
+        list(_pestanas.values()), key="op_tab")
+    publicar_pestana_en_url(st.session_state, st.query_params, "op_tab", _pestanas)
 
     # Etiquetas reusadas para sub-tabs en las 3 vistas (consistencia).
     SUBTAB_LABELS = ["🌍 GeoColor", "🌋 Ash RGB", "🟢 SO2"]
     SUBTAB_PRODS  = ["geocolor", "eumetsat_ash", "jma_so2"]
 
+    # Textos y tabla de colores: fuente única en `dashboard/colores_rgb.py`.
+    from dashboard.colores_rgb import NOTAS, TABLA_RGB, leyenda_html
     notas = {
-        "geocolor":    "Color real mejorado (dia). Ideal para ver columnas eruptivas y plumas.",
-        "eumetsat_ash":"Ash RGB (EUMETSAT): ceniza = rojo/magenta, nubes = cyan/blanco.",
-        "jma_so2":     "Indicador SO2 (JMA): nube de dioxido de azufre = verde brillante.",
+        "geocolor": "Color real mejorado (día). Ideal para ver columnas eruptivas y plumas.",
+        **NOTAS,
     }
+    LEYENDAS_HTML = {p: leyenda_html(p) for p in TABLA_RGB}
 
-    # Leyendas de interpretacion por producto (ash / so2).
-    # Ver CLAUDE.md: receta RAMMB/CIRA + Prata (1989) para Ash RGB,
-    # canal 8.4 um (B09) para indicador SO2 (JMA).
-    LEYENDAS_HTML = {
-        "eumetsat_ash": """
-        <details style="margin-top:0.4rem; background:rgba(17,24,34,0.55);
-                        border:1px solid rgba(255,102,68,0.3); border-radius:8px;
-                        padding:0.5rem 0.8rem;">
-          <summary style="cursor:pointer; font-weight:700; color:#ff8866;
-                          font-size:0.88rem;">
-            Como leer Ash RGB — que colores indican ceniza
-          </summary>
-          <div style="font-size:0.82rem; color:#c0ccd8; line-height:1.7;
-                      margin-top:0.5rem;">
-            <b style="color:#ff8866;">Receta RGB (EUMETSAT/RAMMB)</b><br>
-            R = BT(12.3) - BT(11.2) &nbsp;·&nbsp;
-            G = BT(11.2) - BT(8.6) &nbsp;·&nbsp;
-            B = BT(11.2)
-            <table style="width:100%; margin-top:0.6rem; border-collapse:collapse;
-                          font-size:0.8rem;">
-              <tr style="background:rgba(255,255,255,0.04);">
-                <th style="text-align:left; padding:0.3rem 0.5rem;">Color</th>
-                <th style="text-align:left; padding:0.3rem 0.5rem;">Interpretacion</th>
-              </tr>
-              <tr>
-                <td style="padding:0.25rem 0.5rem;
-                           color:#ff4466; font-weight:700;">Rojo / magenta</td>
-                <td style="padding:0.25rem 0.5rem;">
-                  <b>Ceniza volcanica</b> (BTD 11-12 &lt; 0, firma Prata).
-                  Tambien polvo del desierto.
-                </td>
-              </tr>
-              <tr style="background:rgba(255,255,255,0.02);">
-                <td style="padding:0.25rem 0.5rem;
-                           color:#ffaa33; font-weight:700;">Naranja / amarillo</td>
-                <td style="padding:0.25rem 0.5rem;">
-                  Ceniza mezclada con gas/SO2 o nubes delgadas frias.
-                </td>
-              </tr>
-              <tr>
-                <td style="padding:0.25rem 0.5rem;
-                           color:#3fb950; font-weight:700;">Verde</td>
-                <td style="padding:0.25rem 0.5rem;">
-                  <b>SO2</b> (absorcion fuerte a 8.6 um baja G).
-                </td>
-              </tr>
-              <tr style="background:rgba(255,255,255,0.02);">
-                <td style="padding:0.25rem 0.5rem;
-                           color:#4a9eff; font-weight:700;">Cyan / celeste</td>
-                <td style="padding:0.25rem 0.5rem;">
-                  Nubes de hielo (cirrus, topes de convectivas).
-                </td>
-              </tr>
-              <tr>
-                <td style="padding:0.25rem 0.5rem;
-                           color:#e6edf3; font-weight:700;">Blanco</td>
-                <td style="padding:0.25rem 0.5rem;">
-                  Nubes espesas frias (cumulonimbos).
-                </td>
-              </tr>
-              <tr style="background:rgba(255,255,255,0.02);">
-                <td style="padding:0.25rem 0.5rem;
-                           color:#667788; font-weight:700;">Negro / gris oscuro</td>
-                <td style="padding:0.25rem 0.5rem;">
-                  Superficie caliente sin nubes (noche despejada).
-                </td>
-              </tr>
-            </table>
-            <div style="margin-top:0.6rem; font-size:0.76rem; color:#8899aa;
-                        border-top:1px solid rgba(255,255,255,0.08);
-                        padding-top:0.4rem;">
-              <b style="color:#ffaa66;">Tip operativo:</b>
-              busca <i>manchas rojo/magenta en movimiento</i> saliendo de un volcan
-              conocido. Si la mancha persiste en varios scans consecutivos y se
-              desplaza con el viento, es ceniza real. Nubes finas de cirrus
-              tambien pueden verse rojizas cerca de amanecer/atardecer — siempre
-              cruzar con GeoColor y hot spots FDCF.
-            </div>
-            <div style="margin-top:0.5rem; font-size:0.72rem; color:#667788;
-                        line-height:1.6;">
-              <b style="color:#8899aa;">Fuentes:</b><br>
-              &bull; <a href="https://resources.eumetrain.org/rgb_quick_guides/quick_guides/VolcanicAshRGB.pdf"
-                       target="_blank" style="color:#4a9eff;">EUMETRAIN Volcanic Ash RGB Quick Guide (PDF)</a><br>
-              &bull; <a href="https://rammb.cira.colostate.edu/training/visit/quick_guides/QuickGuide_GOESR_AshRGB_final.pdf"
-                       target="_blank" style="color:#4a9eff;">RAMMB/CIRA GOES-R Ash RGB Quick Guide (PDF)</a><br>
-              &bull; <a href="https://www.nature.com/articles/340691a0"
-                       target="_blank" style="color:#4a9eff;">Prata 1989, Nature 340:691 — BTD 11-12 µm split-window</a><br>
-              &bull; <a href="https://user.eumetsat.int/resources/user-guides/dust-rgb-quick-guide"
-                       target="_blank" style="color:#4a9eff;">EUMETSAT Dust/Ash RGB User Guide</a>
-            </div>
-          </div>
-        </details>
-        """,
-        "jma_so2": """
-        <details style="margin-top:0.4rem; background:rgba(17,24,34,0.55);
-                        border:1px solid rgba(68,221,136,0.3); border-radius:8px;
-                        padding:0.5rem 0.8rem;">
-          <summary style="cursor:pointer; font-weight:700; color:#44dd88;
-                          font-size:0.88rem;">
-            Como leer SO2 (JMA) — que colores indican dioxido de azufre
-          </summary>
-          <div style="font-size:0.82rem; color:#c0ccd8; line-height:1.7;
-                      margin-top:0.5rem;">
-            <b style="color:#44dd88;">Receta JMA (basada en canal 7.3 y 8.4 um)</b><br>
-            El SO2 absorbe fuertemente a 8.6 um. El producto resalta la
-            diferencia BT(7.3) - BT(8.6) y BT(8.6) - BT(11.2).
-            <table style="width:100%; margin-top:0.6rem; border-collapse:collapse;
-                          font-size:0.8rem;">
-              <tr style="background:rgba(255,255,255,0.04);">
-                <th style="text-align:left; padding:0.3rem 0.5rem;">Color</th>
-                <th style="text-align:left; padding:0.3rem 0.5rem;">Interpretacion</th>
-              </tr>
-              <tr>
-                <td style="padding:0.25rem 0.5rem;
-                           color:#3fe08f; font-weight:700;">Verde intenso</td>
-                <td style="padding:0.25rem 0.5rem;">
-                  <b>Nube de SO2 densa</b> (firma clara).
-                  Tipico de erupciones explosivas y desgasificacion activa.
-                </td>
-              </tr>
-              <tr style="background:rgba(255,255,255,0.02);">
-                <td style="padding:0.25rem 0.5rem;
-                           color:#aaff55; font-weight:700;">Verde amarillento</td>
-                <td style="padding:0.25rem 0.5rem;">
-                  SO2 mezclado con ceniza o cenizas con azufre.
-                </td>
-              </tr>
-              <tr>
-                <td style="padding:0.25rem 0.5rem;
-                           color:#ff4466; font-weight:700;">Rojo / rosado</td>
-                <td style="padding:0.25rem 0.5rem;">
-                  <b>Ceniza</b> (misma firma termica que Ash RGB).
-                </td>
-              </tr>
-              <tr style="background:rgba(255,255,255,0.02);">
-                <td style="padding:0.25rem 0.5rem;
-                           color:#4a9eff; font-weight:700;">Azul / cyan</td>
-                <td style="padding:0.25rem 0.5rem;">
-                  Nubes meteorologicas (hielo, agua).
-                </td>
-              </tr>
-              <tr>
-                <td style="padding:0.25rem 0.5rem;
-                           color:#667788; font-weight:700;">Gris / marron</td>
-                <td style="padding:0.25rem 0.5rem;">
-                  Superficie sin senal volcanica.
-                </td>
-              </tr>
-            </table>
-            <div style="margin-top:0.6rem; font-size:0.76rem; color:#8899aa;
-                        border-top:1px solid rgba(255,255,255,0.08);
-                        padding-top:0.4rem;">
-              <b style="color:#55ddaa;">Tip operativo:</b>
-              el SO2 es mas <i>persistente</i> que la ceniza (vida media en
-              troposfera ~2-4 dias vs ceniza que cae en horas). Una pluma
-              verde sin rojo suele ser desgasificacion pasiva (fumarolas activas).
-              Verde + rojo juntos = erupcion explosiva reciente. Verifica
-              concentraciones reales con TROPOMI/Sentinel-5P (UV, mas sensible).
-            </div>
-            <div style="margin-top:0.5rem; font-size:0.72rem; color:#667788;
-                        line-height:1.6;">
-              <b style="color:#8899aa;">Fuentes:</b><br>
-              &bull; <a href="https://www.data.jma.go.jp/mscweb/data/monitoring/gms_rgb_en.html"
-                       target="_blank" style="color:#4a9eff;">JMA RGB Training — Himawari SO2 Product</a><br>
-              &bull; <a href="https://rammb.cira.colostate.edu/training/visit/quick_guides/Quick_Guide_SO2_RGB.pdf"
-                       target="_blank" style="color:#4a9eff;">RAMMB/CIRA SO2 RGB Quick Guide (PDF)</a><br>
-              &bull; <a href="https://slider.cira.colostate.edu"
-                       target="_blank" style="color:#4a9eff;">RAMMB/CIRA SLIDER (fuente de las imagenes)</a><br>
-              &bull; <a href="https://sentinel.esa.int/web/sentinel/user-guides/sentinel-5p-tropomi"
-                       target="_blank" style="color:#4a9eff;">TROPOMI/Sentinel-5P — validacion UV independiente</a>
-            </div>
-          </div>
-        </details>
-        """,
-    }
+    # Viento: se pide UNA vez y fuera de las pestañas, porque lo dibujan dos de
+    # ellas. Vivía dentro de Nacional y, desde que las pestañas son perezosas,
+    # abrir Por Zona con el viento prendido caía con UnboundLocalError. La
+    # pestaña Volcán usa su propio viento, sobre el cráter.
+    wind_data_cached = None
+    wind_error = None
+    if show_wind and (visible(tab_nacional) or visible(tab4)):
+        wind_data_cached = _fetch_wind_cached(WIND_LEVELS[wind_level])
+        if not wind_data_cached:
+            wind_error = fetch_wind_diagnostic(WIND_LEVELS[wind_level])
+
+    def _avisar_viento_caido():
+        st.warning(
+            f"No se pudieron obtener vectores de viento a {wind_level}. "
+            f"Open-Meteo status={wind_error['status']}. "
+            f"Respuesta: {wind_error['response'][:200]}"
+        )
 
     # ── Tab nacional: los 3 productos apilados ────────────────────────────
     with tab_nacional:
@@ -970,14 +821,6 @@ def _live_content():
             _sub_geo, _sub_ash, _sub_so2 = pestanas_perezosas(
                 SUBTAB_LABELS, key="op_nac_prod")
             sub_tabs = dict(zip(SUBTAB_PRODS, [_sub_geo, _sub_ash, _sub_so2]))
-
-            # Descargar viento una sola vez (compartido por los 3 productos).
-            wind_data_cached = None
-            wind_error = None
-            if show_wind:
-                wind_data_cached = _fetch_wind_cached(WIND_LEVELS[wind_level])
-                if not wind_data_cached:
-                    wind_error = fetch_wind_diagnostic(WIND_LEVELS[wind_level])
 
             # Hot spots NOAA FDCF — compartidos por los 3 productos en vista Nacional.
             # Bbox: el de la imagen reprojectada (CHILE_REPROJECTED_BOUNDS).
@@ -997,7 +840,8 @@ def _live_content():
                         st.caption("⚠ Hot spots NOAA FDCF no consultables en este "
                                    "ciclo — el mapa NO descarta anomalía térmica.")
                 from dashboard.map_helpers import frase_hotspots_chile
-                _frase_hs = frase_hotspots_chile(len(hotspots_nacional), hotspots_scan_ts)
+                _frase_hs = frase_hotspots_chile(len(hotspots_nacional), hotspots_scan_ts,
+                                                 hotspots_nacional)
                 if _frase_hs:
                     st.caption(_frase_hs)
 
@@ -1034,11 +878,7 @@ def _live_content():
                                 f"(flechas amarillas; largo ∝ velocidad)"
                             )
                         elif wind_error:
-                            st.warning(
-                                f"No se pudieron obtener vectores de viento a {wind_level}. "
-                                f"Open-Meteo status={wind_error['status']}. "
-                                f"Respuesta: {wind_error['response'][:200]}"
-                            )
+                            _avisar_viento_caido()
                     if show_hotspots and hotspots_nacional:
                         _add_hotspots(
                             fig, hotspots_nacional,
@@ -1069,7 +909,7 @@ def _live_content():
                     render_compact_legend(
                         prod_id,
                         symbols=("volcano",)
-                                + (("hotspot",)
+                                + (("hotspot_frp",)
                                    if (show_hotspots and hotspots_nacional) else ()),
                     )
                     st.plotly_chart(fig, width='stretch')
@@ -1125,6 +965,9 @@ def _live_content():
                         f'· Zoom=3 (~3.4 km/px) · 4 zonas en paralelo</span></div>',
                         unsafe_allow_html=True,
                     )
+
+                    if show_wind and wind_error:
+                        _avisar_viento_caido()
 
                     row1_col1, row1_col2 = st.columns(2)
                     row2_col1, row2_col2 = st.columns(2)
@@ -1200,8 +1043,11 @@ def _live_content():
                             )
                             from dashboard.regla import agregar_barra_ns
                             agregar_barra_ns(fig_z, zone_bounds)
-                            render_compact_legend(prod_zona,
-                                                  symbols=("volcano",))
+                            render_compact_legend(
+                                prod_zona,
+                                symbols=("volcano",)
+                                        + (("hotspot_frp",)
+                                           if (show_hotspots and _hs_zona) else ()))
                             st.plotly_chart(fig_z, width='stretch')
 
                             # Descarga PNG + GeoTIFF por zona
@@ -1243,9 +1089,15 @@ def _live_content():
                 other_names = [v.name for v in CATALOG
                                if v.name not in priority_names]
                 volc_options = [f"★ {n}" for n in priority_names] + other_names
-                sel_raw = st.selectbox("Volcán", volc_options, index=0,
-                                       key="volc_sel")
+                _nombres = priority_names + other_names
+                _de_url = volcan_de_url(st.query_params, _nombres)
+                sel_raw = st.selectbox(
+                    "Volcán", volc_options,
+                    index=_nombres.index(_de_url) if _de_url else 0,
+                    key="volc_sel")
                 sel_name = sel_raw.replace("★ ", "")
+                if st.query_params.get("volcan") != sel_name:
+                    st.query_params["volcan"] = sel_name
             with col_vrad:
                 # El radio manda sobre los 4 paneles a la vez (parametro de
                 # volcan_grid). Sin esto la vista queda clavada en el radio de

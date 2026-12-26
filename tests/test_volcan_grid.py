@@ -721,9 +721,13 @@ def _tabs_del_modo_guardia() -> list:
     Se busca por contenido ("Vigilancia diaria") y no por numero de linea:
     el archivo se reordena seguido y un indice clavado apuntaria a otra cosa
     sin fallar. Desde nov-2026 los sub-tabs van por `pestanas_perezosas`
-    (sólo corre el visible); se aceptan las dos formas de la llamada.
+    (sólo corre el visible); se aceptan las dos formas de la llamada, con la
+    lista escrita ahí mismo o en una variable de la función.
     """
     tree = ast.parse(GUARDIA.read_text(encoding="utf-8"))
+    variables = {n.targets[0].id: n.value for n in ast.walk(tree)
+                 if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+                 and isinstance(n.value, ast.List)}
     for node in ast.walk(tree):
         if not (isinstance(node, ast.Call) and node.args):
             continue
@@ -732,6 +736,8 @@ def _tabs_del_modo_guardia() -> list:
                 or (isinstance(f, ast.Name) and f.id == "pestanas_perezosas")):
             continue
         lista = node.args[0]
+        if isinstance(lista, ast.Name):
+            lista = variables.get(lista.id)
         if not isinstance(lista, ast.List):
             continue
         planos = [e.value for e in lista.elts

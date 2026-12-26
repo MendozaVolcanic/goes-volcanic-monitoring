@@ -174,18 +174,42 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   **disparan automáticamente** el retrieval de altura (ver §A.4).
 - **Umbrales / reglas:**
   - Se aceptan las categorías de la variable `Mask` del FDCF
-    `HOTSPOT_MASK_VALUES = {10, 11, 12, 13, 14, 15}` (10/11 = fuego de alta
-    confianza; 12/13 = saturado; 14/15 = baja confianza). Las categorías 30+
-    son nube / sin dato / fuera del disco.
+    `HOTSPOT_MASK_VALUES = {10, 11, 12, 13, 14, 15}` (10 = bueno, 11 = saturado,
+    12 = contaminado por nube, 13 = probabilidad alta, 14 = media, 15 = baja,
+    según `flag_meanings` del NetCDF y el PUG vol. 5) y
+    sus gemelas **persistentes** `PERSISTENT_MASK_VALUES = {30, ..., 35}`: el
+    mismo fuego, que NOAA ya había visto ahí en los scans previos. Hasta dic-2026
+    se descartaban creyendo que eran nube, y son la firma de la lava sostenida
+    (Villarrica 24-10-2023: NOAA publicó 50 MW y se mostraba cero). Se rotulan
+    "persistente".
+  - Una detección **sin potencia informada** también se muestra: NOAA no publica
+    FRP para las categorías 12, 15, 32 y 35. Se lee "FRP no informada" y aporta
+    cero a las sumas de FRP, pero sí cuenta como detección.
   - Existe un modo restringido `high_conf_only` con
     `HIGH_CONF_MASK = {10, 11, 30, 31}` (30/31 = *processed temporally
     filtered*, que ya pasaron un test de persistencia en scans previos). **Está
     apagado por defecto** en todos los llamadores del dashboard, o sea que la
     vista operacional muestra también las detecciones de baja confianza,
-    etiquetadas como tales (`confidence` = high/saturated/low).
+    etiquetadas como tales (`goes_fdcf.CONFIANZA`).
   - Filtro geográfico: se descarta todo foco a más de **30 km**
     (`HOTSPOT_NEAR_KM`) de cualquier volcán del catálogo RNVV, para no
-    contaminar la vista con incendios forestales e industria.
+    contaminar la vista con incendios forestales e industria. Los conteos dicen
+    su radio al lado del número. Modo Evento y Heatmap usan 50 km. Los mapas
+    nacionales dibujan todos los focos del recuadro, que incluye países vecinos,
+    y cuentan aparte los cercanos a un volcán.
+- **Cuándo un cero se muestra en verde (dic-2026):** sólo si NOAA procesó el
+  píxel del cráter en ese scan y no marcó fuego (`Mask` 100). El FDCF no detecta
+  fuego bajo una nube ni en los píxeles que no procesa, y en los dos casos la
+  lista sale vacía igual que en un cráter despejado y frío. Por volcán
+  (`goes_fdcf.clasificar_mask`): 200 a 245 = "cráter con nube según NOAA"; 150 a
+  153 (agua, desierto) = "NOAA no procesa este cráter"; el resto = "no lo procesó
+  en este scan". Los tres van en gris y sin número. En la vista nacional el cero
+  va con cuántos cráteres se vieron. El píxel es el de la **cumbre aparente** (la
+  altura del catálogo corre la imagen 1 a 2 píxeles al sur), igual que en §A.8.
+  Medido en cinco scans diurnos de nov-dic 2026, sin Nevados de Chillán: de 43
+  cráteres, entre 3 y 15 estaban a la vista, 24 a 35 con nube y 4 nunca se
+  procesan. La máscara de nube de NOAA puede confundir nieve fría con nube: el
+  error va hacia "s/d", no hacia el verde.
 - **Fuente:** producto pre-procesado NOAA `ABI-L2-FDCF` (Full Disk, cada 10 min,
   latencia ~6–8 min), leído desde AWS S3 sin credenciales.
 - **Límites conocidos:**
@@ -196,7 +220,7 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   - El filtro de 30 km es un radio fijo: un incendio forestal en el flanco de un
     volcán pasa el filtro y se muestra como hot spot. La discriminación
     incendio/volcán la hace la persona, no el sistema.
-  - Con el modo de alta confianza apagado, entran detecciones `low` (Mask 14/15):
+  - Con el modo de alta confianza apagado, entran detecciones de probabilidad media y baja (Mask 14/15 y 34/35):
     ganamos sensibilidad a costa de falsos positivos.
   - Cruce con VRP (MODIS/VIIRS) sigue siendo necesario para validar.
 

@@ -417,7 +417,7 @@ def fetch_volcan_product(prod_id: str, volcano_name: str,
 
     # 2) RAMMB (Ash, SO2, y GeoColor nocturno / sin hi-res)
     img = None
-    ts_label = "—"
+    ts_label = "s/d"
     timestamps = _recent_timestamps(prod_id, n=3)
     if timestamps:
         img, used_ts, used_zoom = _frame_with_fallback(
@@ -1531,7 +1531,7 @@ def volcan_grid(volcan_name: str, show_wind: bool = False,
     st.markdown(
         "<div style='text-align:center; color:#445566; font-size:0.75rem; "
         "margin-top:1rem; padding-top:0.5rem; border-top:1px solid #223;'>"
-        "<i>Sin metricas automaticas — el dashboard muestra el dato. "
+        "<i>Sin métricas automáticas: el dashboard muestra el dato. "
         "La interpretacion queda al experto.</i></div>",
         unsafe_allow_html=True,
     )
@@ -1552,7 +1552,7 @@ def render():
         "<div style='display:flex; align-items:center; justify-content:space-between; "
         "padding-bottom:0.6rem; border-bottom:2px solid #223; margin-bottom:0.8rem;'>"
         "<div style='font-size:1.5rem; font-weight:800; color:#ff6644;'>"
-        "🛡 MODO GUARDIA — VOLCAN</div>"
+        "🛡 MODO GUARDIA: VOLCÁN</div>"
         "<div style='font-size:0.85rem; color:#7a8a9a;'>"
         "Zoom volcan · 4 productos a la vez · GOES-19</div></div>",
         unsafe_allow_html=True,

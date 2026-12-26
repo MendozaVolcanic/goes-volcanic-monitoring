@@ -180,3 +180,46 @@ def test_sin_disparo_con_nube_dice_que_no_se_sabe():
     t = aviso_altura_sin_disparo(ahora, "78 MB", crater="nube")
     assert "no se sabe si lo hay en el cráter" in t and "nube" in t
     assert "no se sabe" not in aviso_altura_sin_disparo(ahora, "78 MB", crater="visto")
+
+
+# ── Rótulos ─────────────────────────────────────────────────────────────────
+
+def test_un_foco_a_60_km_no_es_verde_ni_gris():
+    from types import SimpleNamespace
+
+    from dashboard.map_helpers import (COLOR_CALMA, COLOR_NEUTRO, COLOR_SIN_DATO,
+                                       kpi_hotspot_cercano)
+    foco = SimpleNamespace(temp_k=330.0, frp_mw=5.0)
+    color = kpi_hotspot_cercano(foco, 60.0, AHORA - timedelta(minutes=8), ahora=AHORA,
+                                crater="visto")[0]
+    assert color == COLOR_NEUTRO and color not in (COLOR_CALMA, COLOR_SIN_DATO)
+
+
+def test_la_btd_de_rammb_dice_sus_bandas():
+    """El producto es split_window_difference_10_3-12_3."""
+    from dashboard.map_helpers import _PRODUCT_LABELS_TV
+    r = _PRODUCT_LABELS_TV["split_window_difference_10_3-12_3"]
+    assert "10,3" in r and "11" not in r
+
+
+def test_el_loop_vacio_no_descarta_ceniza():
+    from dashboard.volcat_loop import NOTA_VACIO
+    assert "ni descarta ceniza" in NOTA_VACIO and "no detecta" not in NOTA_VACIO
+
+
+def test_sin_guiones_largos_en_el_texto_de_la_vista_de_volcan():
+    import ast
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parents[1] / "dashboard"
+    malos = []
+    for f in ("views/modo_guardia_volcan.py", "views/volcat_viewer.py",
+              "volcat_loop.py", "map_helpers.py", "exports.py"):
+        arbol = ast.parse((raiz / f).read_text("utf-8"))
+        docs = {id(n.body[0].value) for n in ast.walk(arbol)
+                if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef))
+                and n.body and isinstance(n.body[0], ast.Expr)}
+        malos += [f"{f}:{n.lineno}" for n in ast.walk(arbol)
+                  if isinstance(n, ast.Constant) and isinstance(n.value, str)
+                  and id(n) not in docs and "gotcha" not in n.value
+                  and any(c in n.value for c in "\u2014\u2013")]
+    assert not malos, malos

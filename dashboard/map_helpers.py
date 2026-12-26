@@ -279,7 +279,7 @@ _LEGEND_ITEMS = {
     # de las guías de RAMMB/CIRA. No escribir colores acá.
     "eumetsat_ash": colores_rgb.tira("eumetsat_ash"),
     "jma_so2": colores_rgb.tira("jma_so2"),
-    # BTD split-window (11.2−12.3): versión de una línea de style.btd_legend,
+    # BTD split-window (10,3 menos 12,3 µm, bandas 13 y 15): versión de una línea de style.btd_legend,
     # para el backfill, que muestra varios productos lado a lado.
     "split_window_difference_10_3-12_3": [
         ("#CC3311", "< −1 K = posible ceniza"),
@@ -329,7 +329,7 @@ _PRODUCT_LABELS_TV = {
     "jma_so2": f"SO2 RGB · {colores_rgb.RECETAS['jma_so2']}",
     "geocolor": "GeoColor · CIRA",
     "volcat": "VOLCAT · SSEC/CIMSS (Pavolonis 2013)",
-    "split_window_difference_10_3-12_3": "BTD split-window · 11.2 − 12.3 µm",
+    "split_window_difference_10_3-12_3": "BTD split-window · 10,3 menos 12,3 µm",
 }
 
 
@@ -665,6 +665,7 @@ def add_chile_border(fig: go.Figure, color: str = "rgba(255,255,255,0.65)",
 COLOR_SIN_DATO = "#8b98a5"
 COLOR_DATO_VENCIDO = "#ffaa44"
 COLOR_CALMA = "#44dd88"
+COLOR_NEUTRO = "#6fa8dc"    # hay un dato, y no habla ni bien ni mal del cráter
 # FDCF sale cada 10 min y llega antes que las imágenes de RAMMB: a los 30 min ya
 # faltan al menos dos scans seguidos.
 FDCF_SCAN_VENCIDO_MIN = 30
@@ -828,9 +829,12 @@ def kpi_hotspot_cercano(nearest, dist_km, scan_dt, ahora=None, crater=None):
     if not estado["verificado"]:
         return COLOR_SIN_DATO, "s/d", "FDCF no consultable"
     if nearest is not None and dist_km < 100:
-        # Un foco a 60 km no dice nada del cráter: el verde lo decide el cráter.
+        # Un foco a 60 km no dice nada del cráter, y un foco no es calma: neutro.
+        # Con el cráter tapado o el scan vencido manda ese aviso.
+        lejos = (COLOR_NEUTRO if estado["color"] == COLOR_CALMA
+                 else estado["color"])
         color = ("#ff4444" if dist_km < 10
-                 else "#ffaa44" if dist_km < 30 else estado["color"])
+                 else "#ffaa44" if dist_km < 30 else lejos)
         tapado = "" if crater in ("visto", "fuego") else f" · {_CRATER_TXT[crater]}"
         return (color, f"{dist_km:.0f} km",
                 f"{texto_temp(nearest)}, {texto_frp(nearest)}{tapado}")

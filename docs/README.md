@@ -1,67 +1,54 @@
-# Documentación GOES Volcanic Monitoring
+# Documentación de GOES Volcanic Monitoring
 
-Índice de toda la documentación técnica del proyecto.
+Índice de `docs/`. Para saber qué hace hoy la app, parte por la guía de revisión y por
+[`INTEGRATION.md`](../INTEGRATION.md).
 
-## Estructura
+## Vigente
 
-```
-docs/
-├── README.md                          ← este archivo (índice)
-├── 01_GOES_ABI_bandas_volcanicas.md   bandas ABI relevantes para ceniza/SO2
-├── 02_acceso_datos_AWS_S3.md          cómo acceder a noaa-goes19
-├── 03_plataformas_web_GOES.md         RAMMB, VOLCAT, CIMSS etc
-├── 04_librerias_python_GOES.md        goes2go, satpy, xarray
-│
-├── altura_pluma/                      ★ NUEVO ★
-│   ├── README.md                      resumen: cómo mide GOES la altura
-│   ├── VOLCAT_api_reference.md        endpoint REST de VOLCAT (integrable)
-│   ├── metodos_fisicos.md             BT-matching, parallax, CO2 slicing
-│   └── sectores_VOLCAT_chile.md       lista de sectores VOLCAT para Chile
-│
-├── fuentes/                           catálogo de fuentes de datos
-│   ├── FUENTES.md                     inventario completo
-│   └── REGISTRO_PAGO.md               ★ fuentes con paywall / de pago ★
-│
-├── manuales_pdf/                      PDFs de libre acceso (descargados)
-│   ├── ATBD_CloudHeight_ACHA_v3.0_Jul2012.pdf     algoritmo ACHA (altura)
-│   ├── ATBD_GOES-R_VolAsh_v3.0_July2012.pdf       algoritmo VAAF (ya existía)
-│   ├── RAMMB_CIRA_SO2_RGB_QuickGuide.pdf
-│   ├── CIMSS_GOESR_VolcanicAsh_QuickGuide.pdf
-│   ├── GOES-R_PUG_L2_Vol5_ProductUsersGuide.pdf
-│   ├── Quick_Guide_SO2_RGB.pdf                    (ya existía)
-│   ├── GOES_Ash_RGB.pdf                           (ya existía)
-│   ├── Aviation_SO2_v1.0_no_color.pdf             (ya existía)
-│   └── Version1.1_Beginners_Guide_to_GOES-R_Series_Data.pdf (ya existía)
-│
-└── papers_links/                      papers científicos (links, no PDFs)
-    └── LINKS.md
-```
+| Documento | Para qué |
+|---|---|
+| [`GUIA_REVISION_DASHBOARD.md`](GUIA_REVISION_DASHBOARD.md) | Qué mirar en cada vista y qué no concluir. Para el turno |
+| [`FICHA_SDA_GOES.md`](FICHA_SDA_GOES.md) | Ficha de transparencia algorítmica: reglas, umbrales y límites |
+| [`DEPLOY_HF_SPACES.md`](DEPLOY_HF_SPACES.md) | Cómo se publica la app en Hugging Face |
+| [`DEPLOY_LOCALHOST.md`](DEPLOY_LOCALHOST.md) | Cómo correrla en un servidor propio |
+| [`01_GOES_ABI_bandas_volcanicas.md`](01_GOES_ABI_bandas_volcanicas.md) | Bandas, recetas de color y cómo leerlas |
+| [`02_acceso_datos_AWS_S3.md`](02_acceso_datos_AWS_S3.md) | Cómo bajar datos de `noaa-goes19` |
+| [`03_plataformas_web_GOES.md`](03_plataformas_web_GOES.md) | RAMMB, VOLCAT y RealEarth |
+| [`SATELITES_COMPLEMENTARIOS.md`](SATELITES_COMPLEMENTARIOS.md) | Otros satélites evaluados |
+| [`EMAIL_SSEC_sectores_chillan_villarrica.md`](EMAIL_SSEC_sectores_chillan_villarrica.md) | Borrador de solicitud de sectores a SSEC |
+| [`own_volcat/`](own_volcat/README.md) | Altura propia, comparación con VOLCAT y todas las pruebas |
+| [`paper/REGISTRO_PAPER.md`](paper/REGISTRO_PAPER.md) | Registro para el artículo |
 
-## Qué está cubierto
+## Histórico (se conserva, no describe la app de hoy)
 
-### Productos de GOES-19 que usamos hoy
-- **L1b bandas 8, 11, 13, 14, 15** (AWS S3) — cálculo propio de Ash RGB y BTD
-- **RAMMB/CIRA SLIDER tiles** — GeoColor, Ash RGB, SO2 RGB pre-renderizados
-- **VOLCAT (CIMSS/SSEC)** — ★ **Ash_Height** ★ y otros productos derivados
+| Documento | Qué lo reemplaza |
+|---|---|
+| [`04_librerias_python_GOES.md`](04_librerias_python_GOES.md) | `requirements.txt` y el README |
+| [`ALTURA_COLUMNA_INVESTIGACION.md`](ALTURA_COLUMNA_INVESTIGACION.md) | La ficha SDA y `own_volcat/` |
+| [`VOLCAT_LATENCIA_Y_ALTERNATIVAS.md`](VOLCAT_LATENCIA_Y_ALTERNATIVAS.md) | La ficha SDA. La demora de 30 a 50 min sigue vigente |
+| [`altura_pluma/`](altura_pluma/README.md) | La ficha SDA y `own_volcat/` |
+| `index.html` | El dashboard publicado |
+| `superpowers/plans/` | Planes de agosto de 2026, ya ejecutados |
 
-### Productos adicionales documentados
-- **ABI-L2-ACHAF** (NOAA) — Cloud Top Height genérico desde S3
-- **Wind GFS via Open-Meteo** — vectores de viento sobre los mapas
-- **VAAC advisories** (Washington, Buenos Aires) — polígonos de advertencia
+## Archivos PDF
 
-## Estado de fuentes
+- En `docs/`: guías de color de CIRA (`GOES_Ash_RGB.pdf`, `Quick_Guide_SO2_RGB.pdf`),
+  algoritmo de ceniza (`ATBD_GOES-R_VolAsh_v3.0_July2012.pdf`), algoritmo de SO2
+  (`Aviation_SO2_v1.0_no_color.pdf`) y guía de datos GOES-R para principiantes
+  (`Version1.1_Beginners_Guide_to_GOES-R_Series_Data.pdf`).
+- En `docs/manuales_pdf/`: algoritmo de altura de nube (ACHA), guía de ceniza de CIMSS,
+  guía de usuario de productos L2 y otra copia de la guía SO2 RGB.
+- En `docs/papers_links/`: artículos y [`LINKS.md`](papers_links/LINKS.md).
 
-| Fuente | Costo | Uso en dashboard |
-|--------|-------|------------------|
-| AWS S3 `noaa-goes19` | **Gratis** | En uso |
-| RAMMB/CIRA SLIDER | **Gratis** | En uso |
-| VOLCAT (volcano.ssec.wisc.edu) | **Gratis** | **A integrar** |
-| NOAA ABI-L2-ACHAF S3 | **Gratis** | A integrar (opcional) |
-| Open-Meteo (viento GFS) | **Gratis** (tier 10k req/día) | En uso |
-| NOAA-CLASS (NetCDF VOLCAT) | **Gratis pero requiere cuenta** | No integrado |
-| TROPOMI/Sentinel-5P (SO2 UV) | **Gratis** (Copernicus Hub) | No integrado |
-| Washington VAAC XML | **Gratis** | No integrado |
-| Buenos Aires VAAC (cubre Chile) | **Gratis** | No integrado |
+## De dónde salen los datos
 
-**Ver `fuentes/REGISTRO_PAGO.md`** para detalle de cada fuente paga/restringida
-encontrada en la investigación (de momento: **ninguna de las que necesitamos**).
+| Fuente | Uso en la app |
+|---|---|
+| RAMMB/CIRA Slider | GeoColor, Ash RGB, SO2 RGB y BTD como imagen |
+| AWS S3 `noaa-goes19` | Bandas crudas (Ash + BTD, altura propia, calor nocturno, GeoColor de 0,5 km), hot spots FDCF y altura de nube ACHA |
+| VOLCAT, SSEC/CIMSS | Altura, carga, probabilidad y radio efectivo, como imagen |
+| RealEarth, SSEC | Avisos de ceniza (VAA) |
+| Open-Meteo (GFS) | Viento y perfil de temperatura |
+
+Todas son gratuitas y sin cuenta. Las fuentes con cuenta o pago están en
+[`fuentes/REGISTRO_PAGO.md`](fuentes/REGISTRO_PAGO.md).

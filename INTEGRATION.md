@@ -1,8 +1,8 @@
 ---
 slug: goes
 title: GOES Volcanic Monitoring
-last_updated: 2026-12-10
-last_commit: a5ab46f
+last_updated: 2026-12-25
+last_commit: 33f9cacf
 status: producción
 tier: 1
 deploy_url: "https://mendozavolcanic-goes-volcanic-monitoring.hf.space"
@@ -23,7 +23,7 @@ de tiempo por volcán y altura de pluma VOLCAT (Pavolonis 2013) para los
 
 ## Stack
 
-- Python 3.11+
+- Python 3.12 (`pyproject.toml`)
 - Datos: AWS S3 `noaa-goes19` (sin credenciales) + RAMMB/CIRA Slider tile server
 - Procesamiento: xarray + numpy (Planck conversion, BTD, RGB compositing, reproject)
 - Frontend: Streamlit + Plotly (`@st.fragment` para auto-refresh, `@st.cache_data`)
@@ -38,22 +38,23 @@ de tiempo por volcán y altura de pluma VOLCAT (Pavolonis 2013) para los
 | Fuente secundaria | NOAA AWS S3 (`noaa-goes19` bucket) |
 | Fuente VOLCAT | SSEC/CIMSS portal (`volcano.ssec.wisc.edu`) |
 | Fuente vientos | Open-Meteo API (modelo GFS) + GFS archivado GRIB2 (`noaa-gfs-bdp-pds`, byte-range, validación histórica) |
-| Fuente VIIRS | NASA GIBS WMS (`gibs.earthdata.nasa.gov`) — imagen 375 m + anomalías térmicas para volcanes australes sin monitoreo GOES dedicado (complemento, no NRT) |
+| Fuente VIIRS | NASA GIBS WMS (`gibs.earthdata.nasa.gov`): imagen 375 m + anomalías térmicas para volcanes australes sin monitoreo GOES dedicado (complemento, no NRT) |
 | Cadencia GOES-19 ABI | 10 min Full Disk |
-| Latencia RAMMB | 3-5 min después del scan |
-| Latencia detección | ≤ 60 s desde publicación RAMMB |
-| Latencia total user-visible | 4-7 min después del scan real |
+| Demora de la imagen RAMMB | 15 a 25 min desde el inicio del scan (una medición, 25-12-2026: a los 25 min el scan siguiente todavía no estaba); cada panel muestra la edad real |
+| Consulta del dashboard | cada 60 s |
+| Demora de VOLCAT | 30 a 50 min desde el inicio del scan |
 | Formato output | PNG con timestamp + GeoTIFF (EPSG:4326) + GIF/MP4 (animación) + ZIP frames |
 | Retención RAMMB | Tramo continuo de ~2,5 meses (medido 15-11-2026: desde 01-09-2026, 76 días) más días sueltos hasta jul-2025; de 168 días listados, 48 ya no tienen imágenes. La vista Replay lo calcula en cada visita desde `available_dates.json` |
 
 ## Productos disponibles
 
-- **Ash RGB** — composite RAMMB/CIRA (B15-B14, B14-B11, B13)
-- **SO2 indicator** — receta JMA basada en B07-B09 / B09-B11
-- **GeoColor** — color real mejorado (CIRA)
-- **BTD split-window** — BT(11.2) - BT(12.3); negativo = ceniza (Prata 1989)
-- **Hot spots NOAA FDCF** — producto L2 ABI con FRP, T_brightness, área sub-pixel
-- **Pulso térmico intradía (FRP timeline)** — serie de FRP (MW) por volcán a
+- **Ash RGB**: composite RAMMB/CIRA (B15-B14, B14-B11, B13)
+- **SO2 RGB**: receta JMA, B9-B10, B13-B11 y B13. SO2 en altura sale naranja o amarillo claro; el verde suele ser nube baja y media (guía CIRA, `docs/Quick_Guide_SO2_RGB.pdf`)
+- **Indicador SO2 propio**: BT(8,4) - BT(11,2) bajo -3 K, en la vista Ash + BTD. No confirma gas: el suelo seco y la nube también lo cumplen
+- **GeoColor**: color real mejorado (CIRA)
+- **BTD split-window**: BT(11.2) - BT(12.3); negativo = ceniza (Prata 1989)
+- **Hot spots NOAA FDCF**: producto L2 ABI con FRP, T_brightness, área sub-pixel
+- **Pulso térmico intradía (FRP timeline)**: serie de FRP (MW) por volcán a
   cadencia GOES (~10 min), pre-cocinada incremental en `data/frp_timeline.json`
   (ventana rodante 48h, workflow `frp_timeline.yml`). Aporta la dimensión
   *temporal* que MODIS/VIIRS no dan; COMPLEMENTA, no sustituye, la plataforma
@@ -64,8 +65,8 @@ de tiempo por volcán y altura de pluma VOLCAT (Pavolonis 2013) para los
   `data/calor_nocturno.json` (workflow `calor_nocturno.yml`, cada 10 min, cuadros
   de :00 y :30). Se ve en la cabecera de la grilla de volcán. Sólo de noche; no
   ve actividad bajo ~10 MW (COMPLEMENTA a VRP Chile, no lo sustituye)
-- **VOLCAT** — Ash Height, Ash Loading, Ash Probability, Ash Reff (Pavolonis 2013)
-- **Altura de tope propia (INDICATIVO) — 3 métodos** sobre los píxeles de ceniza:
+- **VOLCAT**: Ash Height, Ash Loading, Ash Probability, Ash Reff (Pavolonis 2013)
+- **Altura de tope propia (INDICATIVO): 3 métodos** sobre los píxeles de ceniza:
   - **ACHA** (Fase 0): `HT` del producto NOAA `ABI-L2-ACHA2KMF` (Cloud Top
     Height 2 km, Heidinger OE) enmascarado por nuestra detección de ceniza (BTD
     11-12 µm; sin prueba con 8,4 µm desde dic-2026).
@@ -85,8 +86,8 @@ de tiempo por volcán y altura de pluma VOLCAT (Pavolonis 2013) para los
   Los tres cruzan resultados en el dashboard. **No miden gas/SO₂** (transparente en
   11 µm → daría altura espuria; validado vs la pluma SO₂ de Chillán 27-jun). **No
   reemplazan** al VOLCAT cuantitativo. Fases en `docs/own_volcat/`.
-- **VAA** — Volcanic Ash Advisories como GeoJSON
-- **Series de tiempo** — % píxeles con firma de ceniza/SO2 por volcán, ventanas 1-24h
+- **VAA**: avisos de ceniza para la aviación, como GeoJSON. Su ausencia no dice nada del estado del volcán
+- **Series de tiempo**: % de píxeles con el color de ceniza, o verde en SO2 RGB, por volcán, ventanas de 1 a 24 h. No incluye hot spots ni FRP, y la serie de SO2 cuenta sobre todo nube baja y media
 
 ## Vistas del dashboard
 
@@ -95,20 +96,20 @@ compatibilidad). Fuente de verdad: `PAGE_OPTIONS`/`PAGE_SLUGS` en `dashboard/app
 
 1. **🌎 Vista Operacional** (`operacional`): último scan, auto-refresh 60s. Tabs Nacional / Por Zona Volcánica (grid 4-zonas) / Volcán. El tab **Volcán** muestra los 4 productos a la vez en grilla 2×2 (GeoColor · Ash RGB · SO₂ · VOLCAT), cada panel con su propia cadencia de refresco (RAMMB 60 s, VOLCAT 120 s), radio ajustable de 0.35 a 3° y toggles de viento GFS, anillos y **📏 Regla**. Los cuatro paneles se dibujan en km centrados en el cráter (`dashboard/regla.py`), con barra de escala; con la regla prendida, arrastrar traza una línea rotulada con su largo en km, calculado por plotly en el navegador. Nacional y Zona llevan barra de escala N-S. Comparte implementación con Modo Guardia vía `modo_guardia_volcan.volcan_grid`. Desde nov-2026 las pestañas son perezosas (`dashboard/pestanas.py`): sólo corre y refresca la que se mira, y cambiar de pestaña pide un rerun.
 2. **🛡 Modo Guardia** (`guardia`): vista de turno de sala: sub-tabs Vigilancia diaria (4 zonas RGB), Chile, VOLCAT por zona (4 zonas lado a lado), Mosaico, Volcán (grilla 2×2 de 4 productos) y Loop 2h. Desde nov-2026 la pestaña VOLCAT por zona abre con la **señal VOLCAT por volcán** (cuántos de los 44 volcanes tienen un objeto VOLCAT anclado al cráter en el último cuadro, y cuáles), y la cabecera de la grilla de volcán (aquí y en Vista Operacional) muestra la misma señal para el volcán elegido. Es detección de SSEC/CIMSS, experimental y no validada por nosotros, no una alerta del OVDAS (ficha SDA §A.7). Con `?tv=1` entra en **Modo Sala TV** (rotación fullscreen sin controles, pensada para monitor 24/7).
-3. **🔀 Comparador** (`comparador`) — dos frames lado a lado (baseline histórico vs actual, o dos productos).
-4. **🚨 Modo Evento** (`evento`) — foco en un volcán en crisis, con productos y altura.
-5. **📅 Heatmap actividad** (`heatmap`) — pulso térmico intradía de FRP (serie pre-cocinada `data/frp_timeline.json`) + heatmap semanal día × volcán.
+3. **🔀 Comparador** (`comparador`): cuatro pestañas: Antes / Después, 2 Volcanes, Diff Temporal y vs Baseline. Siempre comparan imágenes de un mismo producto; no compara dos productos entre sí.
+4. **🚨 Modo Evento** (`evento`): un volcán de los 8 prioritarios en crisis: Ash RGB, GeoColor, SO2 RGB, hot spots a 50 km ordenados por distancia y viento. No muestra altura. La marca de inicio del evento vive sólo en la sesión.
+5. **📅 Heatmap actividad** (`heatmap`): pulso térmico intradía de FRP (serie pre-cocinada `data/frp_timeline.json`) + heatmap semanal día × volcán.
 6. **🔁 Replay por fecha** (`replay`): cualquier volcán del catálogo (sugerencias con actividad primero), en GeoColor, Ash RGB o SO₂ RGB, el día y la ventana horaria que se elijan (hora de Chile, con su equivalente UTC). Lista los scans del día con `<fecha>_by_hour.json` de RAMMB (`src/fetch/historic_rammb.list_local_day`), no con `latest_times.json`, que corta en 100 scans. Muestra en pantalla hasta dónde llega el archivo real; un día que RAMMB no conserva, o que lista pero ya sin imágenes, se informa y no se reemplaza por otro. Recorrido con slider y ◀ ▶, radio de 0.25 a 3°, imagen en km con barra de escala y 📏 Regla (mismo panel que la grilla de volcán).
 7. **📅 Backfill histórico** (`backfill`): revisión día/hora de eventos pasados desde GitHub Releases (`backfill-<fecha>-<volcán>`). Slider temporal + grid de productos + hot spots + altura VOLCAT. Generado por `scripts/build_backfill.py`. Con `--l1b-fallback` los productos se regeneran desde bandas L1b crudas cuando la fecha cae fuera del archivo RAMMB (ver Retención RAMMB), con `src/process/historic_l1b_rgb.py`.
-8. **🌡 Ash + BTD (temperaturas K)** (`ash`) — versión propia desde L1b con temperaturas de brillo.
+8. **🌡 Ash + BTD (temperaturas K)** (`ash`): versión propia desde L1b con temperaturas de brillo.
 9. **📏 VOLCAT (altura pluma)** (`volcat`): productos SSEC (Ash Height/Loading/Probability/Reff) con cheat-sheet visual + VAA + cruce con la altura propia. Incluye el **🎞 Loop VOLCAT** por volcán o por zona: animación de las últimas 2, 3, 6 o 12 h o de 1, 3, 10 o 16 días (en ventanas de días, un cuadro real cada 30 o 60 min vía `volcat_api.submuestrear`) (en pantalla y descargable en GIF y MP4) con hora UTC y de Chile, sector, barra de escala en km (N-S en zona) y barra de color del producto en cada cuadro, con los colores de la escala exactos en el GIF; los cuadros que SSEC no publicó no se rellenan y el cuadro siguiente avisa el salto. Cualquier cuadro se puede abrir como mapa para medir con la 📏 Regla en km (modo Volcán).
-10. **🎞 Loops descargables** (`loops`): animaciones RAMMB (GeoColor, Ash RGB, SO₂, BTD) por scope. Export GIF/MP4/ZIP. El loop de VOLCAT vive en la página 📏 VOLCAT.
-11. **📈 Series de tiempo** (`series`) — tendencia por volcán con KPIs + thumbnails contextuales (PICO y ÚLTIMO).
+10. **🎞 Loops descargables** (`loops`): animaciones RAMMB (GeoColor, Ash RGB, SO₂, BTD) de Chile, una zona o un volcán, de 1 a 12 h. Export GIF/MP4/ZIP. El loop de VOLCAT vive en la página 📏 VOLCAT.
+11. **📈 Series de tiempo** (`series`): % de píxeles por color en 1 a 24 h, con miniaturas del pico y del último scan, y descarga CSV. Sin hot spots ni FRP.
 
 ## Volcanes monitoreados
 
 `src/volcanos.py`: **44 volcanes** chilenos (los 43 de la lista RNVV más Lastarria) con `(lat, lon, elevación, prioridad)`.
-Lista de prioridad (8): Villarrica, Lascar, Calbuco, Copahue, Lonquimay, Llaima, Chaitén, Hudson.
+Lista de prioridad (8, `PRIORITY_VOLCANOES`): Villarrica, Láscar, Copahue, Puyehue-Cordón Caulle, Calbuco, Nevados de Chillán, Llaima y Hudson.
 
 ## Cómo se ejecuta
 
@@ -139,7 +140,7 @@ streamlit run dashboard/app.py
 | Composición de pluma β-ratios (INDICATIVO) | dict {beta_12_11, beta_85_11, composition, is_ash, n_px} | `src/process/beta_ratios.py::beta_composition(...)` (integrado en wen_rose) | 10 min |
 | Altura por cizalla de viento (Fase 3c, NO en dashboard aún) | dict {top_km, band_lo/hi_km, adv_speed_ms, shear_ms} | `src/process/wind_shear_height.py::wind_shear_top_height(dt, volcano)` | on-demand |
 | Perfil GFS T(z) + tropopausa + skin-T | dict {levels[{p_hPa,z_m,T_K}], tropopause, skin_temp_K} | `src/fetch/gfs_profile.py::fetch_gfs_profile(lat, lon, dt)` | 6 h (GFS) |
-| Perfil T(z) LVTPF del propio GOES (cross-check) | dict {levels[{p_hPa,z_m,T_K}], tropopause, n_clear_px, scan_dt, source} — MISMA forma que GFS | `src/fetch/goes_lvtp.py::fetch_lvtp_profile(lat, lon, dt)` | 10 min |
+| Perfil T(z) LVTPF del propio GOES (cross-check) | dict {levels[{p_hPa,z_m,T_K}], tropopause, n_clear_px, scan_dt, source}: MISMA forma que GFS | `src/fetch/goes_lvtp.py::fetch_lvtp_profile(lat, lon, dt)` | 10 min |
 | Perfil GFS ARCHIVADO (T(z) + viento, validación histórica) | dict MISMA forma que gfs_profile | `src/fetch/gfs_archive.py::fetch_gfs_profile_archive / fetch_gfs_wind_profile_archive` (GRIB2 byte-range; dep opcional `eccodes`) | 6 h (archivo ≥2021) |
 | Imagen VIIRS georreferenciada (complemento australes) | dict {image HxWx3, bounds, layer, date, coverage_frac} | `src/fetch/viirs_gibs.py::fetch_viirs_image(lat, lon, when, layer)` (True Color / térmico 375 m / Day-Night, vía NASA GIBS) | ~2 pasadas/día |
 | Hot spots térmicos VIIRS 375 m (complemento australes) | List[dict {lat, lon, frp_mw, bright_ti4/5_k, confidence, acq_date, satellite}] | `src/fetch/viirs_firms.py::fetch_viirs_firms_hotspots(bounds, days)` (NASA FIRMS; requiere MAP_KEY gratis en env `FIRMS_MAP_KEY`) | ~2 pasadas/día |
@@ -162,14 +163,14 @@ streamlit run dashboard/app.py
 
 ### Pares con integración natural ALTA
 
-- **Lightning-v1** (GLM) → mostrar rayos en cráter en vista "Por Volcán" — alta sinergia operacional. Ver `propuestas/goes_lightning/` en Integracion_Plataformas.
+- **Lightning-v1** (GLM) → mostrar rayos en cráter en vista "Por Volcán": alta sinergia operacional. Ver `propuestas/goes_lightning/` en Integracion_Plataformas.
 - **VolcPlume-v1** (TROPOMI SO2) → reemplaza el Tier 2 #1 del roadmap GOES. Cuantitativo en DU vs cualitativo del JMA RGB.
 - **VRP Chile** → cross-check térmico de eventos GOES (VRP detecta, GOES sigue minuto a minuto).
 - **Valles** → si GOES detecta pluma yendo en dirección X, Valles responde qué cuencas/poblaciones quedan aguas abajo.
 
 ## Limitaciones conocidas
 
-- **Parallax GOES**: volcanes altos (>4000 m) aparecen ~1-3 km al este de su coord real WGS84.
+- **Parallax GOES**: lo que está en altura se ve corrido hacia el **sur** de su coordenada WGS84, porque GOES mira Chile desde el norte: 0,39 km por km de altura en Taapaca, 0,52 en Láscar, 1,02 en Villarrica y 1,32 en Hudson. Hacia el este es sólo 0,07 a 0,17 (geometría con el satélite en 75,2°W). Vale para cumbres y, sobre todo, para plumas.
 - **Profundidad histórica por fuente**: RAMMB RGB, tramo continuo desde
   01-09-2026 más días sueltos hasta jul-2025 (medido 15-11-2026; la cifra de
   "~9-10 meses" de jun-2026 venía de un día suelto, no de un archivo continuo); hot spots FDCF en S3 desde el inicio de
@@ -183,6 +184,6 @@ streamlit run dashboard/app.py
 ## Contactos
 
 - Algoritmo Ash RGB / GeoColor: RAMMB/CIRA, Colorado State University.
-- Algoritmo VOLCAT (Ash Height): SSEC/CIMSS, U. Wisconsin–Madison. Mike Pavolonis (mike.pavolonis@noaa.gov).
+- Algoritmo VOLCAT (Ash Height): SSEC/CIMSS, U. Wisconsin-Madison. Mike Pavolonis (mike.pavolonis@noaa.gov).
 - FDCF L2: NOAA NESDIS.
 - Open-Meteo: tier público, sin auth (https://open-meteo.com/).

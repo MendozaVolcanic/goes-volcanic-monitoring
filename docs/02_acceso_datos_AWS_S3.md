@@ -1,5 +1,7 @@
 # Acceso a Datos GOES via AWS S3
 
+> **Aviso (dic-2026):** `ABI-L2-VAAF` (ceniza ya procesada por NOAA) **no se publica en `noaa-goes19` ni en `noaa-goes18`**; existió en GOES-16 entre 2019 y 2020. Donde este documento lo usa como ejemplo, reemplázalo por `ABI-L1b-RadF`, que es lo que baja el proyecto (`src/fetch/goes_s3.py`).
+
 ## Buckets Disponibles (sin autenticación)
 
 | Bucket | Satélite | Estado |
@@ -19,10 +21,11 @@ s3://noaa-goes19/<Producto>/<Año>/<DíaDelAño>/<Hora>/<archivo>.nc
 
 ### Convención de nombres de archivo
 ```
-OR_ABI-L2-VAAF-M6_G19_s20260095180034_e20260095189412_c20260095190053.nc
+OR_ABI-L1b-RadF-M6C14_G19_sAAAADDDHHMMSSx_eAAAADDDHHMMSSx_cAAAADDDHHMMSSx.nc
 ```
 - `OR` = Operational Real-time
-- `ABI-L2-VAAF` = sensor-nivel-producto
+- `ABI-L1b-RadF` = sensor, nivel y producto
+- `C14` = banda (sólo en L1b)
 - `M6` = modo de escaneo 6
 - `G19` = GOES-19
 - `s` = inicio de escaneo (YYYYDDDHHMMSSx)
@@ -33,7 +36,7 @@ OR_ABI-L2-VAAF-M6_G19_s20260095180034_e20260095189412_c20260095190053.nc
 
 | Código | Nombre | Relevancia |
 |--------|--------|-----------|
-| **ABI-L2-VAAF** | **Volcanic Ash Detection & Height** | **Producto primario: detección ceniza, altura, carga másica** |
+| ABI-L2-VAAF | Volcanic Ash Detection & Height | **No disponible en GOES-19 ni GOES-18** |
 | **ABI-L2-FDCF** | **Fire/Hot Spot Characterization** | **Anomalías térmicas - flujos de lava, respiraderos** |
 | ABI-L2-ADPF | Aerosol Detection | Clasificación tipo aerosol (humo, polvo, ceniza) |
 | ABI-L2-AODF | Aerosol Optical Depth | Carga cuantitativa de aerosoles |
@@ -48,33 +51,33 @@ OR_ABI-L2-VAAF-M6_G19_s20260095180034_e20260095189412_c20260095190053.nc
 ## Acceso CLI (sin credenciales)
 
 ```bash
-# Listar productos de ceniza volcánica
-aws s3 ls --no-sign-request s3://noaa-goes19/ABI-L2-VAAF/2026/095/
+# Listar radiancias de una hora
+aws s3 ls --no-sign-request s3://noaa-goes19/ABI-L1b-RadF/2026/095/18/
 
 # Descargar un archivo
-aws s3 cp --no-sign-request s3://noaa-goes19/ABI-L2-VAAF/2026/095/18/archivo.nc ./
+aws s3 cp --no-sign-request s3://noaa-goes19/ABI-L1b-RadF/2026/095/18/archivo.nc ./
 ```
 
 ## Acceso Python
 
-### Con goes2go (recomendado)
+### Con goes2go (el proyecto no lo usa)
 ```python
 from goes2go import GOES
 
-# Ceniza volcánica - Full Disk
-G = GOES(satellite=19, product="ABI-L2-VAAF", domain='F')
+# Radiancias L1b - Full Disk
+G = GOES(satellite=19, product="ABI-L1b-Rad", domain='F')
 ds = G.latest()                                    # último disponible
 ds = G.nearesttime('2026-04-05 18:00')            # más cercano a hora
 G.timerange(start='2026-04-05', end='2026-04-06') # rango de tiempo
 ```
 
-### Con s3fs (acceso directo)
+### Con s3fs (acceso directo, lo que usa el proyecto)
 ```python
 import s3fs
 import xarray as xr
 
 fs = s3fs.S3FileSystem(anon=True)
-files = fs.ls('noaa-goes19/ABI-L2-VAAF/2026/095/18/')
+files = fs.ls('noaa-goes19/ABI-L1b-RadF/2026/095/18/')
 ds = xr.open_dataset(fs.open(files[0]))
 ```
 

@@ -37,17 +37,38 @@
 | Verdes brillantes | **Dióxido de azufre (SO2)** |
 | Amarillos | Mezcla ceniza + SO2 |
 | Verde claro a gris | Nubes bajas gruesas de agua |
-| Marrón claro | Nubes medias gruesas |
+| Café claro | Nubes medias gruesas |
+| Café | Nubes de hielo altas y gruesas |
 | Verde oscuro | Nubes medias delgadas |
 | Azul pálido | Superficie terrestre |
 | Azul oscuro a negro | Cirrus alto delgado |
+
+## Receta SO2 RGB (JMA, la que sirve RAMMB)
+
+| Componente | Cálculo | Rango |
+|-----------|---------|-------|
+| Rojo | Banda 9 (6,95 µm) - Banda 10 (7,34 µm) | -4,0 a 2,0 °C |
+| Verde | Banda 13 (10,35 µm) - Banda 11 (8,5 µm) | -4,0 a 5,0 °C |
+| Azul | Banda 13 (10,35 µm) | -30,1 a 29,8 °C |
+
+| Color | Qué suele ser |
+|-------|---------------|
+| Naranja | SO2 en altura sobre fondo frío |
+| Amarillo claro a blanco | SO2 en altura sobre fondo cálido |
+| Verde claro | SO2 bajo, parecido al color de la nube baja |
+| Verde | Nube baja y media |
+| Café claro | Nube convectiva |
+| Azul oscuro | Nube alta delgada |
+| Celeste | Superficie |
+
+Fuente: `Quick_Guide_SO2_RGB.pdf` (CIRA), que advierte que la interpretación sigue en estudio.
 
 ## Principio Físico: Split-Window
 
 La técnica "split-window" explota la diferencia de temperatura de brillo (BTD) entre 11um y 12um:
 - **Ceniza volcánica**: BTD negativo (BT11 - BT12 < 0) por propiedades de absorción de silicatos
 - **Nubes de hielo/agua**: BTD positivo
-- La banda 8.5um agrega discriminación por tamaño y fase de partícula
+- La banda 8.5um agrega discriminación por tamaño y fase de partícula. El proyecto **no la usa para detectar ceniza** desde dic-2026: la prueba que había borraba la ceniza de erupciones grandes (`src/process/ash_detection.py`)
 
 ## Modos de Escaneo
 

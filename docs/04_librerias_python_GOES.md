@@ -1,5 +1,7 @@
 # Librerías Python para Datos GOES
 
+> **Documento histórico.** Revisión de librerías de abril de 2026. Los ejemplos con `ABI-L2-VAAF` **no funcionan en GOES-19**: ese producto no se publica en `noaa-goes19`. El proyecto no usa goes2go ni Satpy: lee S3 con `s3fs` y `xarray` (`src/fetch/goes_s3.py`). Lo reemplazan `requirements.txt` y el README.
+
 ## 1. goes2go (Recomendada para descarga)
 
 - **Repo:** https://github.com/blaylockbk/goes2go

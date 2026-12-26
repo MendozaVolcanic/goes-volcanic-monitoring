@@ -86,7 +86,8 @@ def test_la_cabecera_le_pasa_a_volcat_el_estado_del_crater(monkeypatch):
 
 # ── GeoColor de noche ───────────────────────────────────────────────────────
 
-def _pie_geocolor(monkeypatch, volcan, noche):
+def _pie_geocolor(monkeypatch, volcan, noche, leyenda=False):
+    import dashboard.map_helpers as mh
     import dashboard.views.modo_guardia_volcan as mgv
     import src.process.vrp_nocturno as vn
     salida = []
@@ -98,11 +99,12 @@ def _pie_geocolor(monkeypatch, volcan, noche):
         def plotly_chart(self, *a, **k):
             pass
     monkeypatch.setattr(mgv, "st", St())
+    monkeypatch.setattr(mh, "render_compact_legend", lambda *a, **k: None)
     monkeypatch.setattr(mgv, "fetch_volcan_product", lambda *a: (None, "03:20 UTC"))
     monkeypatch.setattr(vn, "es_nocturno", lambda *a: noche)
     receta = next(p for p in mgv.GRID_PANELS if p["id"] == "geocolor")["recipe"]
     mgv._panel_rammb.__wrapped__("geocolor", "GeoColor", receta, volcan, False,
-                                 False, 300, show_legend=False)
+                                 False, 300, show_legend=leyenda)
     return salida[-1]
 
 
@@ -114,8 +116,11 @@ def test_geocolor_de_noche_explica_nube_baja_y_luces_fijas(monkeypatch):
 
 
 def test_villarrica_avisa_de_su_luz_fija(monkeypatch):
-    pie = _pie_geocolor(monkeypatch, "Villarrica", True)
-    assert "no prueba incandescencia" in pie
+    """Con o sin la tira de leyenda. Es una deducción de nueve noches, no un hecho."""
+    for leyenda in (True, False):
+        pie = _pie_geocolor(monkeypatch, "Villarrica", True, leyenda)
+        assert "probablemente" in pie and "noches revisadas" in pie
+        assert "No afirma ni descarta incandescencia" in pie
 
 
 def test_la_leyenda_de_geocolor_dice_infrarrojo_y_nube_baja():

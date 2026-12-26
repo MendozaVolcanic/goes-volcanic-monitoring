@@ -171,6 +171,6 @@ def test_el_archivo_de_geocolor_nocturno_explica_las_luces(monkeypatch, noche):
     monkeypatch.setattr(mgv, "download_buttons", lambda img, **k: rotulos.update(
         {k["prod_label"]: k["label_overlay"]}))
     mgv._download_expander.__wrapped__(get_volcano("Villarrica"))
-    assert ("no prueba incandescencia" in rotulos["GeoColor"]) is noche
+    assert ("descarta incandescencia" in rotulos["GeoColor"]) is noche
     assert "incandescencia" not in rotulos["Ash RGB"]
     assert "hace" not in rotulos["Ash RGB"]

@@ -311,11 +311,12 @@ _PRODUCT_NOTES = {
 # luces en dorado. La guía avisa que un corte de luz no se ve: el mapa es fijo.
 NOTA_GEOCOLOR_NOCHE = ("Infrarrojo de noche: celeste = nube baja. Las luces doradas "
                        "son un mapa fijo de ciudades, no lo que se ve ahora.")
-# Único de 43 volcanes con una luz de ese mapa a menos de 4 km del cráter (mismo
-# píxel, 1,1 km al E y 0,9 km al N, en las noches revisadas del 29-10 al
-# 12-12-2026, incluso a través de nube).
-NOTA_LUZ_VILLARRICA = ("⚠ La luz junto al cráter de Villarrica es de ese mapa: sale "
-                       "igual todas las noches y no prueba incandescencia.")
+# Único de 43 volcanes con una luz a menos de 4 km del cráter: mismo píxel, 1,1 km
+# al E y 0,9 km al N, en nueve noches revisadas del 29-10 al 12-12-2026, incluso a
+# través de nube. Que sea del mapa fijo se DEDUCE de eso: la guía no lo dice.
+NOTA_LUZ_VILLARRICA = ("⚠ La luz junto al cráter de Villarrica probablemente es del "
+                       "mapa fijo de luces: salió igual en las noches revisadas (oct "
+                       "a dic 2026). No afirma ni descarta incandescencia.")
 
 
 def nota_geocolor_noche(volcan: str) -> str:

@@ -183,3 +183,33 @@ def test_no_vuelven_los_enlaces_muertos():
                    "ATBD_GOES-R_FDC_v2.5", "VolAsh_v3.0_Jul2012",
                    "pdf_rgb_quick_guide_ash", "streamlit.app"):
         assert muerto not in fuente, muerto
+
+
+def test_tampoco_en_las_leyendas():
+    """Comprobados el 26-12-2026: 404, o un dominio que ya no existe."""
+    fuente = (RAIZ / "dashboard" / "colores_rgb.py").read_text(encoding="utf-8")
+    for muerto in ("QuickGuide_GOESR_AshRGB_final", "VolcanicAshRGB.pdf",
+                   "sentinel.esa.int", "340691a0"):
+        assert muerto not in fuente, muerto
+
+
+def test_la_marca_del_evento_viaja_en_la_url_y_el_manual_lo_dice():
+    from dashboard.navegacion import publicar_inicio_en_url
+    import datetime as dt
+    url = {}
+    publicar_inicio_en_url({"event_start_Lascar": dt.datetime(2026, 11, 4, 15)}, url,
+                           "Lascar")
+    assert url["inicio"]
+    assert "queda en la dirección de la página" in _texto("evento").replace("**", "")
+
+
+def test_la_regla_de_contacto_del_manual_es_la_del_codigo():
+    from src.process.scene import CONTACTO_KM
+    for clave in ("operacional", "volcat"):
+        assert f"{CONTACTO_KM:.0f} km o menos de la cumbre" in _texto(clave)
+
+
+def test_las_laminas_de_la_sala_son_las_que_dice_el_manual():
+    from dashboard.views import zonas_fullscreen as zf
+    laminas = len(zf.PRODUCT_LIST) + 1 + len(zf.TV_VOLCAN_ZOOMS) + 1
+    assert f"{laminas} láminas, {zf.TV_SLOT_SECONDS} s cada lámina" in _texto("guardia")

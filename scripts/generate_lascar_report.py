@@ -40,7 +40,7 @@ from src.volcanos import get_volcano
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("lascar_report")
 
-LASCAR = get_volcano("Láscar")
+LASCAR = get_volcano("Lascar")   # el catálogo lo escribe sin tilde; con tilde daba None
 DASHBOARD_URL = "https://goesvolcanic.streamlit.app"
 HOT_SPOT_RADIUS_KM = 50
 
@@ -112,6 +112,20 @@ def fetch_recent_hotspots() -> list[HotSpot]:
     return out
 
 
+def fila_hotspot(h: HotSpot) -> list[str]:
+    """Fila de la tabla de hot spots: confianza, temperatura, potencia y distancia.
+
+    NOAA detecta fuego sin publicar potencia ni temperatura en varias categorías;
+    ahí la celda dice "no informada" y no un cero, que se leería como medición.
+    """
+    dlat = (h.lat - LASCAR.lat) * 111.0
+    dlon = (h.lon - LASCAR.lon) * 111.0 * np.cos(np.radians(LASCAR.lat))
+    return [h.confidence[:4],
+            f"{h.temp_k:.0f}" if h.temp_k > 0 else "no informada",
+            f"{h.frp_mw:.1f}" if h.frp_informada else "no informada",
+            f"{float(np.hypot(dlat, dlon)):.1f}"]
+
+
 def render_pdf(out_path: Path, report_date: datetime) -> None:
     """Construye el PDF A4 de 1 pagina."""
     log.info("Bajando datos...")
@@ -181,10 +195,7 @@ def render_pdf(out_path: Path, report_date: datetime) -> None:
     if hotspots:
         rows = [["Conf.", "T (K)", "FRP (MW)", "Δd (km)"]]
         for h in hotspots[:10]:
-            dlat = (h.lat - LASCAR.lat) * 111.0
-            dlon = (h.lon - LASCAR.lon) * 111.0 * np.cos(np.radians(LASCAR.lat))
-            d = float(np.hypot(dlat, dlon))
-            rows.append([h.confidence[:4], f"{h.temp_k:.0f}", f"{h.frp_mw:.1f}", f"{d:.1f}"])
+            rows.append(fila_hotspot(h))
         tbl = ax_hs.table(cellText=rows[1:], colLabels=rows[0],
                           loc="center", cellLoc="center")
         tbl.auto_set_font_size(False)

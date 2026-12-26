@@ -84,3 +84,35 @@ def test_kpi_y_mapa_no_inventan_cero_megawatts():
     _add_hotspots(fig, [h.to_dict() for h in hs])
     texto = fig.data[0].hovertext[0]
     assert "FRP no informada" in texto and "0.0" not in texto.split("Coord")[0]
+
+
+def _textos_de(vista, focos):
+    """Rótulos de los focos en el mapa o la tabla que arma cada vista."""
+    import plotly.graph_objects as go
+    if vista == "volcan":
+        from dashboard.views.modo_guardia_volcan import _render_product
+        fig = _render_product(None, CAJA, "Ash RGB", -39.42, -71.93, "Villarrica",
+                              hotspots=focos)
+    elif vista == "zonas":
+        from dashboard.views.zonas_fullscreen import _zone_fig
+        fig = _zone_fig(None, "sur", "Sur", focos, show_volcanoes=False)
+    elif vista == "backfill":
+        from dashboard.views.backfill_viewer import _add_hotspots_overlay
+        fig = go.Figure()
+        _add_hotspots_overlay(fig, [h.to_dict() for h in focos])
+    else:
+        from scripts.generate_lascar_report import fila_hotspot
+        return [" | ".join(fila_hotspot(h)) for h in focos]
+    return [t for tr in fig.data if tr.marker.symbol == "diamond" for t in tr.text]
+
+
+@pytest.mark.parametrize("vista", ["volcan", "zonas", "backfill", "informe"])
+def test_ninguna_vista_escribe_cero_donde_noaa_no_informo(vista):
+    """Estas cuatro armaban el rótulo a mano: "0K · FRP 0.0MW" para un foco sin potencia
+    publicada se lee como un foco frío y apagado."""
+    from src.fetch.goes_fdcf import extract_hotspots
+    texto, = _textos_de(vista, extract_hotspots(_con(35, con_frp=False), CAJA))
+    assert texto.count("no informada") == 2, texto
+    assert "0.0" not in texto.rsplit(" | ", 1)[0] and "0K" not in texto, texto
+    texto, = _textos_de(vista, extract_hotspots(_con(30), CAJA))
+    assert "120.0" in texto and "no informada" not in texto, texto

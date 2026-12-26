@@ -178,7 +178,8 @@ def _zone_fig(img: np.ndarray | None, zone_key: str, label: str,
 
     # Hot spots NOAA FDCF
     if hotspots:
-        labels_hs = [f"{h.temp_k:.0f}K · FRP {h.frp_mw:.1f}MW ({h.confidence})"
+        from dashboard.map_helpers import texto_frp, texto_temp
+        labels_hs = [f"{texto_temp(h)} · {texto_frp(h)} ({h.confidence})"
                      for h in hotspots]
         fig.add_trace(go.Scatter(
             x=[h.lon for h in hotspots],

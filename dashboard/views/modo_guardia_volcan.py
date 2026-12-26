@@ -513,7 +513,8 @@ def _render_product(img: np.ndarray | None, bounds: dict, product_label: str,
     if hotspots:
         lats = [h.lat for h in hotspots]
         lons = [h.lon for h in hotspots]
-        labels = [f"{h.temp_k:.0f}K · FRP {h.frp_mw:.1f}MW" for h in hotspots]
+        from dashboard.map_helpers import texto_frp, texto_temp
+        labels = [f"{texto_temp(h)} · {texto_frp(h)}" for h in hotspots]
         fig.add_trace(go.Scatter(
             x=lons, y=lats, mode="markers",
             marker=dict(symbol="diamond", size=10, color="#ff3300",

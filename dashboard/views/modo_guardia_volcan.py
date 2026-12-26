@@ -839,7 +839,7 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
         from src.process.vrp_nocturno import es_nocturno
         if es_nocturno(now, v.lat, v.lon):
             from dashboard.map_helpers import nota_geocolor_noche
-            recipe = f"{recipe}. {nota_geocolor_noche(v.name)}"
+            recipe = f"CIRA. {nota_geocolor_noche(v.name)}"
     detalle_txt = f"<b style='color:#9aa8b6;'>{detalle}</b> · " if detalle else ""
     _edad_txt = (f"<b style='color:#9aa8b6;'>Scan hace {edad} min</b> · "
                  if edad is not None else "")

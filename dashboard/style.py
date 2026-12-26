@@ -444,6 +444,30 @@ hr {
 ::-webkit-scrollbar-track { background: #0a0d14; }
 ::-webkit-scrollbar-thumb { background: #1a2030; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #253040; }
+/* Celular: estado y mapa primero, controles al final. Con las columnas apiladas, los
+   controles ocupaban hasta dos pantallas antes del primer mapa. 640 px es el ancho en
+   que Streamlit apila las columnas. Cada vista mete los suyos en un contenedor
+   cuya clave parte con "ctl_". */
+@media (max-width: 640px) {
+    [data-testid="stLayoutWrapper"]:has(> [class*="st-key-ctl_"]) { order: 10; }
+    /* tarjetas de estado (clave "kpi_"): de a dos por fila */
+    [class*="st-key-kpi_"] [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
+    [class*="st-key-kpi_"] [data-testid="stColumn"] {
+        flex: 1 1 calc(50% - 0.5rem) !important; min-width: calc(50% - 0.5rem) !important;
+        width: auto !important;
+    }
+    /* Modo Evento: cada leyenda sobre su mapa, y no las tres antes del primero */
+    .st-key-mapas_evento > *, .st-key-mapas_evento > * > [data-testid="stHorizontalBlock"] {
+        display: contents;
+    }
+    .st-key-mapas_evento [data-testid="stColumn"] { flex: none !important; width: 100% !important; }
+    .st-key-mapas_evento > :nth-child(1) [data-testid="stColumn"]:nth-child(1) { order: 1; }
+    .st-key-mapas_evento > :nth-child(2) [data-testid="stColumn"]:nth-child(1) { order: 2; }
+    .st-key-mapas_evento > :nth-child(1) [data-testid="stColumn"]:nth-child(2) { order: 3; }
+    .st-key-mapas_evento > :nth-child(2) [data-testid="stColumn"]:nth-child(2) { order: 4; }
+    .st-key-mapas_evento > :nth-child(1) [data-testid="stColumn"]:nth-child(3) { order: 5; }
+    .st-key-mapas_evento > :nth-child(2) [data-testid="stColumn"]:nth-child(3) { order: 6; }
+}
 </style>
 """
 

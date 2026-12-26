@@ -288,134 +288,137 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
     wind = _wind_volcan(v.lat, v.lon) if show_wind else {}
 
     # KPI row
-    k1, k2, k3, k4 = st.columns(4)
-    with k1:
-        # Criterio compartido (`estado_hotspots`): verde SOLO si NOAA miro y no
-        # vio nada; gris con guion si no se pudo consultar. En una crisis, un
-        # cero verde falso es exactamente lo que no puede pasar.
-        est_hs = estado_hotspots(hotspots_with_d, hs_dt)
-        st.markdown(
-            f"<div style='background:#0f1418; border-left:4px solid {est_hs['color']}; "
-            f"padding:0.7rem 0.9rem; border-radius:4px;'>"
-            f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase;'>"
-            f"Hot spots NOAA ≤{EVENT_BBOX_KM} km</div>"
-            f"<div style='font-size:1.6rem; font-weight:700; color:{est_hs['color']};'>"
-            f"{est_hs['valor']}</div>"
-            f"<div style='font-size:0.66rem; color:#7a8a9a;'>{est_hs['detalle']}</div>"
-            f"</div>", unsafe_allow_html=True,
-        )
-    with k2:
-        con_frp = [h for h, _d in hotspots_with_d if h.frp_informada]
-        if hotspots_with_d and not con_frp:
-            kc = "#d29922"; label = "s/d"
-            sub = "NOAA marcó fuego sin informar FRP"
-        elif con_frp:
-            max_frp = max(h.frp_mw for h in con_frp)
-            max_t = max(h.temp_k for h in con_frp)
-            kc = "#ff4444" if max_frp > 100 else "#d29922" if max_frp > 10 else "#3fb950"
-            label = f"{max_frp:.0f} MW"
-            sub = f"max T = {max_t:.0f} K"
-        elif hs_dt is None:
-            # Sin scan no se puede decir "sin hot spot": nadie lo miró.
-            kc = "#888"; label = "s/d"; sub = "FDCF no consultable"
-        else:
-            _visto = est_hs["valor"] == "0"
-            kc = "#888"; label = "ninguno" if _visto else "s/d"
-            sub = "sin hot spot" if _visto else est_hs["detalle"]
-        st.markdown(
-            f"<div style='background:#0f1418; border-left:4px solid {kc}; "
-            f"padding:0.7rem 0.9rem; border-radius:4px;'>"
-            f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase;'>"
-            f"FRP máximo</div>"
-            f"<div style='font-size:1.6rem; font-weight:700; color:{kc};'>{label}</div>"
-            f"<div style='font-size:0.7rem; color:#556;'>{sub}</div>"
-            f"</div>", unsafe_allow_html=True,
-        )
-    with k3:
-        # Viento 500 hPa = nivel típico de plumas medias
-        w500 = wind.get("500hPa")
-        if w500:
-            label = f"{w500['speed']:.0f} km/h"
-            sub = f"desde {w500['direction']:.0f}° (500 hPa)"
-            kc = "#4a9eff"
-        elif not show_wind:
-            kc = "#888"; label = "s/d"; sub = "viento apagado, enciéndelo arriba"
-        else:
-            kc = "#888"; label = "s/d"; sub = "GFS no respondió"
-        st.markdown(
-            f"<div style='background:#0f1418; border-left:4px solid {kc}; "
-            f"padding:0.7rem 0.9rem; border-radius:4px;'>"
-            f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase;'>"
-            f"Viento dispersión</div>"
-            f"<div style='font-size:1.6rem; font-weight:700; color:{kc};'>{label}</div>"
-            f"<div style='font-size:0.7rem; color:#556;'>{sub}</div>"
-            f"</div>", unsafe_allow_html=True,
-        )
-    with k4:
-        st.markdown(
-            f"<div style='background:#0f1418; border-left:4px solid #d29922; "
-            f"padding:0.7rem 0.9rem; border-radius:4px;'>"
-            f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase;'>"
-            f"Render UTC / Chile</div>"
-            f"<div style='font-size:1.0rem; font-weight:700; color:#e0e0e0;'>"
-            f"{now.strftime('%H:%M:%S')} <span style='color:#7a8a9a;'>/</span> "
-            f"{fmt_chile(now)}</div></div>", unsafe_allow_html=True,
-        )
+    with st.container(key="kpi_evento"):
+        k1, k2, k3, k4 = st.columns(4)
+        with k1:
+            # Criterio compartido (`estado_hotspots`): verde SOLO si NOAA miro y no
+            # vio nada; gris con guion si no se pudo consultar. En una crisis, un
+            # cero verde falso es exactamente lo que no puede pasar.
+            est_hs = estado_hotspots(hotspots_with_d, hs_dt)
+            st.markdown(
+                f"<div style='background:#0f1418; border-left:4px solid {est_hs['color']}; "
+                f"padding:0.7rem 0.9rem; border-radius:4px;'>"
+                f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase;'>"
+                f"Hot spots NOAA ≤{EVENT_BBOX_KM} km</div>"
+                f"<div style='font-size:1.6rem; font-weight:700; color:{est_hs['color']};'>"
+                f"{est_hs['valor']}</div>"
+                f"<div style='font-size:0.66rem; color:#7a8a9a;'>{est_hs['detalle']}</div>"
+                f"</div>", unsafe_allow_html=True,
+            )
+        with k2:
+            con_frp = [h for h, _d in hotspots_with_d if h.frp_informada]
+            if hotspots_with_d and not con_frp:
+                kc = "#d29922"; label = "s/d"
+                sub = "NOAA marcó fuego sin informar FRP"
+            elif con_frp:
+                max_frp = max(h.frp_mw for h in con_frp)
+                max_t = max(h.temp_k for h in con_frp)
+                kc = "#ff4444" if max_frp > 100 else "#d29922" if max_frp > 10 else "#3fb950"
+                label = f"{max_frp:.0f} MW"
+                sub = f"max T = {max_t:.0f} K"
+            elif hs_dt is None:
+                # Sin scan no se puede decir "sin hot spot": nadie lo miró.
+                kc = "#888"; label = "s/d"; sub = "FDCF no consultable"
+            else:
+                _visto = est_hs["valor"] == "0"
+                kc = "#888"; label = "ninguno" if _visto else "s/d"
+                sub = "sin hot spot" if _visto else est_hs["detalle"]
+            st.markdown(
+                f"<div style='background:#0f1418; border-left:4px solid {kc}; "
+                f"padding:0.7rem 0.9rem; border-radius:4px;'>"
+                f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase;'>"
+                f"FRP máximo</div>"
+                f"<div style='font-size:1.6rem; font-weight:700; color:{kc};'>{label}</div>"
+                f"<div style='font-size:0.7rem; color:#556;'>{sub}</div>"
+                f"</div>", unsafe_allow_html=True,
+            )
+        with k3:
+            # Viento 500 hPa = nivel típico de plumas medias
+            w500 = wind.get("500hPa")
+            if w500:
+                label = f"{w500['speed']:.0f} km/h"
+                sub = f"desde {w500['direction']:.0f}° (500 hPa)"
+                kc = "#4a9eff"
+            elif not show_wind:
+                kc = "#888"; label = "s/d"; sub = "viento apagado, préndelo en los controles"
+            else:
+                kc = "#888"; label = "s/d"; sub = "GFS no respondió"
+            st.markdown(
+                f"<div style='background:#0f1418; border-left:4px solid {kc}; "
+                f"padding:0.7rem 0.9rem; border-radius:4px;'>"
+                f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase;'>"
+                f"Viento dispersión</div>"
+                f"<div style='font-size:1.6rem; font-weight:700; color:{kc};'>{label}</div>"
+                f"<div style='font-size:0.7rem; color:#556;'>{sub}</div>"
+                f"</div>", unsafe_allow_html=True,
+            )
+        with k4:
+            st.markdown(
+                f"<div style='background:#0f1418; border-left:4px solid #d29922; "
+                f"padding:0.7rem 0.9rem; border-radius:4px;'>"
+                f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase;'>"
+                f"Render UTC / Chile</div>"
+                f"<div style='font-size:1.0rem; font-weight:700; color:#e0e0e0;'>"
+                f"{now.strftime('%H:%M:%S')} <span style='color:#7a8a9a;'>/</span> "
+                f"{fmt_chile(now)}</div></div>", unsafe_allow_html=True,
+            )
 
+    from dashboard.map_helpers import render_compact_legend
     # Leyenda por columna, alineada con la grilla de abajo. El viento se dibuja
     # SÓLO sobre Ash RGB (panel principal), los anillos en los 3 — la leyenda
     # declara exactamente eso para no explicar algo que no está en pantalla.
-    from dashboard.map_helpers import render_compact_legend
-    _leg_cols = st.columns(3)
-    for _c, (_pid, _lbl, _col) in zip(_leg_cols, PRODUCTS_GRID):
-        with _c:
-            render_compact_legend(
-                _pid, height_px=32,
-                symbols=("volcano",)
-                        + (("rings",) if show_rings else ())
-                        + (("wind",) if (show_wind and wind
-                                         and _pid == "eumetsat_ash") else ()),
-            )
+    # En el celular el CSS intercala cada leyenda con su mapa ("mapas_evento").
+    with st.container(key="mapas_evento"):
+        _leg_cols = st.columns(3)
+        for _c, (_pid, _lbl, _col) in zip(_leg_cols, PRODUCTS_GRID):
+            with _c:
+                render_compact_legend(
+                    _pid, height_px=32,
+                    symbols=("volcano",)
+                            + (("rings",) if show_rings else ())
+                            + (("wind",) if (show_wind and wind
+                                             and _pid == "eumetsat_ash") else ()),
+                )
 
-    # Grilla de 3 productos
-    cols = st.columns(3)
-    for i, (prod_id, label, _color) in enumerate(PRODUCTS_GRID):
-        timestamps = _recent_ts(prod_id, n=3)
-        if not timestamps:
-            continue
-        bounds = {
-            "lat_min": v.lat - RADIUS_DEG, "lat_max": v.lat + RADIUS_DEG,
-            "lon_min": v.lon - RADIUS_DEG, "lon_max": v.lon + RADIUS_DEG,
-        }
-        img, used_ts, used_zoom = fetch_frame_robust(
-            prod_id, timestamps, bounds,
-            zoom_preferred=ZOOM_VOLCAN, zoom_fallback=ZOOM_ZONE,
-        )
-        ts_label = "—"
-        if used_ts:
-            try:
-                dt = parse_rammb_ts(used_ts)
-                age = int((now - dt).total_seconds() / 60)
-                from dashboard.map_helpers import alerta_edad
-                ts_label = (f"{dt.strftime('%H:%M UTC')} (hace {age}m)"
-                            f"{alerta_edad(age)}")
-                # Aviso de zoom: sólo si el frame vino más grueso de lo que el producto
-                # publica (`zoom_reducido`). Ash y SO2 topan en zoom 3 (bandas IR de
-                # 2 km): marcarlos siempre dejaba el aviso encendido y nadie lo leía.
-                if zoom_reducido(prod_id, used_zoom, ZOOM_VOLCAN):
-                    ts_label += " ⚠z3"
-            except Exception:
-                ts_label = used_ts
-        # Wind overlay solo en Ash RGB (panel principal); rings en los 3
-        wind_for_panel = wind if (prod_id == "eumetsat_ash" and show_wind) else None
-        with cols[i]:
-            st.plotly_chart(
-                _ash_fig(img, v.lat, v.lon,
-                         f"{label} · {ts_label}", height=460,
-                         show_rings=show_rings, wind_data=wind_for_panel),
-                width='stretch',
-                config={"displayModeBar": False},
+        # Grilla de 3 productos
+        cols = st.columns(3)
+        for i, (prod_id, label, _color) in enumerate(PRODUCTS_GRID):
+            timestamps = _recent_ts(prod_id, n=3)
+            if not timestamps:
+                continue
+            bounds = {
+                "lat_min": v.lat - RADIUS_DEG, "lat_max": v.lat + RADIUS_DEG,
+                "lon_min": v.lon - RADIUS_DEG, "lon_max": v.lon + RADIUS_DEG,
+            }
+            img, used_ts, used_zoom = fetch_frame_robust(
+                prod_id, timestamps, bounds,
+                zoom_preferred=ZOOM_VOLCAN, zoom_fallback=ZOOM_ZONE,
             )
+            ts_label = "sin hora"
+            if used_ts:
+                try:
+                    dt = parse_rammb_ts(used_ts)
+                    age = int((now - dt).total_seconds() / 60)
+                    from dashboard.map_helpers import alerta_edad
+                    ts_label = (f"{dt.strftime('%H:%M UTC')} (hace {age}m)"
+                                f"{alerta_edad(age)}")
+                    # Aviso de zoom: sólo si el frame vino más grueso de lo que el producto
+                    # publica (`zoom_reducido`). Ash y SO2 topan en zoom 3 (bandas IR de
+                    # 2 km): marcarlos siempre dejaba el aviso encendido y nadie lo leía.
+                    if zoom_reducido(prod_id, used_zoom, ZOOM_VOLCAN):
+                        ts_label += " ⚠z3"
+                except Exception:
+                    ts_label = used_ts
+            # Wind overlay solo en Ash RGB (panel principal); rings en los 3
+            wind_for_panel = wind if (prod_id == "eumetsat_ash" and show_wind) else None
+            with cols[i]:
+                st.plotly_chart(
+                    _ash_fig(img, v.lat, v.lon,
+                             f"{label} · {ts_label}", height=460,
+                             show_rings=show_rings, wind_data=wind_for_panel),
+                    width='stretch',
+                    config={"displayModeBar": False},
+                )
 
     # Tabla hot spots
     if hotspots_with_d:
@@ -495,38 +498,39 @@ def render():
             "Vista Operacional → Volcán, que los cubre todos."
         )
 
-    cols = st.columns([2, 1, 1, 1])
-    with cols[0]:
-        volcan = st.selectbox(
-            "Volcán en evento",
-            options=PRIORITY_VOLCANOES,
-            index=PRIORITY_VOLCANOES.index(initial),
-            key="evento_volcan",
-        )
-    _anillos = anillos_en_cuadro(get_volcano(volcan).lat)
-    _txt_anillos = f"{', '.join(map(str, _anillos[:-1]))} y {_anillos[-1]}"
-    with cols[1]:
-        show_rings = st.toggle(
-            "⊙ Anillos",
-            value=True,  # ON por default — util para medir largo de pluma
-            key="evento_rings",
-            help=f"Anillos a {_txt_anillos} km del cráter, los que caben en el "
-                 "cuadro. Para medir más lejos usa la regla de Vista Operacional, "
-                 "pestaña Volcán, y agranda el radio.",
-        )
-    with cols[2]:
-        show_wind = st.toggle(
-            "💨 Viento",
-            value=False,
-            key="evento_wind",
-            help="Vectores GFS en 300/500/850 hPa sobre el cráter.",
-        )
-    with cols[3]:
-        st.markdown(
-            "<div style='font-size:0.72rem; color:#556; padding-top:0.6rem;'>"
-            "Refresh 60s</div>",
-            unsafe_allow_html=True,
-        )
+    with st.container(key="ctl_evento"):
+        cols = st.columns([2, 1, 1, 1])
+        with cols[0]:
+            volcan = st.selectbox(
+                "Volcán en evento",
+                options=PRIORITY_VOLCANOES,
+                index=PRIORITY_VOLCANOES.index(initial),
+                key="evento_volcan",
+            )
+        _anillos = anillos_en_cuadro(get_volcano(volcan).lat)
+        _txt_anillos = f"{', '.join(map(str, _anillos[:-1]))} y {_anillos[-1]}"
+        with cols[1]:
+            show_rings = st.toggle(
+                "⊙ Anillos",
+                value=True,  # ON por default — util para medir largo de pluma
+                key="evento_rings",
+                help=f"Anillos a {_txt_anillos} km del cráter, los que caben en el "
+                     "cuadro. Para medir más lejos usa la regla de Vista Operacional, "
+                     "pestaña Volcán, y agranda el radio.",
+            )
+        with cols[2]:
+            show_wind = st.toggle(
+                "💨 Viento",
+                value=False,
+                key="evento_wind",
+                help="Vectores GFS en 300/500/850 hPa sobre el cráter.",
+            )
+        with cols[3]:
+            st.markdown(
+                "<div style='font-size:0.72rem; color:#556; padding-top:0.6rem;'>"
+                "Refresh 60s</div>",
+                unsafe_allow_html=True,
+            )
 
     # Sincronizar URL. El inicio del evento también: pantalla completa recarga
     # la página y sin esto la marca se perdía en plena crisis.

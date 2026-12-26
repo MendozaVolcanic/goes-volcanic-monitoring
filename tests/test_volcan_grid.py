@@ -530,14 +530,6 @@ ZONAS = (Path(__file__).parent.parent / "dashboard" / "views"
 VIEWS_DIR = Path(__file__).parent.parent / "dashboard" / "views"
 
 
-def _func_node(path: Path, name: str) -> ast.FunctionDef:
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == name:
-            return node
-    raise AssertionError(f"no existe la funcion {name} en {path.name}")
-
-
 def _llamadas(node, nombre: str) -> list[ast.Call]:
     out = []
     for n in ast.walk(node):

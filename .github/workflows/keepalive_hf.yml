@@ -1,25 +1,40 @@
 name: Keepalive HF Space
 
-# Reemplaza a keepalive_streamlit.yml (audit jul-2026, W2): aquel era un ZOMBIE
-# — pingueaba goesvolcanic.streamlit.app con Playwright (~90 min/mes de Actions)
-# cuando el deploy es SOLO Hugging Face desde jun-2026. HF Spaces free duerme
-# tras ~48 h sin trafico, pero (a diferencia de Streamlit Cloud) despierta con
-# un simple request HTTP: alcanza un curl liviano cada 6 h, sin browser.
+# Mantiene despierto el Space y AVISA si algo se detuvo.
+#
+# Reemplaza a keepalive_streamlit.yml (audit jul-2026, W2). HF Spaces free
+# duerme tras ~48 h sin trafico y despierta con un simple request HTTP.
+#
+# Antes terminaba siempre en verde: un HTTP 500 pasaba como despierto y nadie
+# miraba la edad de los datos. Ahora falla si la app no contesta bien o si una
+# serie publicada lleva mas de 24 h sin dato nuevo. El job en rojo ES el aviso.
+# Los criterios y sus umbrales estan en scripts/revisar_vigencia.py.
 on:
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 25   # 8 intentos de hasta 2 min mas 30 s de espera
     steps:
-      - name: Ping HF Space
-        run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 \
-            "https://mendozavolcanic-goes-volcanic-monitoring.hf.space")
-          echo "HTTP $code"
-          # 200 = despierto; 5xx durante cold-start tambien lo despierta.
-          # Solo alertar si el host no responde en absoluto.
-          [ "$code" != "000" ] || echo "::warning::HF Space no responde (code 000)"
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts
+      - name: La app responde
+        run: python3 scripts/revisar_vigencia.py app
+
+  datos:
+    # Aparte de `ping`: una app caida no debe tapar un dato viejo, ni al reves.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts
+      - name: Los datos siguen llegando
+        run: python3 scripts/revisar_vigencia.py datos

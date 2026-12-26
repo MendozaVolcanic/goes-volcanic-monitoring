@@ -1,15 +1,19 @@
 # GOES Volcanic Monitoring Dashboard
+# TOPES: cada paquete llega hasta la version mayor probada en CI el 25-dic-2026.
+# Sin tope, un rebuild de Hugging Face o una corrida de cron podia instalar una
+# version mayor nueva sin que cambiara nada en el repo. Para subir un tope:
+# cambiarlo en los dos archivos de requisitos y dejar que CI lo pruebe.
 # Core data access
-s3fs>=2024.0.0
-xarray>=2024.0.0
-h5py>=3.10.0
-h5netcdf>=1.3.0
-netcdf4>=1.6.0
-numpy>=1.26.0
+s3fs>=2024.0.0,<2027
+xarray>=2024.0.0,<2027
+h5py>=3.10.0,<4
+h5netcdf>=1.3.0,<2
+netcdf4>=1.6.0,<2
+numpy>=1.26.0,<3
 
 # Visualization & mapping
-matplotlib>=3.8.0
-plotly>=5.18.0
+matplotlib>=3.8.0,<4
+plotly>=5.18.0,<8
 
 # Dashboard
 streamlit==1.56.0           # PIN EXACTO (no rango) — critico para el frontend:
@@ -26,26 +30,26 @@ streamlit==1.56.0           # PIN EXACTO (no rango) — critico para el frontend
                             # y re-testear el frontend. (fix jun 2026, audit Bug B)
 
 # Processing
-scipy>=1.12.0
-pyproj>=3.6.0
+scipy>=1.12.0,<2
+pyproj>=3.6.0,<4
 
 # API clients
-requests>=2.31.0
+requests>=2.31.0,<3
 
 # Utilities
-pandas>=2.1.0
-Pillow>=10.0.0
+pandas>=2.1.0,<4
+Pillow>=10.0.0,<13
 
 # YAML — lo usa tests/test_workflow_concurrency.py para parsear
 # .github/workflows/*.yml (regla "un tag, un grupo de concurrency"). Sin el
 # paquete, ese test se auto-saltea con pytest.importorskip("yaml") y CI
 # reportaba verde con 9 tests MENOS que local. (fix audit ago-2026)
-PyYAML>=6.0
+PyYAML>=6.0,<7
 
 # Video export (MP4 H.264) — imageio-ffmpeg trae binario ffmpeg incluido
 # asi no requiere ffmpeg de sistema en Streamlit Cloud.
-imageio>=2.34.0
-imageio-ffmpeg>=0.4.9
+imageio>=2.34.0,<3
+imageio-ffmpeg>=0.4.9,<1
 
 # GeoTIFF export (preserva georeferencia para QGIS/GIS)
-rasterio>=1.3.0
+rasterio>=1.3.0,<2

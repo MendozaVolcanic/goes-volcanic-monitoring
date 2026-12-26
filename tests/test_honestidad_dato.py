@@ -103,6 +103,27 @@ def test_tira_de_altura_dice_sin_hot_spot_si_noaa_miro():
     assert "Sin hot spot" in aviso_altura_sin_disparo(_hace(12), "78 MB")
 
 
+@pytest.mark.parametrize("crater, motivo", [
+    ("nube", "nube"), ("no_procesado", "no procesa"), ("sin_lectura", "no procesó"),
+    (None, "no se sabe")])
+def test_la_tira_de_altura_dice_si_el_crater_estaba_tapado(crater, motivo):
+    """"Sin hot spot en el encuadre" a secas se leía como cráter frío aunque NOAA no lo
+    hubiera podido ver."""
+    from dashboard.map_helpers import aviso_altura_sin_disparo
+    texto = aviso_altura_sin_disparo(_hace(12), "78 MB", crater=crater)
+    assert motivo in texto and "no descarta" in texto
+    visto = aviso_altura_sin_disparo(_hace(12), "78 MB", crater="visto")
+    assert "cráter a la vista" in visto and "no descarta" not in visto
+
+
+def test_la_tira_de_altura_le_pasa_el_estado_del_crater():
+    arbol = ast.parse((VISTAS / "modo_guardia_volcan.py").read_text(encoding="utf-8"))
+    llamada, = [n for n in ast.walk(arbol) if isinstance(n, ast.Call)
+                and getattr(n.func, "id", "") == "aviso_altura_sin_disparo"]
+    assert [ast.unparse(k.value) for k in llamada.keywords if k.arg == "crater"] == [
+        "crater_del_encuadre(hotspots)"]
+
+
 def test_vaa_caido_no_se_lee_como_condiciones_normales():
     from dashboard.map_helpers import mensaje_vaa
     texto = mensaje_vaa(None)
@@ -332,9 +353,39 @@ def test_un_scan_perdido_si_avisa_y_dos_ya_es_atraso():
 
 
 def test_las_vistas_no_vuelven_a_poner_su_propio_corte():
-    for vista in ("live_viewer.py", "modo_guardia.py"):
+    for vista in ("live_viewer.py", "modo_guardia.py", "zonas_fullscreen.py"):
         fuente = (VISTAS / vista).read_text(encoding="utf-8")
         assert "age_min < 15" not in fuente, vista
+        assert "nivel_latencia(age_min)" in fuente, vista
+
+
+@pytest.mark.parametrize("edad, color, frase", [
+    (25, "#3fb950", "al día"), (37, "#d29922", "RAMMB lento"),
+    (60, "#ff4444", "datos atrasados"), (None, "#888888", "Sin scan disponible")])
+def test_el_banner_de_las_4_zonas_usa_los_cortes_medidos(monkeypatch, edad, color, frase):
+    """Tenía sus propios cortes de 15 y 30 min: con la demora normal de RAMMB (16 a 27)
+    salía "RAMMB lento" casi siempre, y a los 31 ya decía "datos atrasados"."""
+    from datetime import datetime, timedelta, timezone
+
+    from dashboard.views import zonas_fullscreen as zf
+
+    class _Basta(Exception):
+        pass
+
+    ts = "malo" if edad is None else (
+        datetime.now(timezone.utc) - timedelta(minutes=edad, seconds=5)
+    ).strftime("%Y%m%d%H%M%S")
+    salida = []
+
+    def _markdown(html, **k):
+        salida.append(html)
+        raise _Basta      # el banner es lo primero que se dibuja: no hace falta más
+
+    monkeypatch.setattr(zf, "_recent_ts", lambda *a, **k: [ts])
+    monkeypatch.setattr(zf.st, "markdown", _markdown)
+    with pytest.raises(_Basta):
+        zf._render_4_zonas_inner("eumetsat_ash", True, True, "2x2", 400)
+    assert color in salida[0] and frase in salida[0], salida[0]
 
 
 def test_el_badge_de_sala_usa_el_mismo_corte():

@@ -178,11 +178,12 @@ def _add_hotspots_overlay(fig: go.Figure, hotspots: list[dict]) -> None:
     """Agregar marcadores diamante rojos por hotspot. Tamaño por FRP."""
     if not hotspots:
         return
+    from dashboard.map_helpers import texto_frp, texto_temp
     lats = [h["lat"] for h in hotspots]
     lons = [h["lon"] for h in hotspots]
     sizes = [float(8 + min(16, np.sqrt(max(0.0, h.get("frp_mw", 0))) * 1.6))
              for h in hotspots]
-    labels = [f"{h.get('temp_k', 0):.0f}K · FRP {h.get('frp_mw', 0):.1f}MW "
+    labels = [f"{texto_temp(h)} · {texto_frp(h)} "
               f"({h.get('confidence', '?')})" for h in hotspots]
     fig.add_trace(go.Scatter(
         x=lons, y=lats, mode="markers",

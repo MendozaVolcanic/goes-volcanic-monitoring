@@ -39,6 +39,7 @@ try:
     # WIND_LEVELS_VIZ: CANONICO en map_helpers, compartido con la leyenda
     # compacta (con una copia por vista, la leyenda podria mentir).
     from dashboard.exports import download_buttons
+    from dashboard.colores_rgb import RECETAS
     from dashboard.map_helpers import WIND_LEVELS_VIZ
     from dashboard.style import volcano_marker
     from dashboard.utils import fmt_chile, parse_rammb_ts
@@ -93,10 +94,10 @@ GRID_PANELS = [
      "recipe": "Visible mejorado (CIRA)",
      "kind": "rammb"},
     {"id": "eumetsat_ash", "label": "Ash RGB",
-     "recipe": "EUMETSAT B15-B14 / B14-B11 / B13",
+     "recipe": RECETAS["eumetsat_ash"],
      "kind": "rammb"},
     {"id": "jma_so2",      "label": "SO2 RGB",
-     "recipe": "JMA B07-B09 / B09-B11",
+     "recipe": RECETAS["jma_so2"],
      "kind": "rammb"},
     {"id": "volcat",       "label": "VOLCAT · altura de pluma",
      "recipe": "SSEC/CIMSS (Pavolonis 2013) · dibuja ceniza o polvo, a veces nubes",
@@ -513,7 +514,8 @@ def _render_product(img: np.ndarray | None, bounds: dict, product_label: str,
     if hotspots:
         lats = [h.lat for h in hotspots]
         lons = [h.lon for h in hotspots]
-        labels = [f"{h.temp_k:.0f}K · FRP {h.frp_mw:.1f}MW" for h in hotspots]
+        from dashboard.map_helpers import texto_frp, texto_temp
+        labels = [f"{texto_temp(h)} · {texto_frp(h)}" for h in hotspots]
         fig.add_trace(go.Scatter(
             x=lons, y=lats, mode="markers",
             marker=dict(symbol="diamond", size=10, color="#ff3300",
@@ -981,8 +983,10 @@ def _tira_altura_propia(volcan_name: str, radius_deg: float = RADIUS_DEG):
              f"erupción freática puede dar columna sin anomalía térmica.")
 
     if not correr:
-        from dashboard.map_helpers import aviso_altura_sin_disparo
-        st.caption(aviso_altura_sin_disparo(hs_dt, ALTURA_COSTO_TXT))
+        from dashboard.map_helpers import (aviso_altura_sin_disparo,
+                                           crater_del_encuadre)
+        st.caption(aviso_altura_sin_disparo(
+            hs_dt, ALTURA_COSTO_TXT, crater=crater_del_encuadre(hotspots)))
         return
 
     # Import perezoso entre vistas (gotcha Streamlit Cloud, ver CLAUDE.md) y

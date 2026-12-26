@@ -62,10 +62,10 @@ decir SO2 por sí solo**:
 | Azul oscuro | Cirro |
 | Celeste | Superficie |
 
-Un verde claro es más creíble como gas si nace en el cráter y sigue al viento. Si
-otra leyenda de la app dice que el verde es SO2, vale esta tabla: sale de la guía
-de CIRA para el mismo producto, que advierte que su lectura sigue en estudio. En
-los dos productos los colores cambian con la hora, la estación y la latitud.
+Un verde claro es más creíble como gas si nace en el cráter y sigue al viento. Las
+leyendas de la app usan esta misma tabla, que sale de la guía de CIRA para el
+producto; la guía advierte que su lectura sigue en estudio. En los dos productos
+los colores cambian con la hora, la estación y la latitud.
 
 **GeoColor**: color casi real de día, para ver columnas y plumas. De noche usa
 infrarrojo y ya no es color real.
@@ -78,16 +78,22 @@ fuego). Los dos parten apagados.
 **Pestaña Volcán**: agrega radio de 0,35° a 3°, viento, anillos y regla. En la
 cabecera hay tres estados del volcán: hot spots, señal VOLCAT y calor nocturno.
 
+**Hot spots del volcán**: el **0 va en verde sólo si NOAA vio el cráter** en ese scan y
+no marcó fuego. Con nube, o donde NOAA no procesa, sale gris y dice por qué. Un foco con
+"FRP no informada" es una detección válida: NOAA no publica la potencia en todas.
+
 **Señal VOLCAT del volcán**: dice si VOLCAT, el sistema de la Universidad de
 Wisconsin, dibuja un objeto que toca un disco de 10 km en torno al cráter en su
 último cuadro.
 - **Naranja**: detecta un objeto anclado al cráter, con área, tope y edad.
 - **Ámbar, objeto extenso** (más de 2.000 km²): puede ser un sistema meteorológico
   o la nube de una erupción grande. Revisa el loop VOLCAT.
-- **Verde, sin detección**: el cuadro es reciente y no hay nada anclado. **No
-  descarta una pluma chica**: la mayoría de los volcanes se mira con píxel de 2 km.
+- **Verde, sin detección**: el cuadro es reciente y no hay nada anclado. No dice que
+  el cráter esté a la vista: bajo nube también sale verde. **No descarta una pluma
+  chica**: la mayoría de los volcanes se mira con píxel de 2 km.
 - **Ámbar, sin cuadro reciente** (120 min o más) y **gris, no disponible**: no se
-  sabe.
+  sabe. También es gris si el cráter está en negro, el color que VOLCAT usa para 18 a
+  20 km y que no se distingue del fondo.
 - Es una detección externa, experimental y no validada por nosotros. **No es una
   alerta del OVDAS.**
 
@@ -114,8 +120,11 @@ Wisconsin, dibuja un objeto que toca un disco de 10 km en torno al cráter en su
 
 **Altura de tope, cálculo propio** (debajo de los mapas de Volcán): corre sola si
 hay un hot spot en el encuadre; si no, con el botón **Calcular altura de tope**. Baja
-unos 78 MB. Es indicativa y sólo mide ceniza opaca en el infrarrojo: no da la altura
-de una pluma de gas.
+unos 78 MB y tarda cerca de 90 s. Sólo mide si los píxeles con firma de ceniza llegan
+a **30 km o menos de la cumbre**; lo que queda más lejos se informa con su área y su
+distancia, porque puede ser una pluma ya separada. Es indicativa y sólo mide ceniza
+opaca en el infrarrojo: no da la altura de una pluma de gas. Un tope bajo la cumbre
+no se usa.
 
 **Descargas**:
 - **PNG**: imagen con la hora y el encuadre impresos, para informes.
@@ -148,7 +157,7 @@ pestañas:
   abajo, la altura, carga, probabilidad o tamaño de partícula de cada zona.
 - **🗺 Mosaico 5 prioritarios**: Nevados de Chillán, Villarrica, Calbuco, Llaima y
   Cordón Caulle, cada uno con Ash RGB, GeoColor y SO2 RGB.
-- **Volcán (4 productos)**: GeoColor, Ash RGB, SO2 RGB y VOLCAT a la vez, para uno
+- **🔬 Volcán (4 productos)**: GeoColor, Ash RGB, SO2 RGB y VOLCAT a la vez, para uno
   de los 8 prioritarios. El orden sigue las preguntas de una emergencia: ¿hay
   columna? (GeoColor), ¿es ceniza? (Ash RGB), ¿puede haber gas? (SO2 RGB), ¿qué
   altura? (VOLCAT). La cabecera trae la señal VOLCAT y el calor nocturno.
@@ -160,24 +169,29 @@ Para un volcán fuera de los 8 prioritarios, o para ampliar el radio y medir con
 regla, usa **Vista Operacional, pestaña Volcán**. Ahí también está explicado cómo
 leer los colores, la señal VOLCAT y el calor nocturno.
 
-**VOLCAT sin dibujo es lo normal**: sólo dibuja cuando detecta ceniza, y sus cuadros
-llegan 30 a 50 min después del scan. Que no dibuje **no descarta una pluma chica**.
+**VOLCAT sin dibujo es lo normal**: dibuja cuando cree ver ceniza o polvo, y a veces
+también pinta nubes. Sus cuadros llegan 30 a 50 min después del scan. Que no dibuje
+**no descarta una pluma chica**.
 
 **Modo Sala** (botón rojo **🖥**): la misma información a pantalla completa y sin
-controles. Se sale con **✖ Salir**, arriba a la izquierda.
+controles. Se sale con **✖ Salir**, arriba a la izquierda. En la rotación `tv=1` una
+franja superior trae la leyenda, el resumen VOLCAT y un semáforo con la edad de la
+imagen **más vieja** en pantalla.
 
 | Dirección | Qué proyecta |
 |---|---|
-| `?vista=guardia&fullscreen=1&tv=1` | Las 4 zonas, VOLCAT y los 5 del mosaico, 12 s cada lámina |
+| `?vista=guardia&fullscreen=1&tv=1` | 10 láminas, 12 s cada lámina: las 4 zonas en Ash RGB, GeoColor y SO2 RGB; la altura VOLCAT por zona; los 5 del mosaico, uno por lámina; y la altura VOLCAT de esos 5 |
 | `?vista=guardia&fullscreen=1&tv=chile&volcan=Villarrica` | Chile completo, cambia de producto cada 15 s |
 | `?vista=guardia&fullscreen=1&tv=mosaico` | El mosaico de 5, cambia de producto cada 10 s |
 | `?vista=guardia&fullscreen=1&tv=volcan&volcan=Villarrica` | Un volcán con Ash RGB, GeoColor y SO2 RGB fijos |
 
 **Enlaces directos a una vista**: `?vista=` acepta `operacional`, `guardia`,
 `comparador`, `evento`, `heatmap`, `replay`, `backfill`, `ash`, `volcat`, `loops` y
-`series`. Con `&fullscreen=1` se oculta el menú. `&volcan=` sólo funciona en Modo
-Evento y en las direcciones `tv=chile` y `tv=volcan`; en las demás vistas el volcán
-se elige a mano.
+`series`. Con `&fullscreen=1` se oculta el menú. `&volcan=` abre ese volcán en Vista
+Operacional (cualquiera del catálogo) y, sólo para los 8 prioritarios, en Modo Guardia,
+Modo Evento y las direcciones `tv=chile` y `tv=volcan`. Por ejemplo,
+`?vista=guardia&volcan=Lascar`. En las demás vistas el volcán se elige a mano. La
+dirección guarda también la pestaña, pero no los interruptores (viento, anillos, regla).
 
 **Diamantes rojos**: hot spots de NOAA. Su ausencia no descarta ceniza.
 
@@ -221,13 +235,13 @@ pestaña **Volcán** de Vista Operacional, que muestra los cuatro juntos.
 pestaña Volcán.
 
 **Qué trae**:
-- **Marcar inicio del evento**: empieza a contar el tiempo. La marca **vive sólo en
-  tu sesión**: no viaja en el enlace y se pierde al recargar la página. Anota la hora
-  aparte.
+- **Marcar inicio del evento**: empieza a contar el tiempo. La marca **queda
+  en la dirección de la página**: se conserva al recargar y en pantalla completa. Si
+  cambias de vista, se quita de la dirección.
 - **Tres productos**: Ash RGB, GeoColor y SO2 RGB, en un cuadro de unos 44 km.
 - **Tabla de hot spots de NOAA** a 50 km o menos, **ordenada por distancia al
-  cráter**. Trae temperatura y FRP (potencia radiativa del fuego, en MW). El FRP
-  máximo está en el recuadro de arriba.
+  cráter**. Trae temperatura y FRP (potencia radiativa del fuego, en MW), o "no
+  informada" si NOAA no la publica. El FRP máximo está en el recuadro de arriba.
 - **⊙ Anillos**: 5, 10 y 25 km. Los de 50 y 100 km quedan fuera del cuadro.
 - **💨 Viento**: parte apagado; al prenderlo dibuja 300, 500 y 850 hPa sobre el Ash
   RGB.
@@ -236,7 +250,7 @@ pestaña Volcán.
 VOLCAT de la pestaña Volcán (Vista Operacional o Modo Guardia).
 
 **Compartir**: copia la dirección, por ejemplo `?vista=evento&volcan=Villarrica`. El
-que la abre ve el mismo volcán, sin tu marca de inicio.
+que la abre ve el mismo volcán y, si la marcaste, la misma hora de inicio.
 
 **Cómo leer los hot spots**: una explosión con ceniza fría puede no producir ninguno.
 Cero hot spots no significa que no haya columna. "s/d" es que no se pudo consultar.
@@ -265,6 +279,8 @@ incendio cercano o un reflejo del sol.
 **Lo que no dice**:
 - **Cero es lo habitual y no es calma**: el producto busca superficies muy calientes,
   como lava expuesta o incendios. No ve ceniza fría, gas ni fumarolas.
+- Un día sin datos, uno incompleto y uno completo sin detección tienen **colores
+  distintos**: mira la leyenda antes de leer una celda sin detección.
 - Si la página avisa que el dato está vencido, la falta de señal no vale.
 - Para calor débil usa VRP Chile o MIROVA. De noche, mira también el calor nocturno en
   el cráter (Vista Operacional, pestaña Volcán).
@@ -343,13 +359,15 @@ crudas de GOES-19, en kelvin (K). La cuenta central es la **BTD** (diferencia de
 temperatura de brillo): 11,2 µm menos 12,3 µm. La ceniza fina de silicato la vuelve
 negativa; el hielo y el agua, positiva.
 
-Carga la última escena guardada. **Mira la hora del recuadro de arriba** y presiona
-**Descargar imagen fresca** (unos 100 MB) si es vieja.
+**Mira la hora del recuadro de arriba**: es la del inicio del scan. Una escena guardada
+de más de 30 min no se abre sola. **Descargar imagen fresca** (unos 100 MB) baja el
+último scan completo.
 
 **Pestañas**:
-- **Ash RGB**: la misma receta de Vista Operacional. Rojo a magenta es ceniza.
-- **Ash/SO2 RGB**: otra composición, propia. **No leas ceniza ni gas por su color**:
-  la leyenda del costado no corresponde a la receta con que se calcula.
+- **Ash RGB**: calculado por nosotros con la receta de la guía de CIRA. Rojo a magenta
+  es ceniza; el tono puede variar un poco respecto del de Vista Operacional.
+- **Ash/SO2 RGB**: otra composición, con la receta de EUMETSAT. Rojo es ceniza y verde
+  agua es SO2. **El desierto sale casi del color del SO2**, aquí y en Ash RGB.
 - **BTD Split-Window**: **rojo y naranja son negativos, posible ceniza bajo −1 K**.
   Blanco es cerca de cero. **Celeste y azul son positivos: nube**.
 - **SO2**: temperatura en 8,4 µm menos 11,2 µm. Bajo −3 K es señal, **no confirma
@@ -365,7 +383,8 @@ El valor exacto aparece al pasar el cursor sobre el mapa de BTD.
   en el cráter y si se mueve con el viento.
 - **Que no haya señal no descarta una pluma**: la ceniza espesa o con mucho hielo deja
   la BTD cerca de cero, y las plumas de 1 a 2 km no se distinguen con píxel de 2 km.
-  Si la página dice "Sin actividad significativa", léelo como "sin señal BTD".
+- El recuadro de arriba **cuenta píxeles** bajo −1 K y cuántos están a 100 km o menos de
+  un volcán. No dice si hay actividad: el desierto frío también suma píxeles.
 
 **Referencias**:
 - [Prata 1989, ceniza con 11 y 12 µm](https://doi.org/10.1080/01431168908903916)
@@ -405,7 +424,7 @@ nada del estado del volcán**: puede haber ceniza a baja altura sin aviso.
 
 **Altura propia** (botón **Calcular tope de pluma propio**): tres métodos nuestros que
 sirven para contrastar. Son **indicativos** y no reemplazan a VOLCAT. No miden plumas
-de gas.
+de gas, y piden que la firma de ceniza llegue a 30 km o menos de la cumbre.
 
 **🎞 Loop VOLCAT** (debajo del último cuadro, en modo **Volcán** o
 **Zona**): anima las últimas **2, 3, 6 o 12 h**, o **1, 3, 10 o 16 días**, del
@@ -509,8 +528,7 @@ anterior usa **Replay por fecha**, que no se descarga como animación.
 de la ceniza (rojo en Ash RGB) o verde dominante (en SO2 RGB), scan a scan, en las
 últimas 1, 3, 6, 12 o 24 h. Se calcula al presionar **Calcular**.
 
-**No trae hot spots ni FRP**, aunque el subtítulo de la página los nombre. Para eso
-usa **Heatmap actividad**.
+**No trae hot spots ni FRP**. Para eso usa **Heatmap actividad**.
 
 **Cómo leerlo**:
 - Mira **los cambios bruscos**, no el valor. Con los 8 prioritarios sin actividad el

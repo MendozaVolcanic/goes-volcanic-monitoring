@@ -813,13 +813,19 @@ def frase_hotspots_chile(n, scan_ts, hotspots=None):
             "calientes y sin nube encima (lava expuesta, incendios), no ceniza fría.")
 
 
-def aviso_altura_sin_disparo(scan_dt, costo_txt):
-    """Texto de la tira de altura cuando el cálculo no se disparó solo."""
+def aviso_altura_sin_disparo(scan_dt, costo_txt, crater=None):
+    """Texto de la tira de altura cuando el cálculo no se disparó solo.
+
+    `crater` es el estado del cráter (`crater_del_encuadre`): bajo nube, o donde
+    NOAA no procesa, que no haya hot spot no dice que el cráter esté frío.
+    """
     if scan_dt is None:
         return (f"FDCF no consultable: no se sabe si hay hot spot en el encuadre. "
                 f"Si ves columna en los mapas de arriba, aprieta el botón (el "
                 f"cálculo cuesta {costo_txt}).")
-    return (f"Sin hot spot en el encuadre. Si ves columna en los mapas de "
+    vista = ("cráter a la vista" if crater == "visto" else
+             f"{_CRATER_TXT[crater]}, así que no descarta calor en el cráter")
+    return (f"Sin hot spot en el encuadre: {vista}. Si ves columna en los mapas de "
             f"arriba, aprieta el botón (el cálculo cuesta {costo_txt}).")
 
 

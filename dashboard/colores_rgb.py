@@ -119,12 +119,12 @@ _CONSEJO = {
 _A = 'target="_blank" style="color:#4a9eff;"'
 _FUENTES = {
     "eumetsat_ash": f"""
-      &bull; <a href="https://rammb.cira.colostate.edu/training/visit/quick_guides/QuickGuide_GOESR_AshRGB_final.pdf" {_A}>Guía rápida Ash RGB de GOES-R (NASA SPoRT, RAMMB/CIRA)</a>: colores de esta tabla<br>
-      &bull; <a href="https://resources.eumetrain.org/rgb_quick_guides/quick_guides/VolcanicAshRGB.pdf" {_A}>Guía rápida Volcanic Ash RGB (EUMeTrain)</a><br>
-      &bull; <a href="https://www.nature.com/articles/340691a0" {_A}>Prata 1989, Nature 340:691: diferencia 11 y 12 µm</a>""",
+      &bull; <a href="https://rammb.cira.colostate.edu/training/visit/quick_guides/GOES_Ash_RGB.pdf" {_A}>Guía rápida Ash RGB (RAMMB/CIRA)</a>: colores de esta tabla<br>
+      &bull; <a href="https://resources.eumetrain.org/rgb_quick_guides/index.html" {_A}>Guías rápidas RGB (EUMeTrain)</a><br>
+      &bull; <a href="https://doi.org/10.1080/01431168908903916" {_A}>Prata 1989: diferencia entre 11 y 12 µm</a>""",
     "jma_so2": f"""
       &bull; <a href="https://rammb.cira.colostate.edu/training/visit/quick_guides/Quick_Guide_SO2_RGB.pdf" {_A}>Guía rápida SO2 RGB (CIRA)</a>: colores de esta tabla. La propia guía dice que su interpretación sigue en estudio<br>
-      &bull; <a href="https://sentinel.esa.int/web/sentinel/user-guides/sentinel-5p-tropomi" {_A}>TROPOMI/Sentinel-5P: medición UV independiente</a>""",
+      &bull; <a href="https://sentiwiki.copernicus.eu/web/s5p-products" {_A}>TROPOMI/Sentinel-5P: medición UV independiente</a>""",
 }
 
 

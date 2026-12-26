@@ -2,7 +2,7 @@
 
 > Para el geólogo de guardia (OVDAS/SERNAGEOMIN). Objetivo: saber **qué revisar**
 > en cada vista, **cómo interpretarlo** y **qué NO sobre-leer**. Última actualización:
-> 2026-12-25. App: https://mendozavolcanic-goes-volcanic-monitoring.hf.space
+> 2026-12-26. App: https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ## Regla de oro (leer siempre)
 
@@ -33,8 +33,10 @@ El último scan, con consulta cada 60 s. Pestañas Nacional, Por Zona Volcánica
 - **GeoColor**: color casi real de día; de noche, infrarrojo.
 - **Señal VOLCAT del volcán** (cabecera de la pestaña Volcán): dice si VOLCAT dibuja un
   objeto que toca un disco de 10 km en torno al cráter. Verde es "sin detección en el
-  último cuadro", **no "sin pluma"**. Un objeto de más de 2.000 km² puede ser un sistema
+  último cuadro", **no "sin pluma"**, y sale igual con el cráter bajo nube. Un objeto de más de 2.000 km² puede ser un sistema
   meteorológico.
+- **Hot spots del volcán** (misma cabecera): el 0 va en verde sólo si NOAA vio el cráter.
+  Con nube sale gris. "FRP no informada" es una detección válida sin potencia publicada.
 - **Calor nocturno en el cráter** (misma cabecera): sólo de noche y sobre unos 10 MW.
   "Bajo el límite" no es un volcán frío.
 - **Qué revisar:** ¿hay color de ceniza que nace en el cráter y sigue al viento? ¿Lo
@@ -64,7 +66,7 @@ dos momentos) y vs Baseline (la misma hora de hace 1 a 21 días).
 ### 4. 🚨 Modo Evento: `?vista=evento`
 Un volcán en crisis, sólo entre los 8 prioritarios: 3 productos, viento, anillos y tabla de
 **hot spots a 50 km, ordenados por distancia al cráter**. No muestra altura VOLCAT. La
-marca de inicio vive en tu sesión: no viaja en el enlace y se pierde al recargar.
+marca de inicio queda en la dirección: se conserva al recargar y viaja en el enlace.
 - **Qué revisar:** si el FRP (potencia radiativa, MW) sube o baja entre scans.
 - **Qué NO concluir:** el FRP no es tasa de ceniza. Una explosión con ceniza fría puede
   dar cero con columna presente.
@@ -92,8 +94,9 @@ bajo −1 K); celeste y azul son positivos (nube)**. La pestaña Señal BTD sepa
 −0,5 K) y candidato (bajo −1 K).
 - **Qué revisar primero:** la hora de la escena; puede ser una guardada.
 - **Qué NO concluir:** un candidato no confirma ceniza (cirros y nieve dan lo mismo), y la
-  falta de señal no la descarta (plumas espesas, con hielo o de 1 a 2 km). No leas ceniza
-  ni gas en los colores de la pestaña Ash/SO2 RGB.
+  falta de señal no la descarta (plumas espesas, con hielo o de 1 a 2 km). El recuadro
+  cuenta píxeles, no dice si hay actividad. En la pestaña Ash/SO2 RGB rojo es ceniza y
+  verde agua es SO₂, pero el desierto sale casi del color del SO₂.
 
 ### 9. 📏 VOLCAT (altura pluma): `?vista=volcat`
 Altura (km sobre el nivel del mar), carga (g/m²), probabilidad (%) y radio (µm) de SSEC.
@@ -119,7 +122,8 @@ hot spots ni FRP.
 ## La sección "Altura del tope · propia (INDICATIVO)": cómo leerla
 
 Aparece tras apretar el botón (baja bandas + ACHA + perfil GFS), o sola si hay un hot spot
-en el encuadre de la pestaña Volcán. Muestra **3 métodos
+en el encuadre de la pestaña Volcán. Sólo da altura si los píxeles con firma de ceniza
+llegan a 30 km o menos de la cumbre. Muestra **3 métodos
 sobre los MISMOS píxeles de ceniza** de un scan:
 
 | KPI | Qué es | Cómo leerlo |

@@ -816,7 +816,7 @@ def test_el_manual_de_guardia_cuenta_los_mismos_productos():
     # mutantes que borraban productos del bullet sobrevivian).
     renglones = texto.splitlines()
     arranque = [k for k, l in enumerate(renglones)
-                if l.startswith("- **Volcán (")]
+                if l.startswith("- **🔬 Volcán (")]
     assert len(arranque) == 1, (
         "el manual ya no tiene un bullet propio del sub-tab Volcan")
     bullet = [renglones[arranque[0]]]

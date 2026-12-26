@@ -20,7 +20,7 @@ libre); registro pre-paper en `docs/paper/REGISTRO_PAPER.md`.
 - **Automatización**: GitHub Actions
 
 ## Productos volcánicos
-- **Ash RGB**: Composite B15-B14, B14-B11, B13 (receta RAMMB/CIRA)
+- **Ash RGB**: Composite B15-B13, B14-B11, B13 (guía RAMMB/CIRA; el rojo propio NO es B15-B14, ver `src/config.py`)
 - **BTD Split-Window**: BT(11.2um) - BT(12.3um). Negativo = ceniza
 - **Máscara de ceniza = BTD sola** (`detect_ash_basic`, dic-2026): la prueba tri-espectral (BT8.4-BT11.2)+(BT12.3-BT11.2) < 0 se QUITÓ. Pedía 8,4 µm más frío que 11,2 µm y en la ceniza real sale más tibio (+4,4 K en La Soufrière 2021): el detector no veía ni una de 25 erupciones (control positivo S39). No tiene referencia; la prueba con 8,5 µm del ATBD VolAsh es en espacio β con cielo claro modelado y no exige ese signo. `tests/test_control_positivo_ceniza.py` la vigila con recortes reales. **No volver a poner una prueba con 8,4 µm sin referencia y sin pasar ese control positivo.**
 - **SO2 indicator**: BT(8.4um) - BT(11.2um). Muy negativo = SO2
@@ -82,11 +82,19 @@ libre); registro pre-paper en `docs/paper/REGISTRO_PAPER.md`.
 - **Adquisición de escena única (SDA)**: los 3 retrievals de altura (wen_rose / bt_matching / acha) NO bajan bandas por su cuenta — llaman a `acquire_ash_scene()` en `src/process/scene.py`, que devuelve `AshScene` o un dict de error listo para retornar. **Todo guard de "no reportar" (banda ausente, bbox fuera del disco, bandas de scans distintos, sin perfil GFS) va ahí y en ningún otro lado**: estaba triplicado y por eso ninguna copia tenía test. Tests en `tests/test_scene.py`, escena sintética compartida en `tests/conftest.py`.
 - **Releases rolling = snapshot completo, con dos reglas**: todo workflow que publique vía `.github/actions/gh-release-snapshot` reemplaza el contenido entero del tag. (1) **Un tag, un grupo de concurrency**, compartido por TODOS sus escritores — si un manual y un cron escriben el mismo tag con grupos distintos, el manual borra lo que el cron llevaba acumulado (le pasó a `hires-loop-rolling`: se perdía la ventana rodante de 8 h y tardaba otras 8 h en rehacerse). (2) La acción **sube con `--clobber` primero y poda huérfanos después**, nunca al revés: entre borrar y terminar de subir en batches pasan minutos en que el dashboard ve el release vacío. (3) **todo publicador declara grupo, incluso con tag dinámico** — `backfill_build` arma su tag con los inputs del run, así que dos runs sólo chocan si alguien pide el mismo evento dos veces, pero cuando chocan se borran los assets igual. `tests/test_workflow_concurrency.py` falla si se rompe cualquiera de las tres.
 
+- **Colores de Ash RGB y SO2 RGB: una tabla**, `dashboard/colores_rgb.py` (dic-2026), sacada de las guías de RAMMB/CIRA y comparada contra el PDF por `tests/test_colores_rgb.py`. Leyendas, recetas y desplegables salen de ahí. En SO2 RGB el verde es sobre todo nube baja.
+- **El verde de un cero de hot spots sale de `ListaHotspots.crateres`**: sólo si NOAA procesó el cráter (cumbre aparente) sin marcar fuego. Un foco sin potencia se rotula con `map_helpers.texto_frp` / `texto_temp`, nunca con "0.0 MW".
+- **Latencia de RAMMB**: los cortes medidos (33 y 45 min) están en `map_helpers.nivel_latencia`; ninguna vista pone los suyos.
+- **Pantalla completa se arma con la URL** (`dashboard/navegacion.py`): abre una sesión nueva, así que volcán, pestaña e inicio del evento viajan como parámetros.
+- **Altura propia: regla de contacto** (`CONTACTO_KM` = 30 en `src/process/scene.py`): sólo da altura la firma de ceniza que llega a 30 km o menos de la cumbre. Se cambia midiendo, con el criterio de `docs/own_volcat/s43c_minimo_altura/`.
+- **Coordenadas del catálogo**: `tests/test_catalogo_referencia.py` compara los 44 volcanes con la RNVV y el Smithsonian.
+- **Modo Sala**: la leyenda va en una franja propia (`st-key-tv_franja`), ya no flota sobre el mapa. `_TV_PRODUCED` guarda (PNG, horas) y el semáforo mide la imagen más vieja en pantalla. Para bajar imágenes con aviso de hueco, `fetch_frame_robust_detallado`.
+
 ## Gotchas conocidos
 - **Python version pin en Streamlit Cloud — `runtime.txt` YA NO ALCANZA** (lección 2026-05-14): Desde que Streamlit Cloud migró a `uv` para instalar deps, **`runtime.txt` es ignorado en muchos deploys**. La doc oficial dice que la ÚNICA forma soportada es el UI Advanced Settings al momento del deploy (https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/upgrade-python). Para cambiar versión hay que **borrar y re-deployar** la app. El log del 14-may confirma `Using Python 3.14.4 environment` aunque teníamos `runtime.txt` con `python-3.12`. Workaround triple (lo tenemos): `runtime.txt` + `.python-version` (pyenv format) + `pyproject.toml` con `requires-python="==3.12.*"`. Aún así, lo MÁS seguro es elegir Python 3.12 en el UI del Advanced Settings al primer deploy y nunca cambiar.
 - **Python 3.14 es problemático con Streamlit**: el importlib de 3.14 tiene race condition en `_load_unlocked` que dispara `KeyError` intermitentes durante hot-reloads. Después de horas de acumulación, la app entra en estado dormant/auth-required y solo se reactiva con click manual del owner en `share.streamlit.io/-/manage`.
 - **Imports cross-package top-level desde `dashboard/views/` son FRÁGILES en Streamlit Cloud**: cualquier `from dashboard.X import Y` o `from src.X import Y` top-level puede fallar durante hot-reload (no solo con Python 3.14). Patrón seguro: **lazy import dentro de la función** que lo usa, o **`try/except ImportError` con fallback hardcoded** para constantes. Aplicado en los 8 archivos refactor del 2026-05-09.
-- **App dormant / HTTP 303 a auth no es bug, es sleep mode**: Streamlit Cloud free duerme apps sin tráfico ~12h. El endpoint sirve un shell HTML estático con redirect 303 a `share.streamlit.io/-/auth/app?redirect_uri=...`. `curl` NO la despierta (solo baja el shell). Se necesita browser real con JS+WebSocket que pulse "Yes, get this app back up!". Mitigación: workflow `keepalive_streamlit.yml` con Playwright cada 8h.
+- **App dormant / HTTP 303 a auth no es bug, es sleep mode**: Streamlit Cloud free duerme apps sin tráfico ~12h. El endpoint sirve un shell HTML estático con redirect 303 a `share.streamlit.io/-/auth/app?redirect_uri=...`. `curl` NO la despierta (solo baja el shell). Se necesita browser real con JS+WebSocket que pulse "Yes, get this app back up!". Mitigación: hoy la app está en HF Spaces y la despierta `keepalive_hf.yml` con un request HTTP cada 6 h; ese job queda en rojo si la app no responde o si una serie lleva más de 24 h sin dato.
 - **Animación Plotly con imágenes**: cada frame que cambia `layout.images` necesita `redraw: True`, y un frame que fija `annotations` o `images` REEMPLAZA la lista entera: lo estático (rótulos de la barra de escala, barra de color VOLCAT) se repite en cada frame o desaparece desde el segundo cuadro. Al probar en el panel del navegador, un panel oculto pausa `requestAnimationFrame` y la animación parece pegada sin serlo: verificar los frames por `relayout` (Replay por fecha, nov-2026).
 - **Plotly scaleratio en lat/lon**: con `scaleratio=1` los círculos geográficos se ven como óvalos. Usar `scaleratio = 1/cos(lat)` para 1 km vertical = 1 km horizontal visual.
 - **Título Plotly largo achica el plot**: wrappea a 2 líneas si pasa de ~30 chars. Usar `title=""` y poner el label en `st.markdown` arriba del plot.
@@ -97,9 +105,10 @@ libre); registro pre-paper en `docs/paper/REGISTRO_PAPER.md`.
 - Workflow `goes.yml`: **cron DESACTIVADO desde 2026-05-15** (fallaba con "workflow
   file issue" y nadie consume `STATUS_NRT.md`); queda `workflow_dispatch` manual.
   Si se reactiva: escribe `STATUS_NRT.md`, NUNCA `STATUS.md` (curado por humanos)
-- Workflow `frp_timeline.yml` corre **cada 10 min**, regenera `data/frp_timeline.json`
+- Workflow `frp_timeline.yml`: el cron pide cada 10 min, pero GitHub lo corre cada unas 6 h (medido en dic-2026); regenera `data/frp_timeline.json`
   (pulso intradía de FRP + roll-up diario para el Heatmap — FUENTE ÚNICA, reemplazó
   al viejo `hotspots_daily.yml` que tenía el bug de "conteo de 1 solo scan", jun 2026)
+- Deploy: `scripts/deploy_hf.sh` se niega con cambios sin commit o si `main` no es igual a `origin/main`
 - Workflow `lascar_pdf.yml`: **manual** (`workflow_dispatch`), genera PDF en `reports/lascar/`
 
 ## Testing

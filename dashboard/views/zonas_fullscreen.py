@@ -178,7 +178,8 @@ def _zone_fig(img: np.ndarray | None, zone_key: str, label: str,
 
     # Hot spots NOAA FDCF
     if hotspots:
-        labels_hs = [f"{h.temp_k:.0f}K · FRP {h.frp_mw:.1f}MW ({h.confidence})"
+        from dashboard.map_helpers import texto_frp, texto_temp
+        labels_hs = [f"{texto_temp(h)} · {texto_frp(h)} ({h.confidence})"
                      for h in hotspots]
         fig.add_trace(go.Scatter(
             x=[h.lon for h in hotspots],
@@ -1913,17 +1914,16 @@ def _render_4_zonas_inner(product: str, show_volcanoes: bool, show_hotspots: boo
         # un error de programacion se presentara al operador como un estado del
         # dato ("Sin scan disponible"), que es la peor forma de fallar en un SDA.
         scan_dt = None
-        age_min = -1
+        age_min = None
 
-    # Banner status
-    if age_min < 0:
-        bnr_color = "#888"; bnr_msg = "Sin scan disponible"
-    elif age_min < 15:
-        bnr_color = "#3fb950"; bnr_msg = f"Scan hace {age_min} min · OK"
-    elif age_min < 30:
-        bnr_color = "#d29922"; bnr_msg = f"Scan hace {age_min} min · RAMMB lento"
-    else:
-        bnr_color = "#ff4444"; bnr_msg = f"Scan hace {age_min} min · datos atrasados"
+    # Banner status: los cortes son los medidos, comunes a toda la app.
+    from dashboard.map_helpers import COLOR_LATENCIA, nivel_latencia
+    nivel = nivel_latencia(age_min)
+    bnr_color = COLOR_LATENCIA[nivel]
+    bnr_msg = "Sin scan disponible" if age_min is None else (
+        f"Scan hace {age_min} min · " + {
+            "normal": "al día", "elevada": "RAMMB lento",
+            "atrasado": "datos atrasados"}[nivel])
 
     if not minimal:
         st.markdown(

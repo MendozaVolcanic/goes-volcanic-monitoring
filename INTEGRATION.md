@@ -1,7 +1,7 @@
 ---
 slug: goes
 title: GOES Volcanic Monitoring
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 last_commit: 33f9cacf
 status: producción
 tier: 1
@@ -48,7 +48,7 @@ de tiempo por volcán y altura de pluma VOLCAT (Pavolonis 2013) para los
 
 ## Productos disponibles
 
-- **Ash RGB**: composite RAMMB/CIRA (B15-B14, B14-B11, B13)
+- **Ash RGB**: receta RAMMB/CIRA. El propio (vista Ash + BTD) usa B15-B13, B14-B11, B13
 - **SO2 RGB**: receta JMA, B9-B10, B13-B11 y B13. SO2 en altura sale naranja o amarillo claro; el verde suele ser nube baja y media (guía CIRA, `docs/Quick_Guide_SO2_RGB.pdf`)
 - **Indicador SO2 propio**: BT(8,4) - BT(11,2) bajo -3 K, en la vista Ash + BTD. No confirma gas: el suelo seco y la nube también lo cumplen
 - **GeoColor**: color real mejorado (CIRA)
@@ -97,7 +97,7 @@ compatibilidad). Fuente de verdad: `PAGE_OPTIONS`/`PAGE_SLUGS` en `dashboard/app
 1. **🌎 Vista Operacional** (`operacional`): último scan, auto-refresh 60s. Tabs Nacional / Por Zona Volcánica (grid 4-zonas) / Volcán. El tab **Volcán** muestra los 4 productos a la vez en grilla 2×2 (GeoColor · Ash RGB · SO₂ · VOLCAT), cada panel con su propia cadencia de refresco (RAMMB 60 s, VOLCAT 120 s), radio ajustable de 0.35 a 3° y toggles de viento GFS, anillos y **📏 Regla**. Los cuatro paneles se dibujan en km centrados en el cráter (`dashboard/regla.py`), con barra de escala; con la regla prendida, arrastrar traza una línea rotulada con su largo en km, calculado por plotly en el navegador. Nacional y Zona llevan barra de escala N-S. Comparte implementación con Modo Guardia vía `modo_guardia_volcan.volcan_grid`. Desde nov-2026 las pestañas son perezosas (`dashboard/pestanas.py`): sólo corre y refresca la que se mira, y cambiar de pestaña pide un rerun.
 2. **🛡 Modo Guardia** (`guardia`): vista de turno de sala: sub-tabs Vigilancia diaria (4 zonas RGB), Chile, VOLCAT por zona (4 zonas lado a lado), Mosaico, Volcán (grilla 2×2 de 4 productos) y Loop 2h. Desde nov-2026 la pestaña VOLCAT por zona abre con la **señal VOLCAT por volcán** (cuántos de los 44 volcanes tienen un objeto VOLCAT anclado al cráter en el último cuadro, y cuáles), y la cabecera de la grilla de volcán (aquí y en Vista Operacional) muestra la misma señal para el volcán elegido. Es detección de SSEC/CIMSS, experimental y no validada por nosotros, no una alerta del OVDAS (ficha SDA §A.7). Con `?tv=1` entra en **Modo Sala TV** (rotación fullscreen sin controles, pensada para monitor 24/7).
 3. **🔀 Comparador** (`comparador`): cuatro pestañas: Antes / Después, 2 Volcanes, Diff Temporal y vs Baseline. Siempre comparan imágenes de un mismo producto; no compara dos productos entre sí.
-4. **🚨 Modo Evento** (`evento`): un volcán de los 8 prioritarios en crisis: Ash RGB, GeoColor, SO2 RGB, hot spots a 50 km ordenados por distancia y viento. No muestra altura. La marca de inicio del evento vive sólo en la sesión.
+4. **🚨 Modo Evento** (`evento`): un volcán de los 8 prioritarios en crisis: Ash RGB, GeoColor, SO2 RGB, hot spots a 50 km ordenados por distancia y viento. No muestra altura. La marca de inicio del evento viaja en la URL (`&inicio=`).
 5. **📅 Heatmap actividad** (`heatmap`): pulso térmico intradía de FRP (serie pre-cocinada `data/frp_timeline.json`) + heatmap semanal día × volcán.
 6. **🔁 Replay por fecha** (`replay`): cualquier volcán del catálogo (sugerencias con actividad primero), en GeoColor, Ash RGB o SO₂ RGB, el día y la ventana horaria que se elijan (hora de Chile, con su equivalente UTC). Lista los scans del día con `<fecha>_by_hour.json` de RAMMB (`src/fetch/historic_rammb.list_local_day`), no con `latest_times.json`, que corta en 100 scans. Muestra en pantalla hasta dónde llega el archivo real; un día que RAMMB no conserva, o que lista pero ya sin imágenes, se informa y no se reemplaza por otro. Recorrido con slider y ◀ ▶, radio de 0.25 a 3°, imagen en km con barra de escala y 📏 Regla (mismo panel que la grilla de volcán).
 7. **📅 Backfill histórico** (`backfill`): revisión día/hora de eventos pasados desde GitHub Releases (`backfill-<fecha>-<volcán>`). Slider temporal + grid de productos + hot spots + altura VOLCAT. Generado por `scripts/build_backfill.py`. Con `--l1b-fallback` los productos se regeneran desde bandas L1b crudas cuando la fecha cae fuera del archivo RAMMB (ver Retención RAMMB), con `src/process/historic_l1b_rgb.py`.

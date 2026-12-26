@@ -80,6 +80,65 @@ def bounds_for(volcano, radius_deg: float) -> dict:
             "lon_max": volcano.lon + radius_deg}
 
 
+def en_encuadre(lat, lon, bounds: dict) -> np.ndarray:
+    """True donde el centro del píxel cae dentro del encuadre lat/lon. PURA."""
+    lat, lon = np.asarray(lat), np.asarray(lon)
+    return ((lat >= bounds["lat_min"]) & (lat <= bounds["lat_max"])
+            & (lon >= bounds["lon_min"]) & (lon <= bounds["lon_max"]))
+
+
+def area_pixel_km2(lat, lon) -> np.ndarray:
+    """Área en el terreno (km²) de cada píxel, del paso entre vecinos. PURA.
+
+    El píxel nominal de 2 km sólo mide 4 km² bajo el satélite: en Chile va de
+    unos 4,8 km² en Láscar a 7,5 en Hudson.
+    """
+    lat, lon = np.asarray(lat, "float64"), np.asarray(lon, "float64")
+    ky, kx = 111.2, 111.2 * np.cos(np.radians(lat))
+    por_col = np.gradient(lon, axis=1) * kx, np.gradient(lat, axis=1) * ky
+    por_fila = np.gradient(lon, axis=0) * kx, np.gradient(lat, axis=0) * ky
+    return np.abs(por_col[0] * por_fila[1] - por_col[1] * por_fila[0])
+
+
+# Regla para atribuir la firma de ceniza al volcán (dic-2026). Medida en
+# docs/own_volcat/s43c_minimo_altura/ con criterio escrito antes: 96 scans por 43
+# volcanes (toda altura cuenta como falsa) y 24 erupciones reales, encuadre de ±1°. Sin regla, 13,2 % de
+# falsas alturas; con contacto a 30 km, 2,9 %, sin perder ninguna de las cuatro
+# erupciones que la BTD ve. El área mínima queda en cero porque 12 km² (2 a 3
+# píxeles) baja a 0,6 % pero pierde La Soufrière del 12-04-2021.
+CONTACTO_KM = 30.0
+AREA_MIN_KM2 = 0.0
+
+
+def objeto_del_volcan(mask, lat, lon, lat0: float, lon0: float,
+                      contacto_km: float = CONTACTO_KM,
+                      area_min_km2: float = AREA_MIN_KM2) -> tuple:
+    """(máscara atribuible al volcán, lo descartado o None). PURA.
+
+    Conserva los grupos de píxeles (vecinos por lado o esquina) que llegan a
+    ``contacto_km`` o menos de la cumbre, si entre todos suman ``area_min_km2``.
+    Lo descartado va como ``{px, km2, dist_km}`` para decirlo en pantalla: una
+    pluma que ya se separó del cráter también cae ahí.
+    """
+    from scipy import ndimage
+
+    mask = np.asarray(mask, bool)
+    if not mask.any():
+        return mask, None
+    d = np.hypot((np.asarray(lat) - lat0) * 111.2,
+                 (np.asarray(lon) - lon0) * 111.2 * np.cos(np.radians(lat0)))
+    area = area_pixel_km2(lat, lon)
+    lab, _ = ndimage.label(mask, structure=np.ones((3, 3), int))
+    queda = np.isin(lab, np.unique(lab[mask & (d <= contacto_km)])) & mask
+    if area[queda].sum() < area_min_km2:
+        queda = np.zeros_like(mask)
+    fuera = mask & ~queda
+    if not fuera.any():
+        return queda, None
+    return queda, {"px": int(fuera.sum()), "km2": float(area[fuera].sum()),
+                   "dist_km": float(d[fuera].min())}
+
+
 def planck_coefs(ds) -> tuple:
     """Coeficientes Planck (fk1, fk2, bc1, bc2) del NetCDF L1b — **nunca**
     hardcodeados: son por banda y por satélite. PURA."""
@@ -135,10 +194,15 @@ class AshScene:
     sat_lon: Optional[float] = None
     perspective_h: Optional[float] = None
     ref_dt: Optional[datetime] = None             # scan de referencia usado
+    descartado: Optional[dict] = None             # firma que no toca el volcán
 
     @property
     def name(self) -> str:
         return self.volcano.name
+
+    @property
+    def area_km2(self) -> np.ndarray:
+        return area_pixel_km2(self.lat, self.lon)
 
     def base_out(self, percentile: float, source: str) -> dict:
         """Campos comunes del dict de salida de los tres retrievals."""
@@ -149,6 +213,7 @@ class AshScene:
             "scan_dt": self.scan_dt, "latency_min": self.latency_min,
             "percentile": percentile, "source": source,
             "so2_px": self.so2_px, "so2_min": self.so2_min,
+            "descartado": self.descartado,
         }
         if self.profile is not None:
             out["tropopause_km"] = trop["z_m"] / 1000.0 if trop else None
@@ -271,14 +336,28 @@ def acquire_ash_scene(
     sat_lon = perspective_h = None
     xw = yw = None
 
+    def _bajar(cuando, b):
+        """(archivo, None) o (None, motivo). Un error de red es "sin dato".
+
+        POR QUÉ: `download_band_at` devuelve None si no hay archivo, pero ante un
+        503 o un corte LANZA, y la excepción llegaba a la pantalla del turno.
+        """
+        try:
+            p = download_band_at(cuando, b)
+        except Exception as e:
+            logger.exception("%s C%02d: %s", label, b, e)
+            return None, (f"S3 de NOAA no entregó la banda C{b:02d} "
+                          f"({type(e).__name__})")
+        return p, (None if p is not None else f"sin banda C{b:02d}")
+
     # ── Ventana geos ─────────────────────────────────────────────────────
     # Sale de la grilla de la banda ancla, salvo que el caller la imponga
     # (ACHA: el gránulo L2 comparte la MISMA grilla, no hay que remuestrear).
     if window is None:
         anchor = bands[0] if ANCHOR_BAND not in bands else ANCHOR_BAND
-        p_anchor = download_band_at(dt, anchor)
+        p_anchor, motivo = _bajar(dt, anchor)
         if p_anchor is None:
-            return _err(f"sin banda C{anchor:02d}", source=source,
+            return _err(motivo, source=source,
                         volcano=v.name, bounds=bounds)
         try:
             with open_band(p_anchor) as ds:
@@ -314,9 +393,9 @@ def acquire_ash_scene(
     for b in bands:
         if b in bts:
             continue
-        pb = download_band_at(ref, b)
+        pb, motivo = _bajar(ref, b)
         if pb is None:
-            return _err(f"sin banda C{b:02d}", source=source, volcano=v.name,
+            return _err(motivo, source=source, volcano=v.name,
                         bounds=bounds, scan_dt=scan_dt)
         band_scans[b] = _scan_start(pb.name)
         try:
@@ -356,8 +435,14 @@ def acquire_ash_scene(
     def _da(a):
         return xr.DataArray(np.asarray(a), dims=("y", "x"))
 
-    mask = detect_ash_basic(_da(bts[14]), _da(bts[15])).values
-    so2_px, so2_min = so2_context(bts[11], bts[14])
+    # QUÉ: sólo cuentan los píxeles dentro del encuadre pedido.
+    # POR QUÉ: la ventana es el rectángulo de la grilla del satélite que CONTIENE
+    # el encuadre, y sobra hasta un 28 % alrededor. Un píxel de esa orilla daba un
+    # tope que la pantalla atribuía a un encuadre donde no había nada.
+    dentro = en_encuadre(lat, lon, bounds)
+    mask = detect_ash_basic(_da(bts[14]), _da(bts[15])).values & dentro
+    mask, descartado = objeto_del_volcan(mask, lat, lon, v.lat, v.lon)
+    so2_px, so2_min = so2_context(np.where(dentro, bts[11], np.nan), bts[14])
 
     now = datetime.now(timezone.utc)
     latency_min = (now - scan_dt).total_seconds() / 60.0 if scan_dt else None
@@ -366,7 +451,7 @@ def acquire_ash_scene(
         volcano=v, bounds=bounds, window=(y0, y1, x0, x1), bts=bts, mask=mask,
         lat=lat, lon=lon, scan_dt=scan_dt, latency_min=latency_min,
         so2_px=so2_px, so2_min=so2_min, coefs=coefs, sat_lon=sat_lon,
-        perspective_h=perspective_h, ref_dt=ref,
+        perspective_h=perspective_h, ref_dt=ref, descartado=descartado,
     )
 
     # ── Perfil GFS T(z) (insumo del mapeo BT→altitud) ────────────────────

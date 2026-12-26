@@ -223,11 +223,14 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   fracción de rojo del Ash RGB (`_ash_red_fraction_v2`): medida sobre los 8
   volcanes prioritarios sin actividad da 9,9–95,5 % (mediana 76 %), o sea que
   con cualquier umbral absoluto dispara siempre o nunca.
-- **Advertencia mostrada en pantalla junto al resultado:** los retrievals miden
-  **sólo ceniza IR-opaca**. Si todos los topes quedan bajo la cota del volcán, la
-  interfaz declara explícitamente que eso significa *"no se encontró ceniza
-  IR-opaca"* y no *"la pluma es baja"* — es el comportamiento típico ante una
-  pluma de gas/SO₂ (validado contra Chillán, 27-jun-2026).
+- **Lo que se muestra junto al número (dic-2026):** la página VOLCAT y la tira de la
+  grilla usan el mismo bloque (`render_topes`): topes de los tres métodos, banda,
+  píxeles y km² con firma de ceniza, cima del volcán, confianza, avisos, edad del
+  perfil GFS y la palabra INDICATIVO. Antes la tira, que es la vista de turno,
+  omitía píxeles, banda, confianza y avisos. Sin máscara, las dos dicen que la falta
+  de firma no quiere decir que no haya pluma. Si todos los topes quedan bajo la cima,
+  se dice que es imposible para una pluma del cráter, que no se use el número y que
+  no descarta una pluma; ya no se atribuye a gas.
 
 ### A.5 Dónde viven los guards de adquisición
 Los retrievals de altura comparten `src/process/scene.py` (`acquire_ash_scene`).
@@ -236,7 +239,21 @@ bandas de scans distintos (misregistro), falta de perfil GFS, perfil a más de
 `MAX_PROFILE_AGE_H` (3 h) del scan o con hora ilegible, y perfil sin tropopausa
 (v2.4). Hasta la ola 2 del
 audit ago-2026 ese bloque estaba duplicado en tres módulos, con el riesgo de que
-un fix a un guard se aplicara sólo a uno. Cualquier cambio a un criterio de
+un fix a un guard se aplicara sólo a uno. Desde dic-2026 también viven ahí: un
+error de red de S3 (503, corte), que se informa como "sin dato" y ya no como una
+excepción en pantalla, y el **recorte al encuadre**: la ventana que se baja es el
+rectángulo de la grilla del satélite que contiene el encuadre y sobra entre 12 y
+28 % alrededor; la máscara y el conteo de 8,4 µm usan sólo los píxeles de adentro.
+La **regla de contacto**
+(`objeto_del_volcan`): sólo dan altura los grupos de píxeles con firma que llegan
+a 30 km o menos de la cumbre; el resto se informa en pantalla con su área y su
+distancia, porque puede ser una pluma ya separada del cráter. Medida con criterio
+escrito antes (`docs/own_volcat/s43c_minimo_altura/`), en 96 scans de un año por 43
+volcanes, encuadre de ±1°: las falsas alturas bajan de 13,2 a 2,9 % (con ±0,35°, de
+3,7 a 2,9 %), y 12 de las 15 erupciones con algún píxel conservan altura, incluidas
+las cuatro que la BTD ve bien. No hay área mínima: un solo píxel (4,8 a 7,5 km²)
+sigue dando altura, con confianza "muy baja".
+Cualquier cambio a un criterio de
 degradación va en `scene.py` y en esta ficha, mismo commit.
 
 ### A.6 Tope de desfase del gránulo S3 (sep-2026)
@@ -294,7 +311,12 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
     de menos de 12 km²). Es el estado normal y el único en verde;
   - **atrasado**: sin objeto, pero el cuadro tiene 120 min o más;
   - **no disponible**: SSEC no respondió, no publicó, el PNG no bajó o no se
-    pudo leer, o el volcán cae fuera del sector. En gris, nunca verde.
+    pudo leer, el volcán cae fuera del sector, o 12 km² o más del disco del
+    cráter están en **negro puro**: es el color de la barra de SSEC para 18 a
+    20 km y este lector no lo distingue del fondo IR, así que antes salía como
+    "sin detección". Medido el 25-12-2026 en 192 cuadros de 6 sectores (8 días,
+    uno cada 6 h, 1.376 lecturas de cráter sin erupción): ninguna tenía negro
+    puro sobre 30 % del disco. En gris, nunca verde.
 - **Umbrales nuestros y su porqué:**
   - **2.000 km² (objeto extenso):** la pluma anclada más grande de Chillán en
     2.181 cuadros del 01 al 16-11 midió ~270 km²; las de los sectores de 250 m
@@ -313,9 +335,14 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
   - **120 min (atrasado):** el mismo límite de `alerta_edad` para VOLCAT; SSEC
     publica con 30 a 50 min de atraso por diseño.
 - **Georreferencia:** CE lineal (segundos de arco por píxel) y estereográfica
-  polar para Chile_South_2_km (9 volcanes de Huequi a Hudson). Comprobada el
-  19-11-2026 contra la capa de volcanes de SSEC: los 44 volcanes caen a 0 a 2
-  píxeles del marcador de SSEC.
+  polar para Chile_South_2_km (9 volcanes de Huequi a Hudson). Comprobada de nuevo
+  el 25-12-2026 contra la capa de volcanes de SSEC: los 41 volcanes de los sectores
+  regionales caen a 2,2 píxeles o menos de esa capa. La comprobación del 19-11-2026
+  decía lo mismo de los 44 y estaba equivocada en dos, porque la capa trae también los
+  nombres escritos: Corcovado, 58 km al este de su cumbre, caía sobre las letras, y
+  Tatara-San Pedro estaba a 7,6 píxeles. Las dos coordenadas se corrigieron y ahora
+  `tests/test_catalogo_referencia.py` compara los 44 con las fichas de la RNVV y con el
+  Smithsonian.
 - **Costo:** cero descargas extra; lee el mismo PNG que ya baja el panel VOLCAT
   y lo clasifica una vez por cuadro y sector. Los 6 sectores se consultan en
   paralelo.
@@ -467,12 +494,10 @@ tanto, el aviso de posible falso positivo debe leerse como una señal débil y
 nunca como razón para descartar una detección.
 
 ### B.6 Otras cosas que el retrieval sabe y todavía no muestra (audit ago-2026 §3.4)
-- **Sin piso de terreno** en `altitudes_from_bt`: Láscar puede reportar topes
-  varios km bajo su propio cráter. `Volcano.elevation` existe en el catálogo y
-  no se usa.
-- El **desfase temporal del perfil GFS** (`time_gap_min`) se mide y se descarta
-  antes de llegar a la pantalla: el operador no sabe si el perfil es de hace 20
-  minutos o de hace 5 horas.
+- *(Resuelto en dic-2026.)* El tope no conocía la cumbre: ahora la app la pasa al
+  cálculo y un tope a más de 0,8 km bajo ella lleva el aviso "tope bajo la
+  cumbre". Se marca, no se corrige el número.
+- *(Resuelto.)* El **desfase temporal del perfil GFS** se muestra junto al tope.
 - `solar_elevation` no aplica ecuación del tiempo (error medido de hasta 4,0°),
   y gobierna el switch día/noche con umbral de 5°.
 
@@ -561,7 +586,7 @@ conectarlos exige actualizar esta ficha.
 
 | Módulo | Qué haría | Quién lo usa hoy |
 |---|---|---|
-| `src/process/parallax.py` | Corregir la georreferencia de la pluma por su altura (desplazamiento geoestacionario, Vicente et al. 2002) | sólo sus tests. `parallax_correct_field` no se llama desde ninguna vista. **Consecuencia: la pluma se dibuja sin corrección de parallax; a 10 km de altura y ángulo oblicuo el error de posición es de varios km.** |
+| `src/process/parallax.py` | Corregir la georreferencia de la pluma por su altura (desplazamiento geoestacionario, Vicente et al. 2002) | sólo sus tests. `parallax_correct_field` no se llama desde ninguna vista. **Consecuencia: la pluma se dibuja sin corrección de parallax: un tope a 10 km sobre el nivel del mar aparece corrido hacia el sur 5 km en Láscar, 10 en Villarrica y 13 en Hudson. Desde dic-2026 se avisa en pantalla, con los km de cada volcán, bajo la grilla y bajo el mapa de altura propia (`texto_corrimiento`).** |
 | `src/process/wind_shear_height.py` | Estimar altura por deriva/cizalle del viento (árbitro independiente del IR) | `scripts/validate_fase3c.py` (validación offline) |
 | `src/process/bt_matching_height.py` | Módulo autónomo de cota por BT-matching | scripts de validación y tests. *(El **método** BT-matching sí está en producción, calculado dentro de `wen_rose_height.py` como `top_bt_matching_km`; lo no cableado es el módulo separado.)* |
 | `src/fetch/goes_lvtp.py` | Perfil T(z) del propio GOES-19 (LVTPF) como cross-check del GFS | `scripts/compare_lvtp_vs_gfs.py`. Ver §B.8.1: cablearlo obliga a revisar el guard de tropopausa. |

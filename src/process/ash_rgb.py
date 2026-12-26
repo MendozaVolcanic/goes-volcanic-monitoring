@@ -4,13 +4,13 @@ Recetas para detección de ceniza volcánica y SO2.
 Funcionan día y noche (solo bandas IR).
 
 Ash RGB (RAMMB/CIRA):
-    Red:   BT(12.3um) - BT(11.2um)   → rango [-6.7, 2.6] K
+    Red:   BT(12.3um) - BT(10.35um)  → rango [-6.7, 2.6] K
     Green: BT(11.2um) - BT(8.4um)    → rango [-6.0, 6.3] K
     Blue:  BT(10.35um)               → rango [243.6, 302.4] K
 
 Ash/SO2 RGB (8.5-11-12, EUMETSAT-adapted):
-    Red:   BT(11.2um) - BT(12.3um)   → rango [-4.0, 2.0] K
-    Green: BT(8.4um) - BT(11.2um)    → rango [-4.0, 5.0] K
+    Red:   BT(12.3um) - BT(11.2um)   → rango [-4.0, 2.0] K (ceniza = alto)
+    Green: BT(11.2um) - BT(8.4um)    → rango [-4.0, 5.0] K (SO2 = alto)
     Blue:  BT(11.2um)                → rango [243.0, 303.0] K
 
 Refs:
@@ -46,7 +46,9 @@ def generate_ash_rgb(
     Returns:
         Array numpy (H, W, 3) con valores RGB en [0, 1].
     """
-    red_data = bt15.values - bt14.values
+    # Contra 10,35 y no contra 11,2 µm: el rango de RAMMB es de esa resta. La máscara
+    # de ceniza sí usa 11,2 - 12,3 (ash_detection), que es otra prueba.
+    red_data = bt15.values - bt13.values
     red = normalize(red_data, *ASH_RGB["red"]["range"])
 
     green_data = bt14.values - bt11.values
@@ -56,7 +58,7 @@ def generate_ash_rgb(
 
     rgb = np.dstack([red, green, blue])
 
-    mask = np.isnan(bt14.values)
+    mask = np.isnan(bt14.values) | np.isnan(bt13.values)
     rgb[mask] = 0
 
     return rgb
@@ -83,12 +85,12 @@ def generate_ash_so2_rgb(
     Returns:
         Array numpy (H, W, 3) con valores RGB en [0, 1].
     """
-    # Red: BT(11.2) - BT(12.3) → reverse absorption (ceniza = negativo)
-    red_data = bt14.values - bt15.values
+    # Red: BT(12.3) - BT(11.2) → absorción inversa: la ceniza lo hace positivo
+    red_data = bt15.values - bt14.values
     red = normalize(red_data, *ASH_SO2_RGB["red"]["range"])
 
-    # Green: BT(8.4) - BT(11.2) → SO2 absorption (SO2 = muy negativo → invertido)
-    green_data = bt11.values - bt14.values
+    # Green: BT(11.2) - BT(8.4) → el SO2 absorbe en 8,4 y lo hace muy positivo
+    green_data = bt14.values - bt11.values
     green = normalize(green_data, *ASH_SO2_RGB["green"]["range"])
 
     # Blue: BT(11.2) → temperatura de superficie/nube

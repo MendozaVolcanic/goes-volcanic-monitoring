@@ -112,10 +112,33 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   03-06-2018 ni Sangay 20-09-2020. (3) No ve las plumas diarias de 1 a 2 km de
   Nevados de Chillán (1 de 20 eventos chicos y medianos en S39). (4) No detecta
   gas/SO₂.
+- **Cómo se muestra en la vista Ash + BTD** (`dashboard/views/ash_viewer.py`):
+  - *Lugar.* La grilla del satélite es curva en lat/lon. Cada píxel se lleva a una
+    malla regular de 0,019° con el vecino más cercano, sin interpolar
+    (`src/process/malla_latlon.py`); la celda sin píxel a 4,5 km o menos queda vacía.
+    Hasta dic-2026 el recorte se estiraba como rectángulo y en "Chile completo" el
+    píxel de cada volcán se dibujaba a entre 370 y 620 km de su triángulo.
+  - *Hora.* La escena lleva el inicio real de su scan y sus cuatro bandas son del
+    mismo scan; si falta una, no se arma (`src/process/pipeline.py`). El botón pide el
+    último scan completo. Una escena de más de 30 min no se abre sola.
+  - *Texto.* El banner informa cuántos píxeles de la región tienen BTD < −1 K y
+    cuántos están a 100 km o menos de un volcán (`resumen_btd`). Nunca va en verde ni
+    afirma calma: antes decía "Sin actividad significativa" con hasta 100 píxeles, y
+    en el control positivo S39 la erupción con más píxeles tuvo 91, mientras el
+    desierto frío del 11-11-2026 09:00 UTC sumó 709 sin erupción. Los 100 km son los
+    del control S39 y sirven para mirar el mapa, no son un criterio de detección.
+- **Colores** (`src/process/ash_rgb.py`, rangos en `src/config.py`): son una ayuda
+  visual, ninguna decisión sale de ellos. El Ash RGB sigue la guía RAMMB/CIRA (rojo =
+  12,3 − 10,35 µm; hasta dic-2026 restaba 11,2 µm con ese rango). El Ash/SO₂ RGB sigue
+  la receta EUMETSAT (rojo = 12,3 − 11,2; verde = 11,2 − 8,4 µm); hasta dic-2026 tenía
+  esos dos signos invertidos y la ceniza salía verde y el SO₂ magenta, al revés de su
+  leyenda. `tests/test_ash_btd_colores.py` lo fija con recortes reales de La Soufrière
+  2021 (ceniza) y Sierra Negra 2018 (SO₂). El suelo del desierto da casi el mismo
+  color que el SO₂ en las dos recetas (§A.2).
 
 ### A.2 Indicador de SO₂ — BTD(8,4 − 11,2 µm)
-- **Archivo:** `src/process/ash_rgb.py:105` (`generate_so2_indicator`), invocado
-  desde `src/process/pipeline.py:115`; se muestra en
+- **Archivo:** `src/process/ash_rgb.py` (`generate_so2_indicator`), invocado
+  desde `src/process/pipeline.py`; se muestra en
   `dashboard/views/ash_viewer.py` (panel "SO₂" + conteo de píxeles).
 - **Qué decide:** marca cada píxel como con o sin señal compatible con SO₂. No confirma gas.
 - **Umbral:** BT(8,4 µm) − BT(11,2 µm) < **−3 K** sugiere SO₂ (el SO₂ absorbe

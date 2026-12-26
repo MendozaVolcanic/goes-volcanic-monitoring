@@ -1,5 +1,7 @@
 # GOES Volcanic Monitoring Dashboard
 
+Traspaso: `STATUS.md` (bloque "## 0."); lo anterior, en `STATUS_HISTORICO.md`.
+
 > ⚖️ **Este proyecto es un SDA en producción bajo Resolución CPLT N°372**: al crear
 > o editar código que clasifique/prediga/decida, aplicar la convención de la
 > `GUIA_MAESTRA_TRANSPARENCIA_ALGORITMICA.md` (cabecera "FICHA SDA" Nivel 1 +

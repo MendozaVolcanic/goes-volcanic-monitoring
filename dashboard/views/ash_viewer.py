@@ -375,7 +375,7 @@ def render():
         [v for v in CATALOG if v.zone != "test"])
     conf_cand = int(np.sum(conf_arr == 2)) if conf_arr.size else 0
     conf_debil = int(np.sum(conf_arr == 1)) if conf_arr.size else 0
-    pct = f"{100*ash_px/total_px:.3f}%" if total_px else "—"
+    pct = f"{100*ash_px/total_px:.3f}%" if total_px else "s/d"
 
     # Agregar hora local al timestamp
     ts_raw = data.get("timestamp", "")

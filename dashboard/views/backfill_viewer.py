@@ -40,7 +40,7 @@ logger = logging.getLogger(__name__)
 # Lista de releases disponibles. Para agregar uno nuevo, sumar tag al dict.
 # El default abajo apunta al primer test (Lascar 8-feb-2026).
 AVAILABLE_BACKFILLS = {
-    "Villarrica 7-jun-2026 (07:30-10:30 UTC) — pulso": "backfill-2026-06-07-villarrica",
+    "Villarrica 7-jun-2026 (07:30-10:30 UTC), pulso": "backfill-2026-06-07-villarrica",
     "Lascar 8-feb-2026 (10:36-19:00 UTC)": "backfill-2026-02-08-lascar",
 }
 
@@ -279,7 +279,7 @@ def _render_volcat_height(tag: str, manifest: dict, ts: str) -> None:
 
     st.markdown("---")
     st.markdown(
-        "#### ⬆ Altura de pluma VOLCAT (km AMSL) — cuantitativo (Pavolonis 2013)"
+        "#### ⬆ Altura de pluma VOLCAT (km sobre el nivel del mar), de SSEC/CIMSS"
     )
     sector = vh.get("sector", "?")
     chosen = _nearest_ts(avail, ts)
@@ -331,7 +331,7 @@ def render():
     from dashboard.manuals import render_manual
     render_manual("backfill")
     header(
-        "📅 Backfill historico — eventos pasados",
+        "📅 Backfill histórico: eventos pasados",
         "Revision dia/hora de productos GOES-19 sobre eventos volcanicos archivados",
     )
 

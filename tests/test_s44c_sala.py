@@ -71,6 +71,13 @@ def test_la_lamina_del_volcan_lleva_el_aviso_fuera_de_la_imagen(monkeypatch):
     assert (banda[:, -8:] > 120).sum() == 0, "el texto se corta a la derecha"
 
 
+def test_el_manual_dice_los_cortes_del_semaforo():
+    from dashboard.manuals import _MANUALS
+    t = re.sub(r"\s+", " ", _MANUALS["guardia"][1])
+    assert (f"verde hasta {MH.LATENCIA_NORMAL_MAX_MIN} min" in t
+            and f"rojo desde {MH.LATENCIA_ATRASO_MIN}" in t)
+
+
 def test_el_menu_de_streamlit_no_tapa_el_reloj():
     fuente = (RAIZ / "dashboard/views/modo_guardia.py").read_text(encoding="utf-8")
     tv = fuente[fuente.index("if tv_mode:"):fuente.index('if tv_mode == "chile"')]

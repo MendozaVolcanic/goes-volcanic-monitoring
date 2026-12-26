@@ -195,7 +195,7 @@ def _ts_age_label(ts: str, now: datetime) -> str:
         m = age_min % 60
         return f"hace {h}h {m}min"
     except Exception:
-        return "—"
+        return "sin hora"
 
 
 def _rotulo_scan(ts_pedido: str, ts_usado: str | None, product: str,
@@ -563,7 +563,7 @@ def _mode_baseline(now: datetime):
 
     st.info(
         "ℹ La 'baseline' es la imagen del mismo volcán a la **misma hora del día** "
-        f"hace {days_ago} día(s). Asumimos que ese día NO había actividad anómala — "
+        f"hace {days_ago} día(s). Asumimos que ese día NO había actividad anómala; "
         "si la había, esta vista no sirve. Útil para detectar **cambios respecto a "
         "lo típico** (cobertura nubosa habitual, sombra de Andes, etc.). "
         "RAMMB conserva un tramo continuo reciente y días sueltos más atrás; "

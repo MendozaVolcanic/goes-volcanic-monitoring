@@ -67,8 +67,14 @@ leyendas de la app usan esta misma tabla, que sale de la guía de CIRA para el
 producto; la guía advierte que su lectura sigue en estudio. En los dos productos
 los colores cambian con la hora, la estación y la latitud.
 
-**GeoColor**: color casi real de día, para ver columnas y plumas. De noche usa
-infrarrojo y ya no es color real.
+De noche, en Ash RGB, el suelo seco tira a gris o rosado, no a celeste.
+
+**GeoColor**: color casi real de día, para ver columnas y plumas. De noche es
+infrarrojo: el **celeste es nube baja** y el gris a blanco, nube alta. **Las luces
+doradas son una capa fija**, armada con imágenes de otro satélite: no son lo que se ve
+en ese momento. Hay una junto al cráter de **Villarrica** (1,1 km al este y 0,9 km al
+norte): salió igual en las 9 noches revisadas, incluso con nube encima. **No la leas como
+incandescencia.** No hemos confirmado de qué es.
 
 **Controles de Nacional y Zona**: **💨 Viento (GFS)** dibuja el viento de un nivel
 que eliges (300, 500 u 850 hPa; GFS es el modelo meteorológico de NOAA) y **🔥 Hot
@@ -140,6 +146,7 @@ falta de hot spots no descarta ceniza**: la ceniza fría no los produce.
 **Referencias**:
 - [Guía rápida Ash RGB, CIRA (PDF)](https://rammb.cira.colostate.edu/training/visit/quick_guides/GOES_Ash_RGB.pdf)
 - [Guía rápida SO2 RGB, CIRA (PDF)](https://rammb.cira.colostate.edu/training/visit/quick_guides/Quick_Guide_SO2_RGB.pdf)
+- [Guía rápida GeoColor, CIRA (PDF)](https://rammb2.cira.colostate.edu/wp-content/uploads/2020/01/QuickGuide_CIRA_GeoColor_2025update.pdf)
 - [Viento GFS, Open-Meteo](https://open-meteo.com/en/docs/gfs-api)
 """,
     ),
@@ -156,7 +163,9 @@ pestañas:
 - **🌋 VOLCAT por zona**: arriba, cuántos volcanes tienen señal VOLCAT y cuáles;
   abajo, la altura, carga, probabilidad o tamaño de partícula de cada zona.
 - **🗺 Mosaico 5 prioritarios**: Nevados de Chillán, Villarrica, Calbuco, Llaima y
-  Cordón Caulle, cada uno con Ash RGB, GeoColor y SO2 RGB.
+  Cordón Caulle, cada uno con Ash RGB, GeoColor y SO2 RGB. **Hi-res** cambia GeoColor
+  por una imagen nuestra: de día, visible de 0,5 km; de noche, un infrarrojo de 2 km,
+  más grueso que RAMMB. Cada celda dice su hora.
 - **🔬 Volcán (4 productos)**: GeoColor, Ash RGB, SO2 RGB y VOLCAT a la vez, para uno
   de los 8 prioritarios. El orden sigue las preguntas de una emergencia: ¿hay
   columna? (GeoColor), ¿es ceniza? (Ash RGB), ¿puede haber gas? (SO2 RGB), ¿qué
@@ -176,7 +185,8 @@ también pinta nubes. Sus cuadros llegan 30 a 50 min después del scan. Que no d
 **Modo Sala** (botón rojo **🖥**): la misma información a pantalla completa y sin
 controles. Se sale con **✖ Salir**, arriba a la izquierda. En la rotación `tv=1` una
 franja superior trae la leyenda, el resumen VOLCAT y un semáforo con la edad de la
-imagen **más vieja** en pantalla.
+imagen **más vieja** en pantalla: verde hasta 32 min, que es lo normal en RAMMB, ámbar
+después y rojo desde 45. Con VOLCAT los cortes son 60 y 120 min.
 
 | Dirección | Qué proyecta |
 |---|---|
@@ -192,6 +202,7 @@ Operacional (cualquiera del catálogo) y, sólo para los 8 prioritarios, en Modo
 Modo Evento y las direcciones `tv=chile` y `tv=volcan`. Por ejemplo,
 `?vista=guardia&volcan=Lascar`. En las demás vistas el volcán se elige a mano. La
 dirección guarda también la pestaña, pero no los interruptores (viento, anillos, regla).
+**El botón Atrás del navegador no cambia de vista**: usa el menú.
 
 **Diamantes rojos**: hot spots de NOAA. Su ausencia no descarta ceniza.
 
@@ -405,9 +416,9 @@ que detecta nubes de ceniza y estima cuatro cosas:
 **Llega 30 a 50 min después del scan.** Es el tiempo de proceso de SSEC, no una caída.
 
 **Cómo leerlo**:
-- **Sin dibujo es lo normal**: sólo pinta cuando detecta ceniza. **No descarta una
-  pluma chica.** También puede equivocarse al revés y pintar nube: revisa si nace en
-  el cráter.
+- **Sin dibujo es lo normal** y **no descarta una pluma chica**.
+- **Con dibujo tampoco basta**: pinta lo que toma por ceniza o polvo, y a veces es nube.
+  En el Altiplano pasa seguido, sin erupción. Revisa si nace en el cráter.
 - La altura sale de comparar la temperatura de la nube con la del aire a cada nivel.
   Con ceniza delgada es más incierta.
 - **Resolución**: Copahue, Calbuco y Planchón-Peteroa tienen sector propio (píxel de
@@ -455,7 +466,7 @@ volcán de un día a otro.
    y sin regla.
 
 Cómo leerlo:
-- **Cuadro sin dibujo es lo normal**: VOLCAT sólo pinta cuando detecta ceniza.
+- **Cuadro sin dibujo es lo normal** y no descarta una pluma chica.
 - La ventana termina en el **último cuadro que publicó SSEC**, no en la hora
   actual (SSEC publica con 30 a 50 min de atraso); la página dice esa edad.
 - Si SSEC **no publicó** algún cuadro, o no se pudo bajar, la página lista
@@ -504,11 +515,13 @@ para un informe.
    - **MP4**: video liviano, recomendado para informes y presentaciones. Puedes elegir
      la velocidad.
    - **GIF**: para correo o web. Pesa más.
+   - En MP4 y GIF de un volcán, un km mide lo mismo a lo ancho y a lo alto: la barra de
+     escala sirve en las dos direcciones.
    - **ZIP**: las imágenes sueltas, sin texto encima, con una tabla de coordenadas.
 
 **✨ 0,5 km (hi-res)**: sólo para GeoColor de los 8 prioritarios. Tiene más detalle,
-pero un cuadro cada 30 min, y muestra lo que haya guardado: hasta 12 h, sin respetar
-la duración ni el radio elegidos.
+pero guarda un cuadro por corrida de un proceso que se atrasa: puede haber uno o dos en
+12 h. Muestra todo lo guardado, sin respetar la duración ni el radio elegidos.
 
 **Ojo con el BTD de esta página**: lo entrega RAMMB ya coloreado y usa 10,3 menos
 12,3 µm. Para valores en kelvin usa **Ash + BTD**.
@@ -548,6 +561,20 @@ de la ceniza (rojo en Ash RGB) o verde dominante (en SO2 RGB), scan a scan, en l
 }
 
 
+# Una sola lista, al pie de todos los manuales: la sigla aparece en cualquier vista.
+_SIGLAS = """
+**Siglas y palabras en inglés**: **ABI**, la cámara de GOES-19 · **Ash**, ceniza ·
+**BTD**, diferencia de temperatura de brillo entre dos bandas infrarrojas · **FDCF**,
+producto de fuego de NOAA, de donde salen los hot spots · **FRP**, potencia radiativa
+del fuego, en MW · **GFS**, modelo del tiempo de NOAA · **Hot spot**, punto caliente ·
+**L1b**, dato calibrado del satélite, antes de armar productos · **RAMMB/CIRA**, centro
+de Colorado que arma las imágenes a color · **RGB**, imagen que combina bandas en rojo,
+verde y azul · **Scan**, barrido completo del satélite, uno cada 10 min · **SSEC/CIMSS**,
+centro de Wisconsin que hace VOLCAT · **UTC**, hora universal · **VAA**, aviso de ceniza
+para la aviación.
+"""
+
+
 def render_manual(view_key: str) -> None:
     """Renderiza el manual de una vista como expander colapsado.
 
@@ -562,4 +589,4 @@ def render_manual(view_key: str) -> None:
         return
     title, body = _MANUALS[view_key]
     with st.expander(f"📖 Cómo interpretar: {title}", expanded=False):
-        st.markdown(body, unsafe_allow_html=False)
+        st.markdown(body + _SIGLAS, unsafe_allow_html=False)

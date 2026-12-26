@@ -620,7 +620,7 @@ def _render_volcat_one_zona_tv(zona: str, sector: str, instr: str, height: int,
         # audit Modo Guardia)
         st.markdown(
             f"<div style='color:#7a8a9a; text-align:center; padding:3rem;'>"
-            f"VOLCAT Zona {zona} — {reason}</div>", unsafe_allow_html=True)
+            f"VOLCAT Zona {zona}: {reason}</div>", unsafe_allow_html=True)
 
     try:
         meta = _volcat_latest_cached(sector, instr, "Ash_Height")
@@ -696,7 +696,7 @@ def _render_volcat_zoom_tv(volcano_name: str, height: int, pad: float = 0.5,
     def _ph(reason):
         st.markdown(
             f"<div style='color:#7a8a9a; text-align:center; padding:3rem;'>"
-            f"VOLCAT {volcano_name} — {reason}</div>", unsafe_allow_html=True)
+            f"VOLCAT {volcano_name}: {reason}</div>", unsafe_allow_html=True)
 
     v = get_volcano(volcano_name)
     if v is None:
@@ -972,8 +972,8 @@ def _render_volcan_zoom_tv(volcano_name: str, show_hotspots: bool, height: int):
     if hecho:
         _emit_tv_png(hecho[0])
     else:
-        _tv_placeholder(f"Preparando zoom {volcano_name} "
-                        f"— se compone en segundo plano…")
+        _tv_placeholder(f"Preparando el zoom a {volcano_name}: "
+                        f"se arma en segundo plano…")
 
 
 # ── Rotacion del Modo Sala TV con CADENCIA UNIFORME ──────────────────
@@ -1928,8 +1928,8 @@ def _render_4_zonas_image_tv(product: str, show_volcanoes: bool,
     if hecho:
         _emit_tv_png(hecho[0])
     else:
-        _tv_placeholder(f"Preparando {PRODUCT_OPTIONS.get(product, product)} "
-                        f"— las 4 zonas se cargan en segundo plano…")
+        _tv_placeholder(f"Preparando {PRODUCT_OPTIONS.get(product, product)}: "
+                        f"las 4 zonas se cargan en segundo plano…")
 
 
 def _render_4_zonas_inner(product: str, show_volcanoes: bool, show_hotspots: bool,
@@ -1950,7 +1950,7 @@ def _render_4_zonas_inner(product: str, show_volcanoes: bool, show_hotspots: boo
         if minimal:  # TV: mensaje prolijo, no una caja roja de error
             st.markdown(
                 "<div style='color:#d29922; text-align:center; padding:4rem; "
-                "font-size:1rem;'>⏳ Esperando a RAMMB/CIRA — "
+                "font-size:1rem;'>⏳ Esperando a RAMMB/CIRA: "
                 "reintentando en el próximo ciclo…</div>",
                 unsafe_allow_html=True)
         else:

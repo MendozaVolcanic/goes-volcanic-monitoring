@@ -958,7 +958,7 @@ def _tira_altura_propia(volcan_name: str, radius_deg: float = RADIUS_DEG):
     9.9-95.5% (mediana 76%) en este encuadre, asi que cualquier umbral absoluto
     dispara siempre o nunca.
 
-    El hot spot detecta anomalia termica en el CRATER, no pluma: una erupcion
+    El hot spot detecta calor en el ENCUADRE, no pluma: una erupcion
     freatica (Villarrica, Chillan) puede dar columna de ceniza sin ninguno, y
     ese caso lo dispara el ojo del operador con el boton.
     """
@@ -985,10 +985,8 @@ def _tira_altura_propia(volcan_name: str, radius_deg: float = RADIUS_DEG):
     key = f"altura_{volcan_name}_{radius_deg:.2f}"
     auto = bool(hotspots)
     if auto:
-        st.caption(
-            f"▶ Disparado automáticamente: {len(hotspots)} hot spot(s) NOAA "
-            f"FDCF en el encuadre. El hot spot marca anomalía térmica en el "
-            f"cráter, no pluma: el cálculo dirá si hay firma de ceniza que medir.")
+        from dashboard.map_helpers import aviso_altura_disparada
+        st.caption(aviso_altura_disparada(hotspots, v.lat, v.lon))
     correr = auto or st.button(
         "Calcular altura de tope",
         key=f"btn_{key}",

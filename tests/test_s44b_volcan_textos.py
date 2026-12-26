@@ -159,3 +159,24 @@ def test_la_leyenda_nombra_solo_los_niveles_dibujados():
     s = _symbol_html("wind", ("300hPa", "500hPa"))
     assert "300/500 hPa" in s and "850" not in s and WIND_LEVELS_VIZ[2][2] not in s
     assert "300/500/850 hPa" in _symbol_html("wind")
+
+
+# ── Tira de altura ──────────────────────────────────────────────────────────
+
+def test_el_disparo_dice_a_que_distancia_esta_el_foco():
+    from types import SimpleNamespace
+
+    from dashboard.map_helpers import aviso_altura_disparada
+    focos = [SimpleNamespace(lat=-39.42 + 0.5, lon=-71.93),
+             SimpleNamespace(lat=-39.42 + 0.25, lon=-71.93)]
+    t = aviso_altura_disparada(focos, -39.42, -71.93)
+    assert "2 hot spot" in t and "a 28 km del cráter" in t
+    assert "en el cráter" not in t
+
+
+def test_sin_disparo_con_nube_dice_que_no_se_sabe():
+    from dashboard.map_helpers import aviso_altura_sin_disparo
+    ahora = datetime.now(timezone.utc)
+    t = aviso_altura_sin_disparo(ahora, "78 MB", crater="nube")
+    assert "no se sabe si lo hay en el cráter" in t and "nube" in t
+    assert "no se sabe" not in aviso_altura_sin_disparo(ahora, "78 MB", crater="visto")

@@ -873,10 +873,24 @@ def aviso_altura_sin_disparo(scan_dt, costo_txt, crater=None):
         return (f"FDCF no consultable: no se sabe si hay hot spot en el encuadre. "
                 f"Si ves columna en los mapas de arriba, aprieta el botón (el "
                 f"cálculo cuesta {costo_txt}).")
-    vista = ("cráter a la vista" if crater == "visto" else
-             f"{_CRATER_TXT[crater]}, así que no descarta calor en el cráter")
-    return (f"Sin hot spot en el encuadre: {vista}. Si ves columna en los mapas de "
-            f"arriba, aprieta el botón (el cálculo cuesta {costo_txt}).")
+    inicio = ("Sin hot spot en el encuadre, cráter a la vista" if crater == "visto"
+              else "Sin hot spot marcado, pero no se sabe si lo hay en el cráter: "
+                   f"{_CRATER_TXT[crater]}, así que no descarta calor")
+    return (f"{inicio}. Si ves columna en los mapas de arriba, aprieta el botón "
+            f"(el cálculo cuesta {costo_txt}).")
+
+
+def aviso_altura_disparada(hotspots, lat, lon) -> str:
+    """Texto de la tira de altura cuando la disparó un hot spot del encuadre.
+
+    Dice a qué distancia está: el encuadre llega a 3° de radio y el foco puede ser
+    de otro volcán o un incendio, no del cráter que se mira.
+    """
+    d = min(hotspot_distance_km(lat, lon, h.lat, h.lon) for h in hotspots)
+    return (f"▶ Disparado automáticamente: {len(hotspots)} hot spot(s) NOAA FDCF en "
+            f"el encuadre, el más cercano a {d:.0f} km del cráter. Un hot spot marca "
+            "calor, no pluma, y lejos del cráter puede ser otro volcán o un incendio: "
+            "el cálculo dirá si hay firma de ceniza que medir.")
 
 
 def mensaje_vaa(vaa):

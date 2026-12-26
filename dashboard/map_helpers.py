@@ -475,14 +475,24 @@ def draw_volcano_marker_pil(draw, cx: float, cy: float, size: float = 6,
         cx/cy: centro en píxeles de la imagen.
         size:  medio-ancho del triángulo en píxeles.
         color: color del trazo.
-        halo:  color del contorno exterior de contraste (None = sin halo).
+        halo:  color del contorno de contraste, por FUERA (None = sin halo).
                Necesario sobre nubes blancas, donde el cian fino se pierde.
     """
     pts = [(cx, cy - size), (cx + size, cy + size * 0.75),
            (cx - size, cy + size * 0.75)]
     w = max(1, int(round(size * 0.22)))
     if halo is not None:
-        draw.polygon(pts, fill=None, outline=halo, width=w + 2)
+        # PIL traza el ancho hacia ADENTRO del polígono: con el mismo triángulo el
+        # halo tapaba el hueco. Va en uno más grande, a `b` px por fuera de cada
+        # lado, y se ve sólo ese borde.
+        b = 2
+        lado = float(np.hypot(size, size * 1.75))
+        punta = b * lado / size                    # corrimiento del vértice de arriba
+        base = b * (lado + size) / (size * 1.75)   # y de los dos de abajo, en x
+        draw.polygon([(cx, cy - size - punta),
+                      (cx + size + base, cy + size * 0.75 + b),
+                      (cx - size - base, cy + size * 0.75 + b)],
+                     fill=None, outline=halo, width=b + (w > 1))
     draw.polygon(pts, fill=None, outline=color, width=w)
 
 

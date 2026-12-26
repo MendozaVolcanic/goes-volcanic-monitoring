@@ -1,14 +1,18 @@
 # Dependencias mínimas para GitHub Actions (sin Streamlit, cartopy ni folium)
-s3fs>=2024.0.0
-xarray>=2024.0.0
-h5netcdf>=1.3.0
-h5py>=3.10.0
-netcdf4>=1.6.0
-numpy>=1.26.0
-scipy>=1.12.0
-pyproj>=3.6.0
-Pillow>=10.0.0
-pandas>=2.1.0
+# TOPES: cada paquete llega hasta la version mayor probada en CI el 25-dic-2026.
+# Sin tope, un rebuild de Hugging Face o una corrida de cron podia instalar una
+# version mayor nueva sin que cambiara nada en el repo. Para subir un tope:
+# cambiarlo en los dos archivos de requisitos y dejar que CI lo pruebe.
+s3fs>=2024.0.0,<2027
+xarray>=2024.0.0,<2027
+h5netcdf>=1.3.0,<2
+h5py>=3.10.0,<4
+netcdf4>=1.6.0,<2
+numpy>=1.26.0,<3
+scipy>=1.12.0,<2
+pyproj>=3.6.0,<4
+Pillow>=10.0.0,<13
+pandas>=2.1.0,<4
 # Para reportes PDF (lascar_pdf.yml)
-matplotlib>=3.8.0
-requests>=2.31.0
+matplotlib>=3.8.0,<4
+requests>=2.31.0,<3

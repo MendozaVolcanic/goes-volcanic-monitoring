@@ -88,7 +88,7 @@ def test_slicing_matches_full_disk():
     assert len(sliced) == 1, [h.to_dict() for h in sliced]
     assert [h.to_dict() for h in sliced] == [h.to_dict() for h in full]
     h = sliced[0]
-    assert h.frp_mw == 120.0 and h.confidence == "high"
+    assert h.frp_mw == 120.0 and h.confidence == "buena"
     assert abs(h.lat - VILLARRICA[0]) < 0.15 and abs(h.lon - VILLARRICA[1]) < 0.15
 
 
@@ -126,7 +126,7 @@ def test_no_bounds_reads_everything():
 
     hs = extract_hotspots(_fdcf_ds(), bounds=None)
     assert [h.frp_mw for h in hs] == [120.0, 30.0]
-    assert [h.confidence for h in hs] == ["high", "low"]
+    assert [h.confidence for h in hs] == ["buena", "media"]
 
 
 def test_high_conf_only_filters_low_confidence():

@@ -17,7 +17,8 @@ sin distractores.
 """
 
 import logging
-from datetime import datetime, timezone
+import re
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import plotly.graph_objects as go
@@ -30,7 +31,7 @@ try:
     from src.config import VOLCANIC_ZONES
     from src.fetch.goes_fdcf import HotSpot, fetch_latest_hotspots
     from src.fetch.rammb_slider import (
-        fetch_frame_robust, get_latest_timestamps, ZOOM_ZONE,
+        fetch_frame_robust_detallado, get_latest_timestamps, ZOOM_ZONE,
     )
     from src.volcanos import CATALOG, PRIORITY_VOLCANOES
 except Exception:
@@ -87,6 +88,29 @@ def _hotspots_zone(zone_key: str) -> tuple[list[HotSpot], datetime | None]:
     return filter_hotspots_near_volcanoes(hs), dt
 
 
+class _NoMemorizar(Exception):
+    """Lleva un resultado que sirve ahora pero no debe quedar en caché.
+
+    `st.cache_data` no guarda una llamada que lanza. Sin esto, un tile que no
+    bajó quedaba 15 minutos congelado como imagen de la zona, aunque RAMMB
+    respondiera al tick siguiente.
+    """
+
+
+def _sin_memorizar_fallas(cacheada, *args):
+    """Llama a una función cacheada y rescata el resultado de `_NoMemorizar`."""
+    try:
+        return cacheada(*args)
+    except _NoMemorizar as e:
+        return e.args[0]
+
+
+def _zone_frame(product: str, timestamps: tuple, zone_key: str, uniform: bool):
+    """(img, ts_usado, zoom_usado, sin_dato) de una zona."""
+    return _sin_memorizar_fallas(_zone_frame_cached, product, timestamps,
+                                 zone_key, uniform)
+
+
 @st.cache_data(ttl=900, show_spinner=False)
 def _zone_frame_cached(product: str, timestamps: tuple, zone_key: str,
                        uniform: bool):
@@ -100,9 +124,12 @@ def _zone_frame_cached(product: str, timestamps: tuple, zone_key: str,
     """
     bounds = (_uniform_aspect_bounds()[zone_key] if uniform
               else VOLCANIC_ZONES[zone_key])
-    return fetch_frame_robust(
+    out = fetch_frame_robust_detallado(
         product, list(timestamps), bounds,
         zoom_preferred=ZOOM_ZONE, zoom_fallback=ZOOM_ZONE - 1)
+    if out[0] is None or out[3]:
+        raise _NoMemorizar(out)
+    return out
 
 
 def _array_to_data_url(arr):
@@ -821,7 +848,10 @@ def _compose_volcan_panels(v, radius_deg: float, panels: list, ph: int = 720):
 
 @st.cache_data(ttl=600, show_spinner=False)
 def _volcan_zoom_png(volcano_name: str, bucket: str, show_hotspots: bool):
-    """Imagen compuesta del zoom (CACHEADA por bucket de tiempo) -> bytes PNG.
+    """Zoom compuesto (CACHEADO por bucket de tiempo) -> (PNG, horas).
+
+    `horas` es {producto: datetime UTC de la imagen dibujada}: con eso el
+    semáforo de la sala mide lo que se ve y no lo último que publicó RAMMB.
 
     Antes el slot bajaba los 3 productos EN SERIE (~9s) + el manifiesto hi-res
     DENTRO de su ventana de 12s -> la imagen aparecía recién a los ~9s y se veía
@@ -838,6 +868,7 @@ def _volcan_zoom_png(volcano_name: str, bucket: str, show_hotspots: bool):
         GRID_PANELS_TV, RADIUS_DEG as V_RADIUS, _hotspots_volcan,
         fetch_volcan_product,
     )
+    from dashboard.map_helpers import separar_edad
     from src.volcanos import get_volcano
 
     v = get_volcano(volcano_name)
@@ -861,6 +892,9 @@ def _volcan_zoom_png(volcano_name: str, bucket: str, show_hotspots: bool):
     def _one(panel):
         img, ts_label = fetch_volcan_product(
             panel["id"], v.name, v.lat, v.lon, bounds, now)
+        # La edad no va dentro del PNG: envejece mientras la imagen queda fija
+        # en la pared. La hora sí, y la edad la lleva el semáforo.
+        ts_label, _ = separar_edad(ts_label)
         return panel["id"], panel["label"], img, ts_label
 
     # GRID_PANELS_TV es la MISMA lista que recorre el slot `tv=volcan` en vivo,
@@ -870,8 +904,9 @@ def _volcan_zoom_png(volcano_name: str, bucket: str, show_hotspots: bool):
     with ThreadPoolExecutor(max_workers=3) as ex:
         results = list(ex.map(_one, GRID_PANELS_TV))  # preserva el orden
 
-    panels = []
+    panels, horas = [], {}
     for prod_id, label, img, ts_label in results:
+        horas[label] = _hora_de_rotulo(ts_label, now) if img is not None else None
         hs = hotspots if prod_id == "eumetsat_ash" else None
         panels.append((label, img, ts_label, hs))
 
@@ -887,7 +922,36 @@ def _volcan_zoom_png(volcano_name: str, bucket: str, show_hotspots: bool):
             stroke_width=2, stroke_fill=(0, 0, 0))
     buf = io.BytesIO()
     composed.save(buf, format="PNG")
-    return buf.getvalue()
+    return buf.getvalue(), horas
+
+
+def _hora_de_rotulo(rotulo: str, ahora: datetime) -> datetime | None:
+    """Hora UTC de la imagen a partir de su rótulo ("20:10 UTC · ...").
+
+    `fetch_volcan_product` entrega la hora sólo como texto. El día es el último
+    en que esa hora ya pasó; None si el rótulo no trae hora.
+    """
+    m = re.match(r"\s*(\d{2}):(\d{2}) UTC", rotulo or "")
+    if not m:
+        return None
+    dt = ahora.replace(hour=int(m[1]), minute=int(m[2]), second=0, microsecond=0)
+    # Margen de 5 min: el reloj del servidor puede ir algo atrasado.
+    return dt - timedelta(days=1) if dt > ahora + timedelta(minutes=5) else dt
+
+
+def _mas_vieja(horas: dict) -> tuple[str, datetime | None]:
+    """(nombre, hora) de la imagen más vieja; una sin hora gana siempre.
+
+    Qué: el semáforo muestra el PEOR panel. Por qué: con el promedio o el más
+    nuevo, un GeoColor de hace una hora quedaba bajo un aviso de "27 min".
+    """
+    if not horas:
+        return "imagen", None
+    for nombre, dt in horas.items():
+        if dt is None:
+            return nombre, None
+    nombre = min(horas, key=horas.get)
+    return nombre, horas[nombre]
 
 
 def _render_volcan_zoom_tv(volcano_name: str, show_hotspots: bool, height: int):
@@ -902,9 +966,9 @@ def _render_volcan_zoom_tv(volcano_name: str, show_hotspots: bool, height: int):
     # que con cache frio tardaba ~6s y bloqueaba el fragment). El estilo INLINE
     # del <img> mantiene aspecto (anillos circulares) y mismo ciclo de vida que
     # la imagen -> sin pestaneo. Ver prewarm_tv_caches / _emit_tv_png.
-    png = _TV_PRODUCED.get(f"volcan:{volcano_name}")
-    if png:
-        _emit_tv_png(png)
+    hecho = _TV_PRODUCED.get(f"volcan:{volcano_name}")
+    if hecho:
+        _emit_tv_png(hecho[0])
     else:
         _tv_placeholder(f"Preparando zoom {volcano_name} "
                         f"— se compone en segundo plano…")
@@ -931,8 +995,9 @@ TV_VOLCAN_ZOOMS = ["Villarrica", "Nevados de Chillan",
 def _render_tv_status(scan_dt=None, scan_label="scan",
                       ok_min=15, warn_min=30):
     """Panel de estado OVERLAY (esquina superior derecha) del Modo Sala TV:
-    reloj actual (UTC + local) y, si se da scan_dt, la edad del ultimo scan
+    reloj actual (UTC + local) y la edad de la imagen MÁS VIEJA en pantalla,
     con color de alerta (verde <ok_min, amarillo <warn_min, rojo si mas).
+    Sin hora conocida lo dice en gris: no saber no es estar al día.
 
     Los umbrales son por-producto: RAMMB es ~6-10 min (ok=15/warn=30), pero
     VOLCAT tiene latencia EXTERNA de SSEC ~30-50 min (normal, no es caida) ->
@@ -946,7 +1011,12 @@ def _render_tv_status(scan_dt=None, scan_label="scan",
         f"line-height:1.1;'>{now.strftime('%H:%M')} UTC</div>",
         f"<div style='color:#8899aa; font-size:0.72rem;'>{fmt_chile(now)}</div>",
     ]
-    if scan_dt is not None:
+    if scan_dt is None:
+        # Callar la falta de hora se leía como que no había nada que avisar.
+        parts.append(
+            f"<div style='color:#8b98a5; font-weight:700; font-size:0.74rem; "
+            f"margin-top:2px;'>● {scan_label}: sin hora ⚠</div>")
+    else:
         age = int((now - scan_dt).total_seconds() / 60)
         color = "#3fb950" if age < ok_min else "#d29922" if age < warn_min else "#ff4444"
         alert = "" if age < warn_min else " ⚠"
@@ -957,6 +1027,189 @@ def _render_tv_status(scan_dt=None, scan_label="scan",
         f"<div class='tv-status' style='text-align:right;'>{''.join(parts)}</div>",
         unsafe_allow_html=True,
     )
+
+
+# ── Franja superior de la sala ───────────────────────────────────────
+# QUÉ: una banda propia para el cartel, y la imagen empieza debajo. POR QUÉ: el
+# cartel flotaba sobre la imagen y tapaba los nombres de zona, los títulos de
+# producto y la hora de los paneles centrales. Los dos contenedores van fijos a
+# la ventana para que nada en flujo empuje el mapa fuera de la pantalla (la
+# pared no tiene quien la desplace). El alto crece con la pantalla, y la letra
+# también: 70 px en 640 de alto, 81 px en 1080.
+TV_FRANJA_ALTO = "max(70px, 7.5vh)"
+TV_FRANJA_TIRAS = 3
+
+_TV_FRANJA_CSS = f"""<style>
+  .st-key-tv_franja {{
+    position: fixed !important; top: 0; left: 0; right: 0; z-index: 900;
+    height: {TV_FRANJA_ALTO}; overflow: hidden;
+    display: flex; flex-direction: column; flex-wrap: nowrap;
+    justify-content: center; align-items: stretch; gap: 0 !important;
+    /* izquierda: botón Salir; derecha: reloj y semáforo */
+    padding: 0 170px 0 100px !important; background: #0a0e14;
+  }}
+  .st-key-tv_cuerpo {{
+    position: fixed !important; top: {TV_FRANJA_ALTO}; left: 0; right: 0;
+    bottom: 0; overflow: hidden; gap: 0 !important;
+  }}
+  .st-key-tv_franja [data-testid="stElementContainer"]:has(.tv-legend) {{
+    position: static !important; transform: none !important;
+    width: 100% !important; max-width: none !important;
+  }}
+  /* Streamlit le pone -1rem abajo a cada bloque: encimaba las tiras */
+  .st-key-tv_franja [data-testid="stMarkdownContainer"] {{
+    margin-bottom: 0 !important;
+  }}
+  .st-key-tv_franja .tv-legend {{
+    min-height: 0 !important; margin: 0 !important; padding: 1px 0 !important;
+    background: none !important; box-shadow: none !important;
+    opacity: 1 !important; column-gap: 0.7em !important; row-gap: 0 !important;
+    font-size: clamp(11px, 0.8vw, 20px) !important; line-height: 1.35;
+  }}
+  /* los dos primeros traen el alto de Python (900 px) y en 1080 recortaban
+     los últimos 100 px del mapa */
+  .st-key-tv_cuerpo [data-testid="stElementContainer"]:has([data-testid="stPlotlyChart"]),
+  .st-key-tv_cuerpo [data-testid="stFullScreenFrame"]:has([data-testid="stPlotlyChart"]),
+  .st-key-tv_cuerpo [data-testid="stPlotlyChart"],
+  .st-key-tv_cuerpo [data-testid="stPlotlyChart"] > div,
+  .st-key-tv_cuerpo [data-testid="stPlotlyChart"] iframe {{
+    height: calc(100vh - {TV_FRANJA_ALTO}) !important;
+  }}
+  /* Zoom de un volcán: nombre a la izquierda, leyendas a la derecha */
+  .st-key-tv_franja:has(.tv-nombre) {{
+    display: grid; grid-template-columns: max-content 1fr;
+    column-gap: 1.4rem !important; align-content: center;
+  }}
+  .st-key-tv_franja [data-testid="stElementContainer"]:has(.tv-nombre) {{
+    grid-row: 1 / span 2; align-self: center;
+  }}
+</style>"""
+
+
+def _hora_del_slot(kind: str, val, vspecs) -> tuple[str, datetime | None, dict]:
+    """(qué imagen, su hora UTC, umbrales) de lo que el slot está mostrando.
+
+    Qué: la hora viaja junto al PNG (o sale del cuadro VOLCAT que se dibuja).
+    Por qué: antes salía de lo último publicado por RAMMB, así que con el
+    productor detenido la pared seguía en verde sobre una imagen vieja.
+    """
+    if kind in ("rgb", "volcan"):
+        hecho = _TV_PRODUCED.get(f"{kind}:{val}")
+        return (*_mas_vieja(hecho[1] if hecho else {}), {})
+    horas = {}
+    try:
+        from dashboard.views.volcat_viewer import (
+            _volcat_dt_obj, _volcat_latest_cached)
+        from src.fetch.volcat_api import resolve_volcat_sector
+        from src.volcanos import get_volcano
+        sectores = ([(s, i) for _z, s, i, _v in vspecs]
+                    if kind == "volcat_zonas"
+                    else [resolve_volcat_sector(get_volcano(n)) for n in val])
+        for sector, instr in dict.fromkeys(sectores):
+            m = _volcat_latest_cached(sector, instr, "Ash_Height")
+            horas[sector] = _volcat_dt_obj(m.get("datetime")) if m else None
+    except Exception:
+        logger.exception("hora VOLCAT de la sala")
+        horas = {}
+    # Umbrales propios: SSEC tarda 30 a 50 min por diseño, no es una caída.
+    return "VOLCAT", _mas_vieja(horas)[1], dict(ok_min=60, warn_min=120)
+
+
+def _franja_del_slot(kind: str, val, show_volcanoes: bool,
+                     show_hotspots: bool) -> int:
+    """Texto de la franja: qué se está viendo y cómo leer sus colores.
+
+    Devuelve cuántas tiras dibujó (a lo más TV_FRANJA_TIRAS)."""
+    from dashboard.map_helpers import render_compact_legend
+    if kind == "rgb":
+        render_compact_legend(
+            val, tv=True,
+            # sólo los glifos que este render dibuja de verdad (los toggles
+            # de la sala pueden apagar volcanes u hot spots)
+            symbols=(("volcano",) if show_volcanoes else ())
+                    + (("hotspot",) if show_hotspots else ()),
+            extra_left="<span style='color:#ff6644; font-weight:700; "
+                       "margin-right:0.2rem;'>🔄</span>",
+        )
+    elif kind == "volcan":
+        st.markdown(
+            f"<div class='tv-legend tv-nombre'>"
+            f"<div style='color:#ffffff; font-weight:800; font-size:1.8em; "
+            f"line-height:1.15; white-space:nowrap;'>🌋 {val.upper()}</div>"
+            f"<div style='color:#aab4c0;'>Zoom · anillos 5/10/25 km · la "
+            f"resolución va en cada panel</div></div>",
+            unsafe_allow_html=True,
+        )
+        # Los colores de Ash y SO2 sólo se entienden con su leyenda. GeoColor
+        # no lleva: su panel dice si es visible en alta resolución o RAMMB.
+        # Los hot spots se dibujan sólo en el panel Ash.
+        render_compact_legend(
+            "eumetsat_ash", tv=True,
+            symbols=("hotspot",) if show_hotspots else ())
+        render_compact_legend("jma_so2", tv=True, symbols=("volcano",))
+        return 3
+    else:
+        que = ("4 zonas (Norte, Centro, Sur, Austral)" if kind == "volcat_zonas"
+               else f"zoom a {len(val)} volcanes")
+        st.markdown(
+            f"<div class='tv-legend' style='display:flex; "
+            f"justify-content:space-between;'>"
+            f"<span style='color:#ff6644; font-weight:700;'>🔄 VOLCAT · "
+            f"Altura de pluma (km AMSL) · {que}</span>"
+            f"<span style='color:#8899aa;'>SSEC/CIMSS · Pavolonis 2013 · "
+            f"GOES-19</span></div>",
+            unsafe_allow_html=True,
+        )
+        st.markdown(_resumen_volcat_html(_TV_SENALES), unsafe_allow_html=True)
+        return 2
+    return 1
+
+
+def _resumen_volcat_html(guardado: tuple | None, ahora=None) -> str:
+    """Resumen de la señal VOLCAT y su aviso, para la pared.
+
+    Qué: cuántos volcanes tienen un objeto anclado al cráter, cuáles, y el aviso
+    de que el producto es experimental. Por qué: la pared mostraba manchas de
+    cientos de km bajo el título "Altura de pluma" sin decir que ninguna tocaba
+    un volcán. Los estados y sus textos salen de `volcat_senal` y
+    `map_helpers`, los mismos de la pestaña "VOLCAT por zona".
+    """
+    from dashboard.map_helpers import (AVISO_VOLCAT_FUENTE, COLOR_SIN_DATO,
+                                       estado_volcat)
+    from dashboard.volcat_senal import resumen_nacional
+    ahora = ahora or datetime.now(timezone.utc)
+    vigente = (guardado is not None
+               and ahora - guardado[1] <= timedelta(minutes=TV_SENALES_MAX_MIN))
+    if not vigente:
+        # Un resumen viejo o ausente no puede leerse como "sin detección".
+        color, texto = COLOR_SIN_DATO, "Resumen por volcán: sin dato reciente"
+    else:
+        r = resumen_nacional(guardado[0])
+        # Manda el peor estado presente. El verde sólo sale si los demás están
+        # en cero: con un volcán sin dato no se puede hablar por todos.
+        peor = next(e for e in ("detecta", "extenso", "no_disponible",
+                                "atrasado", "sin_deteccion") if r["cuenta"][e])
+        color = estado_volcat(next(s for s in guardado[0].values()
+                                   if s["estado"] == peor))["color"]
+
+        def con_nombres(estado):
+            n = [s["volcan"] for s in r["lista"] if s["estado"] == estado]
+            if not n:
+                return "0"
+            return (f"{len(n)} ({', '.join(n[:4])}"
+                    + (f" y {len(n) - 4} más" if len(n) > 4 else "") + ")")
+
+        c = r["cuenta"]
+        texto = (f"Objeto anclado a un cráter: {con_nombres('detecta')} · "
+                 f"extenso sobre un cráter: {con_nombres('extenso')} · "
+                 f"sin detección: {c['sin_deteccion']} · "
+                 f"sin cuadro reciente: {c['atrasado']} · "
+                 f"no disponible: {c['no_disponible']}")
+    return (f"<div class='tv-legend'><span style='color:{color}; "
+            f"font-weight:700;'>● {texto}</span><br>"
+            f"<span style='color:#c0ccd8;'>{AVISO_VOLCAT_FUENTE} Una mancha que "
+            f"no toca un cráter no entra en este conteo: puede ser nube o una "
+            f"pluma ya desprendida.</span></div>")
 
 
 @st.fragment(run_every=f"{TV_SLOT_SECONDS}s")
@@ -973,13 +1226,13 @@ def _rotating_tv_zonas(show_volcanoes: bool, show_hotspots: bool,
     solucion robusta.
     """
     import time as _time
-    from dashboard.map_helpers import render_compact_legend
 
     # Marcar la sala como ACTIVA -> el hilo productor compone; al navegar a otro
     # modo esto deja de actualizarse y el productor pasa a ocioso (libera CPU
     # para que la navegacion sea fluida). (fix HF, jun 2026)
     global _TV_LAST_SEEN
     _TV_LAST_SEEN = _time.time()
+    prewarm_tv_caches(show_hotspots=show_hotspots)  # lo rearranca si murió
 
     # Rotacion (12s c/u): 3 RGB (4 zonas grid) + N zonas VOLCAT (1 en grande)
     # + zoom a Villarrica (sus 3 productos centrados, con switch hi-res).
@@ -1021,106 +1274,32 @@ def _rotating_tv_zonas(show_volcanoes: bool, show_hotspots: bool,
     else:
         idx = (prev_idx + 1) % n
     st.session_state[session_key] = idx
-    kind, val, extra = slots[idx]
+    kind, val, _ = slots[idx]
 
-    scan_dt = None
-    status_kwargs = {}
-    if kind == "rgb":
-        ts_for_status = _recent_ts(val, n=1)
-        scan_dt = parse_rammb_ts(ts_for_status[0]) if ts_for_status else None
-    elif kind == "volcan":
-        # El zoom compone Ash, GeoColor y SO2: Ash es el producto de cabecera.
-        ts_for_status = _recent_ts("eumetsat_ash", n=1)
-        scan_dt = parse_rammb_ts(ts_for_status[0]) if ts_for_status else None
-    elif kind == "volcat_zonas":
-        # Edad del frame de la PRIMERA zona (todas comparten cadencia VOLCAT
-        # ~40 min). Umbrales propios para no marcarlo en rojo de más.
-        try:
-            from dashboard.views.volcat_viewer import (
-                _volcat_dt_obj, _volcat_latest_cached)
-            _sec0 = _vspecs[0][1] if _vspecs else None
-            _ins0 = _vspecs[0][2] if _vspecs else None
-            _m = (_volcat_latest_cached(_sec0, _ins0, "Ash_Height")
-                  if _sec0 else None)
-            scan_dt = _volcat_dt_obj(_m.get("datetime")) if _m else None
-        except Exception:
-            scan_dt = None
-        status_kwargs = dict(scan_label="VOLCAT", ok_min=60, warn_min=120)
-    elif kind == "volcat_row":
-        # Edad del frame del PRIMER volcan de la fila (todos comparten cadencia
-        # VOLCAT ~40 min; con uno alcanza para el semaforo de la sala).
-        try:
-            from dashboard.views.volcat_viewer import (
-                _volcat_dt_obj, _volcat_latest_cached)
-            from src.fetch.volcat_api import resolve_volcat_sector
-            from src.volcanos import get_volcano
-            _v = get_volcano(val[0]) if val else None
-            _sec, _ins = resolve_volcat_sector(_v) if _v else (None, None)
-            _m = _volcat_latest_cached(_sec, _ins, "Ash_Height") if _sec else None
-            scan_dt = _volcat_dt_obj(_m.get("datetime")) if _m else None
-        except Exception:
-            scan_dt = None
-        status_kwargs = dict(scan_label="VOLCAT", ok_min=60, warn_min=120)
-    _render_tv_status(scan_dt, **status_kwargs)  # reloj + edad (overlay der)
-
-    if kind == "rgb":
-        render_compact_legend(
-            val, tv=True,
-            # sólo los glifos que este render dibuja de verdad (los toggles
-            # de la sala pueden apagar volcanes u hot spots)
-            symbols=(("volcano",) if show_volcanoes else ())
-                    + (("hotspot",) if show_hotspots else ()),
-            extra_left="<span style='color:#ff6644; font-weight:700; "
-                       "margin-right:0.2rem;'>🔄</span>",
-        )
-        if TV_ZONAS_RENDER == "image":
-            # Imagen compuesta estatica (robusta, sin el bug del 4to panel).
-            _render_4_zonas_image_tv(val, show_volcanoes, show_hotspots)
-        else:  # "plotly" — path previo (4 charts responsive con stable_keys)
-            _render_4_zonas_inner(val, show_volcanoes, show_hotspots,
-                                  "1x4", height, minimal=True, stable_keys=True,
-                                  uniform_size=True)
-    elif kind == "volcan":  # zoom a un volcán — sus 3 productos centrados
-        # Titulo GRANDE con el nombre del volcan (se pidio que se entienda de un
-        # vistazo que estamos viendo ese volcan), + subtitulo con los productos.
-        st.markdown(
-            f"<div class='tv-legend' style='display:flex; align-items:baseline; "
-            f"gap:0.7rem; background:rgba(17,24,34,0.85); padding:0.25rem 0.9rem; "
-            f"border-radius:4px;'>"
-            f"<span style='color:#ffffff; font-weight:800; font-size:1.7rem; "
-            f"text-shadow:0 2px 6px #000;'>🌋 {val.upper()}</span>"
-            f"<span style='color:#aab4c0; font-size:0.82rem;'>ZOOM · "
-            f"Ash · GeoColor · SO2 (centrados, anillos 5/10/25/50 km) · "
-            f"GeoColor hi-res L1b de día</span></div>",
-            unsafe_allow_html=True,
-        )
-        _render_volcan_zoom_tv(val, show_hotspots, height)
-    elif kind == "volcat_row":  # VOLCAT altura, los N volcanes en alerta en fila
-        st.markdown(
-            f"<div class='tv-legend' style='display:flex; "
-            f"justify-content:space-between; align-items:center; "
-            f"background:rgba(17,24,34,0.85); padding:0.3rem 0.8rem; "
-            f"border-radius:4px; font-size:0.82rem;'>"
-            f"<span style='color:#ff6644; font-weight:700;'>🔄 VOLCAT zoom · "
-            f"Altura de pluma (km AMSL) · {len(val)} volcanes</span>"
-            f"<span style='color:#8899aa;'>SSEC/CIMSS · Pavolonis 2013 · "
-            f"GOES-19</span></div>",
-            unsafe_allow_html=True,
-        )
-        _render_volcat_zoom_row_tv(val, height)
-    else:  # volcat_zonas — las 4 zonas VOLCAT lado a lado (grid, como RGB)
-        st.markdown(
-            f"<div class='tv-legend' style='display:flex; "
-            f"justify-content:space-between; align-items:center; "
-            f"background:rgba(17,24,34,0.85); padding:0.3rem 0.8rem; "
-            f"border-radius:4px; font-size:0.82rem;'>"
-            f"<span style='color:#ff6644; font-weight:700;'>🔄 VOLCAT · "
-            f"Altura de pluma (km AMSL) · 4 zonas (N/C/S/Austral)</span>"
-            f"<span style='color:#8899aa;'>SSEC/CIMSS · Pavolonis 2013 · "
-            f"GOES-19</span></div>",
-            unsafe_allow_html=True,
-        )
-        _render_volcat_zonas_tv(height)
+    nombre_img, scan_dt, status_kwargs = _hora_del_slot(kind, val, _vspecs)
+    st.markdown(_TV_FRANJA_CSS, unsafe_allow_html=True)
+    with st.container(key="tv_franja"):
+        _render_tv_status(scan_dt, nombre_img, **status_kwargs)
+        tiras = _franja_del_slot(kind, val, show_volcanoes, show_hotspots)
+        # Siempre la misma cantidad de tiras: Streamlit deja las sobrantes de
+        # la lámina anterior hasta terminar de dibujar, encimadas en la franja.
+        for _ in range(TV_FRANJA_TIRAS - tiras):
+            st.empty()
+    with st.container(key="tv_cuerpo"):
+        if kind == "rgb":
+            if TV_ZONAS_RENDER == "image":
+                # Imagen compuesta estatica (robusta, sin el bug del 4to panel).
+                _render_4_zonas_image_tv(val, show_volcanoes, show_hotspots)
+            else:  # "plotly": path previo (4 charts responsive, stable_keys)
+                _render_4_zonas_inner(val, show_volcanoes, show_hotspots,
+                                      "1x4", height, minimal=True,
+                                      stable_keys=True, uniform_size=True)
+        elif kind == "volcan":  # zoom a un volcán: sus 3 productos centrados
+            _render_volcan_zoom_tv(val, show_hotspots, height)
+        elif kind == "volcat_row":  # VOLCAT altura, los N volcanes en fila
+            _render_volcat_zoom_row_tv(val, height)
+        else:  # volcat_zonas: las 4 zonas VOLCAT lado a lado (como RGB)
+            _render_volcat_zonas_tv(height)
 
     # NOTA: antes habia un PRE-FETCH SINCRONO del proximo slot aca. Se quito
     # (jun 2026): bloqueaba el thread del fragment DESPUES del render. El
@@ -1142,10 +1321,14 @@ def _rotating_tv_zonas(show_volcanoes: bool, show_hotspots: bool,
 # ~60s tras un restart), muestra un placeholder y sigue rotando. VOLCAT se sirve
 # con plotly desde cache (el productor lo mantiene caliente).
 import threading as _threading
-_TV_PRODUCED: dict[str, bytes] = {}
-_TV_PRODUCER_STARTED = False
+# clave -> (PNG, {nombre de la imagen: hora UTC de lo dibujado, o None})
+_TV_PRODUCED: dict[str, tuple[bytes, dict]] = {}
+_TV_PRODUCER: _threading.Thread | None = None
 _TV_PRODUCER_LOCK = _threading.Lock()  # arranque exactamente-una-vez del hilo
 _TV_LAST_SEEN = 0.0  # epoch de la ultima vez que se RENDERIZO la sala TV
+# ({volcán: señal VOLCAT}, hora en que se calculó) o None si aún no hay.
+_TV_SENALES: tuple | None = None
+TV_SENALES_MAX_MIN = 10    # más viejo que esto, el resumen se declara sin dato
 TV_PRODUCER_PERIOD_S = 20  # cada cuanto el productor refresca todos los slots
 TV_PRODUCER_IDLE_S = 60    # si nadie mira la sala hace mas de esto, el productor
                           # se queda OCIOSO (no compone) -> libera CPU para que
@@ -1158,7 +1341,7 @@ def _emit_tv_png(png: bytes) -> None:
     CLAVE (fix jun 2026): antes el <img> usaba width/height:auto + max-* -> el
     navegador lo mostraba a su tamano NATIVO (~1246px) sin agrandarlo, asi que
     en una pantalla de sala grande se veia CHICO. Ahora el <img> ocupa el
-    viewport completo (100vw x 100vh) y object-fit:contain ESCALA la imagen
+    viewport completo (100vw, y el alto que deja la franja) y object-fit:contain ESCALA la imagen
     para llenar la dimension mayor preservando el aspecto (sin recorte ni
     deformacion).
 
@@ -1179,7 +1362,7 @@ def _emit_tv_png(png: bytes) -> None:
             "{width:100vw !important;}"
             ".st-key-tv_png [data-testid='stImage'] img"
             "{display:block; width:100vw !important;"
-            " height:calc(100vh - 8px) !important;"
+            f" height:calc(100vh - {TV_FRANJA_ALTO}) !important;"
             " object-fit:contain !important;}"
             "</style>",
             unsafe_allow_html=True,
@@ -1196,7 +1379,8 @@ def _tv_placeholder(msg: str) -> None:
 
 
 def prewarm_tv_caches(show_hotspots: bool = True, volcan_zooms=None):
-    """Arranca (1 vez por proceso) el hilo PRODUCTOR del Modo Sala TV.
+    """Arranca el hilo PRODUCTOR del Modo Sala TV, uno por proceso; si murió,
+    arranca otro (se llama en cada vuelta de la rotación).
 
     El productor corre en loop cada TV_PRODUCER_PERIOD_S y deja en _TV_PRODUCED
     el PNG de cada slot RGB y de cada zoom de volcan, y mantiene caliente el
@@ -1205,22 +1389,18 @@ def prewarm_tv_caches(show_hotspots: bool = True, volcan_zooms=None):
     """
     import threading
 
-    # Gate atómico: el check-then-set sin lock dejaba arrancar 2+ hilos
-    # productores si dos sesiones entraban al Modo Sala a la vez. (fix audit)
-    global _TV_PRODUCER_STARTED
-    with _TV_PRODUCER_LOCK:
-        if _TV_PRODUCER_STARTED:
-            return
-        _TV_PRODUCER_STARTED = True
+    global _TV_PRODUCER
+    if _TV_PRODUCER is not None and _TV_PRODUCER.is_alive():
+        return
     zooms = volcan_zooms if volcan_zooms is not None else TV_VOLCAN_ZOOMS
 
     def _rgb_png(product):
         try:
             ts = tuple(_recent_ts(product, n=3))
             if ts:
-                png = _compose_4_zonas_png(product, ts, True, show_hotspots)
-                if png:
-                    _TV_PRODUCED[f"rgb:{product}"] = png
+                hecho = _compose_4_zonas_png(product, ts, True, show_hotspots)
+                if hecho:
+                    _TV_PRODUCED[f"rgb:{product}"] = hecho
         except Exception:
             pass
 
@@ -1281,14 +1461,22 @@ def prewarm_tv_caches(show_hotspots: bool = True, volcan_zooms=None):
                 _volcat_colorbar_split_vertical(meta["image_url"])
         except Exception:
             pass
+        # Resumen por volcán de la franja VOLCAT. Reutiliza los PNG recién
+        # calentados; se calcula aquí para no trabar la rotación.
+        global _TV_SENALES
+        try:
+            from dashboard.volcat_senal import senales_volcat
+            _TV_SENALES = (senales_volcat(), datetime.now(timezone.utc))
+        except Exception:
+            logger.exception("resumen VOLCAT de la sala")
         # Volcan zoom: PNG compuesto.
         for name in zooms:
             try:
                 now = datetime.now(timezone.utc)
                 bucket = f"{now:%Y%m%d%H}{(now.minute // 5) * 5:02d}"
-                png = _volcan_zoom_png(name, bucket, show_hotspots)
-                if png:
-                    _TV_PRODUCED[f"volcan:{name}"] = png
+                hecho = _volcan_zoom_png(name, bucket, show_hotspots)
+                if hecho:
+                    _TV_PRODUCED[f"volcan:{name}"] = hecho
             except Exception:
                 pass
         # eumetsat_ash al final (el lento).
@@ -1308,16 +1496,19 @@ def prewarm_tv_caches(show_hotspots: bool = True, volcan_zooms=None):
                     pass
             _time.sleep(TV_PRODUCER_PERIOD_S)
 
-    t = threading.Thread(target=_producer, name="tv-producer", daemon=True)
-    try:
-        from streamlit.runtime.scriptrunner import add_script_run_ctx
-        add_script_run_ctx(t)
-    except Exception:
-        pass
-    try:
+    # Revisar, crear y arrancar bajo el mismo candado: sin él, dos sesiones que
+    # entran a la vez dejan dos productores. (fix audit)
+    with _TV_PRODUCER_LOCK:
+        if _TV_PRODUCER is not None and _TV_PRODUCER.is_alive():
+            return
+        t = threading.Thread(target=_producer, name="tv-producer", daemon=True)
+        try:
+            from streamlit.runtime.scriptrunner import add_script_run_ctx
+            add_script_run_ctx(t)
+        except Exception:
+            pass
         t.start()
-    except Exception:
-        pass
+        _TV_PRODUCER = t
 
 
 @st.fragment(run_every=f"{ROTATION_SECONDS}s")
@@ -1479,10 +1670,17 @@ def _draw_geo_lines(d, pts, xy, color=(225, 230, 240), width=1):
         prev = cur
 
 
-@st.cache_data(ttl=900, show_spinner=False)
 def _compose_4_zonas_png(product: str, timestamps: tuple,
-                         show_volcanoes: bool, show_hotspots: bool,
-                         ph: int = 700) -> bytes | None:
+                         show_volcanoes: bool, show_hotspots: bool):
+    """(PNG, {zona: hora UTC}) de las 4 zonas; None sin timestamps."""
+    return _sin_memorizar_fallas(_compose_4_zonas_cacheado, product, timestamps,
+                                 show_volcanoes, show_hotspots)
+
+
+@st.cache_data(ttl=900, show_spinner=False)
+def _compose_4_zonas_cacheado(product: str, timestamps: tuple,
+                              show_volcanoes: bool, show_hotspots: bool,
+                              ph: int = 700):
     """Compone las 4 zonas RGB (Norte/Centro/Sur/Austral) en UNA imagen PNG.
 
     Por que imagen y no 4 charts Plotly: en el Modo Sala TV el fragment
@@ -1522,10 +1720,12 @@ def _compose_4_zonas_png(product: str, timestamps: tuple,
 
     def _fetch(zk):
         used_ts = used_zoom = None
+        sin_dato = 1.0
         try:
-            img, used_ts, used_zoom = _zone_frame_cached(
+            img, used_ts, used_zoom, sin_dato = _zone_frame(
                 product, timestamps, zk, True)
         except Exception:
+            logger.exception("zona %s %s", zk, product)
             img = None
         hs, hs_dt = [], None
         if show_hotspots:
@@ -1535,15 +1735,16 @@ def _compose_4_zonas_png(product: str, timestamps: tuple,
                 # Incluye FDCFNoVerificable. El fallo NO queda cacheado 5 min,
                 # y el aviso se dibuja en la banda de la zona.
                 hs, hs_dt = [], None
-        return zk, img, hs, used_ts, used_zoom, hs_dt
+        return zk, img, hs, used_ts, used_zoom, hs_dt, sin_dato
 
     with ThreadPoolExecutor(max_workers=4) as ex:
-        fetched = {zk: (img, hs, uts, uz, hdt)
-                   for zk, img, hs, uts, uz, hdt in ex.map(_fetch, zones)}
+        fetched = {r[0]: r[1:] for r in ex.map(_fetch, zones)}
 
     tiles = []
+    horas: dict = {}
     for zk in zones:
-        img, hs, used_ts, used_zoom, hs_dt = fetched[zk]
+        img, hs, used_ts, used_zoom, hs_dt, sin_dato = fetched[zk]
+        horas[ZONE_LABELS[zk]] = parse_rammb_ts(used_ts) if used_ts else None
         b = ub[zk]
         lon_span = b["lon_max"] - b["lon_min"]
         lat_span = b["lat_max"] - b["lat_min"]
@@ -1617,6 +1818,10 @@ def _compose_4_zonas_png(product: str, timestamps: tuple,
                 d.polygon([(hx, hy - 6), (hx + 6, hy), (hx, hy + 6),
                            (hx - 6, hy)], fill=(255, 51, 0),
                           outline=(15, 18, 24))
+        if img is not None and sin_dato:
+            d.text((8, label_h + 6), aviso_sin_dato(sin_dato),
+                   fill=(255, 170, 68), font=f_res,
+                   stroke_width=2, stroke_fill=(0, 0, 0))
         # Header de zona: nombre + hora (UTC + local) + resolucion DESTACADOS.
         d.rectangle([0, 0, pw, label_h], fill=(15, 20, 28))
         zc = ZONE_COLORS[zk]
@@ -1646,7 +1851,15 @@ def _compose_4_zonas_png(product: str, timestamps: tuple,
         x += t.width + gap
     buf = io.BytesIO()
     out.save(buf, format="PNG")
-    return buf.getvalue()
+    hecho = (buf.getvalue(), horas)
+    if any(z[0] is None or z[5] for z in fetched.values()):
+        raise _NoMemorizar(hecho)
+    return hecho
+
+
+def aviso_sin_dato(fraccion: float) -> str:
+    """Rótulo de una imagen con tiles que no bajaron (la parte con trama)."""
+    return f"⚠ sin imagen en el {max(1, round(100 * fraccion))} % (rayado)"
 
 
 def _render_4_zonas_image_tv(product: str, show_volcanoes: bool,
@@ -1657,9 +1870,9 @@ def _render_4_zonas_image_tv(product: str, show_volcanoes: bool,
     frio). Si el productor aun no dejo el PNG (primeros ~60s tras un restart),
     muestra un placeholder y la rotacion sigue. Ver prewarm_tv_caches.
     """
-    png = _TV_PRODUCED.get(f"rgb:{product}")
-    if png:
-        _emit_tv_png(png)
+    hecho = _TV_PRODUCED.get(f"rgb:{product}")
+    if hecho:
+        _emit_tv_png(hecho[0])
     else:
         _tv_placeholder(f"Preparando {PRODUCT_OPTIONS.get(product, product)} "
                         f"— las 4 zonas se cargan en segundo plano…")
@@ -1750,7 +1963,7 @@ def _render_4_zonas_inner(product: str, show_volcanoes: bool, show_hotspots: boo
 
     def _fetch_one(zone_key: str):
         # Frame CACHEADO (ya reproyectado) -> 2a+ aparición instantánea.
-        img_z, used_ts_z, used_zoom_z = _zone_frame_cached(
+        img_z, used_ts_z, used_zoom_z, sin_dato_z = _zone_frame(
             product, ts_key, zone_key, bool(zbounds))
         hotspots_z, hs_dt_z = [], None
         if show_hotspots:
@@ -1759,13 +1972,15 @@ def _render_4_zonas_inner(product: str, show_volcanoes: bool, show_hotspots: boo
             except Exception:
                 # Idem: incluye FDCFNoVerificable (ver _hotspots_zone).
                 hotspots_z, hs_dt_z = [], None
-        return zone_key, img_z, used_ts_z, used_zoom_z, hotspots_z, hs_dt_z
+        return (zone_key, img_z, used_ts_z, used_zoom_z, hotspots_z, hs_dt_z,
+                sin_dato_z)
 
     results: dict = {}
     fdcf_caido = False
     with ThreadPoolExecutor(max_workers=4) as ex:
-        for zk, img_z, used_ts_z, used_zoom_z, hs_z, hs_dt_z in ex.map(_fetch_one, all_zones):
-            results[zk] = (img_z, used_ts_z, used_zoom_z, hs_z)
+        for (zk, img_z, used_ts_z, used_zoom_z, hs_z, hs_dt_z,
+             sin_dato_z) in ex.map(_fetch_one, all_zones):
+            results[zk] = (img_z, used_ts_z, used_zoom_z, hs_z, sin_dato_z)
             fdcf_caido = fdcf_caido or (show_hotspots and hs_dt_z is None)
     if fdcf_caido:
         from dashboard.map_helpers import aviso_fdcf_html
@@ -1782,7 +1997,7 @@ def _render_4_zonas_inner(product: str, show_volcanoes: bool, show_hotspots: boo
     # frescura de la sala no podia ponerse rojo nunca. (audit 2026-08-30)
     from dashboard.views.modo_guardia_volcan import _zoom_res_label
 
-    def _zone_time_html(uts: str, uzoom: int) -> str:
+    def _zone_time_html(uts: str, uzoom: int, sin_dato: float) -> str:
         if not uts:
             return ""
         zdt = parse_rammb_ts(uts)
@@ -1791,6 +2006,8 @@ def _render_4_zonas_inner(product: str, show_volcanoes: bool, show_hotspots: boo
         det = _zoom_res_label(uzoom)
         if uts != ts:
             det += " · ⚠ scan previo"
+        if sin_dato:
+            det += " · " + aviso_sin_dato(sin_dato)
         if det.strip(" ·"):
             html += (f"<br><span style='font-size:13px; color:#a8b6c4'>"
                      f"{det}</span>")
@@ -1813,7 +2030,7 @@ def _render_4_zonas_inner(product: str, show_volcanoes: bool, show_hotspots: boo
                 / (VOLCANIC_ZONES[z]["lat_max"] - VOLCANIC_ZONES[z]["lat_min"])
                 for z in row_zones])
         for i, zone_key in enumerate(row_zones):
-            img, used_ts, used_zoom, hotspots = results[zone_key]
+            img, used_ts, used_zoom, hotspots, sin_dato = results[zone_key]
             if used_ts and used_ts != ts:
                 fallback_count += 1
             if used_zoom < ZOOM_ZONE:
@@ -1825,7 +2042,8 @@ def _render_4_zonas_inner(product: str, show_volcanoes: bool, show_hotspots: boo
                 st.plotly_chart(
                     _zone_fig(img, zone_key, label, hotspots,
                               height=height, show_volcanoes=show_volcanoes,
-                              time_label=_zone_time_html(used_ts, used_zoom),
+                              time_label=_zone_time_html(used_ts, used_zoom,
+                                                         sin_dato),
                               bounds_override=zbounds[zone_key] if zbounds else None),
                     width='stretch',
                     # responsive=True: plotly escucha resize del iframe
@@ -1866,7 +2084,7 @@ def render():
         )
     with cols[1]:
         rotate = st.toggle(
-            "🔄 Auto-rotate (10s)", value=False, key="zonas_rotate",
+            f"🔄 Rotar productos ({ROTATION_SECONDS} s)", value=False, key="zonas_rotate",
             help=f"Cicla productos GeoColor → Ash → SO2 → ... cada "
                  f"{ROTATION_SECONDS}s. Ideal para 1 monitor en sala.",
         )

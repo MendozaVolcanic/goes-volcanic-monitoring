@@ -176,14 +176,15 @@ def _render_chile_with_hotspots(frame: dict, hotspots: list[HotSpot],
         lats = [h.lat for h in hotspots]
         lons = [h.lon for h in hotspots]
         sizes = [_hotspot_marker_size(h.frp_mw) for h in hotspots]
-        temps = [f"{h.temp_k:.0f} K · FRP {h.frp_mw:.1f} MW ({h.confidence})"
+        from dashboard.map_helpers import texto_frp, texto_temp
+        temps = [f"{texto_temp(h)} · {texto_frp(h)} (confianza {h.confidence})"
                  for h in hotspots]
         fig.add_trace(go.Scatter(
             x=lons, y=lats, mode="markers",
             marker=dict(symbol="diamond", size=sizes, color="#ff3300",
                         line=dict(color="white", width=1)),
             text=temps, hoverinfo="text",
-            name=f"Hot spots NOAA ({len(hotspots)}) — size = FRP",
+            name=f"Hot spots NOAA en el mapa ({len(hotspots)}) · tamaño = FRP",
         ))
 
     # Frontera de Chile (overlay en blanco semi-transparente)
@@ -232,12 +233,12 @@ def _live_panel(volcan_name: str, product: str = "eumetsat_ash",
     # ── Status banner global con edad de scan ──
     if frame is not None:
         age_min = int((now - frame["dt"]).total_seconds() / 60)
-        if age_min < 15:
-            bnr_color, bnr_msg = "#3fb950", f"Scan hace {age_min} min · OK"
-        elif age_min < 30:
-            bnr_color, bnr_msg = "#d29922", f"Scan hace {age_min} min · RAMMB lento"
-        else:
-            bnr_color, bnr_msg = "#ff4444", f"Scan hace {age_min} min · datos atrasados"
+        from dashboard.map_helpers import COLOR_LATENCIA, nivel_latencia
+        _nivel = nivel_latencia(age_min)
+        bnr_color = COLOR_LATENCIA[_nivel]
+        bnr_msg = f"Scan hace {age_min} min · " + {
+            "normal": "al día", "elevada": "RAMMB lento",
+            "atrasado": "datos atrasados"}[_nivel]
     else:
         bnr_color, bnr_msg = "#888", "Sin scan disponible"
     st.markdown(
@@ -260,13 +261,17 @@ def _live_panel(volcan_name: str, product: str = "eumetsat_ash",
     # compartido con las otras vistas: un cero VERDE solo si NOAA miro de
     # verdad. Si el producto no se pudo consultar va gris y con guion, porque
     # ese cero seria ausencia de informacion, no de anomalia termica.
-    est_hs = estado_hotspots(hotspots, hs_dt)
+    # El recuadro del mapa llega hasta Bolivia y Argentina: el número cuenta sólo
+    # los focos cercanos a un volcán y dice cuántos más hay dibujados.
+    from dashboard.map_helpers import HOTSPOT_NEAR_KM, filter_hotspots_near_volcanoes
+    est_hs = estado_hotspots(filter_hotspots_near_volcanoes(hotspots), hs_dt)
     with c1:
         st.markdown(
             f"<div style='background:#0f1418; border-left:4px solid {est_hs['color']}; "
             f"padding:0.8rem 1rem; border-radius:4px;'>"
             f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase; "
-            f"letter-spacing:0.1em;'>Hot spots Chile (NOAA FDCF)</div>"
+            f"letter-spacing:0.1em;'>Hot spots a ≤{HOTSPOT_NEAR_KM:.0f} km de un volcán "
+            f"(NOAA FDCF)</div>"
             f"<div style='font-size:1.6rem; font-weight:700; color:{est_hs['color']};'>"
             f"{est_hs['valor']}</div>"
             f"<div style='font-size:0.68rem; color:#7a8a9a;'>{est_hs['detalle']}</div>"
@@ -277,7 +282,9 @@ def _live_panel(volcan_name: str, product: str = "eumetsat_ash",
     # KPI 3: distancia al hot spot mas cercano del volcan seleccionado
     nearest_hs, dist_km = _nearest_hotspot(hotspots, v.lat, v.lon) if v else (None, float("inf"))
     from dashboard.map_helpers import kpi_hotspot_cercano
-    nh_color, nh_label, nh_sub = kpi_hotspot_cercano(nearest_hs, dist_km, hs_dt)
+    nh_color, nh_label, nh_sub = kpi_hotspot_cercano(
+        nearest_hs, dist_km, hs_dt,
+        crater=getattr(hotspots, "crateres", {}).get(v.name) if v else None)
     with c2:
         st.markdown(
             f"<div style='background:#0f1418; border-left:4px solid {nh_color}; "
@@ -383,6 +390,24 @@ def _rotating_chile_tv(volcan_name: str, show_rings: bool = True,
                     config={"displayModeBar": False})
 
 
+def _volcan_inicial() -> str:
+    """Volcán del ``?volcan=`` de la URL; el de defecto si no viene o no es uno
+    de los prioritarios (y ahí se avisa: mostrar otro volcán callado confunde)."""
+    from dashboard.navegacion import volcan_de_url
+    nombre = volcan_de_url(st.query_params, PRIORITY_VOLCANOES)
+    pedido = st.query_params.get("volcan")
+    if pedido and nombre is None:
+        st.warning(f"Esta pestaña cubre sólo los {len(PRIORITY_VOLCANOES)} volcanes "
+                   f"prioritarios y «{pedido}» no es uno de ellos: abajo ves "
+                   f"{DEFAULT_VOLCANO}. Ese volcán está en Vista Operacional → Volcán.")
+    return nombre or DEFAULT_VOLCANO
+
+
+def _publicar_volcan(volcan: str) -> None:
+    if st.query_params.get("volcan") != volcan:
+        st.query_params["volcan"] = volcan
+
+
 def _chile_subtab():
     """Sub-tab Chile: live panel con selector volcan + producto + anillos + boton sala."""
     cols = st.columns([1.6, 1.0, 1.0, 1.5])
@@ -390,11 +415,11 @@ def _chile_subtab():
         volcan = st.selectbox(
             "Volcan a monitorear",
             options=PRIORITY_VOLCANOES,
-            index=PRIORITY_VOLCANOES.index(DEFAULT_VOLCANO)
-            if DEFAULT_VOLCANO in PRIORITY_VOLCANOES else 0,
+            index=PRIORITY_VOLCANOES.index(_volcan_inicial()),
             label_visibility="collapsed",
             key="mg_chile_selector",
         )
+        _publicar_volcan(volcan)
     with cols[1]:
         product = st.selectbox(
             "Producto",
@@ -659,11 +684,11 @@ def _volcan_subtab():
         volcan = st.selectbox(
             "Volcan",
             options=PRIORITY_VOLCANOES,
-            index=PRIORITY_VOLCANOES.index(DEFAULT_VOLCANO)
-            if DEFAULT_VOLCANO in PRIORITY_VOLCANOES else 0,
+            index=PRIORITY_VOLCANOES.index(_volcan_inicial()),
             label_visibility="collapsed",
             key="mg_volcan_selector",
         )
+        _publicar_volcan(volcan)
     from dashboard.map_helpers import render_top_navigation_button
     render_top_navigation_button(
         f"🖥 Modo Sala · {volcan} (3 productos)",
@@ -1057,15 +1082,25 @@ def render():
     # minuto, sin que nadie los viera (~850 peticiones por ciclo de 10 min).
     # Cambiar de pestaña ahora pide un rerun; ver dashboard/pestanas.py.
     from dashboard.pestanas import pestanas_perezosas, visible
+    from dashboard.navegacion import (adoptar_pestana_de_url,
+                                      publicar_pestana_en_url)
+    _rotulos = [
+        "🔭 Vigilancia diaria",
+        "🌎 Chile (vista nacional)",
+        "🌋 VOLCAT por zona",
+        "🗺 Mosaico 5 prioritarios",
+        f"🔬 Volcán ({len(GRID_PANELS)} productos)",
+        "🎞 Loop 2h",
+    ]
+    # Nombre corto de cada una en la URL (?pestana=), en el mismo orden.
+    _pestanas = dict(zip(
+        ("diaria", "chile", "volcat", "mosaico", "volcan", "loop"), _rotulos))
+    adoptar_pestana_de_url(st.session_state, st.query_params, "guardia_subtab",
+                           _pestanas, con_volcan="volcan")
     sub_zonas, sub_chile, sub_volcat, sub_mosaico, sub_volcan, sub_loop = (
-        pestanas_perezosas([
-            "🔭 Vigilancia diaria",
-            "🌎 Chile (vista nacional)",
-            "🌋 VOLCAT por zona",
-            "🗺 Mosaico 5 prioritarios",
-            f"🔬 Volcán ({len(GRID_PANELS)} productos)",
-            "🎞 Loop 2h",
-        ], key="guardia_subtab"))
+        pestanas_perezosas(_rotulos, key="guardia_subtab"))
+    publicar_pestana_en_url(st.session_state, st.query_params, "guardia_subtab",
+                            _pestanas)
     with sub_zonas:
         if visible(sub_zonas):
             _zonas_subtab()

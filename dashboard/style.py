@@ -262,6 +262,10 @@ details[data-testid="stExpander"] summary {
     background: linear-gradient(90deg, rgba(0,153,136,0.12) 0%, rgba(10,13,20,0.95) 100%);
     border-left: 4px solid #009988;
 }
+.status-banner.info {
+    background: linear-gradient(90deg, rgba(139,152,165,0.14) 0%, rgba(10,13,20,0.95) 100%);
+    border-left: 4px solid #8b98a5;
+}
 .status-banner.warn {
     background: linear-gradient(90deg, rgba(238,119,51,0.12) 0%, rgba(10,13,20,0.95) 100%);
     border-left: 4px solid #EE7733;
@@ -616,12 +620,12 @@ def refresh_info_badge(context: str = "general"):
     """
     # Resumen corto en badge inline
     resumen = {
-        "live":      ("60 s", "#3fb950", "Polling al servidor cada 60 s; imagen nueva aparece ~3-5 min despues del fin del scan de GOES-19 (ciclo real: 10 min)."),
+        "live":      ("60 s", "#3fb950", "Polling al servidor cada 60 s; la imagen mas nueva tiene entre 16 y 32 min desde el inicio de su scan (medido el 25-12-2026). GOES-19 parte un scan cada 10 min."),
         "general":   ("manual", "#4a9eff", "Esta vista carga al abrirla o presionar ↻. GOES-19 publica un scan nuevo cada 10 min; sumale unos minutos de latencia de la fuente."),
         "animation": ("por ejecucion", "#d29922", "Genera una animacion con los N ultimos frames disponibles. Reejecuta para traer el frame mas reciente."),
         "volcat":    ("manual", "#4a9eff", "Productos pre-procesados por SSEC/CIMSS (RealEarth + portal VOLCAT). Cadencia ABI 10 min; SSEC publica con 30 a 50 min de atraso desde el inicio del scan (es normal, no es una caida). Apreta ↻ para el frame mas nuevo."),
-        "ash":       ("manual", "#4a9eff", "Baja las 4 bandas L1b crudas de AWS S3 NOAA y las procesa aca (no usa RAMMB). GOES-19 publica cada 10 min + ~2 min de calibracion NOAA."),
-        "series":    ("diario", "#3fb950", "Series de hot spots NOAA FDCF + FRP. Un GitHub Action agrega los conteos por volcan 1 vez al dia (02:00 UTC); el dia en curso puede estar incompleto."),
+        "ash":       ("manual", "#4a9eff", "Baja las 4 bandas L1b crudas de AWS S3 NOAA y las procesa aca (no usa RAMMB). El boton pide el último scan completo: parte uno cada 10 min y queda publicado unos 10 min despues de empezar."),
+        "series":    ("al apretar Calcular", "#4a9eff", "Baja en el momento los ultimos scans de RAMMB para el volcan elegido y mide el % de pixeles con el color de ceniza o de SO2. El resultado se reutiliza 10 min."),
     }
     label, color, detail = resumen.get(context, resumen["general"])
     # Compactado: padding reducido, fuente mas chica, margin-bottom mas chico
@@ -644,7 +648,7 @@ def refresh_info_badge(context: str = "general"):
     # (mayo 2026)
     _ctx_to_family = {
         "live": "rammb", "animation": "rammb", "general": "rammb",
-        "volcat": "ssec", "ash": "self_l1b", "series": "fdcf",
+        "volcat": "ssec", "ash": "self_l1b", "series": "series",
     }
     family = _ctx_to_family.get(context, "rammb")
     _detail = _refresh_detail_html(family)
@@ -661,7 +665,7 @@ def _refresh_detail_html(family: str) -> str:
       "ssec"     -> productos VOLCAT pre-procesados por SSEC/CIMSS.
       "self_l1b" -> bandas L1b crudas de AWS S3 NOAA, procesadas por nosotros
                     (Ash + BTD).
-      "fdcf"     -> hot spots L2 FDCF de NOAA (Series de tiempo).
+      "series"   -> % de color por scan, sobre tiles RAMMB (Series de tiempo).
     """
     _wrap = ('<div style="font-size:0.78rem; line-height:1.55; '
              'color:#c0ccd8;">{}</div>')
@@ -694,7 +698,7 @@ Wisconsin (SSEC/CIMSS) con el algoritmo Pavolonis 2013.
     <td style="padding:2px 6px;">Bajamos el PNG del producto y lo mostramos</td></tr>
 </table>
 
-<b>Total tipico fenomeno -> pantalla:</b> ~13-18 min.<br>
+<b>Total desde que parte el scan hasta que se puede ver:</b> 30 a 50 min, a veces mas.<br>
 <b>Satelite:</b> preferimos GOES-19 (East); si un sector solo tiene GOES-18 se usa ese.<br>
 <b>Como recargar:</b> reabrir la vista, cambiar volcan/zona/producto, o tecla <b>R</b>.<br>
 <b>Fuente:</b> <a href="https://volcano.ssec.wisc.edu" target="_blank" style="color:#4a9eff;">VOLCAT portal</a>
@@ -715,45 +719,41 @@ todo aca (temperaturas de brillo, BTD split-window y nivel de señal).
     <td style="padding:2px 6px;"><b>10 min</b></td>
     <td style="padding:2px 6px;">GOES-19 barre el disco completo</td></tr>
 <tr><td style="padding:2px 6px;">2. L1b en AWS S3 NOAA</td>
-    <td style="padding:2px 6px;">1-2 min</td>
+    <td style="padding:2px 6px;">al terminar el scan</td>
     <td style="padding:2px 6px;">NOAA publica las bandas crudas (radiancias) sin procesar</td></tr>
 <tr><td style="padding:2px 6px;">3. Procesamiento propio</td>
-    <td style="padding:2px 6px;">10-20 s</td>
+    <td style="padding:2px 6px;">según la red</td>
     <td style="padding:2px 6px;">Bajamos 4 bandas (~100 MB), radiancia->temperatura (Planck), calculamos BTD</td></tr>
 <tr><td style="padding:2px 6px;">4. Render</td>
     <td style="padding:2px 6px;">2-5 s</td>
-    <td style="padding:2px 6px;">Dibujamos Ash RGB / BTD / mapa de confianza</td></tr>
+    <td style="padding:2px 6px;">Dibujamos los cinco paneles: Ash RGB, Ash/SO2 RGB, BTD, SO2 y señal BTD</td></tr>
 </table>
 
-<b>Total tipico fenomeno -> pantalla:</b> ~13-16 min (la descarga L1b es lo mas lento).<br>
-<b>Cache:</b> el resultado procesado se guarda ~2 h para no re-descargar.<br>
-<b>Como recargar:</b> boton <b>Descargar imagen fresca</b>, o cambiar de region.<br>
+<b>Edad de la escena recien bajada:</b> 10 a 20 min desde que partio el scan, mas la descarga.<br>
+<b>Guardado:</b> la ultima escena (todo Chile) queda en el servidor. Se abre sola si tiene menos de 30 min; si no, hay que pedirla. Cambiar de region la recorta, no descarga.<br>
+<b>Como recargar:</b> boton <b>Descargar imagen fresca</b>.<br>
 <b>Fuente:</b> <a href="https://registry.opendata.aws/noaa-goes/" target="_blank" style="color:#4a9eff;">AWS S3 noaa-goes19</a> — bandas L1b crudas (ABI-L1b-RadF).
 """
-    elif family == "fdcf":
+    elif family == "series":
         body = """
-<b>Cadena de datos — Series de tiempo (hot spots NOAA FDCF)</b><br>
-Estas series se arman a partir del producto L2 FDCF de NOAA (deteccion de
-focos termicos) y del % de pixeles ash-rojos. NO es una imagen NRT.
+<b>Cadena de datos: Series de tiempo</b><br>
+No hay un proceso que acumule estas series: se calculan al apretar
+<b>Calcular</b>, sobre las mismas imagenes RAMMB/CIRA que muestra En Vivo.
 
 <table style="width:100%; font-size:0.78rem; border-collapse:collapse; margin-top:0.4rem;">
 <tr style="color:#8899aa;">
   <th style="text-align:left; padding:2px 6px;">Paso</th>
-  <th style="text-align:left; padding:2px 6px;">Cadencia</th>
   <th style="text-align:left; padding:2px 6px;">Que pasa</th></tr>
-<tr><td style="padding:2px 6px;">1. Producto FDCF L2</td>
-    <td style="padding:2px 6px;">10 min</td>
-    <td style="padding:2px 6px;">NOAA detecta focos termicos (hot spots + FRP) por scan</td></tr>
-<tr><td style="padding:2px 6px;">2. Agregacion diaria</td>
-    <td style="padding:2px 6px;">1 vez/dia</td>
-    <td style="padding:2px 6px;">Un GitHub Action (02:00 UTC) regenera el JSON de conteos y FRP por volcan</td></tr>
-<tr><td style="padding:2px 6px;">3. El dashboard lee</td>
-    <td style="padding:2px 6px;">al abrir</td>
-    <td style="padding:2px 6px;">Carga el JSON y dibuja las series</td></tr>
+<tr><td style="padding:2px 6px;">1. Imagenes RAMMB</td>
+    <td style="padding:2px 6px;">Bajamos los ultimos scans (uno cada 10 min) alrededor del volcan</td></tr>
+<tr><td style="padding:2px 6px;">2. Medida por scan</td>
+    <td style="padding:2px 6px;">% de pixeles con el color de ceniza o de SO2, segun el producto</td></tr>
+<tr><td style="padding:2px 6px;">3. Resultado</td>
+    <td style="padding:2px 6px;">Se reutiliza 10 min para el mismo volcan, producto y ventana</td></tr>
 </table>
 
-<b>Nota:</b> el dia en curso puede aparecer incompleto hasta que cierra el conteo diario.<br>
-<b>Fuente:</b> NOAA GOES-19 <b>ABI-L2-FDCF</b> (Fire/Hot Characterization) via AWS S3.
+<b>Ojo:</b> es una medida de color, no de ceniza ni de gas. Sirve para ver cambios.<br>
+<b>Fuente:</b> <a href="https://slider.cira.colostate.edu" target="_blank" style="color:#4a9eff;">RAMMB/CIRA SLIDER</a>.
 """
     else:  # "rammb"
         body = """
@@ -771,7 +771,7 @@ focos termicos) y del % de pixeles ash-rojos. NO es una imagen NRT.
     <td style="padding:2px 6px;">1-2 min</td>
     <td style="padding:2px 6px;">NOAA publica el dato bruto en la nube (AWS)</td></tr>
 <tr><td style="padding:2px 6px;">3. Generacion imagen</td>
-    <td style="padding:2px 6px;">2-3 min</td>
+    <td style="padding:2px 6px;">5 a 11 min</td>
     <td style="padding:2px 6px;">RAMMB/CIRA arma los mosaicos RGB que consumimos</td></tr>
 <tr><td style="padding:2px 6px;">4. El dashboard chequea</td>
     <td style="padding:2px 6px;">≤ 60 s</td>
@@ -781,8 +781,8 @@ focos termicos) y del % de pixeles ash-rojos. NO es una imagen NRT.
     <td style="padding:2px 6px;">Bajamos los mosaicos y los reproyectamos al mapa</td></tr>
 </table>
 
-<b>Tiempo total entre el fenomeno y verlo aca:</b>
-tipico <b>8-10 min</b>, minimo ~4 min, maximo ~15 min.
+<b>Edad de la imagen mas nueva, desde que partio su scan:</b>
+<b>16 a 32 min</b> (medido durante 90 min el 25-12-2026).
 
 <b>En que vistas aplica el auto-refresh:</b><br>
 &bull; <b>En Vivo</b>: auto-refresh de 60 s. Detecta la imagen nueva solo.<br>
@@ -804,11 +804,12 @@ def ash_legend():
     """Leyenda Ash RGB con colores calibrados."""
     items = [
         (C_ASH,    "Ceniza volcanica"),
-        (C_SO2,    "SO2 (dioxido de azufre)"),
-        ("#EE7733","Mezcla ceniza + SO2"),
+        ("#62ffc8","SO2 (dioxido de azufre)"),
+        ("#e8b040","Mezcla ceniza + SO2"),
         ("#8ab4d6","Superficie terrestre"),
+        ("#a4f8ff","Desierto: parecido al SO2"),
         ("#7a6555","Nubes meteorologicas"),
-        ("#1a1a2e","Cirrus / espacio"),
+        ("#0d66a2","Cirro delgado"),
     ]
     html = '<div class="legend-container"><div class="legend-title">Interpretacion Ash RGB</div>'
     for color, label in items:
@@ -841,13 +842,21 @@ def btd_legend():
 
 
 def ash_so2_legend():
-    """Leyenda Ash/SO2 RGB (8.5-11-12 um)."""
+    """Leyenda Ash/SO2 RGB (8.5-11-12 um).
+
+    Los colores son los que da la receta: medianas de escenas reales GOES-16 (ceniza de
+    La Soufrière 2021, SO2 de Sierra Negra 2018; desierto de Atacama, GOES-19 del
+    04-11-2026), salvo la mezcla, que es calculada.
+    `tests/test_ash_btd_colores.py` compara ceniza y SO2 con esas escenas.
+    """
     items = [
-        (C_ASH,    "Ceniza volcanica"),
-        (C_SO2,    "SO2 (dioxido de azufre)"),
-        ("#EE7733","Mezcla ceniza + SO2"),
-        ("#334466","Nubes meteorologicas"),
-        ("#1a1a2e","Superficie fria / espacio"),
+        ("#d8003f","Ceniza volcanica"),
+        ("#3affc4","SO2 (dioxido de azufre)"),
+        ("#e8b040","Mezcla ceniza + SO2"),
+        ("#055297","Cirro delgado"),
+        ("#706700","Nube espesa y fria"),
+        ("#2da3cd","Mar o superficie tibia"),
+        ("#3effff","Desierto: casi igual al SO2"),
     ]
     html = '<div class="legend-container"><div class="legend-title">Ash/SO2 RGB (8.5 - 11 - 12 um)</div>'
     for color, label in items:

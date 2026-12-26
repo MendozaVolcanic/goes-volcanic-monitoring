@@ -10,7 +10,7 @@ on:
       - 'requirements.txt'
       - 'requirements_actions.txt'
       - 'scripts/**'
-      - '.github/workflows/tests.yml'
+      - '.github/**'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -42,3 +42,40 @@ jobs:
         # Streamlit hace warnings al importar fuera de runtime pero no debe crashear.
         # Si esto falla, el deploy a Streamlit Cloud queda con pantalla en blanco.
         run: python -c "import dashboard.style; import dashboard.utils; print('OK')"
+
+  entorno-cron:
+    # Los cron corren con requirements_actions.txt, sin Streamlit. Antes ningun
+    # job instalaba ese archivo: un paquete que faltara ahi se descubria con la
+    # serie ya detenida.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Instalar SOLO las dependencias de los cron
+        run: |
+          pip install -r requirements_actions.txt
+          pip install pytest
+
+      - name: Los scripts de los cron importan
+        run: |
+          for s in build_frp_timeline build_calor_nocturno build_hires_cache \
+                   build_hires_loop_cache build_animation_cache build_backfill; do
+            echo "== $s"
+            PYTHONPATH=. python -c "import importlib; importlib.import_module('scripts.$s')"
+          done
+
+      - name: Pruebas de lo que calculan
+        run: |
+          pytest -q tests/test_fdcf_contract.py tests/test_fdcf_slicing.py \
+            tests/test_granule_select.py tests/test_s3_retry.py \
+            tests/test_hires_nesting.py tests/test_pansharpen.py \
+            tests/test_brightness_temp.py tests/test_geo.py

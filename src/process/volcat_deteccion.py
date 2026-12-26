@@ -42,7 +42,9 @@ Estados (`evaluar_senal`):
 - ``atrasado``: no hay objeto, pero el último cuadro tiene 120 min o más. Un
   "nada" viejo no dice nada de lo que pasa ahora.
 - ``no_disponible``: SSEC no respondió, no publicó cuadros, el PNG no bajó o no
-  se pudo leer, o el volcán cae fuera del sector.
+  se pudo leer, el volcán cae fuera del sector, o 12 km² o más del disco del
+  cráter están en negro puro (el color de 18 a 20 km en la barra de SSEC, que
+  este lector no distingue del fondo IR).
 
 Ventana: el ÚLTIMO cuadro publicado, nada más. Cada volcán cuesta cero
 descargas extra (el PNG es el mismo que ya baja el panel VOLCAT) y el historial
@@ -57,8 +59,8 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from src.process.volcat_colorbar import (MAX_SECTOR_FRAC, SEED_RADIUS_KM,
-                                         TOP_MIN_AREA_KM2,
-                                         volcat_object_heights)
+                                         TOP_MIN_AREA_KM2, clasificar_mapa,
+                                         negro_en_disco, volcat_object_heights)
 
 R_TIERRA_MEDIO_KM = 6371.0  # radio medio terrestre (IUGG), igual que volcat_api
 
@@ -195,12 +197,17 @@ def leer_objeto_anclado(img_rgb, coords: dict, lat: float, lon: float,
     if g is None:
         return {"note": "la georreferencia del sector no se pudo usar",
                 "motivo": "sin_georef"}
+    mapa = clasificar_mapa(img_rgb) if mapa is None else mapa
     res = volcat_object_heights(img_rgb, g["row"], g["col"], px_km=g["px_km"],
                                 px_km_ew=g["px_km_ew"],
                                 seed_radius_km=seed_radius_km, mapa=mapa,
                                 gap_km=UNION_GAP_KM)
     if "n" in res:
         res["area_km2"] = float(res["n"]) * g["px_km"] * g["px_km_ew"]
+    if mapa is not None:
+        res["negro_km2"] = (negro_en_disco(mapa, g["row"], g["col"], g["px_km"],
+                                           g["px_km_ew"], seed_radius_km)
+                            * g["px_km"] * g["px_km_ew"])
     res["px_km"], res["px_km_ew"] = g["px_km"], g["px_km_ew"]
     return res
 
@@ -261,6 +268,16 @@ def evaluar_senal(lectura: Optional[dict], frame_dt: Optional[datetime],
         estado = "sin_deteccion"
     else:
         out["estado"] = "no_disponible"
+        return out
+
+    # Negro sobre el cráter: puede ser la columna más alta que VOLCAT dibuja (18 a
+    # 20 km), así que nunca es verde. No se llama detección, porque el suelo muy
+    # caliente también puede salir negro en el fondo IR.
+    if estado == "sin_deteccion" and (lectura.get("negro_km2") or 0) >= AREA_MIN_KM2:
+        out["estado"] = "no_disponible"
+        out["motivo"] = ("el cráter está pintado de negro, el color de VOLCAT para "
+                         "18 a 20 km de altura, y no se puede leer: mira el loop "
+                         "VOLCAT y el Ash RGB")
         return out
 
     if (estado == "sin_deteccion" and out["edad_min"] is not None

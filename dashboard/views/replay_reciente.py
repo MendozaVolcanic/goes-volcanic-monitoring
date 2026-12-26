@@ -29,7 +29,7 @@ try:
     from dashboard.style import header
     from dashboard.utils import CHILE_TZ, parse_rammb_ts, utc_to_chile
     from src.fetch.rammb_slider import (
-        fetch_frame_robust, zoom_reducido, ZOOM_VOLCAN, ZOOM_ZONE,
+        fetch_frame_robust_detallado, zoom_reducido, ZOOM_VOLCAN, ZOOM_ZONE,
     )
     from src.volcanos import CATALOG, get_volcano
     # Listado por fecha (nov-2026): los scans salen del dia elegido, no de
@@ -283,7 +283,7 @@ def render():
     # cual es. Nunca un frame de otro dia ni uno reciente. (fix audit jun 2026)
     _neighbors = timestamps[max(0, idx - 2):idx + 3]
     _candidates = [selected_ts] + [t for t in _neighbors if t != selected_ts]
-    img, used_ts, used_zoom = fetch_frame_robust(
+    img, used_ts, used_zoom, sin_dato = fetch_frame_robust_detallado(
         product, _candidates, bounds,
         zoom_preferred=ZOOM_VOLCAN, zoom_fallback=ZOOM_ZONE,
     )
@@ -309,6 +309,9 @@ def render():
     # 2 km): marcarlos siempre dejaba el aviso encendido y nadie lo leía.
     if zoom_reducido(product, used_zoom, ZOOM_VOLCAN):
         label += " ⚠ zoom 3"
+    if img is not None and sin_dato:
+        from dashboard.views.zonas_fullscreen import aviso_sin_dato
+        label += " " + aviso_sin_dato(sin_dato)
 
     from dashboard.map_helpers import render_compact_legend
     render_compact_legend(product, symbols=("volcano",))

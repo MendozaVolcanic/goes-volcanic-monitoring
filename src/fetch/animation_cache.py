@@ -1,6 +1,7 @@
 """Cache de frames de animacion en GitHub Releases.
 
-Estrategia: un GitHub Action corre cada hora, baja los ultimos 12h de frames
+Estrategia: un GitHub Action (cron horario que GitHub atrasa: medido en dic-2026,
+45 corridas de 336 en 14 dias) baja los ultimos 12h de frames
 RAMMB para los scopes mas usados (Nacional + 4 zonas + 8 volcanes prioritarios)
 x 3 productos, y sube cada frame como asset PNG al release `animations-rolling`.
 Junto sube `manifest.json` con la lista de timestamps disponibles por
@@ -10,8 +11,8 @@ El dashboard llama `fetch_cached_or_delta(...)`:
   1. Lee `manifest.json` (~2 KB).
   2. Pide los ultimos N timestamps a RAMMB.
   3. De esos N, descarga del release los que estan cacheados (paralelo, CDN
-     rapido) y de RAMMB solo los faltantes (suelen ser 0-6, los del ultima
-     hora que el cron todavia no pesco).
+     rapido) y de RAMMB solo los faltantes (los posteriores a la ultima
+     corrida: 6 por cada hora de atraso).
   4. Devuelve la lista de frames en formato compatible con `_build_mp4`.
 
 Si el manifest no existe (cron nunca corrio, o release fue borrado) la
@@ -128,7 +129,7 @@ def fetch_manifest() -> dict | None:
 
 # Cache de modulo del ZIP descargado (bytes), con TTL. Evita re-bajar el ZIP
 # completo (~3-7 MB) en cada rerun de Streamlit. El contenido del release
-# cambia cada hora (cron), por eso TTL corto.
+# cambia con cada corrida del cron, por eso TTL corto.
 import time as _time
 
 _zip_cache: dict[tuple[str, str], tuple[float, bytes]] = {}

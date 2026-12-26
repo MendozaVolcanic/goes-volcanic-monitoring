@@ -293,6 +293,10 @@ def co2_verdict(co2_btd, cota_km) -> Optional[str]:
             else "opaca_alta")
 
 
+# Contraste mínimo (K) entre el fondo y el píxel para intentar la corrección.
+CONTRASTE_MIN_K = 0.5
+
+
 def solve_tc_grid(bt11, bt12, ts_k, coef11, coef12, beta: float = BETA_SILICATE,
                   tc_floor_k: float = 180.0, n_grid: int = 220):
     """Despeje Wen-Rose de la temperatura del tope `Tc` por píxel (vectorizado).
@@ -343,7 +347,7 @@ def solve_tc_grid(bt11, bt12, ts_k, coef11, coef12, beta: float = BETA_SILICATE,
     btd = np.where(finite, bt11 - bt12, 0.0)
     # Candidato Wen-Rose: ceniza (absorción inversa BTD<0) sobre fondo MÁS CÁLIDO
     # que lo observado (sin contraste no hay nada que corregir).
-    elig = finite & (ts > bt11 + 0.5) & (btd < 0.0)
+    elig = finite & (ts > bt11 + CONTRASTE_MIN_K) & (btd < 0.0)
 
     hi = np.where(finite, bt11, tc_floor_k + 1.0)        # límite opaco Tc=BT11
 
@@ -587,11 +591,17 @@ def wen_rose_top_height(
     n = int(valid.sum())
     n_corrected = int(np.sum(mask & reliable))
     n_reverted = int(np.sum(mask & solved & ~reliable))
+    # QUÉ: píxeles de ceniza tan tibios como el fondo. POR QUÉ contarlos: quedan sin
+    # corregir igual que los opacos, pero no se sabe si lo son; sin contraste el
+    # método no tiene de dónde agarrarse y el tope es sólo la cota.
+    n_sin_contraste = (0 if ts_k is None else
+                       int(np.sum(valid & (bts[14] >= float(ts_k) - CONTRASTE_MIN_K))))
 
     out.update({
         "field_km": field_wr, "field_bt_km": field_bt,
         "mask_px": n, "mask_km2": float(np.nansum(scene.area_km2[valid])),
         "n_corrected": n_corrected, "n_reverted": n_reverted,
+        "n_sin_contraste": n_sin_contraste,
     })
 
     if n == 0:
@@ -651,6 +661,9 @@ def wen_rose_top_height(
         flags.append(f"{n_reverted}/{n} píxeles con magnitud NO restringida "
                      f"(pluma fina o corrección saturada en tropopausa) → "
                      f"revertidos a la cota{extra}")
+    if n_sin_contraste > 0:
+        flags.append(f"{n_sin_contraste}/{n} píxeles tan tibios como el fondo: no se "
+                     "pudo corregir la altura, y eso no significa que sean opacos")
     if delta is not None and delta >= DELTA_WARN_KM:
         flags.append(f"corrección grande (+{delta:.1f} km): verifica Ts y nº de píxeles")
     if ts_source != "cielo claro (escena)":
@@ -690,7 +703,8 @@ def wen_rose_top_height(
     # puede ser falso positivo (cirros/hielo) — aviso independiente (Pavolonis 2010).
     if comp is not None and comp.get("is_ash") is False:
         flags.append(f"β-ratios sugieren composición '{comp['composition']}' "
-                     f"(no silicato): posible falso positivo de ceniza")
+                     f"(no silicato): posible falso positivo de ceniza. Una pluma "
+                     "opaca da lo mismo aunque sea ceniza: no la descarta")
 
     out["co2_verdict"] = verdict
     out["summit_km"] = summit_km

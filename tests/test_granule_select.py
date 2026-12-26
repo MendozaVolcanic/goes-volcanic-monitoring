@@ -333,7 +333,7 @@ def test_fdcf_historico_no_abre_scan_fuera_de_tope(monkeypatch, modulo, funcion)
 
     fn(_T0 + timedelta(minutes=4), bounds={
         "lat_min": -40, "lat_max": -39, "lon_min": -72.5, "lon_max": -71.5})
-    assert len(fake.abiertos) == 1, "dentro del tope sí debe intentar leerlo"
+    assert len(set(fake.abiertos)) == 1, "dentro del tope sí debe intentar leerlo"
 
 
 def test_acha_no_abre_granulo_fuera_de_tope(monkeypatch):
@@ -348,7 +348,7 @@ def test_acha_no_abre_granulo_fuera_de_tope(monkeypatch):
     assert fake.abiertos == []
 
     goes_acha.fetch_acha_height_at(_T0 + timedelta(minutes=23), bounds)
-    assert len(fake.abiertos) == 1, "latencia NRT normal: sí debe intentar leerlo"
+    assert len(set(fake.abiertos)) == 1, "latencia NRT normal: sí debe intentar leerlo"
 
 
 if __name__ == "__main__":

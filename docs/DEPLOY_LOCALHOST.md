@@ -74,8 +74,8 @@ streamlit run dashboard/app.py
 # http://<ip-del-servidor>:8501
 ```
 
-> El script `scripts/setup_localhost.ps1` no instala pytest: su paso de pruebas avisa
-> que falló. Córrelo con `-SkipTests` o instala pytest en el entorno.
+> El script `scripts/setup_localhost.ps1` hace estos pasos e instala pytest para el de
+> pruebas. Con `-SkipTests` se lo salta.
 
 ## Acceso desde otras máquinas del observatorio
 

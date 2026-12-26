@@ -101,8 +101,9 @@ def fetch_viirs_image(
         import io
 
         import numpy as np
-        import requests
         from PIL import Image
+
+        from src.fetch._http_session import get_session
     except ImportError as e:
         logger.error("deps no disponibles (requests/PIL/numpy): %s", e)
         return None
@@ -116,7 +117,7 @@ def fetch_viirs_image(
         return None
 
     try:
-        r = requests.get(GIBS_WMS, params=params, timeout=TIMEOUT)
+        r = get_session().get(GIBS_WMS, params=params, timeout=TIMEOUT)
         r.raise_for_status()
     except Exception as e:
         logger.warning("GIBS GetMap (%s, %s,%s): %s", layer, lat, lon, e)

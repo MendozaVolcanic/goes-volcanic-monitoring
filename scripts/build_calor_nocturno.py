@@ -14,6 +14,10 @@ Qué hace cada corrida (workflow ``calor_nocturno.yml``, cron cada 10 min):
 3. Calcula ``vrp_nocturno.vrp_cuadro`` para cada volcán que esté de noche.
 4. Poda lo que quedó fuera de la ventana y escribe ``data/calor_nocturno.json``.
 
+Antes de todo eso descarta lo medido en otro lugar: si la coordenada o la cota de un
+volcán cambió en el catálogo y con eso cambian sus píxeles, sus cuadros viejos salen
+de la serie (``descartar_movidos``).
+
 Lo que NO hace: escribir un cero por un gránulo que falta o una lectura que falló.
 Un cuadro ausente es un hueco, y la noche con huecos queda "sin dato" si no le
 alcanzan los cuadros visibles. Un gránulo que NOAA no publicó en 2 h se anota en
@@ -50,6 +54,12 @@ SIN_GRANULO_TRAS_H = 2
 DESFASE_MAX_S = 5 * 60
 
 
+# La serie anterior al campo ``sitios`` no dice dónde se midió. Estos dos volcanes se
+# movieron 58 y 18 km en el catálogo (PR 190, dic-2026), así que lo que traiga de
+# ellos puede ser de otro lugar. Los demás no han cambiado desde que existe la serie.
+MOVIDOS_SIN_REGISTRO = ("Corcovado", "Tatara-San Pedro")
+
+
 class GranuloAusente(Exception):
     """NOAA no tiene el scan pedido (no es una falla de red)."""
 
@@ -62,6 +72,44 @@ def volcanes_catalogo():
 
 def sitios_de(volcanes) -> dict:
     return {v.name: V.sitio(v.lat, v.lon, float(v.elevation)) for v in volcanes}
+
+
+def _coordenadas(volcanes) -> dict:
+    return {v.name: [v.lat, v.lon, float(v.elevation)] for v in volcanes}
+
+
+def _mismos_pixeles(a, b) -> bool:
+    """¿Dos coordenadas (lat, lon, cota) miden los mismos píxeles? Un ajuste de pocos
+    metros no cambia nada de lo medido y no debe botar las noches de referencia."""
+    if list(a) == list(b):
+        return True
+    sa, sb = V.sitio(*a), V.sitio(*b)
+    return (sa.ventana == sb.ventana and np.array_equal(sa.zona, sb.zona)
+            and np.array_equal(sa.anillo, sb.anillo))
+
+
+def descartar_movidos(serie: dict, volcanes) -> dict:
+    """Sacar de la serie los cuadros de un volcán que se midieron en otros píxeles.
+
+    POR QUÉ: la referencia de cielo despejado sale de las 7 noches previas. Con el
+    volcán corrido, esas noches son de otro lugar (otra altura, otra temperatura) y
+    deciden mal si el cráter se ve hoy. Sin ellas el volcán queda "sin dato" hasta
+    juntar cuadros nuevos, que es lo cierto.
+    """
+    ahora_en = _coordenadas(volcanes)
+    antes_en = serie.get("sitios")
+    if antes_en is None:
+        movidos = {n for n in MOVIDOS_SIN_REGISTRO if n in ahora_en}
+    else:
+        movidos = {n for n, c in ahora_en.items()
+                   if n in antes_en and not _mismos_pixeles(antes_en[n], c)}
+    if movidos:
+        log.warning("cambió el lugar de medida, se descartan sus cuadros: %s",
+                    ", ".join(sorted(movidos)))
+        serie["cuadros"] = {t: {n: f for n, f in fila.items() if n not in movidos}
+                            for t, fila in serie["cuadros"].items()}
+    serie["sitios"] = ahora_en
+    return serie
 
 
 def nocturnos(t: datetime, volcanes) -> list:
@@ -130,7 +178,9 @@ def actualizar(serie: dict, ahora: datetime, volcanes, leer, presupuesto: int,
     """
     serie = {"cuadros": dict((serie or {}).get("cuadros") or {}),
              "sin_granulo": list((serie or {}).get("sin_granulo") or []),
-             "ultimo_cuadro_utc": (serie or {}).get("ultimo_cuadro_utc")}
+             "ultimo_cuadro_utc": (serie or {}).get("ultimo_cuadro_utc"),
+             "sitios": (serie or {}).get("sitios")}
+    serie = descartar_movidos(serie, volcanes)
     ahora = C._utc(ahora)
     sitios = sitios_de(volcanes)
     lote = pendientes(serie, ahora, volcanes)[:max(0, presupuesto)]
@@ -226,7 +276,7 @@ def guardar(serie: dict, ruta: Path) -> None:
     """Un cuadro por línea: el diff de cada commit del bot queda legible."""
     ruta.parent.mkdir(parents=True, exist_ok=True)
     cab = {k: serie[k] for k in ("version", "cadencia_min", "actualizado_utc",
-                                 "ultimo_cuadro_utc", "sin_granulo")}
+                                 "ultimo_cuadro_utc", "sin_granulo", "sitios")}
     lineas = [json.dumps(k) + ":" + json.dumps(v, ensure_ascii=False) for k, v in cab.items()]
     cuadros = ",\n".join(f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False, separators=(',', ':'))}"
                          for k, v in sorted(serie["cuadros"].items()))

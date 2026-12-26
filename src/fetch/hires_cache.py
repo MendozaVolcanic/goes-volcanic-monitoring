@@ -14,12 +14,9 @@ Uso desde el dashboard:
 from __future__ import annotations
 
 import io
-import json
 import logging
-from typing import Optional
 
 import numpy as np
-import requests
 from PIL import Image
 
 logger = logging.getLogger(__name__)

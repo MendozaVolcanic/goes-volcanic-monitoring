@@ -1,5 +1,7 @@
 # Altura de pluma propia en la vista de volcán — Implementation Plan
 
+> **Documento histórico.** Plan de agosto de 2026, ya ejecutado. Sus casillas no se actualizaron: no es una lista de pendientes.
+
 **Goal:** Que la altura de tope calculada por nosotros (Wen-Rose / BT-matching / ACHA) esté disponible en la vista de volcán de Vista Operacional, sin bloquear la grilla ni gastar 78 MB cuando no hay nada que medir.
 
 **Architecture:** Una **tira de medición debajo de la grilla**, no un 5º panel de imagen. Es un `@st.fragment` **sin `run_every`**, que se dispara solo cuando hay hot spot NOAA FDCF en el encuadre y ofrece un botón explícito el resto del tiempo. Reusa los wrappers cacheados que ya existen en `volcat_viewer`.

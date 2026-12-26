@@ -254,61 +254,62 @@ def _live_panel(volcan_name: str, product: str = "eumetsat_ash",
 
     # ── Header KPIs (3, específicos del volcán). La edad del scan NO se repite
     # acá: ya vive (con color + estado) en el banner de arriba. (jun 2026: dedup)
-    c1, c2, c3 = st.columns(3)
+    with st.container(key="kpi_chile"):
+        c1, c2, c3 = st.columns(3)
 
-    # KPI: hot spots Chile (producto NOAA FDCF, validado).
-    # El criterio de color y de que numero mostrar sale de `estado_hotspots`,
-    # compartido con las otras vistas: un cero VERDE solo si NOAA miro de
-    # verdad. Si el producto no se pudo consultar va gris y con guion, porque
-    # ese cero seria ausencia de informacion, no de anomalia termica.
-    # El recuadro del mapa llega hasta Bolivia y Argentina: el número cuenta sólo
-    # los focos cercanos a un volcán y dice cuántos más hay dibujados.
-    from dashboard.map_helpers import HOTSPOT_NEAR_KM, filter_hotspots_near_volcanoes
-    est_hs = estado_hotspots(filter_hotspots_near_volcanoes(hotspots), hs_dt)
-    with c1:
-        st.markdown(
-            f"<div style='background:#0f1418; border-left:4px solid {est_hs['color']}; "
-            f"padding:0.8rem 1rem; border-radius:4px;'>"
-            f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase; "
-            f"letter-spacing:0.1em;'>Hot spots a ≤{HOTSPOT_NEAR_KM:.0f} km de un volcán "
-            f"(NOAA FDCF)</div>"
-            f"<div style='font-size:1.6rem; font-weight:700; color:{est_hs['color']};'>"
-            f"{est_hs['valor']}</div>"
-            f"<div style='font-size:0.68rem; color:#7a8a9a;'>{est_hs['detalle']}</div>"
-            f"</div>",
-            unsafe_allow_html=True,
-        )
+        # KPI: hot spots Chile (producto NOAA FDCF, validado).
+        # El criterio de color y de que numero mostrar sale de `estado_hotspots`,
+        # compartido con las otras vistas: un cero VERDE solo si NOAA miro de
+        # verdad. Si el producto no se pudo consultar va gris y con guion, porque
+        # ese cero seria ausencia de informacion, no de anomalia termica.
+        # El recuadro del mapa llega hasta Bolivia y Argentina: el número cuenta sólo
+        # los focos cercanos a un volcán y dice cuántos más hay dibujados.
+        from dashboard.map_helpers import HOTSPOT_NEAR_KM, filter_hotspots_near_volcanoes
+        est_hs = estado_hotspots(filter_hotspots_near_volcanoes(hotspots), hs_dt)
+        with c1:
+            st.markdown(
+                f"<div style='background:#0f1418; border-left:4px solid {est_hs['color']}; "
+                f"padding:0.8rem 1rem; border-radius:4px;'>"
+                f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase; "
+                f"letter-spacing:0.1em;'>Hot spots a ≤{HOTSPOT_NEAR_KM:.0f} km de un volcán "
+                f"(NOAA FDCF)</div>"
+                f"<div style='font-size:1.6rem; font-weight:700; color:{est_hs['color']};'>"
+                f"{est_hs['valor']}</div>"
+                f"<div style='font-size:0.68rem; color:#7a8a9a;'>{est_hs['detalle']}</div>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
 
-    # KPI 3: distancia al hot spot mas cercano del volcan seleccionado
-    nearest_hs, dist_km = _nearest_hotspot(hotspots, v.lat, v.lon) if v else (None, float("inf"))
-    from dashboard.map_helpers import kpi_hotspot_cercano
-    nh_color, nh_label, nh_sub = kpi_hotspot_cercano(
-        nearest_hs, dist_km, hs_dt,
-        crater=getattr(hotspots, "crateres", {}).get(v.name) if v else None)
-    with c2:
-        st.markdown(
-            f"<div style='background:#0f1418; border-left:4px solid {nh_color}; "
-            f"padding:0.8rem 1rem; border-radius:4px;'>"
-            f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase; "
-            f"letter-spacing:0.1em;'>{volcan_name} — hot spot mas cercano</div>"
-            f"<div style='font-size:1.6rem; font-weight:700; color:{nh_color};'>"
-            f"{nh_label}</div>"
-            f"<div style='font-size:0.7rem; color:#556;'>{nh_sub}</div></div>",
-            unsafe_allow_html=True,
-        )
+        # KPI 3: distancia al hot spot mas cercano del volcan seleccionado
+        nearest_hs, dist_km = _nearest_hotspot(hotspots, v.lat, v.lon) if v else (None, float("inf"))
+        from dashboard.map_helpers import kpi_hotspot_cercano
+        nh_color, nh_label, nh_sub = kpi_hotspot_cercano(
+            nearest_hs, dist_km, hs_dt,
+            crater=getattr(hotspots, "crateres", {}).get(v.name) if v else None)
+        with c2:
+            st.markdown(
+                f"<div style='background:#0f1418; border-left:4px solid {nh_color}; "
+                f"padding:0.8rem 1rem; border-radius:4px;'>"
+                f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase; "
+                f"letter-spacing:0.1em;'>{volcan_name}: hot spot más cercano</div>"
+                f"<div style='font-size:1.6rem; font-weight:700; color:{nh_color};'>"
+                f"{nh_label}</div>"
+                f"<div style='font-size:0.7rem; color:#556;'>{nh_sub}</div></div>",
+                unsafe_allow_html=True,
+            )
 
-    # KPI: hora UTC / Chile
-    with c3:
-        st.markdown(
-            f"<div style='background:#0f1418; border-left:4px solid #4a9eff; "
-            f"padding:0.8rem 1rem; border-radius:4px;'>"
-            f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase; "
-            f"letter-spacing:0.1em;'>Ahora UTC / Chile</div>"
-            f"<div style='font-size:1.1rem; font-weight:700; color:#e0e0e0;'>"
-            f"{now.strftime('%H:%M:%S')} <span style='color:#7a8a9a;'>/</span> "
-            f"{fmt_chile(now)}</div></div>",
-            unsafe_allow_html=True,
-        )
+        # KPI: hora UTC / Chile
+        with c3:
+            st.markdown(
+                f"<div style='background:#0f1418; border-left:4px solid #4a9eff; "
+                f"padding:0.8rem 1rem; border-radius:4px;'>"
+                f"<div style='font-size:0.7rem; color:#7a8a9a; text-transform:uppercase; "
+                f"letter-spacing:0.1em;'>Ahora UTC / Chile</div>"
+                f"<div style='font-size:1.1rem; font-weight:700; color:#e0e0e0;'>"
+                f"{now.strftime('%H:%M:%S')} <span style='color:#7a8a9a;'>/</span> "
+                f"{fmt_chile(now)}</div></div>",
+                unsafe_allow_html=True,
+            )
 
     # ── Mapa principal Chile + hotspots ──
     # Leyenda ARRIBA del mapa: el operador la lee antes de mirar la imagen.
@@ -333,9 +334,9 @@ def _live_panel(volcan_name: str, product: str = "eumetsat_ash",
     st.markdown(
         f"<div style='text-align:right; color:#445566; font-size:0.75rem; "
         f"margin-top:0.5rem;'>"
-        f"Auto-refresh cada {REFRESH_SECONDS}s · GOES-19 cadencia real 10 min<br>"
-        f"<i>Imagenes Ash RGB y hot spots NOAA FDCF — sin metricas automaticas. "
-        f"La interpretacion queda al criterio del experto.</i></div>",
+        f"Busca un scan nuevo cada {REFRESH_SECONDS} s · GOES-19 parte uno cada 10 min<br>"
+        f"<i>Imágenes de RAMMB/CIRA y hot spots de NOAA, sin métricas automáticas. "
+        f"La interpretación queda al criterio del experto.</i></div>",
         unsafe_allow_html=True,
     )
 
@@ -410,41 +411,42 @@ def _publicar_volcan(volcan: str) -> None:
 
 def _chile_subtab():
     """Sub-tab Chile: live panel con selector volcan + producto + anillos + boton sala."""
-    cols = st.columns([1.6, 1.0, 1.0, 1.5])
-    with cols[0]:
-        volcan = st.selectbox(
-            "Volcan a monitorear",
-            options=PRIORITY_VOLCANOES,
-            index=PRIORITY_VOLCANOES.index(_volcan_inicial()),
-            label_visibility="collapsed",
-            key="mg_chile_selector",
-        )
-        _publicar_volcan(volcan)
-    with cols[1]:
-        product = st.selectbox(
-            "Producto",
-            options=list(CHILE_PRODUCT_OPTIONS.keys()),
-            format_func=lambda k: CHILE_PRODUCT_OPTIONS[k],
-            index=0, key="mg_chile_product",
-            label_visibility="collapsed",
-        )
-    with cols[2]:
-        show_rings = st.toggle(
-            "⊙ Anillos", value=False, key="mg_chile_rings",
-            help="Anillos 5/10/25/50 km alrededor del volcan seleccionado. "
-                 "Util para medir largo de pluma en escala continental.",
-        )
-    with cols[3]:
-        # Helper que usa render_html_iframe (st.iframe, con fallback a la
-        # API vieja) — iframe interno con JS
-        # NO sanitizado) — st.markdown sanitiza onclick, NO funciona.
-        from dashboard.map_helpers import render_top_navigation_button
-        render_top_navigation_button(
-            "🖥 Modo Sala · Chile (rotando productos)",
-            f"vista=guardia&fullscreen=1&tv=chile&volcan={volcan}",
-            key="btn_sala_chile",
-            full_width=True,
-        )
+    with st.container(key="ctl_chile"):
+        cols = st.columns([1.6, 1.0, 1.0, 1.5])
+        with cols[0]:
+            volcan = st.selectbox(
+                "Volcan a monitorear",
+                options=PRIORITY_VOLCANOES,
+                index=PRIORITY_VOLCANOES.index(_volcan_inicial()),
+                label_visibility="collapsed",
+                key="mg_chile_selector",
+            )
+            _publicar_volcan(volcan)
+        with cols[1]:
+            product = st.selectbox(
+                "Producto",
+                options=list(CHILE_PRODUCT_OPTIONS.keys()),
+                format_func=lambda k: CHILE_PRODUCT_OPTIONS[k],
+                index=0, key="mg_chile_product",
+                label_visibility="collapsed",
+            )
+        with cols[2]:
+            show_rings = st.toggle(
+                "⊙ Anillos", value=False, key="mg_chile_rings",
+                help="Anillos 5/10/25/50 km alrededor del volcan seleccionado. "
+                     "Util para medir largo de pluma en escala continental.",
+            )
+        with cols[3]:
+            # Helper que usa render_html_iframe (st.iframe, con fallback a la
+            # API vieja) — iframe interno con JS
+            # NO sanitizado) — st.markdown sanitiza onclick, NO funciona.
+            from dashboard.map_helpers import render_top_navigation_button
+            render_top_navigation_button(
+                "🖥 Modo Sala · Chile (rotando productos)",
+                f"vista=guardia&fullscreen=1&tv=chile&volcan={volcan}",
+                key="btn_sala_chile",
+                full_width=True,
+            )
     _live_panel(volcan, product=product, show_rings=show_rings)
 
 
@@ -485,57 +487,59 @@ def _zonas_subtab():
     (jun 2026)"""
     from dashboard.views.zonas_fullscreen import (
         _grid_4_zonas, _rotating_grid_4_zonas, PRODUCT_OPTIONS, ROTATION_SECONDS,
+        TV_SLOT_SECONDS, TV_VOLCAN_ZOOMS,
     )
 
-    from dashboard.map_helpers import render_top_navigation_button
-    render_top_navigation_button(
-        f"🖥 Modo Sala (4 zonas, rotando productos cada {ROTATION_SECONDS}s)",
-        "vista=guardia&fullscreen=1&tv=1",
-        key="btn_sala_zonas",
-    )
-    st.caption(
-        "Modo Sala = solo los 4 mapas a pantalla completa rotando productos. "
-        "Sin header, sin sub-tabs, sin toolbar. Pensado para monitor 24/7. "
-        "Botón ✖ arriba a la izquierda para salir."
-    )
-
-    # Modo normal con toolbar completa (no TV puro)
-    cols = st.columns([1.2, 1.0, 1.2, 1.0, 1.0])
-    with cols[0]:
-        rotate = st.toggle(
-            f"🔄 Auto-rotate ({ROTATION_SECONDS}s)", value=False, key="mg_zonas_rotate",
-            help=f"Cicla GeoColor → Ash → SO2 cada {ROTATION_SECONDS}s. Util "
-                 "para preview de lo que se vera en el monitor de sala antes "
-                 "de mandarlo a TV puro.",
+    with st.container(key="ctl_zonas"):
+        from dashboard.map_helpers import render_top_navigation_button
+        render_top_navigation_button(
+            f"🖥 Modo Sala (rota una lámina cada {TV_SLOT_SECONDS} s)",
+            "vista=guardia&fullscreen=1&tv=1",
+            key="btn_sala_zonas",
         )
-    with cols[1]:
-        if not rotate:
-            product = st.selectbox(
-                "Producto",
-                options=list(PRODUCT_OPTIONS.keys()),
-                format_func=lambda k: PRODUCT_OPTIONS[k],
-                index=0, key="mg_zonas_product",
+        st.caption(
+            "Modo Sala: pantalla completa y sin controles, para un monitor fijo. Pasa "
+            "las 4 zonas en cada producto, la altura VOLCAT y el zoom a "
+            f"{len(TV_VOLCAN_ZOOMS)} volcanes. Se sale con ✖, arriba a la izquierda."
+        )
+
+        # Modo normal con toolbar completa (no TV puro)
+        cols = st.columns([1.2, 1.0, 1.2, 1.0, 1.0])
+        with cols[0]:
+            rotate = st.toggle(
+                f"🔄 Rotar productos ({ROTATION_SECONDS} s)", value=False,
+                key="mg_zonas_rotate",
+                help=f"Cambia GeoColor → Ash RGB → SO2 RGB cada {ROTATION_SECONDS} s "
+                     "en esta misma página.",
+            )
+        with cols[1]:
+            if not rotate:
+                product = st.selectbox(
+                    "Producto",
+                    options=list(PRODUCT_OPTIONS.keys()),
+                    format_func=lambda k: PRODUCT_OPTIONS[k],
+                    index=0, key="mg_zonas_product",
+                    label_visibility="collapsed",
+                )
+            else:
+                product = "eumetsat_ash"  # ignorado en rotate
+                st.markdown(
+                    "<div style='color:#888; padding-top:0.5rem; font-size:0.8rem;'>"
+                    "(rotando)</div>",
+                    unsafe_allow_html=True,
+                )
+        with cols[2]:
+            layout = st.radio(
+                "Layout",
+                ["1×4 (TV)", "2×2"],
+                index=0, key="mg_zonas_layout",
+                horizontal=True,
                 label_visibility="collapsed",
             )
-        else:
-            product = "eumetsat_ash"  # ignorado en rotate
-            st.markdown(
-                "<div style='color:#888; padding-top:0.5rem; font-size:0.8rem;'>"
-                "(rotando)</div>",
-                unsafe_allow_html=True,
-            )
-    with cols[2]:
-        layout = st.radio(
-            "Layout",
-            ["1×4 (TV)", "2×2"],
-            index=0, key="mg_zonas_layout",
-            horizontal=True,
-            label_visibility="collapsed",
-        )
-    with cols[3]:
-        show_volc = st.toggle("🔺 Volcanes", value=True, key="mg_zonas_volc")
-    with cols[4]:
-        show_hs = st.toggle("🔥 Hot spots", value=True, key="mg_zonas_hs")
+        with cols[3]:
+            show_volc = st.toggle("🔺 Volcanes", value=True, key="mg_zonas_volc")
+        with cols[4]:
+            show_hs = st.toggle("🔥 Hot spots", value=True, key="mg_zonas_hs")
 
     layout_key = "1x4" if layout.startswith("1×4") else "2x2"
     height = 820 if layout_key == "1x4" else 720
@@ -624,10 +628,10 @@ def _volcat_zonas_subtab():
     _senal_volcat_nacional()
 
     st.caption(
-        "VOLCAT (SSEC/CIMSS · algoritmo Pavolonis 2013, sobre GOES-19) — "
-        "los RGB de la pestaña anterior **detectan** la pluma; VOLCAT la "
-        "**cuantifica**: altura del tope (km), carga (g/m²), probabilidad y "
-        "tamaño de partícula. Sin erupción activa los productos salen vacíos."
+        "VOLCAT (SSEC/CIMSS, Universidad de Wisconsin) estima altura del tope (km), "
+        "carga (g/m²), probabilidad y tamaño de partícula. **Un mapa sin dibujo es "
+        "lo habitual y no descarta una pluma chica.** Uno pintado tampoco basta: "
+        "también marca nubes y polvo. Mira si la mancha nace en un cráter."
     )
 
     # Selector de producto VOLCAT (default Altura). Los 4 productos vienen
@@ -646,7 +650,7 @@ def _volcat_zonas_subtab():
         f'font-size:0.78rem;">'
         f'<span style="color:#4a9eff; font-weight:700;">'
         f'{meta_p["icon"]} {meta_p["label_es"]}</span> '
-        f'<span style="color:#aabbc8;">— {meta_p["short"]}</span></div>',
+        f'<span style="color:#aabbc8;">· {meta_p["short"]}</span></div>',
         unsafe_allow_html=True,
     )
 
@@ -807,6 +811,11 @@ def render():
                 pointer-events: none !important;
               }
               [data-testid="stStatusWidget"] { display: none !important; }
+              /* El menú de Streamlit quedaba encima del "(UTC-3)" del reloj, y
+                 en la pared ya no se podía apretar. */
+              [data-testid="stMainMenu"],
+              [data-testid="stToolbarActions"],
+              [data-testid="stAppDeployButton"] { display: none !important; }
               /* El <a> de Salir por encima de todo y siempre clickeable. */
               [data-testid="stMarkdownContainer"] a {
                 position: relative !important;

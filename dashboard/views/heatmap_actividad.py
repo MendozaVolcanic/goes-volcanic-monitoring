@@ -273,8 +273,8 @@ def _build_frp_timeline_fig(scans: list[dict]) -> tuple[go.Figure, dict]:
 def _render_frp_timeline_section():
     """Sección PRIMARIA: pulso térmico intradía (cadencia GOES 10 min)."""
     header(
-        "🌡️ Pulso térmico intradía — GOES cada ~10 min",
-        "FRP (Fire Radiative Power) por volcán. La fortaleza única de GOES: "
+        "🌡️ Pulso térmico del día, con un punto cada 10 min",
+        "FRP (potencia radiativa del fuego) por volcán. La fortaleza de GOES: "
         "evolución temporal que MODIS/VIIRS (2-4 pasadas/día) no capta.",
     )
 
@@ -318,7 +318,7 @@ def _render_frp_timeline_section():
         cols = st.columns(3)
         cols[0].metric("🔥 Pico FRP", f"{peak['frp']:.1f} MW",
                        help="Máximo radiativo en la ventana")
-        cols[1].metric("Volcán pico", peak["volcano"] or "—")
+        cols[1].metric("Volcán pico", peak["volcano"] or "ninguno")
         cols[2].metric("Scans en ventana", stats["n_scans"],
                        help=f"~{stats['span_h']} h de cobertura GOES")
         activos = ", ".join(f"{k} ({v:.0f} MW acum.)"
@@ -360,7 +360,7 @@ def render():
 
     # ── SECCIÓN SECUNDARIA: panorama semanal (roll-up diario) ──
     header(
-        "📅 Panorama semanal — persistencia térmica (7 días)",
+        "📅 Panorama semanal: persistencia térmica (7 días)",
         f"Cuántos scans de ~10 min tuvieron detección FDCF ≤{RADIUS_KM} km de "
         "cada volcán, por día. Derivado de la MISMA serie intradía (una sola "
         "fuente), no de un scan suelto. Más scans = actividad más sostenida.",
@@ -411,7 +411,7 @@ def render():
     if active:
         st.success(
             f"🔥 **Hoy ({today.strftime('%d-%b')})**: detección térmica en "
-            f"{len(active)} volcán(es) — "
+            f"{len(active)} volcán(es): "
             + ", ".join(f"{k} ({counts_today[k]} scans)" for k in active)
         )
     elif _stale_sem or scans_hoy is None or _cobertura < COBERTURA_COMPLETA:
@@ -444,7 +444,7 @@ def render():
     for i in range(LOOKBACK_DAYS):
         _d = (today - timedelta(days=LOOKBACK_DAYS - 1 - i))
         _n = counts_by_day[i].get("_scans")
-        _cob.append(f"{_d.strftime('%d')}: {_n if _n is not None else '—'}")
+        _cob.append(f"{_d.strftime('%d')}: {_n if _n is not None else 's/d'}")
     st.caption(
         f"📊 {covered_days}/{LOOKBACK_DAYS} días con datos. Scans por día "
         f"({' · '.join(_cob)}); un día completo son ~{SCANS_POR_DIA} scans de 10 min. "

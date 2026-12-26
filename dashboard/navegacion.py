@@ -6,6 +6,14 @@ recuerda la última URL conocida: si la URL no coincide, cambió desde afuera.
 
 Son funciones sobre mapeos para poder probar la secuencia de reruns completa
 sin levantar Streamlit, que es donde vive este tipo de error.
+
+Límite conocido: el botón Atrás del navegador cambia la URL y deja la misma vista
+(reproducido en Chrome, Streamlit 1.56, 26-12-2026). El código de Streamlit en el navegador guarda
+su propia copia de los parámetros y, al ir atrás, pide un rerun con ESA copia, no con
+la dirección nueva: aquí llega la URL vieja y no hay cambio que adoptar. Recargar la
+página al ir atrás tampoco basta: cada escritura de `vista`, `volcan` o `pestana` agrega
+una entrada al historial, y al recargar una dirección incompleta la app la completa,
+agrega otra entrada y Atrás queda atrapado. Requiere rediseñar cómo se escribe la URL.
 """
 
 from __future__ import annotations

@@ -1,0 +1,40 @@
+name: Reloj externo
+
+# Lo dispara cron-job.org cada 10 min (pasos en CRON_EXTERNO.md): el schedule de
+# GitHub ejecuta unas 5 corridas al dia de las 144 declaradas. Lanza frp_timeline,
+# calor_nocturno, hires_visible_cache y animation_cache sólo si no tienen corrida
+# viva y si la última empezó hace su intervalo. Los schedule quedan de respaldo.
+on:
+  workflow_dispatch:
+    inputs:
+      solo_probar:
+        description: 'Decide e informa, pero no lanza nada'
+        type: boolean
+        default: false
+
+# Grupo PROPIO: nunca el de un flujo lanzado, porque ahí este disparo
+# reemplazaría su corrida en espera. Si llega un reloj con otro en espera, sólo
+# se reemplaza otro reloj, que haría lo mismo.
+concurrency:
+  group: reloj-externo
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write   # ver corridas y lanzar los flujos
+
+jobs:
+  reloj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/reloj_externo.py
+          sparse-checkout-cone-mode: false
+      - name: Decidir y lanzar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RAMA: ${{ github.ref_name }}
+          SOLO_PROBAR: ${{ inputs.solo_probar }}
+        run: python3 scripts/reloj_externo.py

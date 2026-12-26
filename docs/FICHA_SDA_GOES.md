@@ -1,6 +1,6 @@
 # Ficha de Transparencia Algorítmica — Monitoreo Volcánico GOES-19 (dashboard + retrieval de altura de pluma)
 
-**Identificador interno:** SDA-GOES-01   **Versión:** v2.12, 2026-12-25
+**Identificador interno:** SDA-GOES-01   **Versión:** v2.13, 2026-12-26
 *(Resolución CPLT N°372; ver `GUIA_MAESTRA_TRANSPARENCIA_ALGORITMICA.md` del workspace)*
 
 > **Qué cambió respecto de la v1.0 (2026-07-01):** ver §"Historial de versiones" al final.
@@ -144,7 +144,7 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
 - **Umbral:** BT(8,4 µm) − BT(11,2 µm) < **−3 K** sugiere SO₂ (el SO₂ absorbe
   fuertemente en 8,4 µm, lo que enfría esa banda respecto de la ventana de
   11,2 µm). El viewer cuenta los píxeles bajo ese umbral y muestra el campo
-  continuo con signo invertido (más intenso = más SO₂).
+  continuo con signo invertido (más intenso = diferencia más negativa, no más gas).
 - **Fuente:** bandas L1b GOES-19 C11 (8,4 µm) y C14 (11,2 µm).
 - **Límites conocidos:**
   - Es un **indicador cualitativo, no una columna de SO₂** (no hay unidades de
@@ -164,11 +164,15 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   - El panel de SO₂ que se ve en la vista de volcán es un producto **externo**
     (RAMMB/SLIDER `jma_so2`), distinto de este indicador propio; los dos
     coexisten y no deben confundirse.
+  - La serie de SO₂ de la vista Series (`src/fetch/timeseries.py`) tampoco mide gas:
+    cuenta los píxeles **verdes** de ese producto externo, que son sobre todo nube baja
+    y media. El SO₂ en altura sale naranja o amarillo claro y no se cuenta. Los rótulos
+    lo dicen.
 
 ### A.3 Filtro de hot spots FDCF (NOAA L2) + filtro de proximidad a volcán
-- **Archivos:** `src/fetch/goes_fdcf.py:66` (`HOTSPOT_MASK_VALUES`),
-  `:72` (`HIGH_CONF_MASK`), `extract_hotspots`; y
-  `dashboard/map_helpers.py:98` (`filter_hotspots_near_volcanoes`).
+- **Archivos:** `src/fetch/goes_fdcf.py:64` (`HOTSPOT_MASK_VALUES`),
+  `:70` (`PERSISTENT_MASK_VALUES`), `:78` (`HIGH_CONF_MASK`), `:380`
+  (`extract_hotspots`); y `dashboard/map_helpers.py:100` (`filter_hotspots_near_volcanoes`).
 - **Qué decide:** qué píxeles calientes del producto FDCF de NOAA se muestran
   como "hot spot volcánico" en el dashboard — y, desde ago-2026, cuáles
   **disparan automáticamente** el retrieval de altura (ver §A.4).
@@ -237,9 +241,10 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   cuesta ~78 MB y ~90 s (bandas L1b C11/C14/C15, medido contra S3 con caché
   frío), así que en la vista de volcán se dispara sólo en dos casos:
   (a) **automáticamente** cuando el producto FDCF de NOAA reporta un *hot spot*
-  dentro del encuadre (`modo_guardia_volcan.py`, ~línea 854: `auto = bool(hotspots)`),
+  dentro del encuadre (`modo_guardia_volcan.py`, línea 971: `auto = bool(hotspots)`),
   y (b) **a pedido del operador**, con un botón siempre disponible que declara
-  el costo antes de gastarlo. Cuando el disparo es automático, la interfaz lo
+  el costo antes de gastarlo. Sin hot spot, el aviso dice si NOAA pudo ver el cráter:
+  con nube, que no haya foco no descarta calor. Cuando el disparo es automático, la interfaz lo
   dice explícitamente y recuerda que el hot spot marca anomalía térmica en el
   cráter, **no** pluma. La tira de altura está **apagada por defecto**
   (`mostrar_altura=False`) y nunca se enciende en la pared del Modo Sala.
@@ -501,8 +506,8 @@ bajo la cota del volcán. Eso significa "no se encontró ceniza IR-opaca", no
 
 ### B.5 La ceniza ópticamente gruesa puede etiquetarse "hielo" (limitación abierta)
 Hallazgo confirmado en la auditoría del 30-ago-2026 sobre
-`src/process/beta_ratios.py:280`. Cuando la pluma es **ópticamente gruesa** —cerca
-del cráter, temprano en la erupción: el caso peligroso— la emisividad satura y
+`src/process/beta_ratios.py:83` (`classify_composition`). Cuando la pluma es **ópticamente gruesa** (cerca
+del cráter, temprano en la erupción: el caso peligroso) la emisividad satura y
 β → 1, que es la firma del hielo. Reproducido con los coeficientes Planck reales:
 con `t11 = 0,001`, β(12,11) = 0,896 → etiqueta `hielo`, `is_ash = False`. Y esa
 etiqueta es la que enciende en el panel el aviso de *posible falso positivo de
@@ -542,7 +547,7 @@ Dos hallazgos que la verificación adversarial del 30-ago-2026 **refutó como bu
 pero que dependen de una condición del entorno, y por eso quedan registrados:
 
 1. **Guard de tropopausa** — `src/process/wen_rose_height.py` (comentario en
-   `_revert_unreliable`, ~línea 363/415): si `_tropopause` devolviera `None`, el
+   `_revert_unreliable`, líneas 416 y 427): si `_tropopause` devolviera `None`, el
    umbral pasa a `+inf` y el guard de *runaway* se apaga entero. Se refutó porque
    el **único proveedor de perfil cableado es Open-Meteo** (`scene.acquire_ash_scene`)
    y su API no devuelve nulls: verificado sobre Láscar, 72 h × 19 niveles, 0 nulls
@@ -637,6 +642,46 @@ conectarlos exige actualizar esta ficha.
 ---
 
 ## Historial de versiones
+
+### v2.13: 2026-12-26 (falsa calma, hot spots persistentes, altura propia y colores)
+**Cambia lo que ve el operador y cuándo se muestra una altura. No cambian el umbral ni la
+máscara de ceniza.**
+
+**Hot spots (§A.3).** El cero se muestra en verde sólo si NOAA procesó el píxel del cráter
+(cumbre aparente) sin marcar fuego. Se corrigen las unidades del área (m² a km²) y los
+rótulos de confianza según `flag_meanings`. Se incluyen las categorías 30 a 35
+(persistentes) y las detecciones sin potencia informada, que en todas las vistas y en el
+informe de Láscar dicen "no informada" y no un cero. **La serie FRP y el Heatmap tienen un
+escalón en FECHA_PENDIENTE**, la primera corrida del robot con estas categorías: los datos
+anteriores se guardaron con el criterio viejo y no se recalcularon, así que un alza que
+parta ese día no prueba más actividad. La altura propia se dispara con más frecuencia por
+el mismo motivo.
+
+**Altura propia (§A.4, §A.5, §B.6).** Regla de contacto a 30 km de la cumbre, recorte al
+encuadre, error de S3 como "sin dato", aviso de tope bajo la cumbre activo y el mismo
+bloque en las dos vistas. Sin disparo automático, la tira dice si el cráter estaba a la
+vista.
+
+**Vista Ash + BTD (§A.1).** Cada píxel en su lat/lon, hora real del scan, cuatro bandas del
+mismo scan, banner sin afirmación de calma y recetas de color corregidas (signos del
+Ash/SO₂ RGB, rojo del Ash RGB).
+
+**Señal en 8,4 µm y series de SO₂ (§A.2).** Al aviso de v2.12 se suma la serie de SO₂, cuyos
+rótulos dicen ahora que cuenta píxeles verdes y que no indica gas. La cuenta es la misma.
+
+**VOLCAT, coordenadas y paralaje (§A.7, §C).** El negro sobre el cráter es "no disponible".
+Coordenadas de Corcovado y Tatara-San Pedro corregidas: la comprobación de
+georreferencia del 19-11-2026 estaba equivocada en esos dos y se rehízo. El paralaje se
+avisa en pantalla.
+
+**Sala, imagen incompleta y edad de lo proyectado (§A.7, §B.10).** No cambia ninguna
+detección, umbral ni cifra. Un tile de RAMMB que no baja se muestra con trama y no en
+negro; el semáforo del Modo Sala mide la imagen más vieja en pantalla; las láminas VOLCAT
+de la pared llevan el resumen por volcán y el aviso de fuente. El aviso de latencia usa en
+toda la app los cortes medidos (33 y 45 min).
+
+**Leyendas.** Una sola tabla de colores para Ash RGB y SO₂ RGB (`dashboard/colores_rgb.py`),
+comparada por prueba con las guías de RAMMB/CIRA.
 
 ### v2.12: 2026-12-25 (el aviso de 8,4 µm deja de afirmar que hay gas)
 **Cambia un texto que ve el operador; ningún umbral ni cálculo.** En la altura propia,

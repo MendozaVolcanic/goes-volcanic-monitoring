@@ -236,7 +236,7 @@ with st.sidebar:
     _hueco_entrar = st.empty()
     _dibujar_enlaces_fullscreen()
     st.caption("Oculta este menú y maximiza el área del mapa. "
-               "Botón ✖ arriba a la derecha para salir.")
+               "Se sale con ✖, arriba a la izquierda.")
 
     st.markdown("---")
 

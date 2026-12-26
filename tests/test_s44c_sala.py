@@ -90,3 +90,19 @@ def test_el_boton_de_sala_promete_la_cadencia_real():
     fuente = (RAIZ / "dashboard/views/modo_guardia.py").read_text(encoding="utf-8")
     boton = fuente[fuente.index("🖥 Modo Sala (rota"):][:120]
     assert "{TV_SLOT_SECONDS} s" in boton
+
+
+@pytest.mark.parametrize("url,propio", [
+    ({"vista": "guardia", "tv": "chile"}, True), ({"vista": "guardia", "tv": "1"}, True),
+    ({"vista": "evento", "tv": "1"}, False), ({"vista": "guardia"}, False)])
+def test_la_sala_trae_un_solo_boton_de_salir(url, propio):
+    """`tv=chile` faltaba en la lista y mostraba dos. Fuera de Guardia, un `tv` que
+    quedó en la dirección no puede dejar la pantalla completa sin salida."""
+    import ast
+    from types import SimpleNamespace
+    arbol = ast.parse((RAIZ / "dashboard/app.py").read_text(encoding="utf-8"))
+    expr, = [n.value for n in ast.walk(arbol) if isinstance(n, ast.Assign)
+             and getattr(n.targets[0], "id", "") == "_tv_active"]
+    activo = eval(compile(ast.Expression(expr), "app.py", "eval"),
+                  {"st": SimpleNamespace(query_params=url), "bool": bool})
+    assert activo is propio

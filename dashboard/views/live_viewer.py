@@ -180,6 +180,7 @@ def _make_fig(img: np.ndarray, bounds: dict, title: str,
     """
     import base64, io
     from PIL import Image as PILImage
+    from src.process.parallax import corrimiento_km
 
     lat_min = bounds["lat_min"]
     lat_max = bounds["lat_max"]
@@ -235,9 +236,10 @@ def _make_fig(img: np.ndarray, bounds: dict, title: str,
             hovertext=[
                 f"<b>{v.name}</b><br>{v.elevation:,} m<br>"
                 f"<span style='color:#aaa; font-size:10px;'>"
-                f"Triangulo = coord. real (WGS84). El pico puede verse "
-                f"desplazado ~1-3 km en la imagen por paralaje GOES-19 "
-                f"(mayor para volcanes altos).</span>"
+                f"El triángulo está en la coordenada real (WGS84). La imagen no "
+                f"corrige el paralaje: lo alto se ve corrido hacia el sur, "
+                f"{corrimiento_km(v.lat, v.lon, 1000.0):.1f} km por cada km de "
+                f"altura.</span>"
                 for v in vis
             ],
             hoverinfo="text", showlegend=False,
@@ -481,7 +483,7 @@ def _health_banner():
             color = "#d29922"; bg = "rgba(210,153,34,0.10)"; icon = "⚠"
             msg = "Latencia elevada"
             sub = f"último scan hace {age_min} min · RAMMB lento"
-            tip = ("RAMMB/CIRA está lento. No es problema nuestro — "
+            tip = ("RAMMB/CIRA está lento. No es una falla de esta app: "
                    "espera el próximo ciclo.")
         else:
             color = "#ff4444"; bg = "rgba(255,68,68,0.10)"; icon = "❌"
@@ -521,7 +523,7 @@ def _health_banner():
                 f"{info['utc']}</span>{alerta_edad(_edad_prod)}</span>")
         else:
             prods_html += (f"<span style='margin-right:0.7rem; color:#556;'>"
-                           f"{label} —</span>")
+                           f"{label} s/d</span>")
 
     st.markdown(
         f"<div style='border-left:4px solid {color}; background:{bg}; "
@@ -613,7 +615,7 @@ def _live_content():
         _last_iso   = _dt_last.strftime("%H:%M UTC")
     else:
         _target_iso = ""
-        _last_iso   = "—"
+        _last_iso   = "s/d"
 
     # Epoch (ms) en que el servidor ejecuto este fragment — base para el
     # contador de "proximo chequeo" (60s despues).
@@ -631,14 +633,14 @@ def _live_content():
             <b style="color:#c0ccd8;">Auto-refresh</b>
           </span>
           <span style="color:#556677;">|</span>
-          <span>Proximo chequeo al servidor en
+          <span>Próxima consulta en
             <b id="cd_poll" style="color:#3fb950; font-family:monospace;
                                     font-size:1.05rem; padding-left:0.3rem;">
               --
             </b>
           </span>
           <span style="color:#556677;">|</span>
-          <span>Proximo scan estimado en
+          <span>Próximo scan estimado en
             <b id="cd_next" style="color:#4a9eff; font-family:monospace;
                                     font-size:1.05rem; padding-left:0.3rem;">
               --:--
@@ -653,9 +655,8 @@ def _live_content():
             function tickPoll() {{
               if (!elPoll) return;
               const elapsed = Math.floor((Date.now() - pollStart) / 1000);
-              const left = Math.max(0, 60 - elapsed);
+              const left = 60 - (elapsed % 60);
               elPoll.textContent = left + " s";
-              if (left <= 5) elPoll.style.color = "#d29922";
             }}
 
             // Contador 2: proximo scan de GOES-19 en RAMMB
@@ -686,79 +687,81 @@ def _live_content():
     )
 
     # Barra de auto-refresh (izq) + botón refresh compacto (der), en una fila.
-    col_cd, col_rf = st.columns([7, 0.9])
-    with col_cd:
-        # `st.iframe` con fallback a la API vieja: components.v1.html quedo
-        # deprecada con fecha de remocion ya vencida. (audit 2026-08-30)
-        render_html_iframe(_countdown_html, height=42)
-    with col_rf:
-        if st.button("🔄", width='stretch', key="live_refresh_btn",
-                     help="Consultar RAMMB ahora y cargar el scan más reciente"):
-            _get_latest_ts.clear()
-            _fetch_latest_ts_all.clear()
-            st.rerun()
+    with st.container(key="ctl_operacional"):
+        col_cd, col_rf = st.columns([7, 0.9])
+        with col_cd:
+            # `st.iframe` con fallback a la API vieja: components.v1.html quedo
+            # deprecada con fecha de remocion ya vencida. (audit 2026-08-30)
+            render_html_iframe(_countdown_html, height=42)
+        with col_rf:
+            if st.button("🔄", width='stretch', key="live_refresh_btn",
+                         help="Consultar RAMMB ahora y cargar el scan más reciente"):
+                _get_latest_ts.clear()
+                _fetch_latest_ts_all.clear()
+                st.rerun()
 
-    # ── Controles de viento ────────────────────────────────────────────────
-    # Alturas estandar ISA (Standard Atmosphere) para referencia.
-    # Son aproximadas — la altura real a cada nivel de presion varia con
-    # temperatura y latitud (±200-500 m), pero sirve como guia operativa.
-    WIND_ALTITUDES = {
-        "300 hPa": "≈ 9.2 km",
-        "500 hPa": "≈ 5.5 km",
-        "850 hPa": "≈ 1.5 km",
-    }
-    # Toolbar compacto. Se ensancha la columna del nivel de viento para que
-    # el texto "300 hPa — ≈ 9.2 km" entre completo, y el boton de retry
-    # alineado con su selector via gap entre sub-columnas.
-    col_w1, col_w2, col_hs, col_vl = st.columns([0.9, 1.9, 1.2, 2.2])
-    with col_w1:
-        show_wind = st.toggle("💨 Viento (GFS)",
-                              value=False, key="live_wind",
-                              help="Vectores de viento GFS via Open-Meteo.")
-    with col_w2:
-        if show_wind:
-            sub_a, sub_b = st.columns([5, 1])
-            with sub_a:
-                wind_level = st.selectbox(
-                    "Nivel",
-                    list(WIND_LEVELS.keys()),
-                    index=1,
-                    key="live_wind_level",
-                    format_func=lambda k: f"{k} · {WIND_ALTITUDES.get(k, '')}",
-                    label_visibility="collapsed",
-                )
-            with sub_b:
-                # Espaciador top para alinear vertical con selectbox
-                st.markdown("<div style='height:0.15rem'></div>",
-                            unsafe_allow_html=True)
-                if st.button("🔄", key="retry_wind",
-                             help="Limpiar cache y volver a pedir"):
-                    _fetch_wind_cached.clear()
-                    st.rerun()
-        else:
-            wind_level = "500 hPa"
-    with col_hs:
-        show_hotspots = st.toggle(
-            "🔥 Hot spots FDCF",
-            value=False, key="live_hotspots",
-            help=(
-                "Puntos calientes NOAA FDCF (L2 ABI, cada 10 min). "
-                "Erupciones con cenizas frías pueden NO disparar hot spots — "
-                "cruzar con Ash RGB."
-            ),
-        )
-    with col_vl:
-        volc_layer = st.radio(
-            "Volcanes",
-            [CAPA_PRIORITARIOS, CAPA_TODOS, CAPA_NINGUNO],
-            index=0, horizontal=True, key="live_volc_layer",
-            label_visibility="collapsed",
-            help=(
-                "Catálogo SERNAGEOMIN. El triángulo marca coord real WGS84. "
-                "Paralaje GOES-19 puede desplazar el pico 1-3 km al este "
-                "(mayor para volcanes altos)."
-            ),
-        )
+        # ── Controles de viento ────────────────────────────────────────────────
+        # Alturas estandar ISA (Standard Atmosphere) para referencia.
+        # Son aproximadas — la altura real a cada nivel de presion varia con
+        # temperatura y latitud (±200-500 m), pero sirve como guia operativa.
+        WIND_ALTITUDES = {
+            "300 hPa": "≈ 9.2 km",
+            "500 hPa": "≈ 5.5 km",
+            "850 hPa": "≈ 1.5 km",
+        }
+        # Toolbar compacto. Se ensancha la columna del nivel de viento para que
+        # el texto "300 hPa — ≈ 9.2 km" entre completo, y el boton de retry
+        # alineado con su selector via gap entre sub-columnas.
+        col_w1, col_w2, col_hs, col_vl = st.columns([0.9, 1.9, 1.2, 2.2])
+        with col_w1:
+            show_wind = st.toggle("💨 Viento (GFS)",
+                                  value=False, key="live_wind",
+                                  help="Vectores de viento GFS via Open-Meteo.")
+        with col_w2:
+            if show_wind:
+                sub_a, sub_b = st.columns([5, 1])
+                with sub_a:
+                    wind_level = st.selectbox(
+                        "Nivel",
+                        list(WIND_LEVELS.keys()),
+                        index=1,
+                        key="live_wind_level",
+                        format_func=lambda k: f"{k} · {WIND_ALTITUDES.get(k, '')}",
+                        label_visibility="collapsed",
+                    )
+                with sub_b:
+                    # Espaciador top para alinear vertical con selectbox
+                    st.markdown("<div style='height:0.15rem'></div>",
+                                unsafe_allow_html=True)
+                    if st.button("🔄", key="retry_wind",
+                                 help="Limpiar cache y volver a pedir"):
+                        _fetch_wind_cached.clear()
+                        st.rerun()
+            else:
+                wind_level = "500 hPa"
+        with col_hs:
+            show_hotspots = st.toggle(
+                "🔥 Hot spots FDCF",
+                value=False, key="live_hotspots",
+                help=(
+                    "Puntos calientes NOAA FDCF (L2 ABI, cada 10 min). "
+                    "Una erupción con ceniza fría puede no producir hot spots: cruza "
+                    "con Ash RGB."
+                ),
+            )
+        with col_vl:
+            volc_layer = st.radio(
+                "Volcanes",
+                [CAPA_PRIORITARIOS, CAPA_TODOS, CAPA_NINGUNO],
+                index=0, horizontal=True, key="live_volc_layer",
+                label_visibility="collapsed",
+                help=(
+                    "Catálogo SERNAGEOMIN. El triángulo está en la coordenada real. La "
+                    "imagen no corrige el paralaje: lo alto, cumbre o pluma, se ve "
+                    "corrido hacia el sur entre 0,4 km (norte) y 1,3 km (Hudson) por "
+                    "cada km de altura."
+                ),
+            )
 
     # ── Tabs ──────────────────────────────────────────────────────────────
     # Sub-tabs por producto (GeoColor/Ash/SO2) replican estructura de Nacional
@@ -789,11 +792,7 @@ def _live_content():
     SUBTAB_PRODS  = ["geocolor", "eumetsat_ash", "jma_so2"]
 
     # Textos y tabla de colores: fuente única en `dashboard/colores_rgb.py`.
-    from dashboard.colores_rgb import NOTAS, TABLA_RGB, leyenda_html
-    notas = {
-        "geocolor": "Color real mejorado (día). Ideal para ver columnas eruptivas y plumas.",
-        **NOTAS,
-    }
+    from dashboard.colores_rgb import NOTAS as notas, TABLA_RGB, leyenda_html
     LEYENDAS_HTML = {p: leyenda_html(p) for p in TABLA_RGB}
 
     # Viento: se pide UNA vez y fuera de las pestañas, porque lo dibujan dos de
@@ -838,7 +837,7 @@ def _live_content():
                         # FDCF no contestó. Se avisa abajo; NO se dibuja un cero.
                         hotspots_nacional, hotspots_scan_ts = [], None
                         st.caption("⚠ Hot spots NOAA FDCF no consultables en este "
-                                   "ciclo — el mapa NO descarta anomalía térmica.")
+                                   "ciclo: el mapa NO descarta anomalía térmica.")
                 from dashboard.map_helpers import frase_hotspots_chile
                 _frase_hs = frase_hotspots_chile(len(hotspots_nacional), hotspots_scan_ts,
                                                  hotspots_nacional)
@@ -866,7 +865,7 @@ def _live_content():
 
                     bounds = frame.get("bounds", CHILE_TILE_BOUNDS)
                     title = (
-                        f"{prod_label} — GOES-19 · "
+                        f"{prod_label} · GOES-19 · "
                         f"{frame['label']}"
                     )
                     fig = _make_fig(frame["image"], bounds, title, volc_layer=volc_layer)
@@ -1149,7 +1148,8 @@ def _live_content():
     st.markdown(
         '<div style="font-size:0.72rem; color:#334455; margin-top:1rem; '
         'border-top:1px solid rgba(100,120,140,0.1); padding-top:0.5rem;">'
-        'Auto-refresh cada 10 min · Boton 🔄 para forzar actualizacion inmediata · '
+        'Busca un scan nuevo cada 60 s (GOES-19 parte uno cada 10 min) · '
+        'Botón 🔄 para buscar ahora · '
         'Fuente: <a href="https://slider.cira.colostate.edu" target="_blank" '
         'style="color:#556677;">RAMMB/CIRA Slider</a> (Colorado State University)'
         '</div>',
@@ -1176,8 +1176,8 @@ def render():
     # subtitulo — la info de refresh esta en la badge live (con countdown
     # real cada segundo). Tampoco mostramos el banner verde redundante.
     header(
-        "En Vivo — GOES-19 Tiempo Real",
-        "slider.cira.colostate.edu · GOES-19 Full Disk · RAMMB/CIRA",
+        "Vista Operacional",
+        "GOES-19, imágenes de RAMMB/CIRA",
     )
 
     # refresh_info_badge mostraba badge "↻ por sesion · Tip..." + expander

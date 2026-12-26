@@ -138,3 +138,38 @@ if __name__ == "__main__":
         if callable(fn) and getattr(fn, "__name__", "").startswith("test_"):
             fn()
     print("OK — parallax puro")
+
+
+# ── Aviso en pantalla: cuánto se corre una pluma según su altura ────────────
+
+def test_el_texto_da_los_km_de_cada_volcan():
+    """Geometría exacta calculada aparte (elipsoide): a 10 km de altura, 5,4 km en
+    Láscar, 10,3 en Villarrica y 13,2 en Hudson; a 15 km, 8,2, 15,4 y 19,8."""
+    from src.process.parallax import texto_corrimiento
+    from src.volcanos import get_volcano
+
+    for nombre, a10, a15 in (("Lascar", 5, 8), ("Villarrica", 10, 15), ("Hudson", 13, 20)):
+        txt = texto_corrimiento(get_volcano(nombre))
+        assert "hacia el sur" in txt and "nivel del mar" in txt
+        assert f"{a10} km con el tope a 10 km" in txt, txt
+        assert f"{a15} km con el tope a 15 km" in txt, txt
+
+
+def test_no_da_alturas_bajo_la_cima():
+    from src.process.parallax import texto_corrimiento
+    from src.volcanos import get_volcano
+    assert "tope a 5 km" not in texto_corrimiento(get_volcano("Lascar"))
+    assert "tope a 5 km" in texto_corrimiento(get_volcano("Villarrica"))
+
+
+def test_el_aviso_sale_en_la_grilla_y_bajo_el_mapa_de_altura():
+    """Vivía sólo en la ayuda de la regla. En la grilla no puede depender de un
+    interruptor: la usan también la pared de la sala y el Modo Guardia."""
+    import ast
+    vistas = Path(__file__).parent.parent / "dashboard" / "views"
+    for archivo, fn in (("modo_guardia_volcan.py", "volcan_grid"),
+                        ("volcat_viewer.py", "_render_acha_indicative_section")):
+        nodo = next(n for n in ast.walk(ast.parse((vistas / archivo).read_text(encoding="utf-8")))
+                    if isinstance(n, ast.FunctionDef) and n.name == fn)
+        directas = [s for s in nodo.body if not isinstance(s, (ast.If, ast.For))]
+        assert any("texto_corrimiento(" in ast.unparse(s) for s in directas), fn

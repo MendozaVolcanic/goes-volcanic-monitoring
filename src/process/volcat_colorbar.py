@@ -141,6 +141,10 @@ TOP_MIN_AREA_KM2 = 12.0  # área mínima de un bloque para fijar el tope (nuestr
                          # 26-10). Se pasa a píxeles del PNG con top_min_px.
 
 
+NEGRO_MAX = 6.0          # canal más alto de un píxel "negro puro": el color del bloque
+                         # de 18 a 20 km de la barra (medido: 0, 0, 0)
+
+
 def top_min_px(px_km: float, px_km_ew: float) -> int:
     """Píxeles del PNG que suman TOP_MIN_AREA_KM2, redondeado hacia arriba.
 
@@ -335,7 +339,27 @@ def clasificar_mapa(img_rgb) -> Optional[dict]:
         c = classify_pixels(m[cand], bins)
         okmask[cand], lo_map[cand] = c["ok"], c["lo_km"]
         hi_map[cand], al_map[cand] = c["hi_km"], c["alpha"]
-    return {"ok": okmask, "lo_km": lo_map, "hi_km": hi_map, "alpha": al_map}
+    return {"ok": okmask, "lo_km": lo_map, "hi_km": hi_map, "alpha": al_map,
+            "negro": m.max(-1) <= NEGRO_MAX}
+
+
+def negro_en_disco(mapa: dict, row: int, col: int, px_km: float,
+                   px_km_ew: float, radio_km: float = SEED_RADIUS_KM) -> int:
+    """Píxeles negro puro a ``radio_km`` o menos del volcán. PURA.
+
+    El bloque de 18 a 20 km de la barra es negro y no tiene color que reconocer:
+    `palette_bins` lo descarta. Un cráter tapado de negro no es "VOLCAT no
+    dibujó nada", es un cuadro que este lector no sabe leer.
+    """
+    negro = mapa["negro"]
+    ry, rx = int(radio_km / px_km) + 1, int(radio_km / px_km_ew) + 1
+    r0, r1 = max(0, row - ry), min(negro.shape[0], row + ry + 1)
+    c0, c1 = max(0, col - rx), min(negro.shape[1], col + rx + 1)
+    if r1 <= r0 or c1 <= c0:
+        return 0
+    yy, xx = np.mgrid[r0:r1, c0:c1]
+    disco = np.hypot((yy - row) * px_km, (xx - col) * px_km_ew) <= radio_km
+    return int((negro[r0:r1, c0:c1] & disco).sum())
 
 
 def volcat_object_heights(img_rgb, row: int, col: int, px_km: float,

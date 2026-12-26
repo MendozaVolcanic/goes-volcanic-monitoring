@@ -42,7 +42,9 @@ CATALOG = [
     Volcano("Tinguiririca", -34.81, -70.35, 4280, "O'Higgins", "centro", 0),
     Volcano("Planchon-Peteroa", -35.24, -70.57, 4107, "Maule", "centro", 12),
     Volcano("Descabezado Grande", -35.58, -70.75, 3953, "Maule", "centro", 10),
-    Volcano("Tatara-San Pedro", -36.02, -71.05, 3621, "Maule", "centro", 0),
+    # Corregido en dic-2026: estaba 18 km al oeste (-71.05). RNVV -35.99, -70.86;
+    # Smithsonian 357062 -35.989, -70.849; cumbre en OpenStreetMap -35.993, -70.852.
+    Volcano("Tatara-San Pedro", -35.99, -70.85, 3621, "Maule", "centro", 0),
     Volcano("Laguna del Maule", -36.02, -70.49, 3092, "Maule", "centro", 7),
     Volcano("Nevado de Longavi", -36.19, -71.16, 3242, "Maule", "centro", 19),
     Volcano("Nevados de Chillan", -36.86, -71.38, 3212, "Ñuble", "centro", 5),
@@ -70,7 +72,11 @@ CATALOG = [
     Volcano("Huequi", -42.38, -72.58, 1318, "Los Lagos", "austral", 20),
     Volcano("Michinmahuida", -42.79, -72.44, 2404, "Los Lagos", "austral", 21),
     Volcano("Chaiten", -42.83, -72.65, 1122, "Los Lagos", "austral", 3),
-    Volcano("Corcovado", -43.19, -72.08, 2300, "Los Lagos", "austral", 0),
+    # Corregido en dic-2026: estaba 58 km al este (-72.08). RNVV -43.19, -72.79;
+    # Smithsonian 358050 -43.189, -72.794. La cota no coincide entre fuentes: RNVV
+    # 2960, Smithsonian 1826, OpenStreetMap 2300. El modelo de terreno de 90 m da
+    # 2008 en la cumbre, y suaviza los picos: se conserva 2300.
+    Volcano("Corcovado", -43.19, -72.79, 2300, "Los Lagos", "austral", 0),
     Volcano("Melimoyu", -44.08, -72.87, 2400, "Aysén", "austral", 0),
     Volcano("Mentolat", -44.70, -73.08, 1660, "Aysén", "austral", 0),
     Volcano("Cay", -45.07, -72.97, 2090, "Aysén", "austral", 0),

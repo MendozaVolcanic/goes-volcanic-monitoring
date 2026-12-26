@@ -182,5 +182,8 @@ def plume_top_height(
 
     out = scene.base_out(percentile, source)
     out.update({"product": acha["product"], **stats})
+    valid = np.isfinite(stats["field_km"])
+    h, w = valid.shape
+    out["mask_km2"] = float(np.nansum(scene.area_km2[:h, :w][valid]))
     out["status"] = "ok" if stats["mask_px"] > 0 else "no_plume"
     return out

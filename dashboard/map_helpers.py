@@ -15,6 +15,8 @@ import io
 import numpy as np
 import plotly.graph_objects as go
 
+from dashboard import colores_rgb
+
 
 # ── Lazy load de geometria Chile ─────────────────────────────────────
 # _COAST y _BORDER son arrays grandes (~4500 puntos c/u) que estaban
@@ -105,9 +107,34 @@ def filter_hotspots_near_volcanoes(hotspots, max_km: float = HOTSPOT_NEAR_KM):
         return hotspots
     from src.volcanos import CATALOG
     vs = [(v.lat, v.lon) for v in CATALOG if v.zone != "test"]
-    return [h for h in hotspots
-            if any(hotspot_distance_km(h.lat, h.lon, vlat, vlon) <= max_km
-                   for vlat, vlon in vs)]
+    cerca = [h for h in hotspots
+             if any(hotspot_distance_km(h.lat, h.lon, vlat, vlon) <= max_km
+                    for vlat, vlon in vs)]
+    # Filtrar no puede perder lo que la lista sabe del scan (qué cráteres se
+    # vieron): sin eso el cero que queda se leería como calma.
+    if hasattr(hotspots, "con"):
+        return hotspots.con(cerca, radio_km=max_km,
+                            n_lejos=len(hotspots) - len(cerca))
+    return cerca
+
+
+def _campo(h, nombre, defecto=None):
+    return (h.get(nombre, defecto) if isinstance(h, dict)
+            else getattr(h, nombre, defecto))
+
+
+def texto_frp(h) -> str:
+    """"FRP 12.3 MW", o "FRP no informada": NOAA detecta fuego sin publicar
+    potencia en varias categorías, y ahí un "0.0 MW" sería un dato inventado."""
+    if not _campo(h, "frp_informada", True):
+        return "FRP no informada"
+    return f"FRP {_campo(h, 'frp_mw', 0.0):.1f} MW"
+
+
+def texto_temp(h) -> str:
+    """"330 K", o "T no informada" (mismo motivo que `texto_frp`)."""
+    t = _campo(h, "temp_k", 0.0)
+    return f"{t:.0f} K" if t > 0 else "T no informada"
 
 
 def nearest_hotspot(hotspots, lat: float, lon: float):
@@ -248,20 +275,10 @@ def _interp_segments(pts: list[tuple[float | None, float | None]],
 # Se renderizan como una sola fila horizontal — caben en el espacio
 # negro de la parte superior sin alterar las proporciones del grid.
 _LEGEND_ITEMS = {
-    "eumetsat_ash": [
-        ("#ff3344", "Ceniza"),
-        ("#bbff44", "Cirros / nubes altas"),
-        ("#ee9944", "Mezcla ceniza+SO2"),
-        ("#88aacc", "Superficie"),
-        ("#445566", "Nubes met."),
-    ],
-    "jma_so2": [
-        ("#44dd66", "SO2"),
-        ("#bbff44", "Cirros"),
-        ("#dd4488", "Ash + SO2"),
-        ("#88aacc", "Superficie"),
-        ("#445566", "Nubes met."),
-    ],
+    # Los dos RGB salen de la tabla única (`dashboard/colores_rgb.py`), tomada
+    # de las guías de RAMMB/CIRA. No escribir colores acá.
+    "eumetsat_ash": colores_rgb.tira("eumetsat_ash"),
+    "jma_so2": colores_rgb.tira("jma_so2"),
     # BTD split-window (11.2−12.3): versión de una línea de style.btd_legend,
     # para el backfill, que muestra varios productos lado a lado.
     "split_window_difference_10_3-12_3": [
@@ -288,12 +305,36 @@ _PRODUCT_NOTES = {
 }
 
 _PRODUCT_LABELS_TV = {
-    "eumetsat_ash": "Ash RGB · EUMETSAT B15-B14 / B14-B11 / B13",
-    "jma_so2": "SO2 RGB · JMA B07-B09 / B09-B11",
+    "eumetsat_ash": f"Ash RGB · {colores_rgb.RECETAS['eumetsat_ash']}",
+    "jma_so2": f"SO2 RGB · {colores_rgb.RECETAS['jma_so2']}",
     "geocolor": "GeoColor · Visible mejorado (CIRA)",
     "volcat": "VOLCAT · SSEC/CIMSS (Pavolonis 2013)",
     "split_window_difference_10_3-12_3": "BTD split-window · 11.2 − 12.3 µm",
 }
+
+
+# ── Latencia de RAMMB ────────────────────────────────────────────────────────
+#
+# El scan se rotula por su INICIO y RAMMB lo publica cuando ya terminó y lo
+# procesó, así que una imagen al día nunca es de hace 5 minutos. Medido el
+# 25-12-2026, una lectura por minuto (89 por producto): GeoColor y Ash RGB entre
+# 16 y 27 min, SO2 entre 21 y 31,5. Con el corte antiguo de 15 min el cartel
+# "Latencia elevada" estaba prendido siempre, y un aviso permanente no avisa.
+LATENCIA_NORMAL_MAX_MIN = 32    # hasta aquí es la operación normal del más lento
+LATENCIA_ATRASO_MIN = 45        # sobre esto faltan dos scans seguidos
+LATENCIA_PUBLICACION_MIN = 17   # lo antes que aparece un scan nuevo en RAMMB
+
+COLOR_LATENCIA = {"normal": "#3fb950", "elevada": "#d29922",
+                  "atrasado": "#ff4444", "sin_dato": "#888888"}
+
+
+def nivel_latencia(edad_min) -> str:
+    """"normal" | "elevada" | "atrasado" | "sin_dato" para un scan de RAMMB."""
+    if edad_min is None:
+        return "sin_dato"
+    if edad_min <= LATENCIA_NORMAL_MAX_MIN:
+        return "normal"
+    return "elevada" if edad_min < LATENCIA_ATRASO_MIN else "atrasado"
 
 
 def render_scan_status_badge(scan_dt, refresh_seconds: int,
@@ -320,12 +361,7 @@ def render_scan_status_badge(scan_dt, refresh_seconds: int,
             f'Sin scan · refresh cada {refresh_seconds}s</span>'
         )
     age_min = int((now - scan_dt).total_seconds() / 60)
-    if age_min < 15:
-        c = "#3fb950"
-    elif age_min < 30:
-        c = "#d29922"
-    else:
-        c = "#ff4444"
+    c = COLOR_LATENCIA[nivel_latencia(age_min)]
     # Hora local con su desfase en numeros (UTC-3 verano / UTC-4 invierno).
     # Antes decia "CLT" a mano, que es la sigla de invierno, tambien en verano.
     try:
@@ -369,9 +405,9 @@ VOLCANO_COLOR = "#00ffff"
 # CANONICO: lo usan el sub-tab "Volcán (3 productos)" y el mosaico, para que
 # ambos muestren los mismos productos en el mismo orden.
 RGB_PRODUCTS = [
-    ("eumetsat_ash", "Ash RGB", "EUMETSAT B15-B14 / B14-B11 / B13"),
+    ("eumetsat_ash", "Ash RGB", colores_rgb.RECETAS["eumetsat_ash"]),
     ("geocolor", "GeoColor", "Visible mejorado (CIRA)"),
-    ("jma_so2", "SO2 RGB", "JMA B07-B09 / B09-B11"),
+    ("jma_so2", "SO2 RGB", colores_rgb.RECETAS["jma_so2"]),
 ]
 
 
@@ -569,11 +605,13 @@ def add_chile_border(fig: go.Figure, color: str = "rgba(255,255,255,0.65)",
 COLOR_SIN_DATO = "#8b98a5"
 COLOR_DATO_VENCIDO = "#ffaa44"
 COLOR_CALMA = "#44dd88"
-# Mismo límite que el rojo de frescura de RAMMB: FDCF sale cada 10 min, así que a
-# los 30 min ya faltan al menos dos scans seguidos.
+# FDCF sale cada 10 min y llega antes que las imágenes de RAMMB: a los 30 min ya
+# faltan al menos dos scans seguidos.
 FDCF_SCAN_VENCIDO_MIN = 30
 ESCENA_ASH_VIGENTE_MIN = 30
-IMAGEN_ATRASADA_MIN = 30
+# Rótulo "atrasada" de una imagen: apenas pasa la latencia normal (el SO2 llega
+# hasta 31,5 min sin que falle nada).
+IMAGEN_ATRASADA_MIN = LATENCIA_NORMAL_MAX_MIN + 1
 
 
 class FDCFNoVerificable(Exception):
@@ -599,7 +637,53 @@ def hotspots_verificados(hotspots, scan_dt):
     return hotspots, scan_dt
 
 
-def estado_hotspots(hotspots, scan_dt, ahora=None):
+# Lo que se dice de un cráter que NOAA no vio despejado. Mismo texto en todas
+# las vistas. Los estados salen de `goes_fdcf.clasificar_mask`.
+_CRATER_TXT = {
+    "nube": "cráter con nube según NOAA",
+    "no_procesado": "NOAA no procesa este cráter",
+    "sin_lectura": "NOAA no procesó el cráter en este scan",
+    "fuego": "NOAA marcó fuego en el cráter",
+    None: "no se sabe si el cráter estaba a la vista",
+}
+
+
+def crater_del_encuadre(hotspots):
+    """Estado del cráter en el centro del encuadre pedido, o None.
+
+    Las vistas de un volcán piden una caja centrada en su coordenada exacta: por
+    eso el centro basta para saber de qué cráter hablan, sin que cada una tenga
+    que pasarlo (y olvidarlo).
+    """
+    b = getattr(hotspots, "bounds", None)
+    crateres = getattr(hotspots, "crateres", None)
+    if not b or not crateres:
+        return None
+    from src.volcanos import CATALOG
+    lat = (b["lat_min"] + b["lat_max"]) / 2
+    lon = (b["lon_min"] + b["lon_max"]) / 2
+    for v in CATALOG:
+        if (v.name in crateres and abs(v.lat - lat) < 1e-3
+                and abs(v.lon - lon) < 1e-3):
+            return crateres[v.name]
+    return None
+
+
+def resumen_crateres(hotspots) -> str:
+    """"NOAA vio 3 de 44 cráteres (38 con nube, 3 sin procesar)", o ""."""
+    estados = list(getattr(hotspots, "crateres", {}).values())
+    if not estados:
+        return ""
+    vistos = sum(e in ("visto", "fuego") for e in estados)
+    nube = estados.count("nube")
+    resto = len(estados) - vistos - nube
+    partes = ([f"{nube} con nube"] if nube else []) + (
+        [f"{resto} sin procesar"] if resto else [])
+    return (f"NOAA vio {vistos} de {len(estados)} cráteres"
+            + (f" ({', '.join(partes)})" if partes else ""))
+
+
+def estado_hotspots(hotspots, scan_dt, ahora=None, crater=None):
     """Como presentar el conteo de hot spots sin mentir.
 
     Devuelve un dict con `color`, `valor`, `detalle` y `verificado`, para que la
@@ -609,14 +693,20 @@ def estado_hotspots(hotspots, scan_dt, ahora=None):
       cero**: ese cero seria ausencia de informacion disfrazada de ausencia de
       anomalia termica.
     - `n > 0`            -> rojo, el conteo, con la edad del scan.
-    - `n == 0` con scan reciente -> verde, "0", con la edad del scan. Este es el
-      unico caso en que el verde esta justificado: NOAA miro hace poco y no vio
-      nada.
+    - `n == 0` con scan reciente Y el cráter a la vista -> verde, "0". Es el
+      único verde: NOAA procesó ese cráter hace poco y no marcó fuego. En una
+      vista de varios volcanes hacen falta todos.
+    - `n == 0` con el cráter bajo nube o sin procesar -> gris "s/d" y el motivo.
+      El FDCF no ve fuego bajo la nube: ese cero no es calma. Con varios
+      volcanes, gris y cuántos cráteres se vieron.
     - `n == 0` con scan vencido -> ambar: el cero existe, pero es de hace rato y
       no dice nada de lo que pasa ahora.
 
     La edad va SIEMPRE junto al numero: un conteo sin hora no dice si es de hace
     ocho minutos o de ayer.
+
+    `crater`: estado del cráter (`goes_fdcf.clasificar_mask`) si la vista lo
+    sabe. Sin él se saca del encuadre de la propia lista.
     """
     from datetime import datetime, timezone
 
@@ -632,51 +722,95 @@ def estado_hotspots(hotspots, scan_dt, ahora=None):
     except (TypeError, ValueError):
         edad = "scan sin fecha"
 
+    # El radio del conteo y lo que quedó fuera van pegados al número: cada vista
+    # cuenta con el suyo y un "2" sin radio incluía incendios de Bolivia.
+    radio = getattr(hotspots, "radio_km", None)
+    lejos = getattr(hotspots, "n_lejos", 0)
+    if radio:
+        edad = f"a ≤{radio:.0f} km de un volcán · {edad}"
+    if lejos:
+        edad += f" · {lejos} más en el mapa, lejos de los volcanes"
+
+    crater = crater or crater_del_encuadre(hotspots)
     n = len(hotspots)
     if n > 0:
+        tapado = ("" if crater in (None, "visto", "fuego")
+                  else f" · {_CRATER_TXT[crater]}")
         return {"verificado": True, "color": "#ff4444", "valor": str(n),
-                "detalle": edad}
+                "detalle": edad + tapado}
     if edad_min is not None and edad_min > FDCF_SCAN_VENCIDO_MIN:
         return {"verificado": True, "color": COLOR_DATO_VENCIDO, "valor": "0",
                 "detalle": f"{edad} · vencido, no descarta anomalía térmica"}
+    crateres = getattr(hotspots, "crateres", None) or {}
+    if crater is None and crateres:
+        # Vista de varios volcanes: el cero vale por los cráteres vistos.
+        todos = all(e == "visto" for e in crateres.values())
+        return {"verificado": True, "valor": "0",
+                "color": COLOR_CALMA if todos else COLOR_SIN_DATO,
+                "detalle": f"{resumen_crateres(hotspots)} · {edad}"}
+    if crater != "visto":
+        return {"verificado": True, "valor": "s/d",
+                "color": (COLOR_DATO_VENCIDO if crater == "fuego"
+                          else COLOR_SIN_DATO),
+                "detalle": f"{_CRATER_TXT[crater]} · {edad}"}
     return {"verificado": True, "color": COLOR_CALMA, "valor": "0",
-            "detalle": f"sin detecciones · {edad}"}
+            "detalle": f"sin detecciones, cráter a la vista · {edad}"}
 
 
-def kpi_hotspot_cercano(nearest, dist_km, scan_dt, ahora=None):
+def kpi_hotspot_cercano(nearest, dist_km, scan_dt, ahora=None, crater=None):
     """(color, valor, detalle) del KPI "hot spot más cercano".
 
-    Comparte criterio con `estado_hotspots`: sin scan, o con uno vencido, "no hay
-    hot spots a 100 km" no se puede afirmar y el KPI no puede quedar en verde.
+    Comparte criterio con `estado_hotspots`: sin scan, con uno vencido, o con el
+    cráter tapado, "no hay hot spots a 100 km" no se puede afirmar y el KPI no
+    puede quedar en verde. `crater` es el estado del cráter seleccionado.
     """
-    estado = estado_hotspots([], scan_dt, ahora=ahora)
+    estado = estado_hotspots([], scan_dt, ahora=ahora, crater=crater)
     if not estado["verificado"]:
         return COLOR_SIN_DATO, "s/d", "FDCF no consultable"
     if nearest is not None and dist_km < 100:
+        # Un foco a 60 km no dice nada del cráter: el verde lo decide el cráter.
         color = ("#ff4444" if dist_km < 10
-                 else "#ffaa44" if dist_km < 30 else COLOR_CALMA)
+                 else "#ffaa44" if dist_km < 30 else estado["color"])
+        tapado = "" if crater in ("visto", "fuego") else f" · {_CRATER_TXT[crater]}"
         return (color, f"{dist_km:.0f} km",
-                f"T={nearest.temp_k:.0f}K, FRP {nearest.frp_mw:.1f}MW")
+                f"{texto_temp(nearest)}, {texto_frp(nearest)}{tapado}")
+    if estado["color"] == COLOR_DATO_VENCIDO:
+        return (COLOR_DATO_VENCIDO,
+                "s/d" if crater == "fuego" else "sin dato reciente",
+                estado["detalle"])
     if estado["color"] != COLOR_CALMA:
-        return COLOR_DATO_VENCIDO, "sin dato reciente", estado["detalle"]
+        return estado["color"], "s/d", estado["detalle"]
     return COLOR_CALMA, "sin hotspots", "≤100 km del volcán"
 
 
-def frase_hotspots_chile(n, scan_ts):
+def _cerca_de_volcan(hotspots) -> int:
+    """Cuántos focos quedan a ≤HOTSPOT_NEAR_KM. Acepta objetos o dicts."""
+    from types import SimpleNamespace
+    objs = [SimpleNamespace(**h) if isinstance(h, dict) else h for h in hotspots]
+    return len(filter_hotspots_near_volcanoes(objs))
+
+
+def frase_hotspots_chile(n, scan_ts, hotspots=None):
     """Frase bajo el mapa nacional. None si no hay nada que se pueda afirmar.
 
     `scan_ts` es el ISO del scan o None. Sin scan no se dice "es lo normal": el
-    llamador ya avisó que FDCF no contestó.
+    llamador ya avisó que FDCF no contestó. `hotspots` es la lista del fetcher:
+    de ahí sale cuántos cráteres pudo ver NOAA, que es lo que vale ese cero.
     """
     if n == 0 and not scan_ts:
         return None
     hora = f"{scan_ts[11:16]} UTC" if scan_ts else "s/d"
     if n > 0:
-        return (f"🔥 {n} hot spot(s) NOAA FDCF detectado(s) en Chile "
-                f"(scan {hora}). Mas info en hover de cada punto.")
-    return (f"🔥 Sin hot spots FDCF en Chile en este scan ({hora}). Es lo normal: "
-            "el algoritmo solo detecta superficies muy calientes (lava expuesta, "
-            "incendios, no cenizas frías).")
+        # El recuadro del mapa incluye países vecinos: no se dice "en Chile".
+        cerca = ("" if hotspots is None else
+                 f", {_cerca_de_volcan(hotspots)} a ≤{HOTSPOT_NEAR_KM:.0f} km de un volcán")
+        return (f"🔥 {n} hot spot(s) NOAA FDCF en el mapa, que incluye países "
+                f"vecinos{cerca} (scan {hora}). Más información al pasar el "
+                "mouse por cada punto.")
+    vistos = resumen_crateres(hotspots) or "No se sabe cuántos cráteres vio NOAA"
+    return (f"🔥 Sin hot spots FDCF en el mapa en este scan ({hora}). {vistos}. "
+            "No equivale a calma: el algoritmo sólo detecta superficies muy "
+            "calientes y sin nube encima (lava expuesta, incendios), no ceniza fría.")
 
 
 def aviso_altura_sin_disparo(scan_dt, costo_txt):
@@ -698,7 +832,8 @@ def mensaje_vaa(vaa):
     return ("<b>Sin Volcanic Ash Advisories activos.</b><br>"
             "Los VAA son emitidos por los VAACs (Volcanic Ash Advisory Centers) "
             "cuando se detecta ceniza volcanica que puede afectar la aviacion. "
-            "La ausencia de VAA indica condiciones normales.")
+            "Que no haya un aviso aeronáutico no dice nada del estado del volcán: "
+            "una pluma baja o débil puede emitirse a diario sin VAA.")
 
 
 def resumen_escena_ash(insight, status, ts_iso, ahora=None):

@@ -176,44 +176,43 @@ def _collect_raw(s3, grib: str, size: int, recs: list, needed: list):
     return got, bytes(raw)
 
 
+def _mensajes(raw: bytes):
+    """Cada mensaje GRIB2 de ``raw`` (pegados uno tras otro), como bytes. PURA.
+
+    La sección 0 de GRIB2 mide 16 bytes: "GRIB" al inicio y el largo total del
+    mensaje en los octetos 9 a 16 (entero de 8 bytes, big-endian).
+    """
+    pos = 0
+    while pos < len(raw):
+        largo = int.from_bytes(raw[pos + 8:pos + 16], "big")
+        if raw[pos:pos + 4] != b"GRIB" or largo < 16 or pos + largo > len(raw):
+            raise ValueError(f"mensaje GRIB2 inválido o cortado en el byte {pos}")
+        yield raw[pos:pos + largo]
+        pos += largo
+
+
 def _decode_values_at_point(raw: bytes, tlat: float, tlon: float) -> list:
     """Valor en (tlat,tlon) de cada mensaje GRIB2 de ``raw``, EN ORDEN.
 
-    Escribe los mensajes a un archivo temporal y los itera con eccodes (una pasada).
-    El i-ésimo valor corresponde al i-ésimo mensaje = i-ésima clave de ``got``.
+    Decodifica desde memoria, sin archivo temporal: en Windows eccodes retiene el
+    archivo que abre y el borrado fallaba, así que cada lectura dejaba ~30 MB en
+    la carpeta temporal. El i-ésimo valor corresponde a la i-ésima clave de ``got``.
     """
-    import os
-    import tempfile
-    import uuid
-
     import eccodes
 
-    tmpf = os.path.join(tempfile.gettempdir(), f"gfsarch_{uuid.uuid4().hex}.grib2")
-    with open(tmpf, "wb") as fh:
-        fh.write(raw)
     out = []
-    try:
-        with open(tmpf, "rb") as fh:
-            while True:
-                gid = eccodes.codes_grib_new_from_file(fh)
-                if gid is None:
-                    break
-                try:
-                    ni = eccodes.codes_get(gid, "Ni")
-                    lat0 = eccodes.codes_get(gid, "latitudeOfFirstGridPointInDegrees")
-                    lon0 = eccodes.codes_get(gid, "longitudeOfFirstGridPointInDegrees")
-                    dx = eccodes.codes_get(gid, "iDirectionIncrementInDegrees")
-                    dy = eccodes.codes_get(gid, "jDirectionIncrementInDegrees")
-                    vals = eccodes.codes_get_values(gid)
-                    out.append(float(vals[_grid_index(lat0, lon0, dx, dy, ni,
-                                                       tlat, tlon)]))
-                finally:
-                    eccodes.codes_release(gid)
-    finally:
+    for msg in _mensajes(raw):
+        gid = eccodes.codes_new_from_message(msg)
         try:
-            os.remove(tmpf)
-        except OSError:
-            pass       # eccodes puede retener el archivo un instante en Windows
+            ni = eccodes.codes_get(gid, "Ni")
+            lat0 = eccodes.codes_get(gid, "latitudeOfFirstGridPointInDegrees")
+            lon0 = eccodes.codes_get(gid, "longitudeOfFirstGridPointInDegrees")
+            dx = eccodes.codes_get(gid, "iDirectionIncrementInDegrees")
+            dy = eccodes.codes_get(gid, "jDirectionIncrementInDegrees")
+            vals = eccodes.codes_get_values(gid)
+            out.append(float(vals[_grid_index(lat0, lon0, dx, dy, ni, tlat, tlon)]))
+        finally:
+            eccodes.codes_release(gid)
     return out
 
 

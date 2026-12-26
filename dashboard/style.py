@@ -625,7 +625,7 @@ def refresh_info_badge(context: str = "general"):
         "animation": ("por ejecucion", "#d29922", "Genera una animacion con los N ultimos frames disponibles. Reejecuta para traer el frame mas reciente."),
         "volcat":    ("manual", "#4a9eff", "Productos pre-procesados por SSEC/CIMSS (RealEarth + portal VOLCAT). Cadencia ABI 10 min; SSEC publica con 30 a 50 min de atraso desde el inicio del scan (es normal, no es una caida). Apreta ↻ para el frame mas nuevo."),
         "ash":       ("manual", "#4a9eff", "Baja las 4 bandas L1b crudas de AWS S3 NOAA y las procesa aca (no usa RAMMB). El boton pide el último scan completo: parte uno cada 10 min y queda publicado unos 10 min despues de empezar."),
-        "series":    ("al apretar Calcular", "#4a9eff", "Baja en el momento los ultimos scans de RAMMB para el volcan elegido y mide el % de pixeles con el color de ceniza o de SO2. El resultado se reutiliza 10 min."),
+        "series":    ("al apretar Calcular", "#4a9eff", "Baja en el momento los ultimos scans de RAMMB para el volcan elegido y mide el % de pixeles rojos (Ash RGB) o verdes (SO2 RGB; sobre todo nube baja, no indica gas). El resultado se reutiliza 10 min."),
     }
     label, color, detail = resumen.get(context, resumen["general"])
     # Compactado: padding reducido, fuente mas chica, margin-bottom mas chico
@@ -747,7 +747,7 @@ No hay un proceso que acumule estas series: se calculan al apretar
 <tr><td style="padding:2px 6px;">1. Imagenes RAMMB</td>
     <td style="padding:2px 6px;">Bajamos los ultimos scans (uno cada 10 min) alrededor del volcan</td></tr>
 <tr><td style="padding:2px 6px;">2. Medida por scan</td>
-    <td style="padding:2px 6px;">% de pixeles con el color de ceniza o de SO2, segun el producto</td></tr>
+    <td style="padding:2px 6px;">% de pixeles rojos en Ash RGB, o verdes en SO2 RGB (sobre todo nube baja: no indica gas)</td></tr>
 <tr><td style="padding:2px 6px;">3. Resultado</td>
     <td style="padding:2px 6px;">Se reutiliza 10 min para el mismo volcan, producto y ventana</td></tr>
 </table>

@@ -509,8 +509,7 @@ anterior usa **Replay por fecha**, que no se descarga como animación.
 de la ceniza (rojo en Ash RGB) o verde dominante (en SO2 RGB), scan a scan, en las
 últimas 1, 3, 6, 12 o 24 h. Se calcula al presionar **Calcular**.
 
-**No trae hot spots ni FRP**, aunque el subtítulo de la página los nombre. Para eso
-usa **Heatmap actividad**.
+**No trae hot spots ni FRP**. Para eso usa **Heatmap actividad**.
 
 **Cómo leerlo**:
 - Mira **los cambios bruscos**, no el valor. Con los 8 prioritarios sin actividad el

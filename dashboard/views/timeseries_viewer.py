@@ -1,8 +1,8 @@
-"""Pagina Series de tiempo: intensidad de señal por volcán a lo largo de N horas.
+"""Pagina Series de tiempo: porcentaje de píxeles por color a lo largo de N horas.
 
 Para cada volcán seleccionado, baja los últimos N scans de RAMMB en el área
-del volcán y computa una métrica escalar de "qué tan activa está la firma de
-ceniza/SO2". Plotea N puntos vs tiempo. Útil para responder
+del volcán y cuenta los píxeles rojos (Ash RGB) o verdes (SO2 RGB; sobre todo
+nube baja, no indica gas). Plotea N puntos vs tiempo. Útil para responder
 "¿está empeorando o estable?" — la animación dice qué pasa ahora, esto dice
 la tendencia.
 """
@@ -323,7 +323,7 @@ def render():
     render_manual("series")
     header(
         "Series de tiempo por volcán",
-        "Hot spots NOAA FDCF + FRP, con % ash-rojo de apoyo &middot; GOES-19",
+        "Porcentaje de píxeles por color en torno al volcán, scan a scan &middot; GOES-19",
     )
     refresh_info_badge(context="series")
 
@@ -368,6 +368,13 @@ def render():
         st.markdown("<div style='height:1.2rem'></div>", unsafe_allow_html=True)
         fetch = st.button("Calcular", type="primary",
                           width='stretch')
+
+    if product == "jma_so2":
+        st.warning(
+            "**Esta serie no indica gas.** Cuenta los píxeles verdes de SO2 RGB, y en "
+            "esa receta el verde es sobre todo nube baja y media. El SO2 en altura sale "
+            "naranja o amarillo claro y no se cuenta: que suba no quiere decir más SO2, "
+            "y que baje no quiere decir menos.")
 
     n_frames, default_radius = WINDOW_OPTIONS[window_label]
 

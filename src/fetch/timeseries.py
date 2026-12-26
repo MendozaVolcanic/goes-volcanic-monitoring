@@ -1,8 +1,12 @@
-"""Series temporales de intensidad de señal por volcán.
+"""Series temporales de color por volcán.
 
 Idea: para cada uno de los últimos N scans RAMMB del producto Ash RGB
-(o SO2), computar una métrica escalar de "qué tan activa está la firma
-de ceniza/SO2 en el área del volcán". Plotear N puntos vs tiempo.
+(o SO2 RGB), contar qué porcentaje de los píxeles en torno al volcán tiene
+el color que se sigue. Plotear N puntos vs tiempo.
+
+En SO2 RGB se cuenta el VERDE, y en esa receta el verde es sobre todo nube
+baja y media (`dashboard/colores_rgb.py`); el SO2 en altura sale naranja o
+amarillo claro y no se cuenta. Esa serie NO indica gas, y sus rótulos lo dicen.
 
 La métrica que usamos es el **% de píxeles con firma de ceniza** dentro de
 un radio del volcán. Para Ash RGB EUMETSAT, "firma de ceniza" = píxeles
@@ -137,7 +141,8 @@ def _ash_diagnostic(img: np.ndarray) -> dict:
 
 
 def _so2_green_fraction(img: np.ndarray) -> float:
-    """% de pixeles con verde dominante (proxy de SO2 RGB JMA)."""
+    """% de píxeles con verde dominante en SO2 RGB. No indica gas: el verde de esa
+    receta es sobre todo nube baja y media, y el SO2 en altura no sale verde."""
     if img is None or img.size == 0:
         return 0.0
     r = img[:, :, 0].astype(np.int16)
@@ -159,7 +164,7 @@ METRIC_FN = {
 
 METRIC_LABEL = {
     "eumetsat_ash": "% píxeles con firma de ceniza (R dominante)",
-    "jma_so2":      "% píxeles con firma SO2 (G dominante)",
+    "jma_so2":      "% píxeles verdes en SO2 RGB (no indica gas)",
 }
 
 

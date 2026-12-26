@@ -21,8 +21,10 @@ from src.config import (
     RAW_DIR,
     VOLCANIC_BANDS,
 )
-from src.fetch import _backoff
-from src.fetch.granule_select import SCAN_MAX_GAP_S, get_s3, nearest_granule_key
+from src.fetch import _backoff  # noqa: F401  (las pruebas lo parchean desde aquí)
+from src.fetch.granule_select import (S3_RETRIES as _S3_RETRIES,  # noqa: F401
+                                      SCAN_MAX_GAP_S, get_s3, nearest_granule_key,
+                                      retry_s3 as _retry_s3)
 
 logger = logging.getLogger(__name__)
 
@@ -42,41 +44,6 @@ def _get_fs() -> s3fs.S3FileSystem:
     if _fs is None:
         _fs = get_s3()
     return _fs
-
-
-# Reintentos de S3: la conexión a noaa-goes19 se cae de forma INTERMITENTE
-# (EndpointConnectionError, read timeout) al bajar/listar muchos objetos seguidos
-# — sin retry, un corte transitorio tumbaba una descarga NRT o un barrido entero
-# (mismo patrón que el fetcher GFS-archive). FileNotFoundError NO se reintenta: es
-# "el objeto no existe", no un fallo de red.
-_S3_RETRIES = 4
-
-
-def _retry_s3(fn, *args, what: str = "", **kwargs):
-    """Ejecutar una operación S3 reintentando fallos TRANSITORIOS de red.
-
-    Propaga ``FileNotFoundError`` de inmediato (no es transitorio). Tras agotar los
-    reintentos, relanza la última excepción. Función utilitaria (testeable con un
-    ``fn`` falso que falla N veces).
-
-    Entre intentos espera con backoff exponencial y jitter (``_backoff``): antes
-    los 4 intentos salían en milisegundos, que no sobreviven a un corte de un par
-    de segundos y, ante un 503 SlowDown, agravan el throttle de S3. No espera
-    después del último intento: sólo atrasaría el error.
-    """
-    last = None
-    for attempt in range(_S3_RETRIES):
-        try:
-            return fn(*args, **kwargs)
-        except FileNotFoundError:
-            raise
-        except Exception as e:
-            last = e
-            logger.warning("S3 %s intento %d/%d: %s", what or getattr(fn, "__name__", "op"),
-                           attempt + 1, _S3_RETRIES, e)
-            if attempt < _S3_RETRIES - 1:
-                _backoff.pause_before_retry(attempt)
-    raise last
 
 
 # Locks por-archivo para descarga ATÓMICA. Antes download_band/mcmip/fdc hacían

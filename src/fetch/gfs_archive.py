@@ -138,7 +138,7 @@ def _read_range(s3, grib: str, start: int, end: int, retries: int = 4) -> bytes:
     ese registro en vez de tumbar todo el perfil.
 
     Entre intentos espera con backoff exponencial y jitter (``_backoff``), igual
-    que ``goes_s3._retry_s3``: reintentar en ráfaga no sobrevive a un corte breve
+    que ``granule_select.retry_s3``: reintentar en ráfaga no sobrevive a un corte breve
     y agrava un 503 SlowDown. ``FileNotFoundError`` no se reintenta: el objeto no
     existe, esperar no lo va a crear.
     """

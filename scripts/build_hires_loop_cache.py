@@ -30,9 +30,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import requests
 from PIL import Image
 
+from src.fetch._http_session import get_session
 from src.fetch.goes_s3 import latest_complete_scan
 from src.process.hires_pipeline import BANDS_HIRES, build_hires_for_scopes, hora_sello
 from src.volcanos import get_priority
@@ -58,19 +58,26 @@ def _zip_name(slug: str) -> str:
 
 
 def _download_existing(slug: str) -> dict[str, bytes]:
-    """{ts: png_bytes} del ZIP rodante actual del release (vacio si 404)."""
+    """{ts: png_bytes} del ZIP rodante actual del release (vacio si 404).
+
+    Una falla de red se propaga. Lo que devuelve esta funcion se vuelve a publicar
+    entero: con {} por un corte breve, el release quedaba con un solo cuadro y la
+    ventana de 12 h se perdia.
+    """
+    r = get_session().get(f"{CDN_BASE}/{_zip_name(slug)}", timeout=40)
+    if r.status_code == 404:
+        return {}
+    r.raise_for_status()
     try:
-        r = requests.get(f"{CDN_BASE}/{_zip_name(slug)}", timeout=40)
-        if r.status_code != 200:
-            return {}
         out = {}
         with zipfile.ZipFile(io.BytesIO(r.content)) as zf:
             for n in zf.namelist():
                 if n.endswith(".png"):
                     out[n[:-4]] = zf.read(n)
         return out
-    except Exception as e:
-        log.warning("no pude bajar ZIP existente de %s: %s", slug, e)
+    except zipfile.BadZipFile as e:
+        # Un ZIP roto en el release no se arregla solo: se rehace desde cero.
+        log.warning("ZIP existente de %s ilegible: %s", slug, e)
         return {}
 
 

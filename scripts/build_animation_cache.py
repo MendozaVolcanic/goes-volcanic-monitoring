@@ -76,6 +76,8 @@ def _save_frames_zip(scope_id: str, product: str,
     (scope, producto) = ~39 assets. Dentro del ZIP cada frame es `{ts}.png`.
     ZIP_STORED (sin recompresion) porque el PNG ya viene comprimido.
     """
+    if not frames:
+        return 0  # un ZIP sin cuadros pisaria el bueno que ya esta publicado
     zpath = OUT_DIR / zip_name(scope_id, product)
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_STORED) as zf:
         for ts, arr in frames.items():
@@ -181,6 +183,12 @@ def main() -> int:
             manifest["scopes"][sid][prod] = _build_bounds(
                 sid, prod, bounds, zoom=ZOOM_VOLCAN, fallback_zoom=ZOOM_ZONE,
             )
+
+    # RAMMB caido: sin un solo cuadro no hay snapshot que publicar. Terminar en error
+    # deja el release anterior como esta y la corrida en rojo; publicarlo lo vaciaba.
+    if not any(ts for prods in manifest["scopes"].values() for ts in prods.values()):
+        log.error("RAMMB no entrego ningun cuadro: no se publica")
+        return 1
 
     # ── Manifest ──────────────────────────────────────────────────────────
     manifest_path = OUT_DIR / "manifest.json"

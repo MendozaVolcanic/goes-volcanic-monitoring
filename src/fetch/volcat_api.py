@@ -530,7 +530,6 @@ def volcat_height_at(volcano, dt, seed_radius_km: float = 10.0) -> Optional[dict
         import io
 
         import numpy as np
-        import requests
         from PIL import Image
 
         from src.process.volcat_colorbar import volcat_object_heights
@@ -553,7 +552,9 @@ def volcat_height_at(volcano, dt, seed_radius_km: float = 10.0) -> Optional[dict
     if str(coords.get("PROJECTION", "")).upper() == "PS":
         return {"note": f"sector {sector} es PS (georef no-lineal) — omitido"}
     try:
-        raw = requests.get(vc["image_url"], timeout=30).content
+        r = _get_session().get(vc["image_url"], timeout=30)
+        r.raise_for_status()
+        raw = r.content
         im = Image.open(io.BytesIO(raw)).convert("RGB")
     except Exception as e:
         return {"note": f"descarga del frame falló ({e})"}

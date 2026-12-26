@@ -43,8 +43,11 @@ from typing import Optional
 
 import numpy as np
 
-from src.fetch.granule_select import (SCAN_MAX_GAP_S, nearest_granule_key,
-                                      get_s3 as _get_s3)
+from src.fetch.granule_select import (S3_RETRIES_L2, SCAN_MAX_GAP_S,
+                                      get_s3 as _get_s3, list_l2_hour,
+                                      nearest_granule_key,
+                                      parse_scan_time as _parse_scan_time,
+                                      retry_s3)
 
 # Constantes físicas canónicas desde src/config (con fallback, mismo patrón que
 # goes_fdcf.py).
@@ -83,24 +86,6 @@ def _apply_quality(ht, dqf, keep_dqf=DQF_KEEP_DEFAULT, ht_max: float = HT_MAX_PL
     height = np.where(keep, ht, np.nan)
     bad = (height < 0.0) | (height > ht_max)
     return np.where(bad, np.nan, height)
-
-
-def _parse_scan_time(s3_path: str) -> Optional[datetime]:
-    """Extraer datetime UTC del inicio de scan (``_sYYYYDDDHHMMSS``) del nombre
-    NOAA. Idéntico a goes_fdcf._parse_scan_time (mismo formato de archivo)."""
-    try:
-        name = s3_path.split("/")[-1]
-        token = [t for t in name.split("_") if t.startswith("s") and len(t) >= 14][0]
-        yyyy = int(token[1:5])
-        doy = int(token[5:8])
-        hh = int(token[8:10])
-        mm = int(token[10:12])
-        ss = int(token[12:14])
-        base = datetime(yyyy, 1, 1, hh, mm, ss, tzinfo=timezone.utc)
-        return base + timedelta(days=doy - 1)
-    except Exception as e:
-        logger.warning("No pude parsear timestamp de %s: %s", s3_path, e)
-        return None
 
 
 def _proj(sat_lon: float, H: float):
@@ -178,17 +163,7 @@ def _window_latlon(
 
 def _list_files_at_hour(s3, dt: datetime) -> list[str]:
     """Listar gránulos ACHA2KMF disponibles para una hora UTC específica."""
-    prefix = (
-        f"{S3_BUCKET}/{S3_PRODUCT}/"
-        f"{dt.year}/{dt.timetuple().tm_yday:03d}/{dt.hour:02d}/"
-    )
-    try:
-        return sorted(s3.ls(prefix))
-    except FileNotFoundError:
-        return []
-    except Exception as e:
-        logger.warning("listing %s: %s", prefix, e)
-        return []
+    return list_l2_hour(s3, f"{S3_BUCKET}/{S3_PRODUCT}", dt)
 
 
 def fetch_acha_height_at(
@@ -237,7 +212,11 @@ def fetch_acha_height_at(
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
 
-    s3 = _get_s3()
+    try:
+        s3 = _get_s3()
+    except Exception as e:
+        logger.exception("ACHA: no pude construir el cliente S3: %s", e)
+        return None
     # Unión [dt-1h, dt, dt+1h]: el gránulo más cercano al borde de hora puede
     # caer en la hora adyacente, no solo en la previa (fallback viejo).
     chosen = nearest_granule_key(lambda h: _list_files_at_hour(s3, h),
@@ -247,7 +226,7 @@ def fetch_acha_height_at(
         return None
     logger.info("ACHA: dt=%s, gránulo: %s", dt.isoformat(), chosen.split("/")[-1])
 
-    try:
+    def leer():
         with s3.open(chosen, "rb") as f:
             ds = xr.open_dataset(f, engine="h5netcdf")
             proj = ds["goes_imager_projection"].attrs
@@ -257,17 +236,22 @@ def fetch_acha_height_at(
             y = ds["y"].values
             win = _geos_index_bbox(x, y, bounds, sat_lon=sat_lon, H=H)
             if win is None:
-                logger.warning("ACHA: bbox %s fuera del disco", bounds)
                 return None
             y0, y1, x0, x1 = win
             # Slice LAZY antes de .values → solo lee la ventana del S3.
             ht = ds["HT"].isel(y=slice(y0, y1), x=slice(x0, x1)).values.astype("float64")
             dqf = ds["DQF"].isel(y=slice(y0, y1), x=slice(x0, x1)).values
-            xw = x[x0:x1]
-            yw = y[y0:y1]
+            return win, ht, dqf, x[x0:x1], y[y0:y1], sat_lon, H
+
+    try:
+        leido = retry_s3(leer, what=f"ACHA {chosen.split('/')[-1]}", intentos=S3_RETRIES_L2)
     except Exception as e:
         logger.exception("Error leyendo ACHA %s: %s", chosen, e)
         return None
+    if leido is None:
+        logger.warning("ACHA: bbox %s fuera del disco", bounds)
+        return None
+    (y0, y1, x0, x1), ht, dqf, xw, yw, sat_lon, H = leido
 
     scan_dt = _parse_scan_time(chosen)
     lat, lon = _window_latlon(xw, yw, sat_lon=sat_lon, H=H)

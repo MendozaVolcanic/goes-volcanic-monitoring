@@ -77,7 +77,7 @@ jobs:
               f"- **Ejecutado**: {now}",
               f"- **Imagen exportada**: {producto_ts}",
               f"- **Productos**: {n_productos} (ash_rgb, ash_so2_rgb)",
-              "- **Dashboard**: https://goesvolcanic.streamlit.app",
+              "- **Dashboard**: https://mendozavolcanic-goes-volcanic-monitoring.hf.space",
               "",
               "## Fuentes de datos activas",
               "| Fuente | Cadencia | Estado |",

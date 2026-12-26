@@ -789,11 +789,7 @@ def _live_content():
     SUBTAB_PRODS  = ["geocolor", "eumetsat_ash", "jma_so2"]
 
     # Textos y tabla de colores: fuente única en `dashboard/colores_rgb.py`.
-    from dashboard.colores_rgb import NOTAS, TABLA_RGB, leyenda_html
-    notas = {
-        "geocolor": "Color real mejorado (día). Ideal para ver columnas eruptivas y plumas.",
-        **NOTAS,
-    }
+    from dashboard.colores_rgb import NOTAS as notas, TABLA_RGB, leyenda_html
     LEYENDAS_HTML = {p: leyenda_html(p) for p in TABLA_RGB}
 
     # Viento: se pide UNA vez y fuera de las pestañas, porque lo dibujan dos de

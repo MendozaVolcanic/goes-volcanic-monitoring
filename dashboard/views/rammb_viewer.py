@@ -18,6 +18,7 @@ import streamlit as st
 from PIL import Image as PILImage, ImageDraw, ImageFilter, ImageFont
 
 try:
+    from dashboard.colores_rgb import nota
     from dashboard.map_helpers import draw_volcano_marker_pil
     from dashboard.style import (
         C_ACCENT, C_ASH, C_SO2, volcano_marker,
@@ -58,7 +59,7 @@ FRAME_OPTIONS = {
 PRODUCT_LABELS = {
     "geocolor":    "GeoColor",
     "eumetsat_ash": "Ash RGB",
-    "jma_so2":     "SO2",
+    "jma_so2":     "SO2 RGB",
     "split_window_difference_10_3-12_3": "BTD",
 }
 
@@ -907,10 +908,11 @@ def render():
                 "Descarga los ultimos N scans de GOES-19 y los muestra como loop.<br>"
                 "Eligiendo <b>Cobertura</b> puedes ver todo Chile, una zona volcanica "
                 "especifica, o hacer zoom a un volcan individual.<br><br>"
-                "<b>GeoColor</b>: color real mejorado (solo dia).<br>"
-                "<b>Ash RGB</b>: deteccion de ceniza (dia y noche). Ceniza = rojo/magenta.<br>"
-                "<b>SO2</b>: dioxido de azufre = verde brillante.<br>"
-                "<b>BTD</b>: diferencia termica split-window, mas sensible a ceniza fina."
+                f"<b>GeoColor</b>: {nota('geocolor')}<br>"
+                f"<b>Ash RGB</b>: {nota('eumetsat_ash')}<br>"
+                f"<b>SO2 RGB</b>: {nota('jma_so2')}<br>"
+                "<b>BTD</b>: diferencia de temperatura entre 10,3 y 12,3 µm, ya "
+                "coloreada por RAMMB; sirve para ceniza fina."
                 "<br><br>"
                 "<b>&#9889; Como funciona la velocidad</b><br>"
                 "Un proceso automatico deja preparadas las 12 h de frames previas a "

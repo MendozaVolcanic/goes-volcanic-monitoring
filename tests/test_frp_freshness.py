@@ -14,6 +14,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from dashboard.views.heatmap_actividad import FRP_STALE_HOURS, _frp_age_hours
@@ -123,3 +125,108 @@ def test_el_denominador_no_se_confunde_con_un_volcan():
         if clave.startswith("_"):
             continue
         assert clave in nombres, f"{clave} no es un volcan del catalogo"
+
+
+# ── La edad es la del último scan, no la del robot ───────────────────
+
+
+def _serie(horas_ultimo_scan: float, **extra) -> dict:
+    fin = datetime.now(timezone.utc) - timedelta(hours=horas_ultimo_scan)
+    return {"last_updated_utc": _iso(0), "window_hours": 48,
+            "scans": [{"t": (fin - timedelta(minutes=10 * i)).strftime(
+                "%Y-%m-%dT%H:%M:%SZ"), "frp": {}, "n": {}}
+                for i in range(3)][::-1], **extra}
+
+
+def test_robot_al_dia_con_scans_viejos_es_serie_vencida():
+    """Si S3 falla, el robot publica igual con la hora de ahora."""
+    from dashboard.views.heatmap_actividad import _serie_vencida
+    assert _frp_age_hours(_serie(9)) > 8.9
+    assert _serie_vencida(_serie(9)) is True
+    assert _serie_vencida(_serie(0.5)) is False
+
+
+def test_sin_fecha_es_vencida():
+    from dashboard.views.heatmap_actividad import _serie_vencida
+    for tl in ({}, None, {"scans": []}, {"scans": [{"t": "no-es-fecha"}]}):
+        assert _serie_vencida(tl) is True
+
+
+# ── Un día sin cobertura no se pinta igual que uno sin detección ─────
+
+
+def _celda(n_scans, detecciones=0, esperados=144):
+    from dashboard.views.heatmap_actividad import _estado_celda
+    dia = {} if n_scans is None else {"_scans": n_scans}
+    if detecciones:
+        dia["Villarrica"] = detecciones
+    return _estado_celda(dia, "Villarrica", esperados)
+
+
+def test_estado_de_cada_dia():
+    assert _celda(None) == "sin_dato"
+    assert _celda(0) == "sin_dato"
+    assert _celda(66) == "incompleto"
+    assert _celda(144) == "sin_deteccion"
+    assert _celda(66, detecciones=3) == "deteccion"
+    # Hoy a las 03:00 UTC se esperan 18, no 144.
+    assert _celda(18, esperados=18) == "sin_deteccion"
+
+
+def test_el_mapa_pinta_distinto_cobertura_y_ausencia():
+    from dashboard.views.heatmap_actividad import _build_heatmap
+    hoy = datetime(2026, 12, 25, 23, 59, tzinfo=timezone.utc)
+    dias = [{}, {"_scans": 66}, {"_scans": 144}, {"_scans": 144, "Villarrica": 5},
+            {"_scans": 144}, {"_scans": 144}, {"_scans": 144}]
+    fig = _build_heatmap(dias, hoy)
+    fila = list(fig.data[0].y).index("Villarrica")
+
+    def color(col):
+        """Color con que se ve la celda: manda la traza de más arriba con dato."""
+        for tr in reversed(fig.data):
+            z = tr.z[fila][col]
+            if z is not None:
+                p = (z - tr.zmin) / (tr.zmax - tr.zmin)
+                return next(c for corte, c in reversed(tr.colorscale) if corte <= p + 1e-9)
+    colores = [color(i) for i in range(4)]
+    assert len(set(colores)) == 4, colores
+    nombres = {a.text for a in fig.layout.annotations}
+    assert not nombres or all(nombres)
+
+
+# ── La vista no declara calma ────────────────────────────────────────
+
+
+def _app_heatmap():
+    import json
+    import os
+
+    import dashboard.views.heatmap_actividad as h
+    h._load_frp_timeline = lambda: json.loads(os.environ["SERIE_PRUEBA"])
+    h.render()
+
+
+@pytest.mark.parametrize("horas,detecta", [(0.1, False), (0.1, True), (9, False)])
+def test_el_heatmap_nunca_dice_calma(monkeypatch, horas, detecta):
+    import json
+    AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
+    # La app de prueba reemplaza el lector en el módulo real: esto lo repone.
+    import dashboard.views.heatmap_actividad as h
+    monkeypatch.setattr(h, "_load_frp_timeline", h._load_frp_timeline)
+    tl = _serie(horas)
+    hoy = datetime.now(timezone.utc)
+    dia = {"_scans": 144}
+    if detecta:
+        dia["Villarrica"] = 4
+        tl["scans"][-1].update(frp={"Villarrica": 20.0}, n={"Villarrica": 1})
+    tl["daily"] = {(hoy - timedelta(days=i)).strftime("%Y-%m-%d"): dia
+                   for i in range(7)}
+    monkeypatch.setenv("SERIE_PRUEBA", json.dumps(tl))
+    at = AppTest.from_function(_app_heatmap, default_timeout=60).run()
+    assert not at.exception
+    texto = " ".join(x.value for t in ("success", "info", "warning", "caption")
+                     for x in getattr(at, t))
+    tabla = " ".join(str(d.value) for d in at.dataframe)
+    for frase in ("Calma operacional", "Calma térmica", "Calmo", "✅"):
+        assert frase not in texto + tabla, frase
+    assert "FDCF no ve" in texto

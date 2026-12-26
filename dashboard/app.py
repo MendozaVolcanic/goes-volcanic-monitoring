@@ -21,7 +21,9 @@ st.set_page_config(
     page_title="GOES Volcanic Monitor - Chile",
     page_icon="🌋",
     layout="wide",
-    initial_sidebar_state="expanded",  # CSS lo oculta si ?fullscreen=1
+    # "auto": abierto en pantallas anchas y plegado en el celular, donde el menú
+    # tapaba 300 de 375 px. CSS lo oculta si ?fullscreen=1.
+    initial_sidebar_state="auto",
 )
 
 inject_css()
@@ -86,22 +88,36 @@ if _fullscreen:
             """,
             unsafe_allow_html=True,
         )
-        # Salir fullscreen: helper hace clear+set query_params.
-        # Pasamos los params actuales SALVO fullscreen.
-        from urllib.parse import quote
-        from dashboard.map_helpers import render_top_navigation_button
-        _qp_keep = {k: v for k, v in st.query_params.items() if k != "fullscreen"}
-        # URL-encode los valores: hay params con espacios/acentos
-        # (volcan=Nevados de Chillán, Planchón-Peteroa) que sin escape rompían
-        # el permalink al salir de fullscreen. (fix audit jun 2026)
-        _qs = "&".join(f"{k}={quote(str(v))}" for k, v in _qp_keep.items())
-        if not _qs:
-            _qs = "vista=operacional"  # fallback si no hay nada
-        render_top_navigation_button(
-            "✖ Salir fullscreen",
-            _qs,
-            key="btn_exit_fs",
-        )
+        _hueco_salir = st.empty()
+
+
+def _dibujar_enlaces_fullscreen() -> None:
+    """Enlaces de entrar y salir de pantalla completa, con la URL de ahora.
+
+    Se llama dos veces: al dibujar la página y DESPUÉS de la vista, porque es la
+    vista la que escribe en la URL el volcán, la pestaña y la marca de inicio.
+    Armado sólo al principio, el enlace llevaba el volcán anterior.
+    """
+    from dashboard.map_helpers import render_top_navigation_button
+    from dashboard.navegacion import consulta_url
+    if _fullscreen and not _tv_active:
+        with _hueco_salir.container():
+            render_top_navigation_button(
+                "✖ Salir fullscreen",
+                consulta_url(st.query_params, quitar=("fullscreen",))
+                or "vista=operacional",
+                key="btn_exit_fs",
+            )
+    if _slug_for_page:
+        with _hueco_entrar.container():
+            render_top_navigation_button(
+                "🖥 Modo Pantalla Completa",
+                consulta_url(st.query_params, quitar=("tv",),
+                             poner={"vista": _slug_for_page, "fullscreen": "1"}),
+                key="btn_enter_fs",
+                full_width=True,
+            )
+
 
 # Cuantos volcanes chilenos hay en el catalogo: el rotulo de la barra lateral
 # decia "43" clavado y quedo desfasado al sumar Lastarria. try/except por el
@@ -216,14 +232,8 @@ with st.sidebar:
     # y abre pestana NUEVA). Asi entrar a fullscreen queda en la misma
     # pantalla — clave para la sala 24/7 que no se debe tocar. (mayo 2026)
     st.markdown("---")
-    if _slug_for_page:
-        from dashboard.map_helpers import render_top_navigation_button
-        render_top_navigation_button(
-            "🖥 Modo Pantalla Completa",
-            f"vista={_slug_for_page}&fullscreen=1",
-            key="btn_enter_fs",
-            full_width=True,
-        )
+    _hueco_entrar = st.empty()
+    _dibujar_enlaces_fullscreen()
     st.caption("Oculta este menú y maximiza el área del mapa. "
                "Botón ✖ arriba a la derecha para salir.")
 
@@ -241,32 +251,6 @@ with st.sidebar:
         "</div>",
         unsafe_allow_html=True,
     )
-
-    st.markdown("---")
-    with st.expander("📋 Por hacer", expanded=False):
-        st.markdown(
-            "<div style='font-size:0.74rem; color:#7a8a9a; line-height:1.5;'>"
-            "<b style='color:#aabbcc;'>Mirror en otro proveedor</b> "
-            "<span style='color:#556677;'>(prioridad alta)</span><br>"
-            "Levantar copia del dashboard en HuggingFace Spaces o Render para "
-            "redundancia. Si Streamlit Cloud cae, el mirror sigue. Ambos se "
-            "actualizan solos desde el mismo repo. Costo: $0 en HF Spaces "
-            "(16 GB RAM, 2 vCPU, free).<br>"
-            "<i style='color:#556677;'>Por que un mirror funciona: corre en "
-            "otra maquina, otro OS, version de Python que tú eliges. Bugs "
-            "de infra de Streamlit Cloud (como el race condition de Python "
-            "3.14 que causo los crashes de mayo 2026) no afectan el mirror.</i>"
-            "<br><br>"
-            "<b style='color:#aabbcc;'>Otras ideas</b><br>"
-            "&bull; Auto-spawn del cron de animation_cache cuando GOES "
-            "publica nuevo scan (en vez de cada hora fija).<br>"
-            "&bull; Alertas Telegram/email cuando hot spot supera umbral.<br>"
-            "&bull; Export PDF de Modo Evento con un click.<br>"
-            "&bull; Mirror del dataset en S3 propio (independencia total de "
-            "RAMMB)."
-            "</div>",
-            unsafe_allow_html=True,
-        )
 
     st.markdown("---")
     st.markdown(
@@ -314,3 +298,5 @@ elif page == "🎞 Loops descargables":
 elif page == "📈 Series de tiempo":
     from dashboard.views.timeseries_viewer import render
     render()
+
+_dibujar_enlaces_fullscreen()

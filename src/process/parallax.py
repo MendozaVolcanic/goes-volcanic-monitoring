@@ -23,7 +23,9 @@ Este módulo NO cambia la altura del tope — solo corrige **dónde** cae la plu
 el mapa, moviéndola de vuelta hacia el subsatélite. Es 1er orden (Δ = h·tan θ),
 suficiente para un producto INDICATIVO: el error residual (curvatura, elipsoide)
 es chico frente a la resolución de 2 km del ABI y frente al propio corrimiento que
-corrige. Fuera de esto, la pluma se dibuja hasta ~1.2 km desplazada a −40°S.
+corrige. Sin
+corregir, la pluma se dibuja corrida 1 km por cada km de altura a −39°S: 10 km para un
+tope a 10 km en Villarrica. Las vistas NO corrigen: lo dicen con :func:`texto_corrimiento`.
 
 Todo PURO y vectorizable (escala a arrays de píxeles). Ver hallazgo F4 del audit.
 """
@@ -130,3 +132,23 @@ def parallax_correct_field(lat, lon, height_m, sat_lon=_SAT_LON_DEFAULT,
     h = np.asarray(height_m, dtype="float64")
     h = np.where(np.isfinite(h), h, 0.0)     # sin altura → sin desplazamiento
     return parallax_shift(lat, lon, h, sat_lon, sat_height_m)
+
+
+def corrimiento_km(lat, lon, height_m) -> float:
+    """Km que una pluma a ``height_m`` (s.n.m.) aparece corrida respecto de su
+    posición real, alejándose del satélite: en Chile, hacia el sur. PURA."""
+    return float(height_m / 1000.0 * np.tan(satellite_zenith_angle(lat, lon)))
+
+
+def texto_corrimiento(volcano) -> str:
+    """Aviso para el turno: la imagen no está corregida y de cuánto es el error.
+
+    Sólo da alturas de tope que quedan sobre la cima del volcán.
+    """
+    cima = (volcano.elevation or 0) / 1000.0
+    casos = [f"{corrimiento_km(volcano.lat, volcano.lon, h * 1000.0):.0f} km con el "
+             f"tope a {h} km" for h in (5, 10, 15) if h > cima]
+    lista = casos[0] if len(casos) == 1 else ", ".join(casos[:-1]) + " y " + casos[-1]
+    return (f"Una pluma alta aparece corrida hacia el sur de donde está, porque el "
+            f"satélite mira de lado. En {volcano.name}: {lista} sobre el nivel del "
+            "mar. Las imágenes no lo corrigen.")

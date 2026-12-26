@@ -44,7 +44,7 @@ from src.fetch.animation_cache import (
 )
 from src.fetch.rammb_slider import (
     CHILE_TILES_Z2, ZOOM_VOLCAN, ZOOM_ZONE, VOLCANO_RADIUS_DEG,
-    fetch_animation_frames, fetch_frame_for_bounds, get_latest_timestamps,
+    fetch_animation_frames, fetch_frame_detallado, get_latest_timestamps,
     reproject_to_latlon,
 )
 from src.volcanos import get_priority
@@ -96,6 +96,10 @@ def _build_nacional(product: str) -> list[str]:
     sid = scope_id_nacional()
     collected: dict[str, np.ndarray] = {}
     for f in frames:
+        # Un cuadro con tiles que no bajaron no se guarda: quedaría 12 h en el
+        # release. El viewer pide a RAMMB los que no encuentra aquí.
+        if f["tiles_faltantes"]:
+            continue
         # Mismo reproject que el viewer (`_fetch_chile_frames`).
         img = reproject_to_latlon(f["image"], col_start=678, row_start=1356)
         collected[f["ts"]] = img
@@ -116,10 +120,11 @@ def _build_bounds(scope_id: str, product: str, bounds: dict, zoom: int,
         return []
 
     def _one(ts: str):
-        img = fetch_frame_for_bounds(product, ts, bounds, zoom=zoom)
-        if img is None and fallback_zoom is not None:
-            img = fetch_frame_for_bounds(product, ts, bounds, zoom=fallback_zoom)
-        return ts, img
+        img, sin_dato = fetch_frame_detallado(product, ts, bounds, zoom=zoom)
+        if (img is None or sin_dato) and fallback_zoom is not None:
+            img, sin_dato = fetch_frame_detallado(product, ts, bounds,
+                                                  zoom=fallback_zoom)
+        return ts, (None if sin_dato else img)  # incompleto no se guarda 12 h
 
     collected: dict[str, np.ndarray] = {}
     with ThreadPoolExecutor(max_workers=6) as ex:

@@ -144,17 +144,19 @@ SO2_INDICATOR_THRESHOLD = -3.0
 # ── Ash RGB Recipe (RAMMB/CIRA) ─────────────────────────────────
 # Ref: https://rammb.cira.colostate.edu/training/visit/quick_guides/GOES_Ash_RGB.pdf
 ASH_RGB = {
-    "red":   {"calc": "B15 - B14", "range": (-6.7, 2.6)},   # 12.3 - 11.2 um
+    "red":   {"calc": "B15 - B13", "range": (-6.7, 2.6)},   # 12.3 - 10.35 um
     "green": {"calc": "B14 - B11", "range": (-6.0, 6.3)},   # 11.2 - 8.4 um
     "blue":  {"calc": "B13",       "range": (243.6, 302.4)}, # 10.35 um (BT)
 }
 
 # ── Ash/SO2 RGB Recipe (8.5-11-12, EUMETSAT-adapted) ───────────
 # Optimizado para separar ceniza de SO2 usando 8.4 um
-# Ref: EUMETSAT Ash RGB technical guide
+# Ref: EUMETSAT Ash RGB technical guide: R = 12,0 - 10,8; G = 10,8 - 8,7; B = 10,8.
+# Con ese signo la ceniza sube el rojo y el SO2 sube el verde. Hasta dic-2026 las dos
+# restas estaban al revés con los mismos rangos y los colores salían cruzados.
 ASH_SO2_RGB = {
-    "red":   {"calc": "B14 - B15", "range": (-4.0, 2.0)},   # 11.2 - 12.3 um
-    "green": {"calc": "B11 - B14", "range": (-4.0, 5.0)},   # 8.4 - 11.2 um
+    "red":   {"calc": "B15 - B14", "range": (-4.0, 2.0)},   # 12.3 - 11.2 um
+    "green": {"calc": "B14 - B11", "range": (-4.0, 5.0)},   # 11.2 - 8.4 um
     "blue":  {"calc": "B14",       "range": (243.0, 303.0)}, # 11.2 um (BT)
 }
 

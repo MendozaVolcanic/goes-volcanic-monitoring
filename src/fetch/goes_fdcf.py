@@ -6,13 +6,16 @@ multi-banda (3.9 µm, 11 µm, 12 µm) con calibración dinámica.
 
 Variables clave del NetCDF:
 - ``Mask``  (5424×5424 uint8): clasificación de píxel
-    - 10/11 = fuego de buena calidad, alta confianza
-    - 12/13 = fuego con saturación
-    - 14/15 = fuego de baja confianza
-    - 30+   = nube / sin datos / fuera del disco
+    - 10 = fuego bueno            - 13 = probabilidad alta
+    - 11 = saturado               - 14 = probabilidad media
+    - 12 = contaminado por nube   - 15 = probabilidad baja
+    - 30 a 35 = las mismas seis, persistentes (vistas en scans previos)
+    - 100 = procesado sin fuego; 150 a 153 = no se procesa (agua, desierto);
+      200 a 245 = nube (ver `clasificar_mask`)
 - ``Power`` (float32): potencia radiativa del fuego en MW
 - ``Temp``  (float32): temperatura de brillo del píxel caliente, K
-- ``Area``  (float32): área de superficie afectada, km² (sub-pixel)
+- ``Area``  (float32): área del fuego dentro del píxel, en **m²**. Aquí se
+  entrega en km² (`HotSpot.area_km2`)
 - ``DQF``   (uint8): flag de calidad del dato
 
 Cadencia FDCF Full Disk: cada 10 min (sigue al scan de GOES-19).
@@ -57,8 +60,14 @@ S3_BUCKET = "noaa-goes19"
 S3_PRODUCT = "ABI-L2-FDCF"
 
 # Categorías de Mask que consideramos "hotspot real"
-# (10-15 son detecciones; 30+ son nube/no-fire/sin-datos)
+# (10-15: detección del scan. 100 en adelante: sin fuego, nube o sin procesar)
 HOTSPOT_MASK_VALUES = {10, 11, 12, 13, 14, 15}
+# 30-35 son las MISMAS seis categorías con el filtro temporal pasado: NOAA ya
+# había visto fuego en ese lugar en los scans previos ("temporally_filtered_*"
+# en `flag_meanings`). Es la firma de un volcán con lava sostenida. Hasta
+# dic-2026 se descartaban creyendo que eran nube: Villarrica, 24-10-2023 03:20
+# UTC, NOAA publicó 50 MW y el dashboard mostró cero.
+PERSISTENT_MASK_VALUES = {30, 31, 32, 33, 34, 35}
 
 # Subset de mask values con alta confianza operacional.
 # (ABI L2 Fires ReadMe NOAA — categorías 10/11 = processed,
@@ -67,6 +76,94 @@ HOTSPOT_MASK_VALUES = {10, 11, 12, 13, 14, 15}
 # menos tan confiables como las processed simples — incluirlas evita
 # perder hotspots reales que se reportan en categoria 30/31.
 HIGH_CONF_MASK = {10, 11, 30, 31}
+
+
+# ── ¿NOAA vio el cráter? ─────────────────────────────────────────────────────
+#
+# QUÉ: por volcán, el estado del píxel donde el satélite ve la cumbre.
+# POR QUÉ: el FDCF no detecta fuego bajo una nube ni en los píxeles que no
+# procesa, y en los dos casos la lista de hot spots sale vacía, igual que sobre
+# un cráter despejado y frío. Sin esto un volcán tapado se pintaba "0" en verde.
+# Categorías: `flag_values`/`flag_meanings` del propio NetCDF (PUG vol. 5).
+CRATER_VISTO = "visto"                # 100: procesado, sin fuego
+CRATER_FUEGO = "fuego"                # 10 a 15 y 30 a 35, con o sin potencia
+CRATER_NUBE = "nube"                  # 200 a 245 (puede confundir nieve fría)
+CRATER_NO_PROCESADO = "no_procesado"  # 150 a 153: agua o desierto, siempre
+CRATER_SIN_LECTURA = "sin_lectura"    # sol, borde, falla de entrada: este scan
+
+
+def clasificar_mask(valor) -> str:
+    """Estado del cráter según la categoría Mask de su píxel."""
+    if valor is None or not np.isfinite(valor):
+        return CRATER_SIN_LECTURA
+    m = int(valor)
+    if 10 <= m <= 15 or 30 <= m <= 35:
+        return CRATER_FUEGO
+    if m == 100:
+        return CRATER_VISTO
+    if 200 <= m <= 245:
+        return CRATER_NUBE
+    if 150 <= m <= 153:
+        return CRATER_NO_PROCESADO
+    return CRATER_SIN_LECTURA
+
+
+class ListaHotspots(list):
+    """Lista de hot spots que además dice qué cráteres pudo ver NOAA.
+
+    Es una lista común para quien la recorre. Lleva el estado de los cráteres
+    pegado porque viajar aparte es como se perdió la hora del scan en su día:
+    cada vista la descartaba y pintaba el cero igual.
+
+    crateres: ``{nombre: estado}`` de los volcanes del encuadre. Vacío = no se
+              sabe, y no se puede afirmar nada.
+    bounds:   encuadre pedido (None = disco entero).
+    radio_km: radio del filtro por cercanía a un volcán, si se aplicó.
+    n_lejos:  focos que ese filtro dejó fuera.
+    """
+
+    def __init__(self, items=(), crateres=None, bounds=None, radio_km=None,
+                 n_lejos=0):
+        super().__init__(items)
+        self.crateres = dict(crateres or {})
+        self.bounds = bounds
+        self.radio_km = radio_km
+        self.n_lejos = n_lejos
+
+    def con(self, items, **cambios) -> "ListaHotspots":
+        """Otra lista (filtrada o convertida) con los mismos datos del scan."""
+        datos = {"crateres": self.crateres, "bounds": self.bounds,
+                 "radio_km": self.radio_km, "n_lejos": self.n_lejos}
+        return ListaHotspots(items, **{**datos, **cambios})
+
+
+def _estado_crateres(mask: np.ndarray, xs: np.ndarray, ys: np.ndarray,
+                     bounds: Optional[dict]) -> dict[str, str]:
+    """``{volcán: estado}`` de los volcanes del catálogo dentro del encuadre.
+
+    El píxel es el de la cumbre APARENTE (`latlon_a_xy` con la altura del
+    catálogo, el mismo criterio del indicador nocturno, ficha §A.8): por la
+    vista oblicua la luz del cráter llega 1 a 2 píxeles al sur de su
+    coordenada, y ahí es donde el FDCF la clasificó.
+    """
+    from src.process.vrp_nocturno import latlon_a_xy
+    from src.volcanos import CATALOG
+
+    paso_x = abs(float(xs[1] - xs[0])) if len(xs) > 1 else 0.0
+    paso_y = abs(float(ys[1] - ys[0])) if len(ys) > 1 else 0.0
+    out: dict[str, str] = {}
+    for v in CATALOG:
+        if v.zone == "test":
+            continue
+        if bounds is not None and not (
+                bounds["lat_min"] <= v.lat <= bounds["lat_max"]
+                and bounds["lon_min"] <= v.lon <= bounds["lon_max"]):
+            continue
+        x, y = latlon_a_xy(v.lat, v.lon, float(v.elevation))
+        c, r = int(np.abs(xs - x).argmin()), int(np.abs(ys - y).argmin())
+        dentro = abs(xs[c] - x) <= paso_x and abs(ys[r] - y) <= paso_y
+        out[v.name] = clasificar_mask(mask[r, c]) if dentro else CRATER_SIN_LECTURA
+    return out
 
 
 @dataclass
@@ -78,7 +175,12 @@ class HotSpot:
     temp_k: float            # Temperatura de brillo, K
     area_km2: float          # Sub-pixel area
     mask: int                # categoria FDCF
-    confidence: str          # 'high' | 'medium' | 'low' | 'saturated'
+    confidence: str          # ver CONFIANZA
+    persistente: bool = False     # NOAA ya lo venía viendo (categorías 30-35)
+    # NOAA no publica potencia, temperatura ni área en las categorías 12, 15, 32
+    # y 35. La detección vale igual: `frp_mw` queda en 0.0 para que las sumas no
+    # se rompan, y esta marca dice que ese cero no es una medición.
+    frp_informada: bool = True
 
     def to_dict(self) -> dict:
         return {
@@ -86,6 +188,8 @@ class HotSpot:
             "frp_mw": self.frp_mw, "temp_k": self.temp_k,
             "area_km2": self.area_km2,
             "mask": self.mask, "confidence": self.confidence,
+            "persistente": self.persistente,
+            "frp_informada": self.frp_informada,
         }
 
 
@@ -115,14 +219,16 @@ def _parse_scan_time(s3_path: str) -> Optional[datetime]:
         return None
 
 
+# Categoría Mask -> confianza, según `flag_meanings` del NetCDF y el PUG vol. 5.
+# En español porque las vistas la muestran tal cual.
+CONFIANZA = {10: "buena", 11: "saturada", 12: "nublada",
+             13: "alta", 14: "media", 15: "baja"}
+
+
 def _confidence_from_mask(mask: int) -> str:
-    if mask in (10, 11):
-        return "high"
-    if mask in (12, 13):
-        return "saturated"
-    if mask in (14, 15):
-        return "low"
-    return "unknown"
+    if mask in PERSISTENT_MASK_VALUES:
+        return f"{CONFIANZA[mask - 20]}, persistente"
+    return CONFIANZA.get(mask, "desconocida")
 
 
 def _list_recent_files(s3, hours_back: int = 1) -> tuple[list[str], int]:
@@ -291,7 +397,9 @@ def extract_hotspots(
         allow_slice:     False fuerza el camino full-disk (para comparar).
 
     Returns:
-        lista de HotSpot ordenada por FRP descendente ([] si no hay).
+        ``ListaHotspots`` ordenada por FRP descendente (vacía si no hay), con el
+        estado de cada cráter del encuadre en ``.crateres``: una lista vacía
+        sólo es "sin fuego" en los cráteres que ahí figuran como vistos.
     """
     x_rad = ds["x"].values
     y_rad = ds["y"].values
@@ -313,10 +421,16 @@ def extract_hotspots(
         c0, c1, r0, r1 = rng
         xs, ys = x_rad[c0:c1 + 1], y_rad[r0:r1 + 1]
 
-    valid_mask_set = HIGH_CONF_MASK if high_conf_only else HOTSPOT_MASK_VALUES
-    hot_idx = np.isin(mask, list(valid_mask_set)) & np.isfinite(power)
+    vacia = ListaHotspots(crateres=_estado_crateres(mask, xs, ys, bounds),
+                          bounds=bounds)
+
+    valid_mask_set = (HIGH_CONF_MASK if high_conf_only
+                      else HOTSPOT_MASK_VALUES | PERSISTENT_MASK_VALUES)
+    # No se exige potencia finita: botaba en silencio toda detección de baja
+    # probabilidad o contaminada por nube, que NOAA publica sin ella.
+    hot_idx = np.isin(mask, list(valid_mask_set))
     if not hot_idx.any():
-        return []
+        return vacia
 
     rows, cols = np.where(hot_idx)
     # x_rad indexa columnas, y_rad filas: se proyectan SOLO los índices
@@ -329,13 +443,16 @@ def extract_hotspots(
             (lons >= bounds["lon_min"]) & (lons <= bounds["lon_max"])
         )
         if not keep.any():
-            return []
+            return vacia
         rows, cols = rows[keep], cols[keep]
         lats, lons = lats[keep], lons[keep]
 
     # Temp/Area sólo se materializan si HAY hotspots que describir.
     temp = _read_block(ds, "Temp", rng)
     area = _read_block(ds, "Area", rng)
+    # NOAA publica Area en m2; mostrarla como km2 la agrandaba un millón de veces.
+    if ds["Area"].attrs.get("units", "m2") == "m2":
+        area = area / 1e6
 
     hotspots = []
     for i in range(len(rows)):
@@ -347,9 +464,11 @@ def extract_hotspots(
             temp_k=float(temp[r, c]) if np.isfinite(temp[r, c]) else 0.0,
             area_km2=float(area[r, c]) if np.isfinite(area[r, c]) else 0.0,
             mask=m_v, confidence=_confidence_from_mask(m_v),
+            persistente=m_v in PERSISTENT_MASK_VALUES,
+            frp_informada=bool(np.isfinite(power[r, c])),
         ))
     hotspots.sort(key=lambda h: h.frp_mw, reverse=True)
-    return hotspots
+    return vacia.con(hotspots)
 
 
 def fetch_latest_hotspots(
@@ -365,9 +484,10 @@ def fetch_latest_hotspots(
 
         - ``scan_dt`` **no es None** → hubo un scan FDCF real, leído y filtrado.
           ``hotspots`` es entonces la verdad de ese scan, y ``[]`` significa
-          **"NOAA miró y no detectó nada"** — es el estado normal de un volcán
-          en calma y se puede presentar como tal, siempre junto a la hora del
-          scan (un conteo sin hora no dice si es de hace 8 min o de ayer).
+          **"NOAA miró el scan y no detectó nada"**, siempre junto a la hora
+          del scan. OJO: eso vale sólo para los cráteres que estaban a la vista.
+          La lista trae ``.crateres`` (``{volcán: estado}``): con nube encima o
+          en un píxel que NOAA no procesa, el vacío no dice nada del volcán.
         - ``scan_dt is None`` → **NO se pudo verificar**: falta la dependencia,
           S3 no contestó, no hay gránulo publicado, el NetCDF no abrió, o el
           nombre del archivo no permitió fechar el scan. En este caso

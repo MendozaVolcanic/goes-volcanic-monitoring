@@ -2,12 +2,13 @@
 
 Filosofia: cuando hay un evento volcánico activo (erupción confirmada,
 incremento de hot spots, alerta SERNAGEOMIN), el operador no quiere
-navegar 6 tabs. Quiere UNA pantalla con TODO sobre ese volcán.
+navegar 6 tabs. Quiere una pantalla con lo principal de ese volcán.
 
 Layout: cabecera grande con el nombre del volcán + countdown desde
 'inicio del evento' (que el usuario marca con un botón). Abajo:
-imagen Ash RGB grande, tabla de hot spots NOAA recientes, viento GFS,
-mini animación, estado VOLCAT si hay altura.
+Ash RGB, GeoColor y SO2 lado a lado, tabla de hot spots NOAA y viento GFS.
+VOLCAT, altura de pluma y calor nocturno NO están acá: viven en la grilla de
+volcán (Modo Guardia y Vista Operacional).
 
 Usar via permalink: ?vista=evento&volcan=Villarrica para arrancar
 inmediatamente sobre ese volcán (compartible por mail/Slack al equipo).
@@ -82,7 +83,7 @@ def _hotspots_volcan(lat: float, lon: float):
         d = float(np.hypot(dlat, dlon))
         if d <= EVENT_BBOX_KM:
             out.append((h, d))
-    return out, dt
+    return hs.con(out), dt
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -256,6 +257,9 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
             if st.button("✖ Cerrar evento", width='stretch',
                          key=f"close_evt_{volcan_name}"):
                 del st.session_state[event_start_key]
+                # La URL también la lleva: si queda, el rerun la repone.
+                if "inicio" in st.query_params:
+                    del st.query_params["inicio"]
                 st.rerun()
         else:
             if st.button("⏱ Marcar inicio del evento", type="primary",
@@ -278,7 +282,7 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
         # Criterio compartido (`estado_hotspots`): verde SOLO si NOAA miro y no
         # vio nada; gris con guion si no se pudo consultar. En una crisis, un
         # cero verde falso es exactamente lo que no puede pasar.
-        est_hs = estado_hotspots([h for h, _d in hotspots_with_d], hs_dt)
+        est_hs = estado_hotspots(hotspots_with_d, hs_dt)
         st.markdown(
             f"<div style='background:#0f1418; border-left:4px solid {est_hs['color']}; "
             f"padding:0.7rem 0.9rem; border-radius:4px;'>"
@@ -290,14 +294,23 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
             f"</div>", unsafe_allow_html=True,
         )
     with k2:
-        if hotspots_with_d:
-            max_frp = max(h.frp_mw for h, _d in hotspots_with_d)
-            max_t = max(h.temp_k for h, _d in hotspots_with_d)
+        con_frp = [h for h, _d in hotspots_with_d if h.frp_informada]
+        if hotspots_with_d and not con_frp:
+            kc = "#d29922"; label = "s/d"
+            sub = "NOAA marcó fuego sin informar FRP"
+        elif con_frp:
+            max_frp = max(h.frp_mw for h in con_frp)
+            max_t = max(h.temp_k for h in con_frp)
             kc = "#ff4444" if max_frp > 100 else "#d29922" if max_frp > 10 else "#3fb950"
             label = f"{max_frp:.0f} MW"
             sub = f"max T = {max_t:.0f} K"
+        elif hs_dt is None:
+            # Sin scan no se puede decir "sin hot spot": nadie lo miró.
+            kc = "#888"; label = "s/d"; sub = "FDCF no consultable"
         else:
-            kc = "#888"; label = "—"; sub = "sin hot spot"
+            _visto = est_hs["valor"] == "0"
+            kc = "#888"; label = "ninguno" if _visto else "s/d"
+            sub = "sin hot spot" if _visto else est_hs["detalle"]
         st.markdown(
             f"<div style='background:#0f1418; border-left:4px solid {kc}; "
             f"padding:0.7rem 0.9rem; border-radius:4px;'>"
@@ -314,8 +327,10 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
             label = f"{w500['speed']:.0f} km/h"
             sub = f"desde {w500['direction']:.0f}° (500 hPa)"
             kc = "#4a9eff"
+        elif not show_wind:
+            kc = "#888"; label = "s/d"; sub = "viento apagado, enciéndelo arriba"
         else:
-            kc = "#888"; label = "—"; sub = "GFS no respondió"
+            kc = "#888"; label = "s/d"; sub = "GFS no respondió"
         st.markdown(
             f"<div style='background:#0f1418; border-left:4px solid {kc}; "
             f"padding:0.7rem 0.9rem; border-radius:4px;'>"
@@ -393,13 +408,15 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
 
     # Tabla hot spots
     if hotspots_with_d:
-        st.markdown("#### 🔥 Hot spots NOAA FDCF (≤50 km del cráter)")
+        st.markdown(f"#### 🔥 Hot spots NOAA FDCF (≤{EVENT_BBOX_KM} km del cráter, "
+                    "ordenados por distancia)")
+        from dashboard.map_helpers import texto_temp
         rows = []
         for h, d in sorted(hotspots_with_d, key=lambda x: x[1]):
             rows.append({
                 "Distancia": f"{d:.1f} km",
-                "T (K)": f"{h.temp_k:.0f}",
-                "FRP (MW)": f"{h.frp_mw:.1f}",
+                "T (K)": texto_temp(h).removesuffix(" K"),
+                "FRP (MW)": f"{h.frp_mw:.1f}" if h.frp_informada else "no informada",
                 "Confianza": h.confidence,
                 "Lat": f"{h.lat:.3f}",
                 "Lon": f"{h.lon:.3f}",
@@ -415,8 +432,8 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
     st.markdown(
         "<div style='text-align:center; color:#445566; font-size:0.78rem; "
         "margin-top:1rem; padding-top:0.6rem; border-top:1px solid #223;'>"
-        "Compartible: copiá la URL de esta pestaña — incluye <b>?vista=evento&volcan=...</b> "
-        "para abrir directo en este volcán.</div>",
+        "Compartible: copia la URL de esta pestaña, incluye el volcán "
+        "y la marca de inicio del evento.</div>",
         unsafe_allow_html=True,
     )
 
@@ -439,7 +456,8 @@ def render():
         "<div style='font-size:1.5rem; font-weight:800; color:#ff4444;'>"
         "🚨 MODO EVENTO</div>"
         "<div style='font-size:0.85rem; color:#7a8a9a;'>"
-        "Crisis volcánica activa · una pantalla, todo el contexto</div></div>",
+        "Ash RGB, GeoColor, SO2, hot spots y viento de un volcán · VOLCAT, altura y "
+        "calor nocturno están en Modo Guardia → Volcán</div></div>",
         unsafe_allow_html=True,
     )
 
@@ -453,17 +471,17 @@ def render():
     # tampoco ofrece el que pidió. (audit 2026-08-30)
     qp = st.query_params
     _pedido = qp.get("volcan")
-    initial = _pedido or "Villarrica"
-    _fallback = False
-    if initial not in PRIORITY_VOLCANOES:
-        _fallback = bool(_pedido)
-        initial = "Villarrica"
+    from dashboard.navegacion import (adoptar_inicio_de_url,
+                                      publicar_inicio_en_url, volcan_de_url)
+    initial = volcan_de_url(qp, PRIORITY_VOLCANOES)
+    _fallback = bool(_pedido) and initial is None
+    initial = initial or "Villarrica"
     if _fallback:
         st.warning(
             f"**Modo Evento no cubre «{_pedido}».** Esta vista existe solo para "
             f"los {len(PRIORITY_VOLCANOES)} volcanes prioritarios, así que abajo "
             f"estás viendo **Villarrica**, no «{_pedido}». Para ese volcán usa "
-            "Modo Guardia → Volcán, que los cubre todos."
+            "Vista Operacional → Volcán, que los cubre todos."
         )
 
     cols = st.columns([2, 1, 1, 1])
@@ -496,7 +514,10 @@ def render():
             unsafe_allow_html=True,
         )
 
-    # Sincronizar URL
+    # Sincronizar URL. El inicio del evento también: pantalla completa recarga
+    # la página y sin esto la marca se perdía en plena crisis.
+    adoptar_inicio_de_url(st.session_state, qp, volcan)
+    publicar_inicio_en_url(st.session_state, st.query_params, volcan)
     if qp.get("volcan") != volcan:
         st.query_params["volcan"] = volcan
 

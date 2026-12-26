@@ -409,6 +409,26 @@ def reproject_to_latlon(
     return out_img
 
 
+# ── Tile que no baja: trama, nunca negro ─────────────────────────────────
+#
+# QUÉ: el hueco de un tile que falta se pinta con una trama diagonal de dos
+# grises. POR QUÉ: antes quedaba en negro y la imagen pasaba por buena; en Ash
+# RGB el negro se lee como nube alta y fría, o sea que una descarga fallida se
+# veía como un estado de la atmósfera. Ninguna receta RGB dibuja franjas
+# diagonales, así que la trama no se confunde con un dato.
+_TRAMA_CLARO = (112, 112, 118)
+_TRAMA_OSCURO = (52, 52, 58)
+_TRAMA_PASO_PX = 8
+
+
+def _trama_sin_dato(alto: int, ancho: int) -> np.ndarray:
+    """Bloque (alto, ancho, 3) con la trama diagonal de "sin dato"."""
+    f, c = np.indices((alto, ancho))
+    clara = ((f + c) // _TRAMA_PASO_PX) % 2 == 0
+    return np.where(clara[..., None], np.uint8(_TRAMA_CLARO),
+                    np.uint8(_TRAMA_OSCURO)).astype(np.uint8)
+
+
 def fetch_stitched_frame(
     product: str,
     ts: str,
@@ -417,6 +437,22 @@ def fetch_stitched_frame(
     tile_cols: list[int] | None = None,
     reproject: bool = False,
 ) -> np.ndarray | None:
+    """Tiles unidos en una imagen; None si no bajó ninguno.
+
+    El hueco de un tile que falta va con la trama de "sin dato". Quien necesite
+    saber si faltó alguno usa `_coser_tiles` o `fetch_frame_detallado`.
+    """
+    return _coser_tiles(product, ts, zoom, tile_rows, tile_cols, reproject)[0]
+
+
+def _coser_tiles(
+    product: str,
+    ts: str,
+    zoom: int = 2,
+    tile_rows: list[int] | None = None,
+    tile_cols: list[int] | None = None,
+    reproject: bool = False,
+) -> tuple[np.ndarray | None, set[tuple[int, int]]]:
     """Descargar y unir tiles en una imagen compuesta.
 
     Args:
@@ -428,7 +464,8 @@ def fetch_stitched_frame(
         reproject: Si True, reprojectar de geoestacionaria a lat/lon regular.
 
     Returns:
-        Array numpy (H, W, 3) uint8 o None si fallan todos los tiles.
+        (imagen, faltantes): array (H, W, 3) uint8, o None si fallan todos los
+        tiles, y el conjunto de (fila, columna) que no bajaron.
     """
     if tile_rows is None:
         tile_rows = CHILE_TILES_Z2["rows"]
@@ -453,8 +490,9 @@ def fetch_stitched_frame(
             if arr is not None:
                 tiles[(r, c)] = arr
 
+    faltantes = set(coords) - set(tiles)
     if not tiles:
-        return None
+        return None, faltantes
 
     # Detectar tile_sz real del primer tile descargado (RAMMB puede devolver
     # 512 o 678 dependiendo del producto/zoom — no hardcodear).
@@ -476,6 +514,10 @@ def fetch_stitched_frame(
                 ch = min(th, tile_sz)
                 cw = min(tw, tile_sz)
                 canvas[y0:y0 + ch, x0:x0 + cw] = arr[:ch, :cw]
+            else:
+                y0, x0 = i * tile_sz, j * tile_sz
+                canvas[y0:y0 + tile_sz, x0:x0 + tile_sz] = _trama_sin_dato(
+                    tile_sz, tile_sz)
 
     if reproject:
         col_start = min(tile_cols) * tile_sz
@@ -485,7 +527,7 @@ def fetch_stitched_frame(
             zoom=zoom, tile_sz=tile_sz,
         )
 
-    return canvas
+    return canvas, faltantes
 
 
 def fetch_frame_for_bounds(
@@ -510,28 +552,49 @@ def fetch_frame_for_bounds(
                  loops y series que no tienen fallback propio.
 
     Returns:
-        Array (H, W, 3) uint8 georeferenciado en los bounds dados, o None.
+        Array (H, W, 3) uint8 georeferenciado en los bounds dados, o None. Si
+        faltó algún tile, su hueco lleva la trama de "sin dato".
+    """
+    return fetch_frame_detallado(product, ts, bounds, zoom, sat_lon)[0]
+
+
+def fetch_frame_detallado(
+    product: str,
+    ts: str,
+    bounds: dict,
+    zoom: int = ZOOM_ZONE,
+    sat_lon: float = _SAT_LON_DEFAULT,
+) -> tuple[np.ndarray | None, float]:
+    """Como `fetch_frame_for_bounds`, más la fracción del encuadre sin dato.
+
+    Devuelve (img, sin_dato), con `sin_dato` entre 0 y 1: la parte de la imagen
+    de salida que cae en tiles que no bajaron. Un tile que falta pero queda
+    fuera del encuadre no cuenta.
     """
     zoom = zoom_efectivo(product, zoom)
     tile_rows, tile_cols = get_tiles_for_bounds(bounds, zoom, sat_lon)
-    img = fetch_stitched_frame(product, ts, zoom=zoom,
-                               tile_rows=tile_rows, tile_cols=tile_cols)
+    img, faltantes = _coser_tiles(product, ts, zoom=zoom,
+                                  tile_rows=tile_rows, tile_cols=tile_cols)
     if img is None:
-        return None
+        return None, 1.0
     # Inferir tile_sz real a partir del canvas devuelto (tiles pudieron ser
     # 512 o 678 segun producto, no asumirlo por zoom).
     tile_sz   = int(img.shape[0] // len(tile_rows))
     col_start = min(tile_cols) * tile_sz
     row_start = min(tile_rows) * tile_sz
-    return reproject_to_latlon(
-        img,
-        col_start=col_start,
-        row_start=row_start,
-        out_bounds=bounds,
-        sat_lon=sat_lon,
-        zoom=zoom,
-        tile_sz=tile_sz,
-    )
+    geo = dict(col_start=col_start, row_start=row_start, out_bounds=bounds,
+               sat_lon=sat_lon, zoom=zoom, tile_sz=tile_sz)
+    sin_dato = 0.0
+    if faltantes:
+        # La máscara pasa por la MISMA reproyección que la imagen: contar tiles
+        # no sirve, porque el encuadre puede tocar sólo el borde de uno.
+        mascara = np.zeros_like(img)
+        for r, c in faltantes:
+            y0 = tile_rows.index(r) * tile_sz
+            x0 = tile_cols.index(c) * tile_sz
+            mascara[y0:y0 + tile_sz, x0:x0 + tile_sz] = 255
+        sin_dato = float((reproject_to_latlon(mascara, **geo)[..., 0] > 127).mean())
+    return reproject_to_latlon(img, **geo), sin_dato
 
 
 def fetch_frame_robust(
@@ -542,47 +605,63 @@ def fetch_frame_robust(
     zoom_fallback: int = ZOOM_ZONE,
     sat_lon: float = _SAT_LON_DEFAULT,
 ) -> tuple[np.ndarray | None, str | None, int]:
+    """(img, ts_usado, zoom_usado) de `fetch_frame_robust_detallado`."""
+    return fetch_frame_robust_detallado(product, timestamps, bounds,
+                                        zoom_preferred, zoom_fallback,
+                                        sat_lon)[:3]
+
+
+def fetch_frame_robust_detallado(
+    product: str,
+    timestamps: list[str],
+    bounds: dict,
+    zoom_preferred: int = ZOOM_VOLCAN,
+    zoom_fallback: int = ZOOM_ZONE,
+    sat_lon: float = _SAT_LON_DEFAULT,
+) -> tuple[np.ndarray | None, str | None, int, float]:
     """Fetch con fallback de timestamps Y de zoom.
 
     Esta funcion:
       1. Topa ambos zooms al máximo que RAMMB publica para el producto
          (`zoom_efectivo`). Ash y SO2 no existen a zoom 4: pedirlo era una
          cadena de 404 garantizada por panel y por tick, no un fallback.
-      2. Prueba cada ts en `timestamps` con el zoom preferido. Si carga, usa eso.
-      3. Si NINGUN ts cargo, prueba con el zoom de fallback (mismos ts, en orden).
-      4. Si tampoco hay, devuelve (None, None, 0).
+      2. Prueba cada ts en `timestamps` con el zoom preferido y se queda con
+         el primero COMPLETO: un scan al que le falta un tile cede el lugar al
+         anterior entero, que el llamador ya rotula "scan previo".
+      3. Si ninguno está completo, lo mismo con el zoom de fallback.
+      4. Si no hay ninguno completo, devuelve el que tenga menos hueco, con la
+         trama de "sin dato" donde falta.
+      5. Si no hay nada, devuelve (None, None, 0, 1.0).
 
-    Devuelve (img, ts_usado, zoom_usado). zoom_usado es el zoom REAL del frame
-    (ya topado) y 0 si fallo todo; para saber si vino degradado usar
-    `zoom_reducido(product, zoom_usado, zoom_pedido)`.
+    Devuelve (img, ts_usado, zoom_usado, sin_dato). zoom_usado es el zoom REAL
+    del frame (ya topado) y 0 si fallo todo; para saber si vino degradado usar
+    `zoom_reducido(product, zoom_usado, zoom_pedido)`. sin_dato es la fracción
+    del encuadre que no bajó (0 = completa).
 
-    Cualquier llamador debe usar esta funcion en vez de fetch_frame_for_bounds
-    cuando quiera robustez frente a fallas RAMMB. Los tiles quedan memorizados
-    (ver `fetch_tile`), así que repetir la llamada en el tick siguiente con el
-    mismo scan no sale a la red.
+    Cualquier llamador debe usar esta funcion (o `fetch_frame_robust`) en vez
+    de fetch_frame_for_bounds cuando quiera robustez frente a fallas RAMMB. Los
+    tiles quedan memorizados (ver `fetch_tile`), así que repetir la llamada en
+    el tick siguiente con el mismo scan no sale a la red.
     """
-    zoom_preferred = zoom_efectivo(product, zoom_preferred)
-    zoom_fallback = zoom_efectivo(product, zoom_fallback)
-    # Intento 1: zoom preferido
-    for ts in timestamps:
-        try:
-            img = fetch_frame_for_bounds(product, ts, bounds,
-                                         zoom=zoom_preferred, sat_lon=sat_lon)
-            if img is not None:
-                return img, ts, zoom_preferred
-        except Exception:
-            continue
-    # Intento 2: zoom fallback
-    if zoom_fallback != zoom_preferred:
+    zooms = [zoom_efectivo(product, zoom_preferred)]
+    if zoom_efectivo(product, zoom_fallback) not in zooms:
+        zooms.append(zoom_efectivo(product, zoom_fallback))
+    mejor: tuple = (None, None, 0, 1.0)
+    for zoom in zooms:
         for ts in timestamps:
             try:
-                img = fetch_frame_for_bounds(product, ts, bounds,
-                                             zoom=zoom_fallback, sat_lon=sat_lon)
-                if img is not None:
-                    return img, ts, zoom_fallback
+                img, sin_dato = fetch_frame_detallado(
+                    product, ts, bounds, zoom=zoom, sat_lon=sat_lon)
             except Exception:
+                logger.exception("frame %s %s z%d", product, ts, zoom)
                 continue
-    return None, None, 0
+            if img is None:
+                continue
+            if sin_dato == 0.0:
+                return img, ts, zoom, 0.0
+            if sin_dato < mejor[3]:
+                mejor = (img, ts, zoom, sin_dato)
+    return mejor
 
 
 def fetch_animation_frames(
@@ -603,7 +682,8 @@ def fetch_animation_frames(
         reproject: Si True, reprojectar cada frame a lat/lon regular.
 
     Returns:
-        Lista de dicts con 'ts', 'label', 'image' (numpy array), 'bounds'.
+        Lista de dicts con 'ts', 'label', 'image' (numpy array), 'bounds' y
+        'tiles_faltantes' (0 = imagen completa).
         Ordenados de más antiguo a más reciente (orden correcto para animación).
     """
     if tile_rows is None:
@@ -620,7 +700,8 @@ def fetch_animation_frames(
     # Descargar frames más recientes (timestamps[0] es el más nuevo)
     frames = []
     for ts in timestamps:
-        img = fetch_stitched_frame(product, ts, zoom, tile_rows, tile_cols, reproject=reproject)
+        img, faltantes = _coser_tiles(product, ts, zoom, tile_rows, tile_cols,
+                                      reproject=reproject)
         if img is not None:
             yyyy, mm, dd = ts_to_parts(ts)
             hh, mi = ts[8:10], ts[10:12]
@@ -630,6 +711,7 @@ def fetch_animation_frames(
                 "label": f"{yyyy}-{mm}-{dd} {hh}:{mi} UTC{label_suffix}",
                 "image": img,
                 "bounds": bounds,
+                "tiles_faltantes": len(faltantes),
             })
 
     # Invertir: del más antiguo al más reciente para animación correcta

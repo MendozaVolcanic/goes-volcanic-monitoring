@@ -198,6 +198,52 @@ def _ts_age_label(ts: str, now: datetime) -> str:
         return "—"
 
 
+def _rotulo_scan(ts_pedido: str, ts_usado: str | None, product: str,
+                 zoom: int) -> str:
+    """Hora del scan que SE VE, y la pedida si no fue la misma.
+
+    RAMMB a veces no tiene el scan pedido y se muestra el vecino: rotularlo con
+    la hora pedida afirma una imagen que no está en pantalla.
+    """
+    if not ts_usado:
+        return f"{_ts_format(ts_pedido)} · sin imagen"
+    avisos = []
+    if ts_usado != ts_pedido:
+        avisos.append(f"pedido {_ts_format(ts_pedido)[:5]}")
+    # Aviso de zoom: sólo si el frame vino más grueso de lo que el producto
+    # publica (`zoom_reducido`). Ash y SO2 topan en zoom 3 (bandas IR de
+    # 2 km): marcarlos siempre dejaba el aviso encendido y nadie lo leía.
+    if zoom_reducido(product, zoom, ZOOM_VOLCAN):
+        avisos.append("zoom 3")
+    return _ts_format(ts_usado) + (" ⚠ " + ", ".join(avisos) if avisos else "")
+
+
+def _selector_scan(rotulo: str, opciones: list[str], defecto: int, key: str) -> str:
+    """Selector de hora que recuerda la HORA, no su posición en la lista.
+
+    Con el índice como valor, cada scan nuevo corría la lista un lugar y la
+    imagen cambiaba sola. Mientras nadie toque el selector sigue al valor por
+    defecto (así "AHORA" avanza con los scans); una hora elegida queda fija
+    hasta que sale de la lista, y ahí se avisa.
+    """
+    memoria = f"_scan_elegido_{key}"
+
+    def _guardar():
+        st.session_state[memoria] = st.session_state[key]
+
+    elegido = st.session_state.get(memoria)
+    perdido = elegido is not None and elegido not in opciones
+    if perdido:
+        del st.session_state[memoria]
+    st.session_state[key] = (elegido if elegido in opciones
+                             else opciones[defecto])
+    ts = st.selectbox(rotulo, options=opciones, format_func=_ts_format,
+                      key=key, on_change=_guardar)
+    if perdido:
+        st.caption(f"⚠ {_ts_format(elegido)} ya no está en la lista.")
+    return ts
+
+
 # ── Volcanes ofrecidos ───────────────────────────────────────────────
 # Todo el catalogo, con los prioritarios primero (marcados con ★), igual que
 # Replay y la grilla de volcan. Antes solo estaban los 8 prioritarios, y para
@@ -237,43 +283,21 @@ def _mode_antes_despues(now: datetime):
         st.error("No hay suficientes timestamps disponibles.")
         return
     timestamps_chrono = list(reversed(timestamps))  # mas viejo primero
-    labels_chrono = [_ts_format(t) for t in timestamps_chrono]
     with cols[2]:
-        idx_a = st.selectbox(
-            "ANTES",
-            options=list(range(len(timestamps_chrono))),
-            format_func=lambda i: labels_chrono[i],
-            index=0, key="comp_ad_idx_a",
-        )
+        ts_a = _selector_scan("ANTES", timestamps_chrono, 0,
+                              "comp_ad_ts_a")
     with cols[3]:
-        idx_b = st.selectbox(
-            "DESPUÉS",
-            options=list(range(len(timestamps_chrono))),
-            format_func=lambda i: labels_chrono[i],
-            index=len(timestamps_chrono) - 1, key="comp_ad_idx_b",
-        )
+        ts_b = _selector_scan("DESPUÉS", timestamps_chrono, -1,
+                              "comp_ad_ts_b")
 
     v = get_volcano(volcan_name)
     if v is None:
         st.error("Volcán no encontrado.")
         return
 
-    ts_a = timestamps_chrono[idx_a]
-    ts_b = timestamps_chrono[idx_b]
     all_ts = timestamps  # original API order (most-recent first)
     img_a, used_ts_a, zoom_a = _frame_robust(product, ts_a, all_ts, v.lat, v.lon)
     img_b, used_ts_b, zoom_b = _frame_robust(product, ts_b, all_ts, v.lat, v.lon)
-
-    def _flag(used_ts, target_ts, used_zoom):
-        flags = []
-        if used_ts and used_ts != target_ts:
-            flags.append("ts cercano")
-        # Aviso de zoom: sólo si el frame vino más grueso de lo que el producto
-        # publica (`zoom_reducido`). Ash y SO2 topan en zoom 3 (bandas IR de
-        # 2 km): marcarlos siempre dejaba el aviso encendido y nadie lo leía.
-        if zoom_reducido(product, used_zoom, ZOOM_VOLCAN):
-            flags.append("zoom 3")
-        return " ⚠ " + ", ".join(flags) if flags else ""
 
     from dashboard.map_helpers import render_compact_legend
     render_compact_legend(product, symbols=("volcano",))
@@ -281,8 +305,8 @@ def _mode_antes_despues(now: datetime):
     with c1:
         st.plotly_chart(
             _plot_frame(img_a, v.lat, v.lon, v.name,
-                        f"⏪ ANTES · {_ts_format(ts_a)} · {_ts_age_label(ts_a, now)}"
-                        + _flag(used_ts_a, ts_a, zoom_a),
+                        f"⏪ ANTES · {_rotulo_scan(ts_a, used_ts_a, product, zoom_a)}"
+                        f" · {_ts_age_label(used_ts_a or ts_a, now)}",
                         height=620),
             width='stretch',
             config={"displayModeBar": False},
@@ -290,8 +314,8 @@ def _mode_antes_despues(now: datetime):
     with c2:
         st.plotly_chart(
             _plot_frame(img_b, v.lat, v.lon, v.name,
-                        f"⏩ DESPUÉS · {_ts_format(ts_b)} · {_ts_age_label(ts_b, now)}"
-                        + _flag(used_ts_b, ts_b, zoom_b),
+                        f"⏩ DESPUÉS · {_rotulo_scan(ts_b, used_ts_b, product, zoom_b)}"
+                        f" · {_ts_age_label(used_ts_b or ts_b, now)}",
                         height=620),
             width='stretch',
             config={"displayModeBar": False},
@@ -299,7 +323,8 @@ def _mode_antes_despues(now: datetime):
 
     delta_min = 0
     try:
-        delta_min = int((parse_rammb_ts(ts_b) - parse_rammb_ts(ts_a)).total_seconds() / 60)
+        delta_min = int((parse_rammb_ts(used_ts_b or ts_b)
+                         - parse_rammb_ts(used_ts_a or ts_a)).total_seconds() / 60)
     except Exception:
         pass
     st.caption(
@@ -340,16 +365,10 @@ def _mode_dos_volcanes(now: datetime):
         st.error("No hay timestamps disponibles.")
         return
     timestamps_chrono = list(reversed(timestamps))
-    labels_chrono = [_ts_format(t) for t in timestamps_chrono]
     with cols[3]:
-        idx = st.selectbox(
-            "Timestamp",
-            options=list(range(len(timestamps_chrono))),
-            format_func=lambda i: labels_chrono[i],
-            index=len(timestamps_chrono) - 1, key="comp_2v_idx",
-        )
+        ts = _selector_scan("Timestamp", timestamps_chrono, -1,
+                            "comp_2v_ts")
 
-    ts = timestamps_chrono[idx]
     vo1 = get_volcano(v1)
     vo2 = get_volcano(v2)
     if vo1 is None or vo2 is None:
@@ -357,8 +376,8 @@ def _mode_dos_volcanes(now: datetime):
         return
 
     all_ts = timestamps
-    img1, _, _ = _frame_robust(product, ts, all_ts, vo1.lat, vo1.lon)
-    img2, _, _ = _frame_robust(product, ts, all_ts, vo2.lat, vo2.lon)
+    img1, used_1, zoom_1 = _frame_robust(product, ts, all_ts, vo1.lat, vo1.lon)
+    img2, used_2, zoom_2 = _frame_robust(product, ts, all_ts, vo2.lat, vo2.lon)
 
     from dashboard.map_helpers import render_compact_legend
     render_compact_legend(product, symbols=("volcano",))
@@ -366,14 +385,16 @@ def _mode_dos_volcanes(now: datetime):
     with c1:
         st.plotly_chart(
             _plot_frame(img1, vo1.lat, vo1.lon, vo1.name,
-                        f"🌋 {vo1.name} · {_ts_format(ts)}", height=620),
+                        f"🌋 {vo1.name} · {_rotulo_scan(ts, used_1, product, zoom_1)}",
+                        height=620),
             width='stretch',
             config={"displayModeBar": False},
         )
     with c2:
         st.plotly_chart(
             _plot_frame(img2, vo2.lat, vo2.lon, vo2.name,
-                        f"🌋 {vo2.name} · {_ts_format(ts)}", height=620),
+                        f"🌋 {vo2.name} · {_rotulo_scan(ts, used_2, product, zoom_2)}",
+                        height=620),
             width='stretch',
             config={"displayModeBar": False},
         )
@@ -383,32 +404,55 @@ def _mode_dos_volcanes(now: datetime):
         (vo1.lon - vo2.lon) * float(np.cos(np.radians((vo1.lat + vo2.lat) / 2))),
     ))
     st.caption(
-        f"📌 Comparación simultánea · {PRODUCT_OPTIONS[product]} · "
-        f"separación {dist_km:.0f} km · "
-        f"timestamp {_ts_format(ts)} ({_ts_age_label(ts, now)})."
+        ("📌 Comparación simultánea" if used_1 == used_2 else
+         "⚠ Los dos paneles son de scans distintos, mira la hora de cada uno")
+        + f" · {PRODUCT_OPTIONS[product]} · separación {dist_km:.0f} km · "
+        f"scan pedido {_ts_format(ts)} ({_ts_age_label(ts, now)})."
     )
 
 
-def _build_target_ts_window(target_dt: datetime, window_hours: int = 2) -> list[str]:
-    """Genera timestamps cada 10 min en una ventana de ±window_hours alrededor
-    del target_dt. Usado para baseline historico — RAMMB conserva ~28 dias.
-    """
-    target_dt = target_dt.replace(second=0, microsecond=0)
-    target_dt = target_dt.replace(minute=(target_dt.minute // 10) * 10)
-    timestamps = []
-    for delta_min in range(-window_hours * 60, window_hours * 60 + 1, 10):
-        ts_dt = target_dt + timedelta(minutes=delta_min)
-        timestamps.append(ts_dt.strftime("%Y%m%d%H%M%S"))
-    # Ordenar por proximidad TEMPORAL real al target (más cercano primero).
-    # OJO: restar los enteros de YYYYMMDDHHMMSS NO es proporcional al tiempo al
-    # cruzar límites de minuto/hora/día/mes (…235000 vs …001000 salta 6 órdenes
-    # de magnitud por 20 min reales) → parsear a datetime y comparar segundos.
-    def _dist_s(s: str) -> float:
-        escena = datetime.strptime(s, "%Y%m%d%H%M%S").replace(tzinfo=target_dt.tzinfo)
-        return abs((escena - target_dt).total_seconds())
+@st.cache_data(ttl=300, show_spinner=False)
+def _dia_publicado(product: str, utc_day) -> tuple[list[str], str]:
+    """Scans que RAMMB lista para un día UTC, con su estado (cache 5 min)."""
+    from src.fetch.historic_rammb import fetch_day_timestamps
+    return fetch_day_timestamps(product, utc_day)
 
-    timestamps.sort(key=_dist_s)
-    return timestamps
+
+def _ventana_publicada(product: str, objetivo: datetime,
+                       horas: int = 2) -> tuple[list[str], str]:
+    """Scans PUBLICADOS a ±horas del objetivo, del más cercano al más lejano.
+
+    Las horas salen de la lista del día y no se arman a mano: RAMMB nombra cada
+    scan con sus segundos reales (20 o 21, cambia con el día) y una hora
+    terminada en 00 no existe. La ventana puede cruzar la medianoche UTC, por
+    eso se consultan los dos días de sus bordes. Devuelve (scans, estado); el
+    estado distingue "RAMMB no conserva ese día" de "RAMMB no respondió".
+    """
+    margen = timedelta(hours=horas)
+    dias = sorted({(objetivo - margen).date(), (objetivo + margen).date()})
+    scans, estados = [], []
+    for d in dias:
+        ts_dia, estado = _dia_publicado(product, d)
+        scans.extend(ts_dia)
+        estados.append(estado)
+    # Distancia en segundos reales: restar los enteros YYYYMMDDHHMMSS salta
+    # órdenes de magnitud al cruzar hora, día o mes.
+    def _dist_s(ts: str) -> float:
+        return abs((parse_rammb_ts(ts) - objetivo).total_seconds())
+
+    cerca = sorted((t for t in scans if _dist_s(t) <= margen.total_seconds()),
+                   key=_dist_s)
+    if cerca:
+        return cerca, "ok"
+    return [], ("sin_respuesta" if "sin_respuesta" in estados else
+                "no_conservado" if "no_conservado" in estados else "ok")
+
+
+_MOTIVO_SIN_BASELINE = {
+    "sin_respuesta": "RAMMB no respondió al pedir la lista de ese día",
+    "no_conservado": "RAMMB no conserva imágenes de ese día",
+    "ok": "RAMMB no publicó scans cerca de esa hora",
+}
 
 
 def _mode_baseline(now: datetime):
@@ -454,27 +498,28 @@ def _mode_baseline(now: datetime):
         product, timestamps_now[0], timestamps_now, v.lat, v.lon,
     )
 
-    # Frame baseline: mismo wallclock, hace N dias, ventana ±2h
-    target_dt = now - timedelta(days=days_ago)
-    target_ts = target_dt.replace(second=0, microsecond=0)
-    target_ts = target_ts.replace(minute=(target_ts.minute // 10) * 10)
-    target_ts_str = target_ts.strftime("%Y%m%d%H%M%S")
-    baseline_window = _build_target_ts_window(target_dt, window_hours=2)
-    img_base, used_ts_base, zoom_base = _frame_robust(
-        product, target_ts_str, baseline_window, v.lat, v.lon,
-    )
+    # Baseline: la hora del scan que se muestra, N días antes (ventana ±2 h). No
+    # la del reloj: RAMMB publica con 17 a 27 min de demora y la luz cambia.
+    target_dt = (parse_rammb_ts(used_ts_now or timestamps_now[0])
+                 - timedelta(days=days_ago))
+    baseline_window, estado_dia = _ventana_publicada(product, target_dt)
+    img_base = used_ts_base = None
+    if baseline_window:
+        img_base, used_ts_base, _ = _frame_robust(
+            product, baseline_window[0], baseline_window, v.lat, v.lon,
+        )
 
     if img_now is None and img_base is None:
         st.error(
             "No se pudieron bajar ni el frame actual ni el de baseline. "
-            "RAMMB retiene ~28 días de historia — más allá no hay tiles."
+            "Prueba otro plazo u otro producto."
         )
         return
 
     # Labels
-    def _label(ts: str | None, fallback_target: str) -> str:
+    def _label(ts: str | None) -> str:
         if ts is None:
-            return "—"
+            return "sin imagen"
         try:
             dt = parse_rammb_ts(ts)
             return dt.strftime("%d-%b %H:%M UTC")
@@ -482,14 +527,19 @@ def _mode_baseline(now: datetime):
             return ts
 
     delta_label = ""
-    if used_ts_base and used_ts_base != target_ts_str:
+    if used_ts_base:
         try:
             actual_base_dt = parse_rammb_ts(used_ts_base)
             delta_min = abs(int((actual_base_dt - target_dt).total_seconds() / 60))
             if delta_min > 10:
-                delta_label = f" (ts cercano, ±{delta_min} min)"
+                delta_label = f" (a {delta_min} min de la hora pedida)"
         except Exception:
             pass
+
+    if img_base is None:
+        motivo = ("la lista existe, pero las imágenes de esa hora no bajaron"
+                  if baseline_window else _MOTIVO_SIN_BASELINE[estado_dia])
+        st.warning(f"Sin imagen de hace {days_ago} día(s): {motivo}.")
 
     from dashboard.map_helpers import render_compact_legend
     render_compact_legend(product, symbols=("volcano",))
@@ -497,7 +547,7 @@ def _mode_baseline(now: datetime):
     with c1:
         st.plotly_chart(
             _plot_frame(img_base, v.lat, v.lon, v.name,
-                        f"📅 BASELINE · hace {days_ago}d · {_label(used_ts_base, target_ts_str)}{delta_label}",
+                        f"📅 BASELINE · hace {days_ago}d · {_label(used_ts_base)}{delta_label}",
                         height=620),
             width='stretch',
             config={"displayModeBar": False},
@@ -505,7 +555,7 @@ def _mode_baseline(now: datetime):
     with c2:
         st.plotly_chart(
             _plot_frame(img_now, v.lat, v.lon, v.name,
-                        f"⏩ AHORA · {_label(used_ts_now, timestamps_now[0])}",
+                        f"⏩ AHORA · {_label(used_ts_now)}",
                         height=620),
             width='stretch',
             config={"displayModeBar": False},
@@ -516,7 +566,8 @@ def _mode_baseline(now: datetime):
         f"hace {days_ago} día(s). Asumimos que ese día NO había actividad anómala — "
         "si la había, esta vista no sirve. Útil para detectar **cambios respecto a "
         "lo típico** (cobertura nubosa habitual, sombra de Andes, etc.). "
-        "RAMMB retiene ~28 días, baselines más viejas no estarán disponibles."
+        "RAMMB conserva un tramo continuo reciente y días sueltos más atrás; "
+        "si el día pedido no está, la vista lo dice."
     )
 
 
@@ -540,32 +591,23 @@ def _mode_diff_temporal(now: datetime):
         st.error("No hay suficientes timestamps disponibles.")
         return
     timestamps_chrono = list(reversed(timestamps))
-    labels_chrono = [_ts_format(t) for t in timestamps_chrono]
     with cols[2]:
         # Defaults: hace 6h vs ahora, comunes en operacion
         default_a = max(0, len(timestamps_chrono) - 36)
-        idx_a = st.selectbox(
-            "ANTES", options=list(range(len(timestamps_chrono))),
-            format_func=lambda i: labels_chrono[i],
-            index=default_a, key="comp_diff_idx_a",
-        )
+        ts_a = _selector_scan("ANTES", timestamps_chrono, default_a,
+                              "comp_diff_ts_a")
     with cols[3]:
-        idx_b = st.selectbox(
-            "AHORA", options=list(range(len(timestamps_chrono))),
-            format_func=lambda i: labels_chrono[i],
-            index=len(timestamps_chrono) - 1, key="comp_diff_idx_b",
-        )
+        ts_b = _selector_scan("AHORA", timestamps_chrono, -1,
+                              "comp_diff_ts_b")
 
     v = get_volcano(volcan_name)
     if v is None:
         st.error("Volcán no encontrado.")
         return
 
-    ts_a = timestamps_chrono[idx_a]
-    ts_b = timestamps_chrono[idx_b]
     all_ts = timestamps
-    img_a, _, _ = _frame_robust(product, ts_a, all_ts, v.lat, v.lon)
-    img_b, _, _ = _frame_robust(product, ts_b, all_ts, v.lat, v.lon)
+    img_a, used_ts_a, zoom_a = _frame_robust(product, ts_a, all_ts, v.lat, v.lon)
+    img_b, used_ts_b, zoom_b = _frame_robust(product, ts_b, all_ts, v.lat, v.lon)
 
     if img_a is None or img_b is None:
         st.error("No se pudo bajar uno de los frames (ni en zoom 3 con ts vecinos). "
@@ -581,14 +623,16 @@ def _mode_diff_temporal(now: datetime):
     with c1:
         st.plotly_chart(
             _plot_frame(img_a, v.lat, v.lon, v.name,
-                        f"⏪ ANTES · {_ts_format(ts_a)}", height=380),
+                        f"⏪ ANTES · {_rotulo_scan(ts_a, used_ts_a, product, zoom_a)}",
+                        height=380),
             width='stretch',
             config={"displayModeBar": False},
         )
     with c2:
         st.plotly_chart(
             _plot_frame(img_b, v.lat, v.lon, v.name,
-                        f"⏩ AHORA · {_ts_format(ts_b)}", height=380),
+                        f"⏩ AHORA · {_rotulo_scan(ts_b, used_ts_b, product, zoom_b)}",
+                        height=380),
             width='stretch',
             config={"displayModeBar": False},
         )
@@ -605,14 +649,15 @@ def _mode_diff_temporal(now: datetime):
 
     delta_min = 0
     try:
-        delta_min = int((parse_rammb_ts(ts_b) - parse_rammb_ts(ts_a)).total_seconds() / 60)
+        delta_min = int((parse_rammb_ts(used_ts_b or ts_b)
+                         - parse_rammb_ts(used_ts_a or ts_a)).total_seconds() / 60)
     except Exception:
         pass
 
     st.plotly_chart(
         _plot_diff(diff, v.lat, v.lon, v.name,
                    f"DIFF · {v.name} · Δt = {delta_min // 60}h {delta_min % 60}min "
-                   f"({_ts_format(ts_a)} → {_ts_format(ts_b)})",
+                   f"({_ts_format(used_ts_a or ts_a)} → {_ts_format(used_ts_b or ts_b)})",
                    height=700),
         width='stretch',
         config={"displayModeBar": False},

@@ -199,15 +199,43 @@ def download_band_at(dt: datetime, band: int, use_cache: bool = True,
     muestran con esa hora; el backfill de loops rotula el frame con ella). Ante
     un hueco NOAA, sin tope entraba un scan de hasta ~1 h. Con tope devuelve
     ``None``, que ``scene.acquire_ash_scene`` ya degrada a "sin banda".
+
+    Falla de S3 (503, corte de red, agotados los reintentos): también ``None``, con
+    el motivo en el log. Quien llama pide un scan para mostrarlo y ya sabe decir
+    "sin dato"; la excepción botaba la página entera. ``download_band`` y
+    ``list_band_files`` sí la propagan, porque los usan procesos que publican y
+    que con una lista vacía creerían que no hubo scan.
     """
-    # Unión de [dt-1h, dt, dt+1h]: el scan más cercano al borde de hora puede
-    # caer en la hora siguiente (HH:56 → (HH+1):00), no solo en la previa.
-    best = nearest_granule_key(lambda h: list_band_files(h, band), _scan_start, dt,
-                               max_gap_s=max_gap_s)
-    if best is None:
-        logger.error("No band %d files near %s", band, dt.isoformat())
+    try:
+        # Unión de [dt-1h, dt, dt+1h]: el scan más cercano al borde de hora puede
+        # caer en la hora siguiente (HH:56 → (HH+1):00), no solo en la previa.
+        best = nearest_granule_key(lambda h: list_band_files(h, band), _scan_start, dt,
+                                   max_gap_s=max_gap_s)
+        if best is None:
+            logger.error("No band %d files near %s", band, dt.isoformat())
+            return None
+        return _download_cached(best, use_cache)
+    except Exception as e:
+        logger.error("Banda %d cerca de %s: S3 falló (%s: %s)", band, dt.isoformat(),
+                     type(e).__name__, e)
         return None
-    return _download_cached(best, use_cache)
+
+
+def latest_complete_scan(bands, ahora: datetime | None = None) -> datetime | None:
+    """Inicio del último scan que ya tiene TODAS las ``bands`` publicadas.
+
+    NOAA sube las bandas de un scan con algunos segundos de diferencia: el archivo
+    más nuevo de una puede no tener todavía a sus compañeras. ``None`` si en la
+    última hora y la anterior no hay ninguno completo. Una falla de S3 se propaga.
+    """
+    ahora = ahora or datetime.now(timezone.utc)
+    comunes = None
+    for band in bands:
+        inicios = {_scan_start(f) for h in (0, 1)
+                   for f in list_band_files(ahora - timedelta(hours=h), band)}
+        comunes = inicios if comunes is None else comunes & inicios
+    comunes = (comunes or set()) - {None}
+    return max(comunes) if comunes else None
 
 
 def download_volcanic_bands(dt: datetime) -> dict[int, Path]:

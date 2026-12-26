@@ -271,7 +271,7 @@ def _plot_series(
 
     fig.update_layout(
         title=dict(
-            text=f"{volcano_name} — {METRIC_LABEL.get(product, product)}",
+            text=f"{volcano_name}: {METRIC_LABEL.get(product, product)}",
             font=dict(size=14, color="#ccc"),
         ),
         xaxis=dict(
@@ -399,7 +399,7 @@ def render():
             "<i>Nota:</i> esta métrica es un proxy rápido (% píxeles con color "
             "dominante). Tiene sesgo en presencia de cirrus, polvo del Atacama "
             "y luz oblicua al amanecer/atardecer. Para análisis definitivo "
-            "usar BTD desde L1b — TODO v2."
+            "usa la vista Ash + BTD."
         )
         return
 
@@ -523,7 +523,7 @@ def render():
                     )
                     st.image(
                         png,
-                        caption=f"Frame en el pico de la serie — {volc_name}",
+                        caption=f"Frame en el pico de la serie: {volc_name}",
                         width='stretch',
                     )
                 else:
@@ -539,7 +539,7 @@ def render():
                     )
                     st.image(
                         png,
-                        caption=f"Último frame disponible — {volc_name}",
+                        caption=f"Último frame disponible: {volc_name}",
                         width='stretch',
                     )
                 else:
@@ -577,7 +577,7 @@ def render():
         'consistente entre scans, no un valor cuantitativo absoluto. '
         'Para tendencia operacional sirve; para reportes formales con '
         'unidades reales (DU, MW, área km²) hace falta calcular desde '
-        'L1b — pendiente para v2.'
+        'L1b, que esta vista no hace.'
         '</div>',
         unsafe_allow_html=True,
     )

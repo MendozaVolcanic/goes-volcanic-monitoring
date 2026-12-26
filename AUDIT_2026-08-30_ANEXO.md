@@ -1,5 +1,7 @@
 # Anexo — hallazgos completos, 4ª auditoría (2026-08-30)
 
+> **Documento histórico.** Auditoría de 30 de agosto de 2026. Describe el código de esa fecha y no es una lista de pendientes; el estado vigente está en [`STATUS.md`](STATUS.md).
+
 > Generado por 6 finders paralelos con lentes distintas. Cada hallazgo lleva
 > `severity` y `confidence` **autoevaluados por el finder**: son su criterio, no un
 > veredicto. Los que pasaron por verificación adversarial están marcados en el

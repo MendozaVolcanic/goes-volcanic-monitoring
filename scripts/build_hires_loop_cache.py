@@ -30,11 +30,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import requests
 from PIL import Image
 
-from src.fetch.goes_s3 import get_latest_time
-from src.process.hires_pipeline import build_hires_for_scopes
+from src.fetch._http_session import get_session
+from src.fetch.goes_s3 import latest_complete_scan
+from src.process.hires_pipeline import BANDS_HIRES, build_hires_for_scopes, hora_sello
 from src.volcanos import get_priority
 
 logging.basicConfig(level=logging.INFO,
@@ -58,19 +58,26 @@ def _zip_name(slug: str) -> str:
 
 
 def _download_existing(slug: str) -> dict[str, bytes]:
-    """{ts: png_bytes} del ZIP rodante actual del release (vacio si 404)."""
+    """{ts: png_bytes} del ZIP rodante actual del release (vacio si 404).
+
+    Una falla de red se propaga. Lo que devuelve esta funcion se vuelve a publicar
+    entero: con {} por un corte breve, el release quedaba con un solo cuadro y la
+    ventana de 12 h se perdia.
+    """
+    r = get_session().get(f"{CDN_BASE}/{_zip_name(slug)}", timeout=40)
+    if r.status_code == 404:
+        return {}
+    r.raise_for_status()
     try:
-        r = requests.get(f"{CDN_BASE}/{_zip_name(slug)}", timeout=40)
-        if r.status_code != 200:
-            return {}
         out = {}
         with zipfile.ZipFile(io.BytesIO(r.content)) as zf:
             for n in zf.namelist():
                 if n.endswith(".png"):
                     out[n[:-4]] = zf.read(n)
         return out
-    except Exception as e:
-        log.warning("no pude bajar ZIP existente de %s: %s", slug, e)
+    except zipfile.BadZipFile as e:
+        # Un ZIP roto en el release no se arregla solo: se rehace desde cero.
+        log.warning("ZIP existente de %s ilegible: %s", slug, e)
         return {}
 
 
@@ -94,10 +101,14 @@ def _any_daylight(dt: datetime, volcs, min_sun: float = 5.0) -> bool:
 
 
 def _generate_scan(dt: datetime, scopes: dict) -> tuple[str, dict[str, bytes]]:
-    """Frames 0.5km VISIBLES de un scan -> (ts_str, {slug: png_bytes})."""
-    ts_str = dt.strftime("%Y%m%d%H%M%S")
+    """Frames 0.5km VISIBLES de un scan -> (ts_str, {slug: png_bytes}).
+
+    ts_str es la hora del scan que se uso, no la pedida: con un hueco de NOAA el mas
+    cercano puede estar a 30 min, y el frame quedaba con la hora del hueco.
+    """
     images, meta = build_hires_for_scopes(dt, scopes, radius_deg=RADIUS_DEG,
                                           mode="color")
+    ts_str = hora_sello(meta, dt).strftime("%Y%m%d%H%M%S")
     out = {}
     for slug, arr in images.items():
         if arr is not None and meta.get(slug, {}).get("render") == "visible_color":
@@ -134,10 +145,10 @@ def main() -> int:
     for p in OUT_DIR.glob("*"):
         p.unlink()
 
-    base = get_latest_time()
+    base = latest_complete_scan(BANDS_HIRES)
     if base is None:
         base = datetime.now(timezone.utc) - timedelta(minutes=15)
-        log.warning("get_latest_time fallo, uso %s", base)
+        log.warning("sin scan completo en S3, uso el mas cercano a %s", base)
 
     priority = get_priority()
     scopes = {_slug(v.name): {"lat": v.lat, "lon": v.lon, "name": v.name}
@@ -162,11 +173,8 @@ def main() -> int:
     explicit = bool(args.start_utc and args.end_utc)
     backfill = explicit or args.backfill_hours > 0
     if backfill:
-        # Backfill puntual -> scan EXACTO por minuto (no el ultimo de la hora)
-        # y umbral solar bajable (para incluir amanecer/atardecer si se pide).
+        # Umbral solar bajable (para incluir amanecer/atardecer si se pide).
         import src.process.hires_pipeline as HP
-        from src.fetch.goes_s3 import download_band_at
-        HP.download_band = download_band_at
         HP.DAY_NIGHT_THRESHOLD_DEG = args.min_sun
 
     if explicit:

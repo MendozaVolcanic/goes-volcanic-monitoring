@@ -70,17 +70,21 @@ _COORDS = {"PROJECTION": "CE", "REF_LON": 289, "ORIGIN_LAT": -31.8007698059082,
 
 
 def _con_png(monkeypatch, png):
-    import requests
-
     from src.volcanos import get_volcano
 
     class _R:
         content = png
+
+        def raise_for_status(self):
+            pass
+
+        def get(self, *a, **k):  # la sesión compartida, que reintenta
+            return self
     monkeypatch.setattr(va, "resolve_volcat_sector", lambda v: ("Chile_Central_2_km", "ABI"))
     monkeypatch.setattr(va, "volcat_at_time", lambda *a, **k: {
         "coords": _COORDS, "image_url": "http://x/y.png",
         "datetime": "2026-11-08_20-30-30", "gap_seconds": 0})
-    monkeypatch.setattr(requests, "get", lambda *a, **k: _R())
+    monkeypatch.setattr(va, "_get_session", _R)
     return get_volcano("Nevados de Chillan")
 
 

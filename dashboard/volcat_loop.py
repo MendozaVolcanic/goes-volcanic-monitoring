@@ -49,8 +49,8 @@ _AMARILLO = (255, 210, 63)
 # una linea a la letra que se lee en un celular.
 ANCHO_MIN_PX = 520
 
-NOTA_VACIO = ("sin dibujo = VOLCAT no detecta ceniza en ese cuadro "
-              "(normal, no es una falla)")
+NOTA_VACIO = ("sin dibujo = VOLCAT no marcó nada "
+              "(no es falla ni descarta ceniza)")
 
 
 def _fuente(size: int):

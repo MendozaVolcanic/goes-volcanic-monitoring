@@ -66,7 +66,7 @@ def test_ninguna_vista_importa_las_descargas_de_otra_vista():
 # ── 2. El PNG con label sobre-impreso ────────────────────────────────
 
 def test_el_label_se_imprime_de_verdad_sobre_el_png():
-    """El label no es metadata: es una banda pintada al pie de la imagen.
+    """El label no es metadata: es una banda pintada al pie, fuera de la imagen.
 
     Se compara pixel a pixel con la misma imagen sin label, porque un PNG
     "valido" sale igual aunque el overlay nunca se dibuje.
@@ -81,12 +81,14 @@ def test_el_label_se_imprime_de_verdad_sobre_el_png():
     con = np.array(Image.open(io.BytesIO(
         img_to_png_bytes(arr, "Villarrica 12:00 UTC"))))
 
-    assert sin.shape == con.shape == (80, 160, 3)
-    # la banda de abajo (label) y la esquina arriba-derecha (marca) cambian;
-    # el centro-izquierda de la imagen queda intacto
-    assert not np.array_equal(sin[-10:], con[-10:])
-    assert not np.array_equal(sin[:20, 100:], con[:20, 100:])
-    assert np.array_equal(sin[30:50, :60], con[30:50, :60])
+    # Desde dic-2026 (S44b) el texto va en bandas propias arriba y abajo: sobre la
+    # imagen, en un encuadre de volcan la tapaba completa.
+    assert sin.shape == (80, 160, 3)
+    imagen = (con == 200).all(-1).all(1)
+    assert imagen.sum() == round(80 * con.shape[1] / 160)
+    arriba, abajo = np.flatnonzero(imagen)[[0, -1]]
+    for banda in (con[:arriba], con[abajo + 1:]):
+        assert len(banda) > 10 and banda.max() > 150      # hay letras
 
 
 # El label real de la grilla de volcan: producto, volcan, encuadre, hora UTC +
@@ -116,8 +118,8 @@ def test_el_label_largo_cabe_entero_en_la_cinta(ancho):
     assert " ".join(lineas).split() == LABEL_LARGO.split()
 
 
-def test_la_cinta_crece_hacia_arriba_y_no_tapa_la_marca():
-    """Con varias lineas la banda crece, pero la imagen conserva su tamano."""
+def test_la_cinta_no_tapa_la_imagen_aunque_tenga_varias_lineas():
+    """Con varias lineas la banda crece hacia afuera: la imagen queda entera."""
     from PIL import Image
     import io
 
@@ -125,8 +127,8 @@ def test_la_cinta_crece_hacia_arriba_y_no_tapa_la_marca():
 
     arr = np.full((300, 300, 3), 200, dtype=np.uint8)
     con = np.array(Image.open(io.BytesIO(img_to_png_bytes(arr, LABEL_LARGO))))
-    assert con.shape == (300, 300, 3)
-    assert np.array_equal(arr[120:160, :], con[120:160, :])
+    assert con.shape[1] == 900
+    assert (con == 200).all(-1).all(1).sum() == 900
 
 
 def test_download_buttons_ofrece_las_dos_salidas(monkeypatch):
@@ -293,7 +295,7 @@ def test_la_grilla_ofrece_png_y_geotiff_por_producto_rammb(monkeypatch):
         MGV, "download_buttons",
         lambda arr, **kw: llamadas.append(kw))
 
-    MGV._download_expander(_Volcan(), radius_deg=0.35)
+    MGV._download_expander.__wrapped__(_Volcan(), radius_deg=0.35)
 
     assert stub.expanders and stub.expanders[0]["expanded"] is False
     assert len(llamadas) == 3, llamadas
@@ -317,8 +319,8 @@ def test_el_radio_queda_escrito_en_nombre_y_label_por_producto(monkeypatch):
     monkeypatch.setattr(MGV, "download_buttons",
                         lambda arr, **kw: llamadas.append(kw))
 
-    MGV._download_expander(_Volcan(), radius_deg=0.35)
-    MGV._download_expander(_Volcan(), radius_deg=2.0)
+    MGV._download_expander.__wrapped__(_Volcan(), radius_deg=0.35)
+    MGV._download_expander.__wrapped__(_Volcan(), radius_deg=2.0)
     chico, grande = llamadas[0], llamadas[3]
 
     assert MGV.sufijo_encuadre(0.35) in chico["base_filename"]
@@ -356,8 +358,8 @@ def test_la_captura_compuesta_registra_el_radio(monkeypatch):
     stub = _StubSt()
     MGV = _grilla_sin_red(monkeypatch, stub)
 
-    MGV._capture_button(_Volcan(), show_wind=False, radius_deg=0.35)
-    MGV._capture_button(_Volcan(), show_wind=False, radius_deg=2.0)
+    MGV._capture_button.__wrapped__(_Volcan(), show_wind=False, radius_deg=0.35)
+    MGV._capture_button.__wrapped__(_Volcan(), show_wind=False, radius_deg=2.0)
     assert len(stub.downloads) == 2
     chico, grande = stub.downloads
     assert chico["file_name"] != grande["file_name"]
@@ -365,4 +367,4 @@ def test_la_captura_compuesta_registra_el_radio(monkeypatch):
     assert MGV.sufijo_encuadre(2.0) in grande["file_name"]
     # el header impreso tambien cambia (si no, el PNG suelto no dice a que
     # encuadre corresponde)
-    assert chico["data"] != grande["data"]
+    assert chico["data"]() != grande["data"]()

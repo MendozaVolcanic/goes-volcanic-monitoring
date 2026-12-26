@@ -26,6 +26,7 @@ import streamlit as st
 from PIL import Image
 
 try:
+    from dashboard.colores_rgb import nota
     from dashboard.style import header
 except Exception:
     # Streamlit Cloud hot-reload race condition: retry import dentro de funciones.
@@ -39,7 +40,7 @@ logger = logging.getLogger(__name__)
 # Lista de releases disponibles. Para agregar uno nuevo, sumar tag al dict.
 # El default abajo apunta al primer test (Lascar 8-feb-2026).
 AVAILABLE_BACKFILLS = {
-    "Villarrica 7-jun-2026 (07:30-10:30 UTC) — pulso": "backfill-2026-06-07-villarrica",
+    "Villarrica 7-jun-2026 (07:30-10:30 UTC), pulso": "backfill-2026-06-07-villarrica",
     "Lascar 8-feb-2026 (10:36-19:00 UTC)": "backfill-2026-02-08-lascar",
 }
 
@@ -54,13 +55,16 @@ PRODUCT_LABELS = {
     "volcat": "VOLCAT (SSEC)",
 }
 
-# Tabla de info por producto — lo que el usuario puede esperar ver
+# Qué esperar de cada producto. Los RGB salen de la tabla única de colores.
 PRODUCT_INFO = {
-    "geocolor": "Color real mejorado. Solo dia. Util para ver pluma visible y contexto.",
-    "eumetsat_ash": "Detecta ceniza. Pluma de ceniza = rojo/magenta. Dia y noche.",
-    "jma_so2": "Pluma de SO2 = verde brillante. Indica desgasificacion fresca.",
-    "split_window_difference_10_3-12_3": "Diferencia termica BT11-BT12. Negativo = ceniza fina (Prata 1989).",
-    "volcat": "Producto NOAA/SSEC con altura de pluma cuantitativa (km AMSL).",
+    "geocolor": nota("geocolor"),
+    "eumetsat_ash": nota("eumetsat_ash"),
+    "jma_so2": nota("jma_so2"),
+    "split_window_difference_10_3-12_3": (
+        "diferencia de temperatura entre 11 y 12 µm. Negativa puede ser ceniza fina "
+        "(Prata 1989); nieve y cirros también la dan."),
+    "volcat": ("altura de pluma en km sobre el nivel del mar, calculada por SSEC/CIMSS "
+               "(Universidad de Wisconsin)."),
 }
 
 
@@ -275,7 +279,7 @@ def _render_volcat_height(tag: str, manifest: dict, ts: str) -> None:
 
     st.markdown("---")
     st.markdown(
-        "#### ⬆ Altura de pluma VOLCAT (km AMSL) — cuantitativo (Pavolonis 2013)"
+        "#### ⬆ Altura de pluma VOLCAT (km sobre el nivel del mar), de SSEC/CIMSS"
     )
     sector = vh.get("sector", "?")
     chosen = _nearest_ts(avail, ts)
@@ -327,7 +331,7 @@ def render():
     from dashboard.manuals import render_manual
     render_manual("backfill")
     header(
-        "📅 Backfill historico — eventos pasados",
+        "📅 Backfill histórico: eventos pasados",
         "Revision dia/hora de productos GOES-19 sobre eventos volcanicos archivados",
     )
 

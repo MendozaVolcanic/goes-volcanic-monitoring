@@ -1,5 +1,7 @@
 # Altura de pluma / ceniza desde GOES
 
+> **Documento histórico.** Revisión de opciones de abril de 2026, previa a la altura propia. Su plan ya se ejecutó o se descartó. Lo reemplazan la [ficha SDA](../FICHA_SDA_GOES.md) (§A.4 y §A.7) y [`own_volcat/`](../own_volcat/README.md).
+
 Resumen operativo de las formas de medir altitud de columna eruptiva con
 GOES-19 ABI, ordenadas de más integrable a menos integrable en nuestro stack
 (Streamlit + Python + xarray + S3).

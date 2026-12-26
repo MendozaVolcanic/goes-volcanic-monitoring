@@ -132,13 +132,13 @@ def fetch_viirs_firms_hotspots(
     if source not in VIIRS_SOURCES:
         logger.warning("FIRMS: fuente %s no es VIIRS (%s)", source, VIIRS_SOURCES)
     try:
-        import requests
+        from src.fetch._http_session import get_session
     except ImportError as e:
         logger.error("requests no disponible: %s", e)
         return None
     url = _build_area_url(key, source, bounds, days=days, when=when)
     try:
-        r = requests.get(url, timeout=TIMEOUT)
+        r = get_session().get(url, timeout=TIMEOUT)
         r.raise_for_status()
     except Exception as e:
         logger.warning("FIRMS area (%s): %s", source, e)

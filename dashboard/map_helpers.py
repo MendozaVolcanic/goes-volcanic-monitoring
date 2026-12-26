@@ -279,7 +279,7 @@ _LEGEND_ITEMS = {
     # de las guías de RAMMB/CIRA. No escribir colores acá.
     "eumetsat_ash": colores_rgb.tira("eumetsat_ash"),
     "jma_so2": colores_rgb.tira("jma_so2"),
-    # BTD split-window (11.2−12.3): versión de una línea de style.btd_legend,
+    # BTD split-window (10,3 menos 12,3 µm, bandas 13 y 15): versión de una línea de style.btd_legend,
     # para el backfill, que muestra varios productos lado a lado.
     "split_window_difference_10_3-12_3": [
         ("#CC3311", "< −1 K = posible ceniza"),
@@ -298,18 +298,44 @@ _LEGEND_ITEMS = {
 
 # Nota corta en vez de swatches, para los productos sin código de color.
 _PRODUCT_NOTES = {
-    "geocolor": "color real de día · IR + luces de ciudad de noche",
+    "geocolor": ("día: color real · noche: infrarrojo, celeste = nube baja, "
+                 "luces fijas (no en vivo)"),
     # VOLCAT trae su propia barra de color por producto (altura, carga,
     # probabilidad, radio): repetirla acá la duplicaría con distinta escala.
     "volcat": "escala cuantitativa en la barra de color de cada panel",
 }
 
+# Fuente: guía rápida de GeoColor de CIRA/RAMMB (19-10-2017). De noche compone la
+# banda 13 y la diferencia 10,3 - 3,9 µm sobre "a static city lights background"
+# hecho con la banda Día/Noche de VIIRS; la nube baja de agua va en celeste y las
+# luces en dorado. La guía avisa que un corte de luz no se ve: el mapa es fijo.
+NOTA_GEOCOLOR_NOCHE = ("Infrarrojo de noche: celeste = nube baja. Las luces doradas "
+                       "son un mapa fijo de ciudades, no lo que se ve ahora.")
+# Único de 43 volcanes con una luz a menos de 4 km del cráter: mismo píxel, 1,1 km
+# al E y 0,9 km al N, en nueve noches revisadas del 29-10 al 12-12-2026, incluso a
+# través de nube. Que sea del mapa fijo se DEDUCE de eso: la guía no lo dice.
+NOTA_LUZ_VILLARRICA = ("⚠ La luz junto al cráter de Villarrica probablemente es del "
+                       "mapa fijo de luces: salió igual en las noches revisadas (oct "
+                       "a dic 2026). No afirma ni descarta incandescencia.")
+
+
+# El mismo aviso, corto, para la tira de arriba del mapa: el pie puede quedar bajo
+# el borde de la pantalla.
+AVISO_LUZ_VILLARRICA = "⚠ luz junto al cráter: probable mapa fijo de luces"
+
+
+def nota_geocolor_noche(volcan: str) -> str:
+    """Pie del GeoColor nocturno de un volcán, con el aviso propio de Villarrica."""
+    return (f"{NOTA_GEOCOLOR_NOCHE} {NOTA_LUZ_VILLARRICA}"
+            if volcan == "Villarrica" else NOTA_GEOCOLOR_NOCHE)
+
+
 _PRODUCT_LABELS_TV = {
     "eumetsat_ash": f"Ash RGB · {colores_rgb.RECETAS['eumetsat_ash']}",
     "jma_so2": f"SO2 RGB · {colores_rgb.RECETAS['jma_so2']}",
-    "geocolor": "GeoColor · Visible mejorado (CIRA)",
+    "geocolor": "GeoColor · CIRA",
     "volcat": "VOLCAT · SSEC/CIMSS (Pavolonis 2013)",
-    "split_window_difference_10_3-12_3": "BTD split-window · 11.2 − 12.3 µm",
+    "split_window_difference_10_3-12_3": "BTD split-window · 10,3 menos 12,3 µm",
 }
 
 
@@ -398,6 +424,31 @@ WIND_LEVELS_VIZ = [
     ("850hPa", "850 hPa (~1.5 km)", "#44dd88"),  # capa límite
 ]
 
+# Altura de cada nivel en la atmósfera estándar (US Standard Atmosphere 1976).
+ALTURA_NIVEL_M = {"300hPa": 9164, "500hPa": 5574, "850hPa": 1457}
+# La altura real de un nivel cambia con la latitud y la estación. Margen PROPIO,
+# sin referencia: evita esconder 500 hPa en Láscar (5.592 m) por 18 m.
+MARGEN_NIVEL_M = 500
+
+
+def niveles_sobre_cumbre(cota_m) -> tuple[str, ...]:
+    """Niveles de viento que pasan sobre el cráter, o a lo más 500 m bajo él.
+
+    El viento de un nivel que queda bajo la cumbre no mueve lo que sale del cráter,
+    y en el altiplano 850 hPa (~1,5 km) está bajo el suelo: ahí el número es una
+    extrapolación del modelo, no aire que exista.
+    """
+    return tuple(n for n, _, _ in WIND_LEVELS_VIZ
+                 if ALTURA_NIVEL_M[n] >= cota_m - MARGEN_NIVEL_M)
+
+
+def texto_viento(w: dict) -> str:
+    """"20 km/h desde 250° (O)": la dirección es de DÓNDE viene el viento."""
+    rumbos = ("N", "NE", "E", "SE", "S", "SO", "O", "NO")
+    r = rumbos[int((w["direction"] % 360) / 45 + 0.5) % 8]
+    return f"{w['speed']:.0f} km/h desde {w['direction']:.0f}° ({r})"
+
+
 HOTSPOT_COLOR = "#ff3300"
 VOLCANO_COLOR = "#00ffff"
 
@@ -406,7 +457,7 @@ VOLCANO_COLOR = "#00ffff"
 # ambos muestren los mismos productos en el mismo orden.
 RGB_PRODUCTS = [
     ("eumetsat_ash", "Ash RGB", colores_rgb.RECETAS["eumetsat_ash"]),
-    ("geocolor", "GeoColor", "Visible mejorado (CIRA)"),
+    ("geocolor", "GeoColor", "CIRA: visible de día, infrarrojo de noche"),
     ("jma_so2", "SO2 RGB", colores_rgb.RECETAS["jma_so2"]),
 ]
 
@@ -430,14 +481,24 @@ def draw_volcano_marker_pil(draw, cx: float, cy: float, size: float = 6,
         cx/cy: centro en píxeles de la imagen.
         size:  medio-ancho del triángulo en píxeles.
         color: color del trazo.
-        halo:  color del contorno exterior de contraste (None = sin halo).
+        halo:  color del contorno de contraste, por FUERA (None = sin halo).
                Necesario sobre nubes blancas, donde el cian fino se pierde.
     """
     pts = [(cx, cy - size), (cx + size, cy + size * 0.75),
            (cx - size, cy + size * 0.75)]
     w = max(1, int(round(size * 0.22)))
     if halo is not None:
-        draw.polygon(pts, fill=None, outline=halo, width=w + 2)
+        # PIL traza el ancho hacia ADENTRO del polígono: con el mismo triángulo el
+        # halo tapaba el hueco. Va en uno más grande, a `b` px por fuera de cada
+        # lado, y se ve sólo ese borde.
+        b = 2
+        lado = float(np.hypot(size, size * 1.75))
+        punta = b * lado / size                    # corrimiento del vértice de arriba
+        base = b * (lado + size) / (size * 1.75)   # y de los dos de abajo, en x
+        draw.polygon([(cx, cy - size - punta),
+                      (cx + size + base, cy + size * 0.75 + b),
+                      (cx - size - base, cy + size * 0.75 + b)],
+                     fill=None, outline=halo, width=b + (w > 1))
     draw.polygon(pts, fill=None, outline=color, width=w)
 
 
@@ -446,7 +507,7 @@ def _svg(inner: str, size: int = 13) -> str:
             f'style="flex:none;">{inner}</svg>')
 
 
-def _symbol_html(key: str) -> str:
+def _symbol_html(key: str, niveles_viento: tuple | None = None) -> str:
     """Glifo + texto de un símbolo del mapa. '' si la clave no existe."""
     if key == "volcano":
         return (_svg(f'<polygon points="6,1.6 10.8,10.4 1.2,10.4" fill="none" '
@@ -464,11 +525,14 @@ def _symbol_html(key: str) -> str:
                      'stroke-dasharray="2 1.6"/>')
                 + "Anillos de distancia (rótulo en km)")
     if key == "wind":
+        dibujados = [(n, c) for n, _lbl, c in WIND_LEVELS_VIZ
+                     if niveles_viento is None or n in niveles_viento]
         arrows = "".join(
             _svg(f'<path d="M1,6 L9,6 M6.5,3.2 L9.6,6 L6.5,8.8" fill="none" '
                  f'stroke="{c}" stroke-width="1.5"/>', size=14)
-            for _lvl, _lbl, c in WIND_LEVELS_VIZ)
-        return arrows + "Viento GFS 300/500/850 hPa"
+            for _lvl, c in dibujados)
+        nombres = "/".join(n.removesuffix("hPa") for n, _c in dibujados)
+        return arrows + f"Viento GFS {nombres} hPa, hacia dónde sopla"
     return ""
 
 
@@ -476,7 +540,9 @@ def render_compact_legend(product: str, extra_left: str = "",
                           extra_right: str = "",
                           height_px: int = 36,
                           symbols: tuple = (),
-                          tv: bool = False) -> None:
+                          tv: bool = False,
+                          niveles_viento: tuple | None = None,
+                          aviso: str = "") -> None:
     """Leyenda compacta horizontal: cómo leer el producto y sus símbolos.
 
     Una sola tira, arriba del mapa, con el mínimo para interpretar lo que se
@@ -496,6 +562,9 @@ def render_compact_legend(product: str, extra_left: str = "",
         tv:          True en Modo Sala — agrega la clase `tv-legend`, que el
                      CSS de TV convierte en overlay translúcido sobre el mapa
                      para no restarle alto al grid.
+        aviso:       texto corto en ámbar pegado al nombre del producto, en el
+                     espacio libre de esa fila para no sumar otra.
+        niveles_viento: niveles que el mapa dibuja de verdad (None = los tres).
     """
     import streamlit as st
     items = _LEGEND_ITEMS.get(product, [])
@@ -516,6 +585,9 @@ def render_compact_legend(product: str, extra_left: str = "",
         f'border-right:1px solid #334; padding-right:0.7rem; '
         f'margin-right:0.2rem;">{label}</span>'
     )
+    if aviso:
+        html += (f'<span style="color:#d8b45a; font-size:0.7rem;">'
+                 f'{aviso}</span>')
     for color, txt in items:
         html += (
             f'<span style="display:flex; align-items:center; gap:4px;">'
@@ -531,7 +603,7 @@ def render_compact_legend(product: str, extra_left: str = "",
                  'padding-left:0.7rem; display:flex; gap:0.8rem; '
                  'align-items:center; flex-wrap:wrap;">')
         for key in symbols:
-            frag = _symbol_html(key)
+            frag = _symbol_html(key, niveles_viento)
             if frag:
                 html += (f'<span style="display:flex; align-items:center; '
                          f'gap:4px;">{frag}</span>')
@@ -605,6 +677,7 @@ def add_chile_border(fig: go.Figure, color: str = "rgba(255,255,255,0.65)",
 COLOR_SIN_DATO = "#8b98a5"
 COLOR_DATO_VENCIDO = "#ffaa44"
 COLOR_CALMA = "#44dd88"
+COLOR_NEUTRO = "#6fa8dc"    # hay un dato, y no habla ni bien ni mal del cráter
 # FDCF sale cada 10 min y llega antes que las imágenes de RAMMB: a los 30 min ya
 # faltan al menos dos scans seguidos.
 FDCF_SCAN_VENCIDO_MIN = 30
@@ -768,9 +841,12 @@ def kpi_hotspot_cercano(nearest, dist_km, scan_dt, ahora=None, crater=None):
     if not estado["verificado"]:
         return COLOR_SIN_DATO, "s/d", "FDCF no consultable"
     if nearest is not None and dist_km < 100:
-        # Un foco a 60 km no dice nada del cráter: el verde lo decide el cráter.
+        # Un foco a 60 km no dice nada del cráter, y un foco no es calma: neutro.
+        # Con el cráter tapado o el scan vencido manda ese aviso.
+        lejos = (COLOR_NEUTRO if estado["color"] == COLOR_CALMA
+                 else estado["color"])
         color = ("#ff4444" if dist_km < 10
-                 else "#ffaa44" if dist_km < 30 else estado["color"])
+                 else "#ffaa44" if dist_km < 30 else lejos)
         tapado = "" if crater in ("visto", "fuego") else f" · {_CRATER_TXT[crater]}"
         return (color, f"{dist_km:.0f} km",
                 f"{texto_temp(nearest)}, {texto_frp(nearest)}{tapado}")
@@ -823,10 +899,24 @@ def aviso_altura_sin_disparo(scan_dt, costo_txt, crater=None):
         return (f"FDCF no consultable: no se sabe si hay hot spot en el encuadre. "
                 f"Si ves columna en los mapas de arriba, aprieta el botón (el "
                 f"cálculo cuesta {costo_txt}).")
-    vista = ("cráter a la vista" if crater == "visto" else
-             f"{_CRATER_TXT[crater]}, así que no descarta calor en el cráter")
-    return (f"Sin hot spot en el encuadre: {vista}. Si ves columna en los mapas de "
-            f"arriba, aprieta el botón (el cálculo cuesta {costo_txt}).")
+    inicio = ("Sin hot spot en el encuadre, cráter a la vista" if crater == "visto"
+              else "Sin hot spot marcado, pero no se sabe si lo hay en el cráter: "
+                   f"{_CRATER_TXT[crater]}, así que no descarta calor")
+    return (f"{inicio}. Si ves columna en los mapas de arriba, aprieta el botón "
+            f"(el cálculo cuesta {costo_txt}).")
+
+
+def aviso_altura_disparada(hotspots, lat, lon) -> str:
+    """Texto de la tira de altura cuando la disparó un hot spot del encuadre.
+
+    Dice a qué distancia está: el encuadre llega a 3° de radio y el foco puede ser
+    de otro volcán o un incendio, no del cráter que se mira.
+    """
+    d = min(hotspot_distance_km(lat, lon, h.lat, h.lon) for h in hotspots)
+    return (f"▶ Disparado automáticamente: {len(hotspots)} hot spot(s) NOAA FDCF en "
+            f"el encuadre, el más cercano a {d:.0f} km del cráter. Un hot spot marca "
+            "calor, no pluma, y lejos del cráter puede ser otro volcán o un incendio: "
+            "el cálculo dirá si hay firma de ceniza que medir.")
 
 
 def mensaje_vaa(vaa):
@@ -974,7 +1064,11 @@ def estado_volcat(senal: dict) -> dict:
       (o un manto del sector). Puede ser un sistema meteorológico o la nube de
       una erupción grande: se pide mirar el loop, no se descarta.
     - ``sin_deteccion`` -> verde, el ÚNICO verde: SSEC publicó hace poco y no
-      dibujó nada que toque el cráter. Es el estado normal.
+      dibujó nada que toque el cráter. Es el estado normal. Si el llamador pone
+      ``senal["crater"]`` (estado del cráter según NOAA, `crater_del_encuadre`) y
+      ese cráter no estaba a la vista, sale gris: bajo la nube VOLCAT tampoco ve
+      la ceniza, y ese "nada" no es calma. Sin la clave, el texto dice que no se
+      miró la nube.
     - ``atrasado`` -> ámbar: el "nada" es viejo y no describe el presente.
     - ``no_disponible`` -> gris "s/d". Nunca verde: no saber no es calma.
     """
@@ -1004,8 +1098,16 @@ def estado_volcat(senal: dict) -> dict:
         detalle = (f"{tam}: puede ser un sistema meteorológico o la nube de una "
                    f"erupción grande, revisa el loop VOLCAT · {edad}{atrasada}")
     elif estado == "sin_deteccion":
-        color = COLOR_CALMA
-        detalle = f"nada anclado al cráter, es el estado normal · {edad}"
+        crater = senal.get("crater")
+        if "crater" in senal and crater not in ("visto", "fuego"):
+            color = COLOR_SIN_DATO
+            detalle = (f"nada anclado, pero {_CRATER_TXT[crater]}: no descarta "
+                       f"ceniza · {edad}")
+        else:
+            color = COLOR_CALMA
+            nube = "" if crater else ", sin revisar si había nube encima"
+            detalle = (f"nada anclado al cráter{nube}, es el estado normal · "
+                       f"{edad}")
     elif estado == "atrasado":
         color = COLOR_DATO_VENCIDO
         detalle = (f"{edad}: no dice nada de lo que pasa ahora "
@@ -1032,7 +1134,7 @@ AVISO_CALOR_NOCTURNO = ("Indicador propio a 3,9 µm, sólo de noche, ve sobre ~1
 
 _ESTADO_CALOR_TXT = {
     "encendido": "Calor en el cráter sobre ~10 MW",
-    "bajo_limite": "Sin calor sobre ~10 MW",
+    "bajo_limite": "No se midió calor sobre ~10 MW",
     "sin_dato": "Calor nocturno sin dato",
     "de_dia": "Calor nocturno: sólo de noche",
 }
@@ -1048,10 +1150,15 @@ def estado_calor_nocturno(res: dict, noche_txt: str = "") -> dict:
     ``res`` es la salida de ``src.process.vrp_nocturno.estado_noche``. Devuelve
     ``{color, titulo, detalle, verificado}``:
 
-    - ``encendido`` -> rojo anaranjado, con cuántos cuadros visibles pasaron 10 MW
+    - ``encendido`` -> rojo anaranjado, con cuántos cuadros útiles pasaron 10 MW
       y la potencia máxima.
-    - ``bajo_limite`` -> azul, NUNCA verde: el cráter se vio y no hubo calor sobre
-      ~10 MW, lo que no descarta actividad débil.
+    - ``bajo_limite`` -> azul, NUNCA verde: no se midió calor sobre ~10 MW, lo que
+      no descarta actividad débil ni un cráter tapado.
+
+    El texto no dice "cráter visible": la regla sólo descarta los cuadros en que el
+    cráter está más de 4 K bajo su cielo despejado, o sea con nube fría encima. Una
+    nube baja, casi tan tibia como el suelo, pasa esa vara y tapa el calor igual
+    (25-12-2026: NOAA marcaba nube en 96 de los 115 casos contados como vistos).
     - ``sin_dato`` -> gris "s/d": nube sobre el cráter o sin cuadros. No es calma.
     - ``de_dia`` -> gris: de día el 3,9 µm suma sol reflejado y no se evalúa.
     """
@@ -1061,12 +1168,13 @@ def estado_calor_nocturno(res: dict, noche_txt: str = "") -> dict:
     nv, k = res.get("n_visibles", 0), res.get("n_sobre_umbral", 0)
     if estado == "encendido":
         color = COLOR_CALOR_ENCENDIDO
-        detalle = (f"{pre}{k} de {nv} cuadros con el cráter visible sobre 10 MW, "
+        detalle = (f"{pre}{k} de {nv} cuadros sin nube fría encima sobre 10 MW, "
                    f"máximo {_mw(res.get('vrp_max_mw'))}")
     elif estado == "bajo_limite":
         color = COLOR_BAJO_LIMITE
-        detalle = (f"{pre}cráter visible en {nv} cuadros, {k} sobre 10 MW. "
-                   "No descarta actividad térmica débil (bajo ~10 MW)")
+        detalle = (f"{pre}{nv} cuadros sin nube fría sobre el cráter, {k} sobre "
+                   "10 MW. No descarta actividad débil (bajo ~10 MW) ni una nube "
+                   "baja tibia, que tapa el calor y esta regla no distingue")
     elif estado == "de_dia":
         color = COLOR_SIN_DATO
         detalle = f"{pre}de día no se evalúa (sol reflejado a 3,9 µm)"

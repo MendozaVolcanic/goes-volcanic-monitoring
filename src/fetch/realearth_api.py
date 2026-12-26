@@ -12,7 +12,7 @@ import logging
 
 import numpy as np
 
-from src.config import CACHE_DIR, CHILE_BOUNDS
+from src.config import CHILE_BOUNDS
 
 logger = logging.getLogger(__name__)
 

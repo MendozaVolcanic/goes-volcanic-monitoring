@@ -61,10 +61,11 @@ if _fullscreen:
         """,
         unsafe_allow_html=True,
     )
-    # Boton SALIR fullscreen — solo se muestra si NO estamos tambien en
-    # modo TV puro (en TV puro hay un boton unico "✖ Salir" que limpia
-    # ambos params, asi evitamos mostrar 2 botones de salir apilados).
-    _tv_active = st.query_params.get("tv", "") in ("1", "mosaico", "volcan")
+    # Boton SALIR fullscreen: no va en Modo Sala, que trae su propio "✖ Salir"
+    # (limpia los dos parametros). Cualquier `tv` vale: con la lista escrita a
+    # mano faltaba `chile` y esa pared mostraba dos botones.
+    _tv_active = (bool(st.query_params.get("tv"))
+                  and st.query_params.get("vista", "").lower() in ("guardia", "zonas"))
     if not _tv_active:
         st.markdown(
             """
@@ -235,7 +236,7 @@ with st.sidebar:
     _hueco_entrar = st.empty()
     _dibujar_enlaces_fullscreen()
     st.caption("Oculta este menú y maximiza el área del mapa. "
-               "Botón ✖ arriba a la derecha para salir.")
+               "Se sale con ✖, arriba a la izquierda.")
 
     st.markdown("---")
 
@@ -244,10 +245,11 @@ with st.sidebar:
         'padding:0.8rem 1rem; font-size:0.76rem; color:#5a6a7a; line-height:2;">'
         '<div style="font-size:0.68rem; text-transform:uppercase; letter-spacing:0.08em; '
         'color:#445566; font-weight:700; margin-bottom:0.3rem;">Fuente de datos</div>'
-        "<b style='color:#7a8a9a;'>Satelite</b> &nbsp;GOES-19 (East)<br>"
-        "<b style='color:#7a8a9a;'>Fuente</b> &nbsp;AWS S3 (publico)<br>"
-        "<b style='color:#7a8a9a;'>Resolucion</b> &nbsp;2 km (IR)<br>"
-        "<b style='color:#7a8a9a;'>Cadencia</b> &nbsp;10 min (Full Disk)<br>"
+        "<b style='color:#7a8a9a;'>Satélite</b> &nbsp;GOES-19, un scan cada 10 min<br>"
+        "<b style='color:#7a8a9a;'>Imágenes</b> &nbsp;RAMMB/CIRA<br>"
+        "<b style='color:#7a8a9a;'>Altura de pluma</b> &nbsp;VOLCAT (SSEC)<br>"
+        "<b style='color:#7a8a9a;'>Hot spots y Ash + BTD</b> &nbsp;NOAA<br>"
+        "<b style='color:#7a8a9a;'>Píxel infrarrojo</b> &nbsp;2 km<br>"
         "</div>",
         unsafe_allow_html=True,
     )
@@ -258,8 +260,13 @@ with st.sidebar:
         '<a href="https://github.com/MendozaVolcanic/goes-volcanic-monitoring" '
         'style="color:#667788; text-decoration:none;">GitHub</a>'
         " &middot; SERNAGEOMIN<br>"
+        # Resolución CPLT N°372: quien usa la app llega desde ella a la ficha que
+        # explica qué decide el sistema y qué no.
+        '<a href="https://github.com/MendozaVolcanic/goes-volcanic-monitoring/'
+        'blob/main/docs/FICHA_SDA_GOES.md" target="_blank" '
+        'style="color:#667788;">Ficha de transparencia algorítmica</a><br>'
         '<span style="font-size:0.65rem; color:#334455; margin-top:0.3rem; display:inline-block;">'
-        "v1.0 &middot; GOES-19 ABI L1b</span>"
+        "Apoya la decisión de alerta; no la toma</span>"
         "</div>",
         unsafe_allow_html=True,
     )

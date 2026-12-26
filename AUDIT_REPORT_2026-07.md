@@ -1,5 +1,7 @@
 # Auditoría completa — julio 2026 (VOLCAT propio + proyecto)
 
+> **Documento histórico.** Auditoría de julio de 2026. Describe el código de esa fecha y no es una lista de pendientes; el estado vigente está en [`STATUS.md`](STATUS.md).
+
 **Fecha:** 2026-07-01 · **Método:** 6 auditores especializados en paralelo (física,
 código nuevo, tests, docs+compliance, fuentes de datos, CI/CD) + salud de producción
 + **verificación adversarial independiente** de los hallazgos ALTA (2 verificadores

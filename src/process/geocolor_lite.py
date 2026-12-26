@@ -308,22 +308,17 @@ def true_color_rgb(refl_b1: np.ndarray, refl_b2: np.ndarray,
 
 
 def solar_elevation(lat: float, lon: float, dt: datetime) -> float:
-    """Elevacion solar (grados) en (lat, lon) en datetime UTC.
+    """Elevacion solar geometrica (grados) en (lat, lon) en datetime UTC.
 
-    Algoritmo simple sin libreria externa. Precision ~0.5° (suficiente
-    para decidir dia/noche).
+    Es 90 menos el cenit de ``vrp_nocturno.cenit_solar``: declinacion y ecuacion del
+    tiempo con las series de Fourier de la NOAA (Global Monitoring Laboratory,
+    "General Solar Position Calculations"). Hasta dic-2026 aqui habia una formula sin
+    ecuacion del tiempo: el sol "oficial" se adelanta o atrasa hasta 16 min respecto
+    del reloj, y eso corria la elevacion hasta 4,2 grados y el paso de visible a
+    infrarrojo hasta un cuarto de hora. Contra el Astronomical Almanac, todo un ano
+    en Chile, el error queda bajo 0,5 grados (tests/test_s44d_sol.py). Sin refraccion.
     """
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    # Day of year + hora fraccional
-    doy = dt.timetuple().tm_yday
-    hour = dt.hour + dt.minute / 60.0 + dt.second / 3600.0
-    # Declinacion solar
-    decl = 23.45 * np.sin(np.radians(360.0 * (284 + doy) / 365.0))
-    # Hour angle
-    ha = (hour + lon / 15.0 - 12.0) * 15.0
-    # Elevation
-    sin_alt = (np.sin(np.radians(lat)) * np.sin(np.radians(decl))
-               + np.cos(np.radians(lat)) * np.cos(np.radians(decl))
-               * np.cos(np.radians(ha)))
-    return float(np.degrees(np.arcsin(np.clip(sin_alt, -1, 1))))
+    from src.process.vrp_nocturno import cenit_solar
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(timezone.utc)
+    return 90.0 - cenit_solar(dt, lat, lon)

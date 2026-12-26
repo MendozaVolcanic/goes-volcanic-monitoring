@@ -21,7 +21,6 @@ import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import numpy as np
-import requests
 from PIL import Image
 
 from src.fetch.cache_inmutable import CacheInmutable

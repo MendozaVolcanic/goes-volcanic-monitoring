@@ -5,6 +5,8 @@
 
 # Auditoría GOES — Hallazgos (multi-agente, verificados)
 
+> **Documento histórico.** Auditoría de junio de 2026. Describe el código de esa fecha y no es una lista de pendientes; el estado vigente está en [`STATUS.md`](STATUS.md).
+
 **114 hallazgos** · 3 críticos · 16 altos · 35 medios · 60 bajos
 
 

@@ -91,7 +91,7 @@ VOLCAT_REFRESH_S = 120
 
 GRID_PANELS = [
     {"id": "geocolor",     "label": "GeoColor",
-     "recipe": "Visible mejorado (CIRA)",
+     "recipe": "CIRA: visible de día, infrarrojo de noche",
      "kind": "rammb"},
     {"id": "eumetsat_ash", "label": "Ash RGB",
      "recipe": RECETAS["eumetsat_ash"],
@@ -153,7 +153,10 @@ PANEL_HEIGHT_TV_ROW = 620
 # 490 desde nov-2026 (antes 470): la cabecera suma la línea de la señal VOLCAT
 # y su aviso de fuente. Medido a 1920x1080 el 19-11-2026: el primer plot pasó a
 # y=520..570 y el borde inferior del Ash RGB quedaba en 1075 de 1080.
-GRID_CHROME_PAGE_PX = 490
+# 515 desde el 26-12-2026 (antes 490): la cabecera suma el calor nocturno. Medido a
+# 1920x1080: el primer plot parte en y=618 y terminaba en 1103 de 1080. Descuenta
+# sólo lo que le falta al MAPA; el pie puede quedar bajo el borde, la imagen manda.
+GRID_CHROME_PAGE_PX = 515
 GRID_CHROME_TV_PX = 100
 GRID_CHROME_ROW_PX = 105
 # De esos 105, la leyenda compacta se lleva 64 (medido en el DOM a 1920x1080).
@@ -248,10 +251,15 @@ def _hotspots_volcan_seguro(lat_min, lat_max, lon_min, lon_max):
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def _wind_at_volcano(lat: float, lon: float) -> dict[str, dict]:
-    """Viento en los 3 niveles para una coord. Cache 1h (GFS publica c/6h)."""
+def _wind_at_volcano(lat: float, lon: float, cota_m: float) -> dict[str, dict]:
+    """Viento sobre el cráter, por nivel. Cache 1h (GFS publica c/6h).
+
+    Sólo los niveles que pasan sobre la cumbre (`niveles_sobre_cumbre`): los de
+    más abajo ni se piden.
+    """
+    from dashboard.map_helpers import niveles_sobre_cumbre
     out = {}
-    for level_id, _label, _color in WIND_LEVELS_VIZ:
+    for level_id in niveles_sobre_cumbre(cota_m):
         w = fetch_wind_point(lat, lon, level=level_id)
         if w is not None:
             out[level_id] = w
@@ -412,7 +420,7 @@ def fetch_volcan_product(prod_id: str, volcano_name: str,
 
     # 2) RAMMB (Ash, SO2, y GeoColor nocturno / sin hi-res)
     img = None
-    ts_label = "—"
+    ts_label = "s/d"
     timestamps = _recent_timestamps(prod_id, n=3)
     if timestamps:
         img, used_ts, used_zoom = _frame_with_fallback(
@@ -525,6 +533,7 @@ def _render_product(img: np.ndarray | None, bounds: dict, product_label: str,
 
     # Vectores de viento (solo en la primera columna por defecto)
     if show_wind and wind_data:
+        from dashboard.map_helpers import texto_viento
         for level_id, level_label, color in WIND_LEVELS_VIZ:
             w = wind_data.get(level_id)
             if w is None:
@@ -535,7 +544,7 @@ def _render_product(img: np.ndarray | None, bounds: dict, product_label: str,
                 line=dict(color=color, width=3),
                 hovertemplate=(
                     f"<b>{level_label}</b><br>"
-                    f"{w['speed']:.0f} km/h desde {w['direction']:.0f}°<extra></extra>"
+                    f"{texto_viento(w)}<extra></extra>"
                 ),
                 showlegend=False,
             ))
@@ -608,13 +617,21 @@ def _build_capture_png(volcan_name: str, volcan_lat: float, volcan_lon: float,
                        product_imgs: list[tuple[str, np.ndarray | None, str]],
                        wind_data: dict, hotspots_txt: str,
                        generated_utc: datetime,
-                       radius_deg: float = RADIUS_DEG) -> bytes:
+                       radius_deg: float = RADIUS_DEG, hotspots=None) -> bytes:
     """Compone una imagen A4-landscape con los 3 productos + header.
+
+    Cada escena va en km iguales en los dos ejes, con triangulo y barra de
+    escala, y los `hotspots` sobre Ash RGB: lo mismo que se ve en la grilla.
 
     No usa kaleido (evitamos dep ~80MB). Hace composite directo con PIL.
     Las imagenes de cada producto llenan el panel (no thumbnail tiny).
     """
     from PIL import Image, ImageDraw
+
+    from dashboard.exports import (URL_APP, escena_en_km, partir_en_lineas,
+                                   texto_png)
+    bounds = {"lat_min": volcan_lat - radius_deg, "lat_max": volcan_lat + radius_deg,
+              "lon_min": volcan_lon - radius_deg, "lon_max": volcan_lon + radius_deg}
 
     # Lienzo: 1800x1200 px (~A4 landscape 150 DPI)
     W, H = 1800, 1200
@@ -634,23 +651,26 @@ def _build_capture_png(volcan_name: str, volcan_lat: float, volcan_lon: float,
               fill=(180, 180, 200), font=f_sub)
     # El ENCUADRE va impreso: el radio es ajustable, y sin el nadie puede decir
     # despues a que escena corresponde este PNG cuando aparece en un informe.
-    draw.text((40, 115),
-              f"Captura UTC: {generated_utc.strftime('%Y-%m-%d %H:%M:%S')} · "
-              f"Encuadre {etiqueta_encuadre(radius_deg)} · "
-              f"Hot spots NOAA en bbox: {hotspots_txt}",
-              fill=(150, 160, 180), font=f_small)
+    wind_x = W - 620
+    linea = (f"Captura UTC: {generated_utc.strftime('%Y-%m-%d %H:%M:%S')} · "
+             f"Encuadre {etiqueta_encuadre(radius_deg)} · "
+             f"Hot spots NOAA en el encuadre: {hotspots_txt}")
+    for i, ln in enumerate(partir_en_lineas(draw, linea, f_small, wind_x - 80)):
+        draw.text((40, 115 + 25 * i), ln, fill=(150, 160, 180), font=f_small)
 
     # Viento (esquina derecha)
-    wind_x = W - 520
     draw.text((wind_x, 30), "Viento GFS sobre el cráter",
               fill=(220, 220, 220), font=f_sub)
     y = 65
     if wind_data:
+        from dashboard.map_helpers import niveles_sobre_cumbre, texto_viento
         for level_id, label, color_hex in WIND_LEVELS_VIZ:
             w = wind_data.get(level_id)
             color = tuple(int(color_hex[i:i+2], 16) for i in (1, 3, 5))
             if w:
-                txt = f"{label}: {w['speed']:.0f} km/h desde {w['direction']:.0f}°"
+                txt = f"{label}: {texto_viento(w)}"
+            elif level_id not in niveles_sobre_cumbre(elevation):
+                txt = f"{label}: bajo la cumbre, no se muestra"
             else:
                 txt = f"{label}: sin dato"
             draw.text((wind_x, y), txt, fill=color, font=f_small)
@@ -669,7 +689,7 @@ def _build_capture_png(volcan_name: str, volcan_lat: float, volcan_lon: float,
 
     # Area util para la imagen dentro del panel (despues del header del panel)
     inner_pad = 10
-    label_h = 70  # header del panel (label + ts_label)
+    label_h = 122  # header del panel (label + hora + resolucion y avisos)
     img_box_w = panel_w - 2 * inner_pad
     img_box_h = panel_h - label_h - inner_pad
 
@@ -681,16 +701,18 @@ def _build_capture_png(volcan_name: str, volcan_lat: float, volcan_lon: float,
         # Header del panel
         draw.text((x + inner_pad, y0 + 8), label,
                   fill=(255, 102, 68), font=f_label)
-        draw.text((x + inner_pad, y0 + 42), ts_label,
-                  fill=(140, 150, 170), font=f_small)
+        hora, detalle = partir_rotulo(ts_label)
+        renglones = [ln for t in (hora, texto_png(detalle))
+                     for ln in partir_en_lineas(draw, t, f_small, img_box_w)]
+        for k, ln in enumerate(renglones):
+            draw.text((x + inner_pad, y0 + 42 + 25 * k), ln,
+                      fill=(140, 150, 170), font=f_small)
         # Imagen llenando area util preservando aspect ratio
         if img_arr is not None:
-            img = Image.fromarray(img_arr.astype(np.uint8))
-            iw, ih = img.size
-            scale = min(img_box_w / iw, img_box_h / ih)
-            new_w = max(1, int(iw * scale))
-            new_h = max(1, int(ih * scale))
-            img = img.resize((new_w, new_h), Image.LANCZOS)
+            img = escena_en_km(img_arr, bounds, (volcan_lat, volcan_lon),
+                               caja=(img_box_w, img_box_h),
+                               hotspots=hotspots if label == "Ash RGB" else None)
+            new_w, new_h = img.size
             ix = x + inner_pad + (img_box_w - new_w) // 2
             iy = y0 + label_h + (img_box_h - new_h) // 2
             canvas.paste(img, (ix, iy))
@@ -701,9 +723,16 @@ def _build_capture_png(volcan_name: str, volcan_lat: float, volcan_lon: float,
                       txt, fill=(120, 120, 140), font=f_label)
 
     # Footer
+    from src.process.vrp_nocturno import es_nocturno
+    if es_nocturno(generated_utc, volcan_lat, volcan_lon):
+        from dashboard.map_helpers import nota_geocolor_noche
+        f_nota = _load_font(16)
+        nota = "GeoColor: " + texto_png(nota_geocolor_noche(volcan_name))
+        for i, ln in enumerate(partir_en_lineas(draw, nota, f_nota, W - 80)):
+            draw.text((40, H - 112 + 22 * i), ln, fill=(200, 190, 150), font=f_nota)
     draw.text((40, H - 50),
               "GOES-19 · RAMMB/CIRA · NOAA FDCF · Open-Meteo GFS · "
-              "SERNAGEOMIN · goesvolcanic.streamlit.app",
+              f"SERNAGEOMIN · {URL_APP}",
               fill=(100, 110, 130), font=f_small)
     draw.text((40, H - 25),
               "Imagen sin métricas automáticas. La interpretación queda al experto.",
@@ -777,16 +806,22 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
     if prod_id == "eumetsat_ash":
         hs, _ = _hotspots_volcan_seguro(bounds["lat_min"], bounds["lat_max"],
                                  bounds["lon_min"], bounds["lon_max"])
-    wind = _wind_at_volcano(v.lat, v.lon) if show_wind else {}
+    wind = _wind_at_volcano(v.lat, v.lon, v.elevation) if show_wind else {}
 
+    from src.process.vrp_nocturno import es_nocturno
+    geocolor_noche = prod_id == "geocolor" and es_nocturno(now, v.lat, v.lon)
     if show_legend:
-        from dashboard.map_helpers import render_compact_legend
+        from dashboard.map_helpers import (AVISO_LUZ_VILLARRICA,
+                                           render_compact_legend)
         render_compact_legend(
             prod_id, height_px=30,
             symbols=(("volcano",)
                      + (("hotspot",) if prod_id == "eumetsat_ash" else ())
                      + (("rings",) if show_rings else ())
                      + (("wind",) if (show_wind and wind) else ())),
+            niveles_viento=tuple(wind),
+            aviso=(AVISO_LUZ_VILLARRICA
+                   if geocolor_noche and v.name == "Villarrica" else ""),
         )
 
     img, ts_label = fetch_volcan_product(
@@ -808,6 +843,15 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
         # reusaria el estado (zoom/pan) de la anterior.
         key=f"vgrid_{prod_id}_{volcan_name}_{radius_deg:.2f}",
     )
+    if geocolor_noche:
+        from dashboard.map_helpers import NOTA_GEOCOLOR_NOCHE, nota_geocolor_noche
+        nota = nota_geocolor_noche(v.name)
+        if show_legend:
+            # La tira de arriba ya explica el celeste y las luces.
+            nota = nota.removeprefix(NOTA_GEOCOLOR_NOCHE).strip()
+        # En el gris del pie el aviso no se lee.
+        recipe = (f"CIRA, infrarrojo de noche. "
+                  f"<span style='color:#d8b45a;'>{nota}</span>")
     detalle_txt = f"<b style='color:#9aa8b6;'>{detalle}</b> · " if detalle else ""
     _edad_txt = (f"<b style='color:#9aa8b6;'>Scan hace {edad} min</b> · "
                  if edad is not None else "")
@@ -943,7 +987,7 @@ def _tira_altura_propia(volcan_name: str, radius_deg: float = RADIUS_DEG):
     9.9-95.5% (mediana 76%) en este encuadre, asi que cualquier umbral absoluto
     dispara siempre o nunca.
 
-    El hot spot detecta anomalia termica en el CRATER, no pluma: una erupcion
+    El hot spot detecta calor en el ENCUADRE, no pluma: una erupcion
     freatica (Villarrica, Chillan) puede dar columna de ceniza sin ninguno, y
     ese caso lo dispara el ojo del operador con el boton.
     """
@@ -970,10 +1014,8 @@ def _tira_altura_propia(volcan_name: str, radius_deg: float = RADIUS_DEG):
     key = f"altura_{volcan_name}_{radius_deg:.2f}"
     auto = bool(hotspots)
     if auto:
-        st.caption(
-            f"▶ Disparado automáticamente: {len(hotspots)} hot spot(s) NOAA "
-            f"FDCF en el encuadre. El hot spot marca anomalía térmica en el "
-            f"cráter, no pluma: el cálculo dirá si hay firma de ceniza que medir.")
+        from dashboard.map_helpers import aviso_altura_disparada
+        st.caption(aviso_altura_disparada(hotspots, v.lat, v.lon))
     correr = auto or st.button(
         "Calcular altura de tope",
         key=f"btn_{key}",
@@ -1065,15 +1107,17 @@ def _grid_header(volcan_name: str, show_wind: bool,
                                    bounds["lon_min"], bounds["lon_max"])
     from dashboard.map_helpers import estado_hotspots
     est_hs = estado_hotspots(hotspots, hs_dt, ahora=now)
-    wind = _wind_at_volcano(v.lat, v.lon) if show_wind else {}
+    wind = _wind_at_volcano(v.lat, v.lon, v.elevation) if show_wind else {}
     wind_summary = ""
     if wind:
+        from dashboard.map_helpers import niveles_sobre_cumbre, texto_viento
         bits = []
         for level_id, _label, _c in WIND_LEVELS_VIZ:
             w = wind.get(level_id)
             if w:
-                bits.append(
-                    f"{level_id} {w['speed']:.0f} km/h@{w['direction']:.0f}°")
+                bits.append(f"{level_id} {texto_viento(w)}")
+            elif level_id not in niveles_sobre_cumbre(v.elevation):
+                bits.append(f"{level_id} bajo la cumbre, no se muestra")
         if bits:
             wind_summary = " · " + " · ".join(bits)
     # Señal VOLCAT del volcán (nov-2026): va en la cabecera y no en el panel
@@ -1087,6 +1131,11 @@ def _grid_header(volcan_name: str, show_wind: bool,
         logger.exception("senal VOLCAT %s", volcan_name)
         senal = {"estado": "no_disponible",
                  "motivo": "error interno al leer la señal"}
+    if senal:
+        # Mismo estado del cráter que ya usa el conteo de hot spots de arriba:
+        # cero descargas. Con el cráter tapado, "sin detección" no va en verde.
+        from dashboard.map_helpers import crater_del_encuadre
+        senal["crater"] = crater_del_encuadre(hotspots)
     senal_html = html_senal(senal, compacto=True) if senal else ""
     # Calor nocturno en el cráter (ficha §A.8): debajo de VOLCAT y con su formato,
     # porque también es un estado del VOLCÁN y no del mapa. Apagado por defecto:
@@ -1159,6 +1208,7 @@ def _slug(texto: str) -> str:
     return "".join(c for c in limpio if c.isalnum() or c in "-_")
 
 
+@st.fragment(run_every=f"{RAMMB_REFRESH_S}s")
 def _download_expander(v, radius_deg: float = RADIUS_DEG):
     """PNG + GeoTIFF por producto, en un expander CERRADO.
 
@@ -1178,7 +1228,12 @@ def _download_expander(v, radius_deg: float = RADIUS_DEG):
 
     Las imagenes salen de `fetch_volcan_product`, que las sirve de su cache
     (igual que `_capture_button`): abrir el expander no dispara descargas.
+
+    Es un fragment con la cadencia de los paneles: sin eso, los archivos eran de
+    la escena de cuando se abrio la pagina y no de la que esta en pantalla.
     """
+    from dashboard.map_helpers import nota_geocolor_noche, separar_edad
+    from src.process.vrp_nocturno import es_nocturno
     now = datetime.now(timezone.utc)
     bounds = {
         "lat_min": v.lat - radius_deg, "lat_max": v.lat + radius_deg,
@@ -1198,9 +1253,14 @@ def _download_expander(v, radius_deg: float = RADIUS_DEG):
             if img is None:
                 st.caption(f"{panel['label']}: sin imagen disponible")
                 continue
+            # "(hace 4 min)" impreso en un archivo deja de ser cierto al rato.
+            ts_label, _ = separar_edad(ts_label)
+            if panel["id"] == "geocolor" and es_nocturno(now, v.lat, v.lon):
+                ts_label += f" - {nota_geocolor_noche(v.name)}"
             download_buttons(
                 img,
                 bounds=bounds,
+                centro=(v.lat, v.lon),
                 base_filename=(
                     f"goes19_{panel['id']}_{_slug(v.name)}_"
                     f"{now.strftime('%Y%m%d_%H%M')}Z_"
@@ -1216,8 +1276,8 @@ def _download_expander(v, radius_deg: float = RADIUS_DEG):
             )
 
 
-def _capture_button(v, show_wind: bool, radius_deg: float = RADIUS_DEG):
-    """Boton de captura PNG con los 3 productos RAMMB + header.
+def _captura_png(v, show_wind: bool, radius_deg: float = RADIUS_DEG) -> bytes:
+    """PNG con los 3 productos RAMMB + header, de la escena de ESTE instante.
 
     Re-pide las imagenes a `fetch_volcan_product`, que las sirve de su cache
     (TTL 7200 s por ts) — no hace falta compartir estado entre los fragments.
@@ -1233,30 +1293,41 @@ def _capture_button(v, show_wind: bool, radius_deg: float = RADIUS_DEG):
                                    bounds["lon_min"], bounds["lon_max"])
     from dashboard.map_helpers import estado_hotspots
     est_hs = estado_hotspots(hotspots, hs_dt, ahora=now)
-    wind = _wind_at_volcano(v.lat, v.lon) if show_wind else {}
+    wind = _wind_at_volcano(v.lat, v.lon, v.elevation) if show_wind else {}
     captured = []
     for panel in GRID_PANELS_TV:
         img, ts_label = fetch_volcan_product(
             panel["id"], v.name, v.lat, v.lon, bounds, now)
         captured.append((panel["label"], img, ts_label))
-    try:
-        png_bytes = _build_capture_png(
-            v.name, v.lat, v.lon, v.elevation, v.region,
-            captured, wind, f"{est_hs['valor']} ({est_hs['detalle']})",
-            now, radius_deg,
-        )
-        st.download_button(
-            label="📸 Descargar captura PNG (este momento)",
-            data=png_bytes,
-            # El encuadre va en el nombre: dos capturas del mismo minuto a
-            # radios distintos no pueden pisarse en la carpeta de descargas.
-            file_name=(f"{_slug(v.name)}_{now.strftime('%Y%m%d_%H%M')}_UTC_"
-                       f"{sufijo_encuadre(radius_deg)}.png"),
-            mime="image/png",
-            width='stretch',
-        )
-    except Exception as e:
-        st.warning(f"No se pudo construir captura: {e}")
+    return _build_capture_png(
+        v.name, v.lat, v.lon, v.elevation, v.region,
+        captured, wind, f"{est_hs['valor']} ({est_hs['detalle']})",
+        now, radius_deg, hotspots=hotspots,
+    )
+
+
+@st.fragment(run_every=f"{RAMMB_REFRESH_S}s")
+def _capture_button(v, show_wind: bool, radius_deg: float = RADIUS_DEG):
+    """Boton de captura PNG. La imagen se arma AL APRETAR (`_captura_png`).
+
+    Antes se armaba al dibujar la pagina y "este momento" traia un scan mas viejo
+    que el de los paneles, que se refrescan solos. El fragment solo mantiene al dia
+    la hora del nombre del archivo.
+    """
+    now = datetime.now(timezone.utc)
+    st.download_button(
+        label="📸 Descargar captura PNG (este momento)",
+        data=lambda: _captura_png(v, show_wind, radius_deg),
+        # El encuadre va en el nombre: dos capturas del mismo minuto a
+        # radios distintos no pueden pisarse en la carpeta de descargas.
+        file_name=(f"{_slug(v.name)}_{now.strftime('%Y%m%d_%H%M')}_UTC_"
+                   f"{sufijo_encuadre(radius_deg)}.png"),
+        mime="image/png",
+        width='stretch',
+        # Sin rerun: el de fabrica borraba de la pantalla la altura calculada.
+        on_click="ignore",
+        key=f"captura_{_slug(v.name)}_{sufijo_encuadre(radius_deg)}",
+    )
 
 
 def _resolve_per_row(per_row: int | None, fullscreen: bool) -> int:
@@ -1472,7 +1543,7 @@ def volcan_grid(volcan_name: str, show_wind: bool = False,
     st.markdown(
         "<div style='text-align:center; color:#445566; font-size:0.75rem; "
         "margin-top:1rem; padding-top:0.5rem; border-top:1px solid #223;'>"
-        "<i>Sin metricas automaticas — el dashboard muestra el dato. "
+        "<i>Sin métricas automáticas: el dashboard muestra el dato. "
         "La interpretacion queda al experto.</i></div>",
         unsafe_allow_html=True,
     )
@@ -1493,7 +1564,7 @@ def render():
         "<div style='display:flex; align-items:center; justify-content:space-between; "
         "padding-bottom:0.6rem; border-bottom:2px solid #223; margin-bottom:0.8rem;'>"
         "<div style='font-size:1.5rem; font-weight:800; color:#ff6644;'>"
-        "🛡 MODO GUARDIA — VOLCAN</div>"
+        "🛡 MODO GUARDIA: VOLCÁN</div>"
         "<div style='font-size:0.85rem; color:#7a8a9a;'>"
         "Zoom volcan · 4 productos a la vez · GOES-19</div></div>",
         unsafe_allow_html=True,

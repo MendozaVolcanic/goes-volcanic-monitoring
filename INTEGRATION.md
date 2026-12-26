@@ -56,13 +56,14 @@ de tiempo por volcán y altura de pluma VOLCAT (Pavolonis 2013) para los
 - **Hot spots NOAA FDCF**: producto L2 ABI con FRP, T_brightness, área sub-pixel
 - **Pulso térmico intradía (FRP timeline)**: serie de FRP (MW) por volcán a
   cadencia GOES (~10 min), pre-cocinada incremental en `data/frp_timeline.json`
-  (ventana rodante 48h, workflow `frp_timeline.yml`). Aporta la dimensión
+  (ventana rodante 48h, workflow `frp_timeline.yml`: pide cada 10 min y GitHub lo corre
+  cada 3 a 10 h, medido entre el 17 y el 26-12-2026). Aporta la dimensión
   *temporal* que MODIS/VIIRS no dan; COMPLEMENTA, no sustituye, la plataforma
   VRP MODIS/VIIRS (que gana en magnitud/sensibilidad)
 - **Calor nocturno en el cráter (VRP a 3,9 µm)**: estado por volcán y por noche
   (encendido sobre ~10 MW, bajo el límite, sin dato) desde C07 y C14 de la L1b,
   validado contra MIROVA (PR 87). Serie rodante de 8 noches en
-  `data/calor_nocturno.json` (workflow `calor_nocturno.yml`, cada 10 min, cuadros
+  `data/calor_nocturno.json` (workflow `calor_nocturno.yml`: pide cada 10 min y GitHub lo corre cada 3 a 10 h, cuadros
   de :00 y :30). Se ve en la cabecera de la grilla de volcán. Sólo de noche; no
   ve actividad bajo ~10 MW (COMPLEMENTA a VRP Chile, no lo sustituye)
 - **VOLCAT**: Ash Height, Ash Loading, Ash Probability, Ash Reff (Pavolonis 2013)
@@ -130,7 +131,7 @@ streamlit run dashboard/app.py
 | Series de tiempo por volcán | List[TimeSeriesPoint] / CSV | `src/fetch/timeseries.py::fetch_volcano_timeseries(lat, lon, product)` | on-demand |
 | Altura de pluma VOLCAT | PNG con colorbar (no NetCDF) | `src/fetch/volcat_api.py::volcat_latest(sector, ...)` | 10 min |
 | Señal VOLCAT por volcán (objeto anclado al cráter) | dict {estado: detecta/extenso/sin_deteccion/atrasado/no_disponible, edad_min, area_km2, top_lo_km, top_hi_km, sector, etiqueta_sector} | `dashboard/volcat_senal.py::senal_volcat(nombre)` / `senales_volcat()`; lógica pura en `src/process/volcat_deteccion.py` | 10 min (cuadro VOLCAT) |
-| Calor nocturno en el cráter por volcán | JSON `{ultimo_cuadro_utc, cuadros{iso: {volcán: [vrp_mw, bt14_k, n_cal]}}, sin_granulo}`; estado por volcán dict {estado: encendido/bajo_limite/sin_dato/de_dia, noche, en_curso, n_visibles, n_sobre_umbral, vrp_max_mw, n_huecos, serie_hasta, atrasada} | `data/calor_nocturno.json` (workflow `calor_nocturno.yml`, `scripts/build_calor_nocturno.py`); `src/process/calor_nocturno.py::evaluar_volcan(serie, nombre, lat, lon)`; `dashboard/calor_nocturno.py::senal_calor(nombre)` | cuadros de :00 y :30, cron 10 min |
+| Calor nocturno en el cráter por volcán | JSON `{ultimo_cuadro_utc, cuadros{iso: {volcán: [vrp_mw, bt14_k, n_cal]}}, sin_granulo, sitios{volcán: [lat, lon, cota]}}`; estado por volcán dict {estado: encendido/bajo_limite/sin_dato/de_dia, noche, en_curso, n_visibles, n_sobre_umbral, vrp_max_mw, n_huecos, serie_hasta, atrasada} | `data/calor_nocturno.json` (workflow `calor_nocturno.yml`, `scripts/build_calor_nocturno.py`); `src/process/calor_nocturno.py::evaluar_volcan(serie, nombre, lat, lon)`; `dashboard/calor_nocturno.py::senal_calor(nombre)` | cuadros de :00 y :30; el archivo se renueva cada 3 a 10 h |
 | Ventana de cuadros VOLCAT (loop) | dict {ok, error, frames[{dt, image_url, coords...}], faltantes[dt], inicio, fin} | `src/fetch/volcat_api.py::volcat_ventana(sector, instr, image_type, horas)` | on-demand |
 | Loop VOLCAT de un volcán o una zona | GIF + MP4 (H.264) | `dashboard/volcat_loop.py` (`encuadre_volcan` / `encuadre_zona`, `componer_cuadro`, `armar_gif`, `armar_mp4`) | on-demand |
 | Altura de tope ACHA (INDICATIVO) | dict {top_km p95, top_max_km, field_km, lat/lon, latency} | `src/process/acha_plume_height.py::plume_top_height(dt, volcano, radius)` | 10 min |
@@ -153,7 +154,7 @@ streamlit run dashboard/app.py
 | Dato | Formato | Origen | Si falla |
 |---|---|---|---|
 | Tiles GOES Ash RGB | PNG | RAMMB/CIRA Slider | "RAMMB no disponible" en banner |
-| FDCF L2 NetCDF | xarray.Dataset | `noaa-goes19/ABI-L2-FDCF/...` (S3) | Hot spots no se muestran |
+| FDCF L2 NetCDF | xarray.Dataset | `noaa-goes19/ABI-L2-FDCF/...` (S3) | Tres intentos; después "no consultable", nunca un cero |
 | ACHA2KMF L2 NetCDF (Cloud Top Height) | xarray.Dataset (var `HT`, `DQF`) | `noaa-goes19/ABI-L2-ACHA2KMF/...` (S3) | Altura propia no se calcula (VOLCAT sigue) |
 | LVTPF L2 NetCDF (perfil vertical de T) | xarray.Dataset (var `LVT(y,x,pressure)`, `DQF_Overall/Retrieval`) | `noaa-goes19/ABI-L2-LVTPF/...` (S3) | Cross-check de perfil no disponible (GFS sigue) |
 | Vientos GFS | JSON | Open-Meteo `api.open-meteo.com/v1/forecast` | Vectores de viento ocultos |

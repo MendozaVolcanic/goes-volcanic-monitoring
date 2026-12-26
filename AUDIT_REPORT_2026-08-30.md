@@ -1,5 +1,7 @@
 # AUDIT REPORT — 30 agosto 2026 (4ª auditoría)
 
+> **Documento histórico.** Auditoría de 30 de agosto de 2026. Describe el código de esa fecha y no es una lista de pendientes; el estado vigente está en [`STATUS.md`](STATUS.md).
+
 > **Qué la distingue de las tres anteriores:** además del análisis estático multi-agente,
 > esta vuelta **se levantó el dashboard y se lo usó**, y varios hallazgos se verificaron
 > **también contra el deploy de producción** en Hugging Face. Tres de los cuatro bugs de

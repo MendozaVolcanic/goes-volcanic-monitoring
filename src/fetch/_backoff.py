@@ -1,6 +1,6 @@
 """Espera exponencial con jitter entre reintentos de operaciones S3.
 
-Por qué existe: `goes_s3._retry_s3` y `gfs_archive._read_range` reintentaban en
+Por qué existe: `granule_select.retry_s3` y `gfs_archive._read_range` reintentaban en
 ráfaga, sin pausa. Ante un corte de red de un par de segundos, cuatro intentos
 en milisegundos caen todos dentro del mismo corte, y ante un 503 SlowDown (S3
 pidiendo explícitamente bajar el ritmo) la ráfaga agrava el throttle. El patrón

@@ -47,11 +47,10 @@ import numpy as np
 
 # Helpers geos compartidos (idéntica proyección ABI fixed grid, distinta
 # resolución). Reutilizarlos evita duplicar la matemática del recorte + georef.
-from src.fetch.goes_acha import (
-    _geos_index_bbox,
-    _parse_scan_time,
-)
-from src.fetch.granule_select import nearest_granule_key, get_s3 as _get_s3
+from src.fetch.goes_acha import _geos_index_bbox
+from src.fetch.granule_select import (S3_RETRIES_L2, get_s3 as _get_s3, list_l2_hour,
+                                      nearest_granule_key,
+                                      parse_scan_time as _parse_scan_time, retry_s3)
 # Tropopausa = punto frío 6–20 km, MISMA definición que GFS → cross-check justo.
 from src.fetch.gfs_profile import _tropopause
 
@@ -254,7 +253,11 @@ def fetch_lvtp_profile(
     bounds = {"lat_min": lat - pad_deg, "lat_max": lat + pad_deg,
               "lon_min": lon - pad_deg, "lon_max": lon + pad_deg}
 
-    s3 = _get_s3()
+    try:
+        s3 = _get_s3()
+    except Exception as e:
+        logger.exception("LVTPF: no pude construir el cliente S3: %s", e)
+        return None
     # Unión [dt-1h, dt, dt+1h]: el gránulo más cercano al borde de hora puede
     # caer en la hora adyacente, no solo en la previa (fallback viejo).
     # SIN tope de desfase (max_gap_s) a propósito, decisión pendiente (sep-2026):
@@ -270,29 +273,34 @@ def fetch_lvtp_profile(
     scan_dt = _parse_scan_time(chosen)
     logger.info("LVTPF: dt=%s, gránulo: %s", dt.isoformat(), chosen.split("/")[-1])
 
-    try:
+    def leer():
         with s3.open(chosen, "rb") as f:
             ds = xr.open_dataset(f, engine="h5netcdf")
             proj = ds["goes_imager_projection"].attrs
             sat_lon = float(proj.get("longitude_of_projection_origin", -75.0))
             H = float(proj.get("perspective_point_height", 35786023.0))
-            x = ds["x"].values
-            y = ds["y"].values
-            win = _geos_index_bbox(x, y, bounds, sat_lon=sat_lon, H=H)
+            win = _geos_index_bbox(ds["x"].values, ds["y"].values, bounds,
+                                   sat_lon=sat_lon, H=H)
             if win is None:
-                logger.warning("LVTPF: bbox %s fuera del disco", bounds)
                 return None
             y0, y1, x0, x1 = win
             # Slice LAZY antes de .values → solo lee la ventana (no el disco ni
             # los 101 niveles del full-disk entero).
-            lvt = ds["LVT"].isel(
-                y=slice(y0, y1), x=slice(x0, x1)).values.astype("float64")
-            dqf_o = ds["DQF_Overall"].isel(y=slice(y0, y1), x=slice(x0, x1)).values
-            dqf_r = ds["DQF_Retrieval"].isel(y=slice(y0, y1), x=slice(x0, x1)).values
-            pressure = ds["pressure"].values.astype("float64")
+            caja = {"y": slice(y0, y1), "x": slice(x0, x1)}
+            return (ds["LVT"].isel(**caja).values.astype("float64"),
+                    ds["DQF_Overall"].isel(**caja).values,
+                    ds["DQF_Retrieval"].isel(**caja).values,
+                    ds["pressure"].values.astype("float64"))
+
+    try:
+        leido = retry_s3(leer, what=f"LVTPF {chosen.split('/')[-1]}", intentos=S3_RETRIES_L2)
     except Exception as e:
         logger.exception("Error leyendo LVTPF %s: %s", chosen, e)
         return None
+    if leido is None:
+        logger.warning("LVTPF: bbox %s fuera del disco", bounds)
+        return None
+    lvt, dqf_o, dqf_r, pressure = leido
 
     prof = _clear_sky_profile(lvt, dqf_o, dqf_r, pressure)
     if prof is None:
@@ -309,17 +317,7 @@ def fetch_lvtp_profile(
 def _list_lvtp_files(s3, dt: datetime) -> list[str]:
     """Listar gránulos LVTPF disponibles para una hora UTC (prefijo del producto
     LVTPF; el helper de ACHA apunta a su propio producto)."""
-    prefix = (
-        f"{S3_BUCKET}/{S3_PRODUCT}/"
-        f"{dt.year}/{dt.timetuple().tm_yday:03d}/{dt.hour:02d}/"
-    )
-    try:
-        return sorted(s3.ls(prefix))
-    except FileNotFoundError:
-        return []
-    except Exception as e:
-        logger.warning("listing %s: %s", prefix, e)
-        return []
+    return list_l2_hour(s3, f"{S3_BUCKET}/{S3_PRODUCT}", dt)
 
 
 def fetch_latest_lvtp_profile(

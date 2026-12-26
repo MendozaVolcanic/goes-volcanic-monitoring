@@ -444,6 +444,30 @@ hr {
 ::-webkit-scrollbar-track { background: #0a0d14; }
 ::-webkit-scrollbar-thumb { background: #1a2030; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #253040; }
+/* Celular: estado y mapa primero, controles al final. Con las columnas apiladas, los
+   controles ocupaban hasta dos pantallas antes del primer mapa. 640 px es el ancho en
+   que Streamlit apila las columnas. Cada vista mete los suyos en un contenedor
+   cuya clave parte con "ctl_". */
+@media (max-width: 640px) {
+    [data-testid="stLayoutWrapper"]:has(> [class*="st-key-ctl_"]) { order: 10; }
+    /* tarjetas de estado (clave "kpi_"): de a dos por fila */
+    [class*="st-key-kpi_"] [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
+    [class*="st-key-kpi_"] [data-testid="stColumn"] {
+        flex: 1 1 calc(50% - 0.5rem) !important; min-width: calc(50% - 0.5rem) !important;
+        width: auto !important;
+    }
+    /* Modo Evento: cada leyenda sobre su mapa, y no las tres antes del primero */
+    .st-key-mapas_evento > *, .st-key-mapas_evento > * > [data-testid="stHorizontalBlock"] {
+        display: contents;
+    }
+    .st-key-mapas_evento [data-testid="stColumn"] { flex: none !important; width: 100% !important; }
+    .st-key-mapas_evento > :nth-child(1) [data-testid="stColumn"]:nth-child(1) { order: 1; }
+    .st-key-mapas_evento > :nth-child(2) [data-testid="stColumn"]:nth-child(1) { order: 2; }
+    .st-key-mapas_evento > :nth-child(1) [data-testid="stColumn"]:nth-child(2) { order: 3; }
+    .st-key-mapas_evento > :nth-child(2) [data-testid="stColumn"]:nth-child(2) { order: 4; }
+    .st-key-mapas_evento > :nth-child(1) [data-testid="stColumn"]:nth-child(3) { order: 5; }
+    .st-key-mapas_evento > :nth-child(2) [data-testid="stColumn"]:nth-child(3) { order: 6; }
+}
 </style>
 """
 
@@ -621,9 +645,9 @@ def refresh_info_badge(context: str = "general"):
     # Resumen corto en badge inline
     resumen = {
         "live":      ("60 s", "#3fb950", "Polling al servidor cada 60 s; la imagen mas nueva tiene entre 16 y 32 min desde el inicio de su scan (medido el 25-12-2026). GOES-19 parte un scan cada 10 min."),
-        "general":   ("manual", "#4a9eff", "Esta vista carga al abrirla o presionar ↻. GOES-19 publica un scan nuevo cada 10 min; sumale unos minutos de latencia de la fuente."),
-        "animation": ("por ejecucion", "#d29922", "Genera una animacion con los N ultimos frames disponibles. Reejecuta para traer el frame mas reciente."),
-        "volcat":    ("manual", "#4a9eff", "Productos pre-procesados por SSEC/CIMSS (RealEarth + portal VOLCAT). Cadencia ABI 10 min; SSEC publica con 30 a 50 min de atraso desde el inicio del scan (es normal, no es una caida). Apreta ↻ para el frame mas nuevo."),
+        "general":   ("manual", "#4a9eff", "Esta vista carga al abrirla. GOES-19 parte un scan cada 10 min; súmale el atraso de la fuente."),
+        "animation": ("al cargar", "#d29922", "Arma una animación con los últimos cuadros disponibles. Vuelve a cargarla para traer el más nuevo."),
+        "volcat":    ("manual", "#4a9eff", "Productos pre-procesados por SSEC/CIMSS (RealEarth + portal VOLCAT). Cadencia ABI 10 min; SSEC publica con 30 a 50 min de atraso desde el inicio del scan (es normal, no es una caida). Recarga la página para traer el cuadro más nuevo."),
         "ash":       ("manual", "#4a9eff", "Baja las 4 bandas L1b crudas de AWS S3 NOAA y las procesa aca (no usa RAMMB). El boton pide el último scan completo: parte uno cada 10 min y queda publicado unos 10 min despues de empezar."),
         "series":    ("al apretar Calcular", "#4a9eff", "Baja en el momento los ultimos scans de RAMMB para el volcan elegido y mide el % de pixeles rojos (Ash RGB) o verdes (SO2 RGB; sobre todo nube baja, no indica gas). El resultado se reutiliza 10 min."),
     }
@@ -672,7 +696,7 @@ def _refresh_detail_html(family: str) -> str:
 
     if family == "ssec":
         body = """
-<b>Cadena de datos — VOLCAT (SSEC/CIMSS)</b><br>
+<b>Cadena de datos: VOLCAT (SSEC/CIMSS)</b><br>
 Esta vista NO usa RAMMB. Los productos los pre-procesa la Universidad de
 Wisconsin (SSEC/CIMSS) con el algoritmo Pavolonis 2013.
 
@@ -691,7 +715,7 @@ Wisconsin (SSEC/CIMSS) con el algoritmo Pavolonis 2013.
     <td style="padding:2px 6px;"><b>decenas de min</b></td>
     <td style="padding:2px 6px;">SSEC corre Pavolonis (deteccion + altura/carga) y publica en RealEarth + portal VOLCAT. En total el frame llega 30 a 50 min despues del inicio del scan (34,6 min medido el 17-11-2026)</td></tr>
 <tr><td style="padding:2px 6px;">4. El dashboard consulta</td>
-    <td style="padding:2px 6px;">al abrir / ↻</td>
+    <td style="padding:2px 6px;">al abrir</td>
     <td style="padding:2px 6px;">Pedimos el frame mas nuevo a la API de SSEC</td></tr>
 <tr><td style="padding:2px 6px;">5. Descarga + dibujo</td>
     <td style="padding:2px 6px;">2-10 s</td>
@@ -702,11 +726,11 @@ Wisconsin (SSEC/CIMSS) con el algoritmo Pavolonis 2013.
 <b>Satelite:</b> preferimos GOES-19 (East); si un sector solo tiene GOES-18 se usa ese.<br>
 <b>Como recargar:</b> reabrir la vista, cambiar volcan/zona/producto, o tecla <b>R</b>.<br>
 <b>Fuente:</b> <a href="https://volcano.ssec.wisc.edu" target="_blank" style="color:#4a9eff;">VOLCAT portal</a>
-+ <a href="https://realearth.ssec.wisc.edu" target="_blank" style="color:#4a9eff;">RealEarth</a> — SSEC/CIMSS, Univ. Wisconsin.
++ <a href="https://realearth.ssec.wisc.edu" target="_blank" style="color:#4a9eff;">RealEarth</a>, SSEC/CIMSS, Univ. Wisconsin.
 """
     elif family == "self_l1b":
         body = """
-<b>Cadena de datos — Ash + BTD (procesamiento propio)</b><br>
+<b>Cadena de datos: Ash + BTD (procesamiento propio)</b><br>
 Esta vista NO usa RAMMB ni SSEC: bajamos las bandas crudas y calculamos
 todo aca (temperaturas de brillo, BTD split-window y nivel de señal).
 
@@ -732,13 +756,13 @@ todo aca (temperaturas de brillo, BTD split-window y nivel de señal).
 <b>Edad de la escena recien bajada:</b> 10 a 20 min desde que partio el scan, mas la descarga.<br>
 <b>Guardado:</b> la ultima escena (todo Chile) queda en el servidor. Se abre sola si tiene menos de 30 min; si no, hay que pedirla. Cambiar de region la recorta, no descarga.<br>
 <b>Como recargar:</b> boton <b>Descargar imagen fresca</b>.<br>
-<b>Fuente:</b> <a href="https://registry.opendata.aws/noaa-goes/" target="_blank" style="color:#4a9eff;">AWS S3 noaa-goes19</a> — bandas L1b crudas (ABI-L1b-RadF).
+<b>Fuente:</b> <a href="https://registry.opendata.aws/noaa-goes/" target="_blank" style="color:#4a9eff;">AWS S3 noaa-goes19</a>: bandas L1b crudas (ABI-L1b-RadF).
 """
     elif family == "series":
         body = """
 <b>Cadena de datos: Series de tiempo</b><br>
 No hay un proceso que acumule estas series: se calculan al apretar
-<b>Calcular</b>, sobre las mismas imagenes RAMMB/CIRA que muestra En Vivo.
+<b>Calcular</b>, sobre las mismas imágenes RAMMB/CIRA que muestra Vista Operacional.
 
 <table style="width:100%; font-size:0.78rem; border-collapse:collapse; margin-top:0.4rem;">
 <tr style="color:#8899aa;">
@@ -785,17 +809,18 @@ No hay un proceso que acumule estas series: se calculan al apretar
 <b>16 a 32 min</b> (medido durante 90 min el 25-12-2026).
 
 <b>En que vistas aplica el auto-refresh:</b><br>
-&bull; <b>En Vivo</b>: auto-refresh de 60 s. Detecta la imagen nueva solo.<br>
-&bull; Resto de vistas RAMMB (Por Volcan, Animacion, Replay): cargan al
-  abrir o al presionar un boton; cache 2 h.
+&bull; <b>Vista Operacional</b>, <b>Modo Guardia</b> y <b>Modo Evento</b>: buscan
+  imagen nueva cada 60 s, sin tocar nada.<br>
+&bull; <b>Loops, Comparador, Replay y Backfill</b>: cargan al abrir o al
+  presionar un botón.
 
 <b>Como forzar una recarga inmediata:</b><br>
-&bull; Boton <b>↻ Actualizar</b> en En Vivo<br>
+&bull; Botón <b>🔄</b> de Vista Operacional<br>
 &bull; Tecla <b>R</b> en el navegador<br>
 &bull; Cambiar el producto o el volcan seleccionado
 
 <b>Fuente:</b> <a href="https://slider.cira.colostate.edu" target="_blank"
-style="color:#4a9eff;">RAMMB/CIRA SLIDER</a> — Colorado State University.
+style="color:#4a9eff;">RAMMB/CIRA SLIDER</a>, Colorado State University.
 """
     return _wrap.format(body)
 

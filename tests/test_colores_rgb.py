@@ -40,7 +40,8 @@ def test_lo_que_estaba_al_reves():
     assert "verde brillante" in ash["SO2"].nombre_color
     assert "negro" in ash["Nube alta delgada"].nombre_color
     assert "café" in ash["Nube alta espesa"].nombre_color
-    assert "celeste" in ash["Superficie"].nombre_color
+    superficie, = [f for f in _filas("eumetsat_ash") if f.corto.startswith("Superficie")]
+    assert "celeste" in superficie.nombre_color
     assert "naranja" in so2["SO2 alto, fondo frío"].nombre_color
     assert "amarillo" in so2["SO2 alto, fondo tibio"].nombre_color
     assert "verde" in so2["Nube baja o media"].nombre_color

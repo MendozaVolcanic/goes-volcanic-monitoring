@@ -1,5 +1,7 @@
 # Grilla 2×2 de productos en la vista de volcán — Implementation Plan
 
+> **Documento histórico.** Plan de agosto de 2026, ya ejecutado. Sus casillas no se actualizaron: no es una lista de pendientes.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Que al seleccionar un volcán en Vista Operacional aparezcan GeoColor, Ash RGB, SO₂ y VOLCAT **los cuatro a la vez** en una grilla 2×2 que llena la ventana, cada panel refrescándose con su propia cadencia.

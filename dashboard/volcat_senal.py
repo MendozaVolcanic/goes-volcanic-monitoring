@@ -119,8 +119,34 @@ def _senales_de_grupo(sector: str, instr: str, volcanes, ahora) -> dict:
     return out
 
 
-def senales_volcat(ahora=None) -> dict:
-    """{nombre: señal} de los 44 volcanes chilenos, en orden norte a sur."""
+def crateres_nacionales() -> dict:
+    """{volcán: estado del cráter según NOAA} del último scan, o {} si NOAA no
+    contesta. Sale de la lectura nacional de hot spots que la app ya tiene en caché."""
+    from dashboard.map_helpers import FDCFNoVerificable
+    from dashboard.views.modo_guardia import _hotspots_chile
+    try:
+        hotspots, _ = _hotspots_chile()
+    except FDCFNoVerificable:
+        return {}
+    except Exception:
+        logger.exception("cráteres según NOAA")
+        return {}
+    return dict(getattr(hotspots, "crateres", None) or {})
+
+
+def tapado(senal: dict) -> bool:
+    """¿El "sin detección" es con un cráter que NOAA no vio despejado?"""
+    return (senal["estado"] == "sin_deteccion" and "crater" in senal
+            and senal["crater"] not in ("visto", "fuego"))
+
+
+def senales_volcat(ahora=None, crateres: dict | None = None) -> dict:
+    """{nombre: señal} de los 44 volcanes chilenos, en orden norte a sur.
+
+    `crateres` ({volcán: estado}, ver `crateres_nacionales`) se anota en cada señal:
+    con el cráter tapado, "sin detección" deja de ser verde. Un volcán que no
+    aparece ahí queda como "no se sabe", nunca como visto.
+    """
     from concurrent.futures import ThreadPoolExecutor
 
     ahora = ahora or datetime.now(timezone.utc)
@@ -137,6 +163,9 @@ def senales_volcat(ahora=None) -> dict:
     todas = {}
     for parte in partes:
         todas.update(parte)
+    if crateres is not None:
+        for nombre, senal in todas.items():
+            senal["crater"] = crateres.get(nombre)
     return {v.name: todas[v.name] for v in vols}
 
 
@@ -178,12 +207,13 @@ def html_senal(senal: dict, compacto: bool = False, aviso: bool = True) -> str:
 
 
 def resumen_nacional(senales: dict) -> dict:
-    """Conteo por estado y la lista de volcanes que no están en el estado
-    normal, en orden norte a sur."""
+    """Conteo por estado, la lista de volcanes que no están en el estado normal,
+    de norte a sur, y cuántos "sin detección" tienen el cráter tapado."""
     from src.process.volcat_deteccion import ESTADOS
     cuenta = {e: 0 for e in ESTADOS}
     for s in senales.values():
         cuenta[s["estado"]] = cuenta.get(s["estado"], 0) + 1
     fuera_de_lo_normal = [s for s in senales.values()
                           if s["estado"] != "sin_deteccion"]
-    return {"cuenta": cuenta, "lista": fuera_de_lo_normal}
+    return {"cuenta": cuenta, "lista": fuera_de_lo_normal,
+            "tapados": sum(tapado(s) for s in senales.values())}

@@ -147,3 +147,11 @@ def _caches_inmutables_limpios():
     limpiar_todas()
     yield
     limpiar_todas()
+
+
+@pytest.fixture(autouse=True)
+def _reintentos_sin_esperar(monkeypatch):
+    """Los lectores S3 reintentan con pausa. Una prueba de "S3 no contesta" no gana
+    nada durmiendo de verdad; las que miden la espera parchean ellas mismas."""
+    from src.fetch import _backoff
+    monkeypatch.setattr(_backoff, "_sleep", lambda s: None)

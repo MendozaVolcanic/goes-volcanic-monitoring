@@ -61,10 +61,11 @@ if _fullscreen:
         """,
         unsafe_allow_html=True,
     )
-    # Boton SALIR fullscreen — solo se muestra si NO estamos tambien en
-    # modo TV puro (en TV puro hay un boton unico "✖ Salir" que limpia
-    # ambos params, asi evitamos mostrar 2 botones de salir apilados).
-    _tv_active = st.query_params.get("tv", "") in ("1", "mosaico", "volcan")
+    # Boton SALIR fullscreen: no va en Modo Sala, que trae su propio "✖ Salir"
+    # (limpia los dos parametros). Cualquier `tv` vale: con la lista escrita a
+    # mano faltaba `chile` y esa pared mostraba dos botones.
+    _tv_active = (bool(st.query_params.get("tv"))
+                  and st.query_params.get("vista", "").lower() in ("guardia", "zonas"))
     if not _tv_active:
         st.markdown(
             """

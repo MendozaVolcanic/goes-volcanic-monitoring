@@ -485,28 +485,29 @@ def _zonas_subtab():
     (jun 2026)"""
     from dashboard.views.zonas_fullscreen import (
         _grid_4_zonas, _rotating_grid_4_zonas, PRODUCT_OPTIONS, ROTATION_SECONDS,
+        TV_SLOT_SECONDS, TV_VOLCAN_ZOOMS,
     )
 
     from dashboard.map_helpers import render_top_navigation_button
     render_top_navigation_button(
-        f"🖥 Modo Sala (4 zonas, rotando productos cada {ROTATION_SECONDS}s)",
+        f"🖥 Modo Sala (rota una lámina cada {TV_SLOT_SECONDS} s)",
         "vista=guardia&fullscreen=1&tv=1",
         key="btn_sala_zonas",
     )
     st.caption(
-        "Modo Sala = solo los 4 mapas a pantalla completa rotando productos. "
-        "Sin header, sin sub-tabs, sin toolbar. Pensado para monitor 24/7. "
-        "Botón ✖ arriba a la izquierda para salir."
+        "Modo Sala: pantalla completa y sin controles, para un monitor fijo. Pasa "
+        "las 4 zonas en cada producto, la altura VOLCAT y el zoom a "
+        f"{len(TV_VOLCAN_ZOOMS)} volcanes. Se sale con ✖, arriba a la izquierda."
     )
 
     # Modo normal con toolbar completa (no TV puro)
     cols = st.columns([1.2, 1.0, 1.2, 1.0, 1.0])
     with cols[0]:
         rotate = st.toggle(
-            f"🔄 Auto-rotate ({ROTATION_SECONDS}s)", value=False, key="mg_zonas_rotate",
-            help=f"Cicla GeoColor → Ash → SO2 cada {ROTATION_SECONDS}s. Util "
-                 "para preview de lo que se vera en el monitor de sala antes "
-                 "de mandarlo a TV puro.",
+            f"🔄 Rotar productos ({ROTATION_SECONDS} s)", value=False,
+            key="mg_zonas_rotate",
+            help=f"Cambia GeoColor → Ash RGB → SO2 RGB cada {ROTATION_SECONDS} s "
+                 "en esta misma página.",
         )
     with cols[1]:
         if not rotate:
@@ -807,6 +808,11 @@ def render():
                 pointer-events: none !important;
               }
               [data-testid="stStatusWidget"] { display: none !important; }
+              /* El menú de Streamlit quedaba encima del "(UTC-3)" del reloj, y
+                 en la pared ya no se podía apretar. */
+              [data-testid="stMainMenu"],
+              [data-testid="stToolbarActions"],
+              [data-testid="stAppDeployButton"] { display: none !important; }
               /* El <a> de Salir por encima de todo y siempre clickeable. */
               [data-testid="stMarkdownContainer"] a {
                 position: relative !important;

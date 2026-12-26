@@ -921,6 +921,7 @@ def _volcan_zoom_png(volcano_name: str, bucket: str, show_hotspots: bool):
             "FDCF no consultable: sin diamantes NO descarta anomalia",
             fill=(255, 170, 68), font=_load_font(16),
             stroke_width=2, stroke_fill=(0, 0, 0))
+    composed = _con_aviso_corrimiento(composed, v)
     buf = io.BytesIO()
     composed.save(buf, format="PNG")
     return buf.getvalue(), horas
@@ -993,16 +994,16 @@ TV_VOLCAN_ZOOMS = ["Villarrica", "Nevados de Chillan",
                    "Puyehue-Cordon Caulle", "Calbuco", "Llaima"]
 
 
-def _render_tv_status(scan_dt=None, scan_label="scan",
-                      ok_min=15, warn_min=30):
+def _render_tv_status(scan_dt=None, scan_label="scan", cortes=None):
     """Panel de estado OVERLAY (esquina superior derecha) del Modo Sala TV:
     reloj actual (UTC + local) y la edad de la imagen MÁS VIEJA en pantalla,
-    con color de alerta (verde <ok_min, amarillo <warn_min, rojo si mas).
-    Sin hora conocida lo dice en gris: no saber no es estar al día.
+    con color de alerta. Sin hora conocida lo dice en gris: no saber no es
+    estar al día.
 
-    Los umbrales son por-producto: RAMMB es ~6-10 min (ok=15/warn=30), pero
-    VOLCAT tiene latencia EXTERNA de SSEC ~30-50 min (normal, no es caida) ->
-    se pasa ok=60/warn=120 y scan_label='VOLCAT' para no alarmar de mas.
+    Los cortes de RAMMB son los de toda la app (`map_helpers.nivel_latencia`,
+    medidos): con cortes propios de 15 y 30 min la pared salía en ámbar con una
+    imagen de 18 min que las demás vistas llaman normal. `cortes=(normal,
+    atrasado)` es sólo para VOLCAT, que demora 30 a 50 min en SSEC.
     Util para que el operador 24/7 vea de un vistazo el estado real. (jun 2026)"""
     from datetime import datetime, timezone
     from dashboard.utils import fmt_chile
@@ -1019,8 +1020,14 @@ def _render_tv_status(scan_dt=None, scan_label="scan",
             f"margin-top:2px;'>● {scan_label}: sin hora ⚠</div>")
     else:
         age = int((now - scan_dt).total_seconds() / 60)
-        color = "#3fb950" if age < ok_min else "#d29922" if age < warn_min else "#ff4444"
-        alert = "" if age < warn_min else " ⚠"
+        from dashboard.map_helpers import COLOR_LATENCIA, nivel_latencia
+        if cortes is None:
+            nivel = nivel_latencia(age)
+        else:
+            nivel = ("normal" if age < cortes[0] else
+                     "elevada" if age < cortes[1] else "atrasado")
+        color = COLOR_LATENCIA[nivel]
+        alert = " ⚠" if nivel == "atrasado" else ""
         parts.append(
             f"<div style='color:{color}; font-weight:700; font-size:0.74rem; "
             f"margin-top:2px;'>● {scan_label} hace {age} min{alert}</div>")
@@ -1113,7 +1120,51 @@ def _hora_del_slot(kind: str, val, vspecs) -> tuple[str, datetime | None, dict]:
         logger.exception("hora VOLCAT de la sala")
         horas = {}
     # Umbrales propios: SSEC tarda 30 a 50 min por diseño, no es una caída.
-    return "VOLCAT", _mas_vieja(horas)[1], dict(ok_min=60, warn_min=120)
+    return "VOLCAT", _mas_vieja(horas)[1], dict(cortes=(60, 120))
+
+
+def aviso_corrimiento_sala(corto: bool = False) -> str:
+    """La pluma alta sale corrida hacia el sur: de cuánto, en tres volcanes.
+
+    Qué: km de corrimiento con el tope a 10 km sobre el mar, calculados con la
+    misma geometría de `src/process/parallax.py`. Por qué: en la pared nadie
+    puede abrir una ayuda, y 10 km bastan para asignar la pluma a otro volcán.
+    """
+    from src.process.parallax import corrimiento_km
+    from src.volcanos import get_volcano
+
+    def km(nombre):
+        v = get_volcano(nombre)
+        return f"{corrimiento_km(v.lat, v.lon, 10000.0):.0f} km"
+
+    if corto:
+        return (f"↓ La pluma alta sale corrida al sur: {km('Villarrica')} en "
+                "Villarrica con el tope a 10 km")
+    return (f"↓ Una pluma alta aparece corrida hacia el sur de donde está: con el "
+            f"tope a 10 km sobre el mar, {km('Lascar')} en Láscar, "
+            f"{km('Villarrica')} en Villarrica y {km('Hudson')} en Hudson. Las "
+            "imágenes no lo corrigen.")
+
+
+def _con_aviso_corrimiento(img, v):
+    """El PNG del volcán con una banda abajo que dice cuánto se corre la pluma.
+
+    Va fuera de la imagen para no tapar nada; la lámina es más ancha que la
+    pantalla, así que la banda no le quita tamaño.
+    """
+    from PIL import Image, ImageDraw
+    from dashboard.views.modo_guardia_volcan import _load_font
+    from src.process.parallax import texto_corrimiento
+    texto = "↓ " + texto_corrimiento(v)
+    medida = ImageDraw.Draw(img)
+    fuente = _load_font(20)
+    while fuente.size > 11 and medida.textlength(texto, font=fuente) > img.width - 20:
+        fuente = _load_font(fuente.size - 1)
+    out = Image.new("RGB", (img.width, img.height + 30), (10, 14, 20))
+    out.paste(img, (0, 0))
+    ImageDraw.Draw(out).text((10, img.height + 4), texto, fill=(200, 210, 222),
+                             font=fuente)
+    return out
 
 
 def _franja_del_slot(kind: str, val, show_volcanoes: bool,
@@ -1132,6 +1183,9 @@ def _franja_del_slot(kind: str, val, show_volcanoes: bool,
             extra_left="<span style='color:#ff6644; font-weight:700; "
                        "margin-right:0.2rem;'>🔄</span>",
         )
+        st.markdown(f"<div class='tv-legend' style='color:#c0ccd8;'>"
+                    f"{aviso_corrimiento_sala()}</div>", unsafe_allow_html=True)
+        return 2
     elif kind == "volcan":
         st.markdown(
             f"<div class='tv-legend tv-nombre'>"
@@ -1157,13 +1211,12 @@ def _franja_del_slot(kind: str, val, show_volcanoes: bool,
             f"justify-content:space-between;'>"
             f"<span style='color:#ff6644; font-weight:700;'>🔄 VOLCAT · "
             f"Altura de pluma (km AMSL) · {que}</span>"
-            f"<span style='color:#8899aa;'>SSEC/CIMSS · Pavolonis 2013 · "
-            f"GOES-19</span></div>",
+            f"<span style='color:#c0ccd8;'>{aviso_corrimiento_sala(corto=True)}"
+            f"</span><span style='color:#8899aa;'>SSEC/CIMSS · GOES-19</span></div>",
             unsafe_allow_html=True,
         )
         st.markdown(_resumen_volcat_html(_TV_SENALES), unsafe_allow_html=True)
         return 2
-    return 1
 
 
 def _resumen_volcat_html(guardado: tuple | None, ahora=None) -> str:

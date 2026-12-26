@@ -1032,7 +1032,7 @@ AVISO_CALOR_NOCTURNO = ("Indicador propio a 3,9 µm, sólo de noche, ve sobre ~1
 
 _ESTADO_CALOR_TXT = {
     "encendido": "Calor en el cráter sobre ~10 MW",
-    "bajo_limite": "Sin calor sobre ~10 MW",
+    "bajo_limite": "No se midió calor sobre ~10 MW",
     "sin_dato": "Calor nocturno sin dato",
     "de_dia": "Calor nocturno: sólo de noche",
 }
@@ -1048,10 +1048,15 @@ def estado_calor_nocturno(res: dict, noche_txt: str = "") -> dict:
     ``res`` es la salida de ``src.process.vrp_nocturno.estado_noche``. Devuelve
     ``{color, titulo, detalle, verificado}``:
 
-    - ``encendido`` -> rojo anaranjado, con cuántos cuadros visibles pasaron 10 MW
+    - ``encendido`` -> rojo anaranjado, con cuántos cuadros útiles pasaron 10 MW
       y la potencia máxima.
-    - ``bajo_limite`` -> azul, NUNCA verde: el cráter se vio y no hubo calor sobre
-      ~10 MW, lo que no descarta actividad débil.
+    - ``bajo_limite`` -> azul, NUNCA verde: no se midió calor sobre ~10 MW, lo que
+      no descarta actividad débil ni un cráter tapado.
+
+    El texto no dice "cráter visible": la regla sólo descarta los cuadros en que el
+    cráter está más de 4 K bajo su cielo despejado, o sea con nube fría encima. Una
+    nube baja, casi tan tibia como el suelo, pasa esa vara y tapa el calor igual
+    (25-12-2026: NOAA marcaba nube en 96 de los 115 casos contados como vistos).
     - ``sin_dato`` -> gris "s/d": nube sobre el cráter o sin cuadros. No es calma.
     - ``de_dia`` -> gris: de día el 3,9 µm suma sol reflejado y no se evalúa.
     """
@@ -1061,12 +1066,13 @@ def estado_calor_nocturno(res: dict, noche_txt: str = "") -> dict:
     nv, k = res.get("n_visibles", 0), res.get("n_sobre_umbral", 0)
     if estado == "encendido":
         color = COLOR_CALOR_ENCENDIDO
-        detalle = (f"{pre}{k} de {nv} cuadros con el cráter visible sobre 10 MW, "
+        detalle = (f"{pre}{k} de {nv} cuadros sin nube fría encima sobre 10 MW, "
                    f"máximo {_mw(res.get('vrp_max_mw'))}")
     elif estado == "bajo_limite":
         color = COLOR_BAJO_LIMITE
-        detalle = (f"{pre}cráter visible en {nv} cuadros, {k} sobre 10 MW. "
-                   "No descarta actividad térmica débil (bajo ~10 MW)")
+        detalle = (f"{pre}{nv} cuadros sin nube fría sobre el cráter, {k} sobre "
+                   "10 MW. No descarta actividad débil (bajo ~10 MW) ni una nube "
+                   "baja tibia, que tapa el calor y esta regla no distingue")
     elif estado == "de_dia":
         color = COLOR_SIN_DATO
         detalle = f"{pre}de día no se evalúa (sol reflejado a 3,9 µm)"

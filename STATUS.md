@@ -30,7 +30,7 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 | Hugging Face | `build-20261226-1425-f38ee79f`, revisado en la app de noche (build anterior) y de día |
 | Suite | 1.344 pasan, 1 omitida (pide clave de FIRMS) |
 | Serie FRP | el escalón por los focos persistentes parte en la corrida del 26-12-2026 08:41 UTC (`1bf90760`) |
-| PR 177, reloj externo | revisado, sin choque con main; espera decisión, token y cron-job.org |
+| PR 177, reloj externo | en main, aprobado por Nicolás el 26-12; **no corre solo todavía**: Nicolás crea el token y el trabajo en cron-job.org (`CRON_EXTERNO.md`). Después: revisar `reloj.yml` y bajar `LIMITE_H` del aviso de vigencia de 24 a 2 o 3 h |
 | Auditoría | detalle por hallazgo en `docs\auditoria_2026-12\s43_restantes.csv` de la carpeta principal (sólo en disco) |
 
 ### b. Qué cambió de criterio
@@ -42,7 +42,7 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ### c. Pendientes
 
-- **Decide Nicolás:** PR 177; textos de la serie "% con firma de ceniza" (PR 195); área mínima de la altura propia; opacidad y bandera de calidad (PR 194); hot spots y VOLCAT en el mosaico; reserva de DIFROL; borrados propuestos en el PR 187; token de GitHub de `settings.json`.
+- **Decide Nicolás:** textos de la serie "% con firma de ceniza" (PR 195); área mínima de la altura propia; opacidad y bandera de calidad (PR 194); hot spots y VOLCAT en el mosaico; reserva de DIFROL; borrados propuestos en el PR 187; token de GitHub de `settings.json`.
 - **Correos, de a uno, sin enviar:** cámaras del OVDAS (falta destinatario), Pavolonis v8 y cotas RNVV. Los textos no van a git.
 - **Aviso a la RNVV:** Corcovado (2.960 m en la ficha, 2.072 m en el terreno) y Hornopirén (2.150 y 1.566). **Corrección:** Corcovado y Macá no estaban intercambiadas; la ficha de Macá está bien.
 - **Sin ver:** la tira de altura con los tres métodos y una pluma real; descargar un loop desde la app publicada; el GeoTIFF en QGIS.

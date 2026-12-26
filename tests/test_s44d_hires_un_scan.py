@@ -95,3 +95,14 @@ def test_el_loop_rotula_con_la_hora_del_scan_usado(bucket):
     bucket([T0 + 2 * MIN10])
     ts, frames = L._generate_scan(T0, SCOPES)
     assert ts == "20261215165000" and "villarrica" in frames
+
+
+def test_el_backfill_tampoco_mezcla_scans(bucket):
+    """Regenerar una fecha vieja usa la misma regla: scan único y a menos de 30 min."""
+    from src.process.historic_l1b_rgb import _bajar_mismo_scan
+    bucket([T0 - MIN10, T0], sin={(1, T0)})
+    assert _bajar_mismo_scan(T0, [1, 2, 3]) is None
+    bucket([T0 - MIN10, T0])
+    assert {goes_s3._scan_start(p.name) for p in _bajar_mismo_scan(T0, [1, 2, 3]).values()} == {T0}
+    bucket([T0 - 5 * MIN10])
+    assert _bajar_mismo_scan(T0, [2]) is None

@@ -1,6 +1,7 @@
 """Generación de productos volcánicos desde L1b GOES-19 para fechas históricas.
 
-Motivo (el "por qué"): RAMMB/CIRA SLIDER solo archiva ~9-10 meses de frames.
+Motivo (el "por qué"): RAMMB/CIRA SLIDER borra lo viejo: medido el 15-11-2026
+guardaba un tramo continuo de 76 días y días sueltos más atrás.
 El bucket S3 `noaa-goes19` guarda las bandas L1b crudas de forma indefinida
 (desde abril 2025, cuando GOES-19 pasó a GOES-East). Por eso, cuando RAMMB no
 tiene un frame para una fecha, podemos REGENERAR el producto desde las bandas
@@ -27,14 +28,14 @@ empaquetado por-producto para usarse como FALLBACK frame-a-frame en el backfill.
 from __future__ import annotations
 
 import logging
-import threading
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
+from pathlib import Path
 
 import numpy as np
 import xarray as xr
 
-from src.config import RAW_DIR
-from src.fetch.goes_s3 import _get_fs, list_band_files, open_band
+from src.fetch.goes_s3 import _get_fs  # noqa: F401  (test_granule_select: instancia única)
+from src.fetch.goes_s3 import _scan_start, download_band_near, open_band
 from src.process.ash_detection import compute_btd_split_window
 from src.process.ash_rgb import generate_ash_rgb, generate_ash_so2_rgb
 from src.process.brightness_temp import rad_to_bt
@@ -55,80 +56,27 @@ PRODUCT_BANDS: dict[str, list[int]] = {
 
 DAY_NIGHT_THRESHOLD_DEG = 5.0
 
-# Locks por-archivo: el backfill llama fetch_l1b_rgb desde varios threads
-# (productos/scopes en paralelo) y distintos productos comparten bandas (14 va
-# en ash, so2 y btd). Sin esto, dos threads bajarían el MISMO full-disk a la vez
-# sobre el mismo path → archivo corrupto. Con el lock, el segundo cae al cache.
-_DL_LOCKS: dict[str, threading.Lock] = {}
-_DL_LOCKS_GUARD = threading.Lock()
 
+def _bajar_mismo_scan(dt: datetime, bands: list[int]) -> dict[int, Path] | None:
+    """Las bandas del scan más cercano a `dt`, o None si falta alguna.
 
-def _lock_for(filename: str) -> threading.Lock:
-    with _DL_LOCKS_GUARD:
-        lk = _DL_LOCKS.get(filename)
-        if lk is None:
-            lk = threading.Lock()
-            _DL_LOCKS[filename] = lk
-        return lk
-
-
-def _parse_scan_start(remote_path: str) -> datetime | None:
-    """Hora de inicio del scan desde el nombre `..._sYYYYDDDHHMMSSm_...`."""
-    fname = remote_path.split("/")[-1]
-    try:
-        i = fname.index("_s") + 2
-        ts = fname[i:i + 13]  # YYYYDDDHHMMSS
-        year = int(ts[:4]); doy = int(ts[4:7])
-        hh = int(ts[7:9]); mm = int(ts[9:11]); ss = int(ts[11:13])
-        return (datetime(year, 1, 1, hh, mm, ss, tzinfo=timezone.utc)
-                + timedelta(days=doy - 1))
-    except Exception:
-        return None
-
-
-def _download_band_nearest(dt: datetime, band: int, use_cache: bool = True):
-    """Descargar la banda L1b cuyo scan es MÁS CERCANO a `dt`.
-
-    El `download_band` de goes_s3 toma `files[-1]` (el último scan de la hora),
-    lo cual para un backfill rompe la evolución temporal: todos los ts de una
-    misma hora caerían en el mismo scan (~:50). Acá listamos la hora pedida ±1h
-    y elegimos el scan con menor gap al timestamp objetivo.
-
-    Devuelve un Path local (descargado/cacheado) o None.
+    Todas tienen que ser del MISMO scan: con un hueco de NOAA la más cercana de cada
+    una puede ser distinta, y mezclarlas pinta colores que no existen (mismo guard que
+    ``scene.py`` y ``hires_pipeline.py``). La descarga es atómica y con lock por
+    archivo: el backfill pide productos con bandas en común desde varios hilos.
     """
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    candidates: list[str] = []
-    for h_off in (-1, 0, 1):
-        candidates.extend(list_band_files(dt + timedelta(hours=h_off), band))
-    if not candidates:
-        logger.warning("L1b banda %d: sin archivos cerca de %s", band, dt.isoformat())
+    paths = {}
+    for b in bands:
+        p = download_band_near(dt, b)
+        if p is None:
+            logger.warning("L1b: falta la banda %d cerca de %s", b, dt.isoformat())
+            return None
+        paths[b] = p
+    inicios = {b: _scan_start(Path(p).name) for b, p in paths.items()}
+    if len(set(inicios.values())) > 1:
+        logger.warning("L1b: bandas de scans distintos cerca de %s: %s", dt.isoformat(), inicios)
         return None
-
-    best, best_gap = None, None
-    for rp in candidates:
-        sdt = _parse_scan_start(rp)
-        if sdt is None:
-            continue
-        gap = abs((sdt - dt).total_seconds())
-        if best_gap is None or gap < best_gap:
-            best, best_gap = rp, gap
-    if best is None:
-        return None
-
-    filename = best.split("/")[-1]
-    local_path = RAW_DIR / filename
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
-    if use_cache and local_path.exists():
-        return local_path
-    # Serializar la descarga de este archivo entre threads (ver _DL_LOCKS).
-    with _lock_for(filename):
-        if use_cache and local_path.exists():
-            return local_path  # otro thread lo bajó mientras esperábamos
-        logger.info("L1b banda %d: descargando %s (gap %.0fs)", band, filename,
-                    best_gap or 0)
-        _get_fs().get(best, str(local_path))
-    return local_path
+    return paths
 
 
 def _downsample_2x(arr: np.ndarray) -> np.ndarray:
@@ -160,13 +108,9 @@ def _btd_to_rgb(btd: np.ndarray, vmin: float = -4.0, vmax: float = 4.0
 def _ir_product(product: str, dt: datetime, bounds: dict) -> np.ndarray | None:
     """Productos IR (ash/so2/btd): bandas 2km, mismo grid, crop directo."""
     bands = PRODUCT_BANDS[product]
-    paths = {}
-    for b in bands:
-        p = _download_band_nearest(dt, b)
-        if p is None:
-            logger.warning("L1b %s: falta banda %d", product, b)
-            return None
-        paths[b] = p
+    paths = _bajar_mismo_scan(dt, bands)
+    if paths is None:
+        return None
     datasets = {b: open_band(p) for b, p in paths.items()}
     try:
         bts = {b: rad_to_bt(ds) for b, ds in datasets.items()}
@@ -205,15 +149,8 @@ def _geocolor_product(dt: datetime, bounds: dict) -> np.ndarray | None:
     is_day = sun_alt >= DAY_NIGHT_THRESHOLD_DEG
 
     if is_day:
-        paths = {}
-        for b in (1, 2, 3):
-            p = _download_band_nearest(dt, b)
-            if p is None:
-                logger.warning("L1b geocolor: falta banda visible %d", b)
-                is_day = False
-                break
-            paths[b] = p
-        if is_day:
+        paths = _bajar_mismo_scan(dt, [1, 2, 3])
+        if paths is not None:
             datasets = {b: open_band(p) for b, p in paths.items()}
             try:
                 refl = {b: rad_to_reflectance(datasets[b]["Rad"], datasets[b])
@@ -235,7 +172,7 @@ def _geocolor_product(dt: datetime, bounds: dict) -> np.ndarray | None:
                     ds.close()
 
     # Noche (o sin visibles): IR pseudo-color desde banda 13.
-    p13 = _download_band_nearest(dt, 13)
+    p13 = download_band_near(dt, 13)
     if p13 is None:
         logger.warning("L1b geocolor: sin banda 13 para fallback nocturno")
         return None

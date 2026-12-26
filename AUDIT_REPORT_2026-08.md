@@ -1,4 +1,6 @@
 # AUDIT REPORT — agosto 2026 (3ª auditoría multi-agente)
+
+> **Documento histórico.** Auditoría de agosto de 2026. Describe el código de esa fecha y no es una lista de pendientes; el estado vigente está en [`STATUS.md`](STATUS.md).
 > Generado por un workflow de 6 finders paralelos + verificación adversarial de los
 > bugs med/high. **La ola 1 ya está desplegada** (PR #16, commit 8356ae8, 211 tests,
 > HF RUNNING) — los ítems marcados ✅ están arreglados; el resto es el backlog de la

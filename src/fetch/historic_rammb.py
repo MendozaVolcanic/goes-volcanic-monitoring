@@ -29,12 +29,10 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 
 import numpy as np
-import requests
 
 from src.fetch.rammb_slider import (
     BASE_URL, SATELLITE, SECTOR, _get_session,
-    fetch_stitched_frame, get_tiles_for_bounds, reproject_to_latlon,
-    get_tile_size,
+    get_tiles_for_bounds, reproject_to_latlon,
 )
 
 # Constante fisica canonical desde src/config (con try/except fallback,
@@ -121,7 +119,6 @@ def generate_timestamps(date_str: str, start_hhmm: str, end_hhmm: str,
     # Redondear start hacia ARRIBA al multiplo de cadence_min mas cercano,
     # end hacia ABAJO. Asi el rango contiene scans existentes.
     base = datetime(int(yyyy), int(mm), int(dd))
-    start_dt = base + timedelta(hours=start_h, minutes=start_m)
     end_dt = base + timedelta(hours=end_h, minutes=end_m)
 
     # Primer scan >= start

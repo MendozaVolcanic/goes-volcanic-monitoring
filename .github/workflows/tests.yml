@@ -22,10 +22,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'   # = produccion (pyproject requires-python ==3.12.*; fix audit W5)
           cache: 'pip'
@@ -33,7 +33,9 @@ jobs:
       - name: Instalar dependencias runtime + pytest
         run: |
           pip install -r requirements.txt
-          pip install pytest pytest-xdist
+          # eccodes: sin el, las pruebas que decodifican el GFS archivado se saltaban
+          # siempre. La app no lo usa; por eso no esta en requirements.txt.
+          pip install pytest pytest-xdist "eccodes<3"
 
       - name: Run tests
         run: pytest tests/ -v --tb=short -n auto
@@ -52,10 +54,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -68,7 +70,8 @@ jobs:
       - name: Los scripts de los cron importan
         run: |
           for s in build_frp_timeline build_calor_nocturno build_hires_cache \
-                   build_hires_loop_cache build_animation_cache build_backfill; do
+                   build_hires_loop_cache build_animation_cache build_backfill \
+                   generate_lascar_report; do
             echo "== $s"
             PYTHONPATH=. python -c "import importlib; importlib.import_module('scripts.$s')"
           done

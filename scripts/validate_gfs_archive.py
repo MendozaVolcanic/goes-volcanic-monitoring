@@ -43,7 +43,7 @@ import numpy as np
 
 from src.fetch.gfs_archive import (fetch_gfs_profile_archive,
                                     fetch_gfs_wind_profile_archive)
-from src.fetch.gfs_profile import fetch_gfs_profile, fetch_gfs_wind_profile
+from src.fetch.gfs_profile import fetch_gfs_profile
 
 
 def _interp_T(levels, z):

@@ -1,6 +1,6 @@
 # Ficha de Transparencia Algorítmica — Monitoreo Volcánico GOES-19 (dashboard + retrieval de altura de pluma)
 
-**Identificador interno:** SDA-GOES-01   **Versión:** v2.13, 2026-12-26
+**Identificador interno:** SDA-GOES-01   **Versión:** v2.14, 2026-12-26
 *(Resolución CPLT N°372; ver `GUIA_MAESTRA_TRANSPARENCIA_ALGORITMICA.md` del workspace)*
 
 > **Qué cambió respecto de la v1.0 (2026-07-01):** ver §"Historial de versiones" al final.
@@ -170,9 +170,9 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
     lo dicen.
 
 ### A.3 Filtro de hot spots FDCF (NOAA L2) + filtro de proximidad a volcán
-- **Archivos:** `src/fetch/goes_fdcf.py:64` (`HOTSPOT_MASK_VALUES`),
-  `:70` (`PERSISTENT_MASK_VALUES`), `:78` (`HIGH_CONF_MASK`), `:380`
-  (`extract_hotspots`); y `dashboard/map_helpers.py:100` (`filter_hotspots_near_volcanoes`).
+- **Archivos:** `src/fetch/goes_fdcf.py` (`HOTSPOT_MASK_VALUES`,
+  `PERSISTENT_MASK_VALUES`, `HIGH_CONF_MASK`, `extract_hotspots`) y
+  `dashboard/map_helpers.py` (`filter_hotspots_near_volcanoes`).
 - **Qué decide:** qué píxeles calientes del producto FDCF de NOAA se muestran
   como "hot spot volcánico" en el dashboard — y, desde ago-2026, cuáles
   **disparan automáticamente** el retrieval de altura (ver §A.4).
@@ -241,7 +241,7 @@ declara qué decide, con qué umbral, con qué fuente y cuál es su límite cono
   cuesta ~78 MB y ~90 s (bandas L1b C11/C14/C15, medido contra S3 con caché
   frío), así que en la vista de volcán se dispara sólo en dos casos:
   (a) **automáticamente** cuando el producto FDCF de NOAA reporta un *hot spot*
-  dentro del encuadre (`modo_guardia_volcan.py`, línea 971: `auto = bool(hotspots)`),
+  dentro del encuadre (`modo_guardia_volcan.py`, función `_tira_altura_propia`: `auto = bool(hotspots)`),
   y (b) **a pedido del operador**, con un botón siempre disponible que declara
   el costo antes de gastarlo. Sin hot spot, el aviso dice si NOAA pudo ver el cráter:
   con nube, que no haya foco no descarta calor. Cuando el disparo es automático, la interfaz lo
@@ -289,7 +289,8 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
 - **Archivos:** `src/fetch/granule_select.py` (`SCAN_MAX_GAP_S`,
   `nearest_granule_key(..., max_gap_s)`), aplicado en
   `goes_s3.download_band_at`, `goes_fdcf.fetch_hotspots_at_time` (y su alias
-  `frp_timeline.fetch_scan_sliced`) y `goes_acha.fetch_acha_height_at`.
+  `frp_timeline.fetch_scan_sliced`) y `goes_acha.fetch_acha_height_at`. Desde v2.14,
+  también en el GeoColor de 0,5 km y en la regeneración de fechas viejas.
 - **Qué decide:** si el gránulo más cercano al instante pedido está lo bastante
   cerca para usarse como *el scan de ese instante*. Si su inicio de scan dista
   más de **30 min**, el sistema lo trata como **no verificable** (sin banda, sin
@@ -409,13 +410,17 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
   faltan en la serie y hasta qué hora llega la serie, con el aviso "atrasada"
   si va más de 30 min detrás del último scan que NOAA ya publicó (scan de :00 o
   :30 de hace 15 min o más).
-- **Serie:** el workflow corre cada 10 min, con grupo de concurrency propio
+- **Serie:** el workflow pide correr cada 10 min (GitHub lo corre cada 3 a 10 h, medido
+  entre el 19 y el 26-12-2026), con grupo de concurrency propio
   (`calor-nocturno`), y baja C07 y C14 de ABI L1b RadF sólo en las ventanas de
   25 × 25 píxeles de los 44 volcanes (lectura por rebanada, sin bajar el disco
   entero). Guarda una fila por cuadro y por volcán de noche, para la última
   noche terminada, sus 7 previas (las que pide la referencia de cielo
   despejado) y la que esté en curso. Rellena huecos del más nuevo al más viejo
   con presupuesto por corrida (`--gap-fill`), porque GitHub atrasa los cron.
+  La serie anota dónde midió cada volcán (`sitios`): si su coordenada o su cota
+  cambian en el catálogo y eso mueve los píxeles, sus cuadros viejos se descartan y el
+  volcán queda "sin dato" hasta juntar una referencia nueva (v2.14).
   **Un cuadro que falta es un hueco, nunca un cero**: una lectura fallida se
   reintenta en la corrida siguiente y un gránulo que NOAA no publicó en 2 h se
   anota en `sin_granulo`.
@@ -506,7 +511,7 @@ bajo la cota del volcán. Eso significa "no se encontró ceniza IR-opaca", no
 
 ### B.5 La ceniza ópticamente gruesa puede etiquetarse "hielo" (limitación abierta)
 Hallazgo confirmado en la auditoría del 30-ago-2026 sobre
-`src/process/beta_ratios.py:83` (`classify_composition`). Cuando la pluma es **ópticamente gruesa** (cerca
+`src/process/beta_ratios.py` (`classify_composition`). Cuando la pluma es **ópticamente gruesa** (cerca
 del cráter, temprano en la erupción: el caso peligroso) la emisividad satura y
 β → 1, que es la firma del hielo. Reproducido con los coeficientes Planck reales:
 con `t11 = 0,001`, β(12,11) = 0,896 → etiqueta `hielo`, `is_ash = False`. Y esa
@@ -522,17 +527,20 @@ medir con qué frecuencia salta el aviso ahora. El problema de la pluma gruesa c
 β → 1 sigue igual. Los β-ratios de
 Pavolonis discriminan composición en el régimen **semitransparente**; usarlos
 fuera de él sin un guard de opacidad les pide algo que no pueden dar.
-**Estado: limitación conocida, sin corregir a la fecha de esta versión.** Mientras
-tanto, el aviso de posible falso positivo debe leerse como una señal débil y
-nunca como razón para descartar una detección.
+**Estado: limitación conocida, sin corregir a la fecha de esta versión.** Desde
+v2.14 el propio aviso dice que una pluma opaca da lo mismo aunque sea ceniza y que
+no la descarta. Un guard de opacidad exige un umbral que todavía no se ha medido.
 
 ### B.6 Otras cosas que el retrieval sabe y todavía no muestra (audit ago-2026 §3.4)
 - *(Resuelto en dic-2026.)* El tope no conocía la cumbre: ahora la app la pasa al
   cálculo y un tope a más de 0,8 km bajo ella lleva el aviso "tope bajo la
   cumbre". Se marca, no se corrige el número.
 - *(Resuelto.)* El **desfase temporal del perfil GFS** se muestra junto al tope.
-- `solar_elevation` no aplica ecuación del tiempo (error medido de hasta 4,0°),
-  y gobierna el switch día/noche con umbral de 5°.
+- *(Resuelto en v2.14.)* `solar_elevation`, que decide día o noche en el GeoColor de
+  0,5 km con umbral de 5°, no aplicaba la ecuación del tiempo y erraba hasta 4,0°. Ahora
+  usa la fórmula de la NOAA: error máximo 0,46° en un año y tres latitudes de Chile.
+- Los indicadores de calidad por píxel (`DQF`) de las bandas L1b no se leen: un píxel
+  que NOAA marca como dudoso entra igual al cálculo. Sin medir cuántos son.
 
 ### B.7 Uso EXCLUIDO: alerta aeronáutica / flight levels
 **Este sistema no sirve para decidir niveles de vuelo ni para emitir avisos
@@ -547,7 +555,7 @@ Dos hallazgos que la verificación adversarial del 30-ago-2026 **refutó como bu
 pero que dependen de una condición del entorno, y por eso quedan registrados:
 
 1. **Guard de tropopausa** — `src/process/wen_rose_height.py` (comentario en
-   `_revert_unreliable`, líneas 416 y 427): si `_tropopause` devolviera `None`, el
+   `_revert_unreliable`): si `_tropopause` devolviera `None`, el
    umbral pasa a `+inf` y el guard de *runaway* se apaga entero. Se refutó porque
    el **único proveedor de perfil cableado es Open-Meteo** (`scene.acquire_ash_scene`)
    y su API no devuelve nulls: verificado sobre Láscar, 72 h × 19 niveles, 0 nulls
@@ -642,6 +650,25 @@ conectarlos exige actualizar esta ficha.
 ---
 
 ## Historial de versiones
+
+### v2.14: 2026-12-26 (lo que corre solo: scans, reintentos y serie de calor)
+**No cambia ningún umbral, máscara ni altura.**
+- **Calor nocturno (§A.8):** la serie descarta los cuadros medidos en otra coordenada.
+  Corcovado y Tatara-San Pedro, corregidos en v2.13, quedan "sin dato" una o dos noches.
+- **Hot spots, ACHA y LVTPF (§A.3, §A.4):** el listado y la lectura en S3 se intentan tres
+  veces, con pausa. Agotados los intentos el resultado es el mismo de antes: no
+  verificable, nunca cero, y la falla no se memoriza.
+- **GeoColor de 0,5 km:** las bandas tienen que ser del mismo scan y la hora que se muestra
+  es la de ese scan. Antes cada banda tomaba el último archivo de la hora. El paso de día a
+  noche usa la elevación solar corregida (§B.6), así que puede moverse hasta un cuarto de
+  hora; el umbral de 5° es el mismo.
+- **Altura propia (§B.5):** dos avisos de texto. Uno nuevo cuando la firma está tan tibia
+  como el fondo y no se pudo corregir, que antes se leía como pluma opaca; y el de
+  composición aclara que no descarta ceniza.
+- **Informe de Láscar en PDF (manual):** mostraba el porcentaje de la serie multiplicado
+  por 100 y decía "sin hot spots en 24 h" habiendo leído una. Ahora lee los 144 scans y
+  dice en cuántos NOAA vio el cráter. Los PDF generados antes tienen ese error.
+- Las citas al código van por nombre de función, no por número de línea.
 
 ### v2.13: 2026-12-26 (falsa calma, hot spots persistentes, altura propia y colores)
 **Cambia lo que ve el operador y cuándo se muestra una altura. No cambian el umbral ni la
@@ -855,12 +882,12 @@ ninguna detección ni cifra: cambia lo que la página afirma cuando no puede sab
   componentes en producción; §A y §C separan lo cableado de lo que no lo está.
 
 **Agregado**
-- §A.2 — indicador de SO₂ propio (`ash_rgb.py:105`, umbral −3 K), que clasificaba
+- §A.2 — indicador de SO₂ propio (`ash_rgb.py`, umbral −3 K), que clasificaba
   en producción sin figurar en la ficha, con sus límites (cualitativo, falsos
   positivos por vapor de agua y emisividad de superficie, sin altura asociada) y
   la aclaración de que el panel SO₂ de la vista de volcán es RAMMB, no éste.
-- §A.3 — filtro de hot spots FDCF (`goes_fdcf.py:66/72`) y filtro de proximidad de
-  30 km (`map_helpers.py:98`), con las categorías `Mask` aceptadas, el modo
+- §A.3 — filtro de hot spots FDCF (`goes_fdcf.py`) y filtro de proximidad de
+  30 km (`map_helpers.py`), con las categorías `Mask` aceptadas, el modo
   `high_conf_only` apagado por defecto, y el límite mayor: el algoritmo de NOAA
   está optimizado para incendios y **no detecta erupciones explosivas con ceniza
   fría**.
@@ -869,7 +896,7 @@ ninguna detección ni cifra: cambia lo que la página afirma cuando no puede sab
 - §B completo — límites y sesgos explícitos: resolución IR 2 km y qué significan
   de verdad los sectores VOLCAT "250 m/500 m"; sesgo IR −0,4 a −0,8 km; banda
   fiable 3–12 km; sin altura sobre plumas de gas; **ceniza opaca clasificada como
-  hielo** (`beta_ratios.py:280`, confirmado hoy, sin corregir); brechas del §3.4
+  hielo** (`beta_ratios.py`, confirmado ese día, sin corregir); brechas del §3.4
   del audit; y el **uso excluido: alerta aeronáutica / flight levels**.
 - §B.8 — dos riesgos latentes que la verificación adversarial refutó (guard de
   tropopausa de `wen_rose_height.py` y dependencia de `well_constrained` respecto

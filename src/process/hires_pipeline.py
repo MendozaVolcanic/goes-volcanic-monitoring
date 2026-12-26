@@ -33,12 +33,17 @@ from __future__ import annotations
 
 import logging
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 import xarray as xr
 
-from src.fetch.goes_s3 import download_band, open_band
+# `download_band_near` y no `goes_s3.download_band`: ese toma el ÚLTIMO archivo de la
+# hora de cada banda, y mientras NOAA sube un scan las bandas quedaban de scans
+# distintos, selladas con una sola hora.
+from src.fetch.goes_s3 import _scan_start, open_band
+from src.fetch.goes_s3 import download_band_near as download_band
 from src.process.brightness_temp import rad_to_bt
 from src.process.geo import bbox_indices, crop_to_bounds, get_lat_lon
 from src.process.geocolor_lite import (
@@ -147,6 +152,28 @@ def _download_bands_parallel(dt: datetime, bands: list[int]) -> dict[int, str]:
     return out
 
 
+def _solo_el_mismo_scan(band_paths: dict[int, str]) -> tuple[dict[int, str], datetime | None]:
+    """(bandas del scan de B2, inicio de ese scan).
+
+    POR QUÉ: el color mezcla B1, B2 y B3 píxel a píxel. Con 10 min entre bandas la
+    nube o la pluma ya se movió y sale con franjas de color que no existen. Una
+    banda de otro scan se descarta, igual que el guard de ``scene.py``.
+    """
+    inicios = {b: _scan_start(Path(p).name) for b, p in band_paths.items()}
+    ref = inicios[2]
+    fuera = {b: t for b, t in inicios.items() if t != ref}
+    if fuera:
+        logger.error("hi-res: B2 es del scan %s; se descartan bandas de otro: %s", ref, fuera)
+    return {b: p for b, p in band_paths.items() if b not in fuera}, ref
+
+
+def hora_sello(meta: dict[str, dict], pedida: datetime) -> datetime:
+    """Hora con que se rotula lo publicado: la del scan usado, al minuto (así se
+    nombran los archivos del release); la pedida si no se usó ninguno."""
+    usados = [m["scan_dt"] for m in meta.values() if m.get("scan_dt")]
+    return (usados[0] if usados else pedida).replace(second=0, microsecond=0)
+
+
 def build_hires_for_scopes(
     dt: datetime,
     scopes: dict[str, dict],
@@ -169,7 +196,9 @@ def build_hires_for_scopes(
         Tupla `(images, meta)`:
           - `images`: dict scope_id -> numpy (H,W,3) uint8 RGB (None si fallo)
           - `meta`:   dict scope_id -> {"sun_alt": float (deg),
-                                         "render": str}
+                                         "render": str,
+                                         "scan_dt": inicio real del scan usado
+                                                    o None}
             donde render ∈ {"visible_color", "visible_mono", "ir_pseudo",
                            "skip_night", "no_data", "error"}.
     """
@@ -187,6 +216,8 @@ def build_hires_for_scopes(
         logger.error("Banda 2 indispensable no disponible")
         return ({sid: None for sid in scopes},
                 {sid: {"render": "no_data", "sun_alt": None} for sid in scopes})
+
+    band_paths, scan_dt = _solo_el_mismo_scan(band_paths)
 
     # 2. Abrir datasets en modo LAZY (no materializamos Rad full-disk).
     #    AMBOS modes hacen super-bbox slicing: jamas allocamos full-disk ni
@@ -306,10 +337,11 @@ def build_hires_for_scopes(
             "lat_min": lat_c - radius_deg, "lat_max": lat_c + radius_deg,
             "lon_min": lon_c - radius_deg, "lon_max": lon_c + radius_deg,
         }
-        sun_alt = solar_elevation(lat_c, lon_c, dt)
+        sun_alt = solar_elevation(lat_c, lon_c, scan_dt or dt)
         is_day = sun_alt >= DAY_NIGHT_THRESHOLD_DEG
 
-        out_meta[sid] = {"sun_alt": round(sun_alt, 1), "render": None}
+        out_meta[sid] = {"sun_alt": round(sun_alt, 1), "render": None,
+                         "scan_dt": scan_dt}
         try:
             if mode == "mono_05km":
                 # Modo 0.5 km/px: solo banda 2 monocromatica.

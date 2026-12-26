@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-25 (cierre de S42, bloque "## 0." abajo; el cierre de S41 queda como 0-prev60; S40 queda como 0-prev59: verificación sin cambios; el cierre de S39 queda como 0-prev58, el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-26 (cierre de S42 y S43, bloque "## 0." abajo; las líneas de Chillán de S42 quedan como 0-prev61; el cierre de S41 queda como 0-prev60; S40 queda como 0-prev59: verificación sin cambios; el cierre de S39 queda como 0-prev58, el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,46 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. Cierre de S42, 2026-12-25 (1,6 µm, pulsos del OVDAS y polares: SIN PODER, GOES de 2026 sin leer; Popocatépetl no aporta; aparece un registro interno de cámaras del OVDAS; falta saber cuándo el cráter NO emite)
+## 0. Cierre de S42 y S43, 2026-12-26 (auditoría completa de la app: 135 defectos, 16 graves; siete PR de arreglos, 184 a 190, con fusión aprobada; sigue la coordinadora S44)
+
+Lo de Chillán está en 0-prev61. Este bloque cubre la aplicación y lo que sigue.
+
+### a. Todo en una pantalla
+
+| Qué | Estado |
+|---|---|
+| PR 179, 178, 176, 171, 180, 183, 181 y 182 | en main; 169, 170, 172 y 175 cerrados |
+| Hugging Face | `build-20261225-1704-8e269909`: trae hasta el PR 176; **no** los arreglos de la auditoría |
+| Auditoría S43 | sólo en disco: `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\Goes\docs\auditoria_2026-12\` (`INFORME.md`, `HALLAZGOS.csv`, `estado_pendientes.csv`) |
+| PR 184 a 190 | fusión aprobada por Nicolás el 26-12; la hace S43 en el orden 184, 186, 190, 189, 188, 187, 185, y deja abierto un PR final |
+| Despliegue de esos arreglos | sin aprobar todavía |
+| PR 177, reloj externo | abierto; pide además configurar cron-job.org |
+
+### b. Cambios de criterio que entran con esos PR
+
+- Los focos persistentes de NOAA (categorías 30 a 35) se incluyen. **La serie FRP tiene un escalón** el día en que entren: los días guardados no se recalculan. Anotarlo en el paper.
+- La altura propia exige señal de ceniza a 30 km o menos del volcán: falsas alturas de 13,2 a 2,9 %; de 24 erupciones, las que reciben altura bajan de 15 a 12.
+- Un cráter con nube, o que NOAA no procesa, sale "s/d" en gris y no cero en verde.
+
+### c. Cuidado con la prueba ciega S36a
+
+El 25-12, al revisar el Heatmap, una sesión vio una detección de calor de NOAA del 19-12-2026 a 50 km o menos de Nevados de Chillán, y cargó
+en la app imágenes que incluyen el volcán, sin analizarlas. No se abrió S36a ni las pasadas de S35a. Declararlo antes de la medida del 01-02-2027.
+
+### d. Pendientes
+
+- Decide Nicolás: desplegar, PR 177, rotar el token de GitHub de `settings.json` y sus copias, lista de borrado (PR 187), serie de SO2.
+- Envíos, de a uno y con su visto bueno sobre el texto y el destinatario: correo a Pavolonis y planillas para las cámaras del OVDAS.
+- Aviso a SERNAGEOMIN: en las fichas RNVV las cotas de Corcovado (2.960 m) y Macá (2.265 m) parecen intercambiadas; comprobar antes.
+- Sin ver en la app: la tira de altura con una altura real.
+- Auditoría: 101 defectos sin segunda revisión; no se revisó la app de noche ni la descarga de loops.
+- Disco: 8 worktrees de S37 a S42 con todo en main (1,7 GB); comparar antes su `settings.local.json`. VOLCAT de otros volcanes y paquetes SSEC en D: son copia
+  única: no borrar.
+- Rutina de los lunes (S35a): la pasada del 15-12 desde el 27-12 y la del 18-12 desde el 30-12.
+
+---
+
+## 0-prev61. Cierre de S42, 2026-12-25 (1,6 µm, pulsos del OVDAS y polares: SIN PODER, GOES de 2026 sin leer; Popocatépetl no aporta; aparece un registro interno de cámaras del OVDAS; falta saber cuándo el cráter NO emite)
 
 Rama `claude/s42-coordinadora` (PR 180). Fusionados el 25-12, aprobado por Nicolás el 25-12: PR 179, 178, 176 y 171; con el 179 entraron 169 y 170,
 y se cerraron 172 y 175, ya contenidos. Sin procesos corriendo. El cambio del 176 está en main y **no** desplegado.

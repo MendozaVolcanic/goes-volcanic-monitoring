@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-26 (cierre de S42 y S43, bloque "## 0." abajo; las líneas de Chillán de S42 quedan como 0-prev61; el cierre de S41 queda como 0-prev60; S40 queda como 0-prev59: verificación sin cambios; el cierre de S39 queda como 0-prev58, el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-26 (S44, bloque "## 0." abajo; el cierre de S42 y S43 queda como 0-prev62; las líneas de Chillán de S42 quedan como 0-prev61; el cierre de S41 queda como 0-prev60; S40 queda como 0-prev59: verificación sin cambios; el cierre de S39 queda como 0-prev58, el trabajo de S39 queda como 0-prev57, el cierre de S38 como 0-prev56, el cierre de S37 como 0-prev55, S37 del 07-12 como 0-prev54, S36 como 0-prev53, S35 como 0-prev52, S34 como 0-prev51; el detalle de S34 queda como 0-prev50, S33 como 0-prev49, S32c como 0-prev48, S32b como 0-prev47, S32a como 0-prev46, S31j como 0-prev45, la coordinadora S31 como 0-prev44, S31i como 0-prev43 y las demás hijas de S31 de 0-prev35 a 0-prev42, la coordinadora S28 como 0-prev34). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,51 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. Cierre de S42 y S43, 2026-12-26 (auditoría completa de la app: 135 defectos, 16 graves; siete PR de arreglos, 184 a 190, con fusión aprobada; sigue la coordinadora S44)
+## 0. S44, 2026-12-26 (arreglos de la auditoría en main y desplegados; revisión de noche y de día; faltan los correos, el PR 177 y las limpiezas)
+
+### a. Todo en una pantalla
+
+| Qué | Estado |
+|---|---|
+| PR 184 a 196 | en main (`f38ee79f`), aprobados por Nicolás el 26-12; pruebas en verde |
+| Hugging Face | `build-20261226-1425-f38ee79f`, revisado en la app de noche (build anterior) y de día |
+| Suite | 1.344 pasan, 1 omitida (pide clave de FIRMS) |
+| Serie FRP | el escalón por los focos persistentes parte en la corrida del 26-12-2026 08:41 UTC (`1bf90760`) |
+| PR 177, reloj externo | revisado, sin choque con main; espera decisión, token y cron-job.org |
+| Auditoría | detalle por hallazgo en `docs\auditoria_2026-12\s43_restantes.csv` de la carpeta principal (sólo en disco) |
+
+### b. Qué cambió de criterio
+
+- Verde sólo si se miró: hot spots, y ahora también "VOLCAT sin detección" (cabecera, resumen y sala), van en gris con el cráter tapado según NOAA.
+- El calor nocturno no dice "cráter visible": su regla descarta nube fría, no nube baja tibia (96 de 115 casos del 25-12; una noche). La regla no se tocó.
+- Viento de un volcán: sólo niveles sobre la cumbre, con margen propio de 500 m, sin referencia.
+- Cotas: Macá 2.265 m y Corcovado 2.072 m. Corcovado, Macá y Tatara-San Pedro quedan una o dos noches sin dato de calor nocturno.
+
+### c. Pendientes
+
+- **Decide Nicolás:** PR 177; textos de la serie "% con firma de ceniza" (PR 195); área mínima de la altura propia; opacidad y bandera de calidad (PR 194); hot spots y VOLCAT en el mosaico; reserva de DIFROL; borrados propuestos en el PR 187; token de GitHub de `settings.json`.
+- **Correos, de a uno, sin enviar:** cámaras del OVDAS (falta destinatario), Pavolonis v8 y cotas RNVV. Los textos no van a git.
+- **Aviso a la RNVV:** Corcovado (2.960 m en la ficha, 2.072 m en el terreno) y Hornopirén (2.150 y 1.566). **Corrección:** Corcovado y Macá no estaban intercambiadas; la ficha de Macá está bien.
+- **Sin ver:** la tira de altura con los tres métodos y una pluma real; descargar un loop desde la app publicada; el GeoTIFF en QGIS.
+- **Sin arreglar:** botón Atrás del navegador (la causa está en `dashboard/navegacion.py`), 529, 128, 418 en `dashboard/`, mutaciones sobre `dashboard/`.
+- **Rutina de los lunes:** revisada, cumple su orden. El 28-12 puede tomar la pasada del 15-12 y el 04-01 la del 18-12.
+- **Chillán:** nada nuevo. Lo reabre la planilla de cámaras llena.
+- **Disco:** worktrees de S37 a S43 limpios y con todo en main; se quitan con el sí de Nicolás, comparando antes su `settings.local.json`.
+
+### d. Cuidado con la prueba ciega S36a
+
+El 26-12 se cargaron en la app vistas de zona, nacionales y de sala que incluyen Nevados de Chillán, y el conteo nacional de VOLCAT y de cráteres con nube,
+que lo cuenta entre los 44. Nadie las analizó para ese volcán. No se abrió S36a ni S35a. Declararlo, junto con lo de 0-prev62 §c, antes de la medida del 01-02-2027.
+
+### e. Lo aprendido
+
+- Un sí reenviado por otra sesión no autoriza una fusión: se pide directo a Nicolás.
+- GitHub puede declarar en conflicto una rama que git une sin choque: se pone la rama al día con main y se fusiona.
+- La sala se revisa con `?vista=guardia&fullscreen=1&tv=1`; sin `fullscreen=1` parece rota y no lo está.
+
+---
+
+## 0-prev62. Cierre de S42 y S43, 2026-12-26 (auditoría completa de la app: 135 defectos, 16 graves; siete PR de arreglos, 184 a 190, con fusión aprobada; sigue la coordinadora S44)
 
 Lo de Chillán está en 0-prev61. Este bloque cubre la aplicación y lo que sigue.
 

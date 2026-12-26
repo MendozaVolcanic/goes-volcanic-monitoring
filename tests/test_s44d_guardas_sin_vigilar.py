@@ -149,3 +149,12 @@ def test_la_cizalla_no_mezcla_bandas_de_dos_scans(synthetic_s3, monkeypatch, des
     monkeypatch.setattr(goes_s3, "_scan_start", lambda n: t + timedelta(
         minutes=desfase_min if "C15" in n else 0))
     assert (_ash_mask_at(t, get_volcano("Lascar"), 0.4) is not None) is hay
+
+
+def test_ningun_robot_que_publica_se_cancela_a_medio_camino():
+    """C07. Cancelar una corrida mientras sube deja el release con cuadros de dos builds."""
+    yaml = pytest.importorskip("yaml")
+    for p in (RAIZ / ".github" / "workflows").glob("*.yml"):
+        if "gh-release-snapshot" in _codigo(p) or "git push" in _codigo(p):
+            c = yaml.safe_load(p.read_text(encoding="utf-8")).get("concurrency") or {}
+            assert c.get("cancel-in-progress", False) is False, p.name

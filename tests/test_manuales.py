@@ -34,15 +34,28 @@ def _constante(nombre_archivo: str, constante: str):
 
 
 def _pestanas(nombre_archivo: str, funcion: str) -> list[list[str]]:
-    """Rótulos literales de cada llamada a `funcion([...])`."""
+    """Rótulos de cada llamada a `funcion([...])` o `funcion(variable)`.
+
+    La lista puede venir en una variable de la vista y un rótulo puede ser un f-string
+    con el número de paneles: se resuelven los dos. Un rótulo que no se pueda resolver
+    hace fallar la prueba; saltárselo sería dejar de vigilar esa pestaña.
+    """
+    from dashboard.views.modo_guardia_volcan import GRID_PANELS
+
+    arbol = ast.parse(_fuente(nombre_archivo))
     out = []
-    for nodo in ast.walk(ast.parse(_fuente(nombre_archivo))):
-        if (isinstance(nodo, ast.Call) and nodo.args
-                and isinstance(nodo.args[0], ast.List)
-                and (getattr(nodo.func, "attr", "") == funcion
-                     or getattr(nodo.func, "id", "") == funcion)):
-            out.append([e.value for e in nodo.args[0].elts
-                        if isinstance(e, ast.Constant)])
+    for nodo in ast.walk(arbol):
+        if not (isinstance(nodo, ast.Call) and nodo.args
+                and funcion in (getattr(nodo.func, "attr", ""),
+                                getattr(nodo.func, "id", ""))):
+            continue
+        lista = nodo.args[0]
+        if isinstance(lista, ast.Name):
+            lista, = [a.value for a in ast.walk(arbol) if isinstance(a, ast.Assign)
+                      and any(getattr(t, "id", "") == nodo.args[0].id
+                              for t in a.targets)]
+        out.append([eval(compile(ast.Expression(e), nombre_archivo, "eval"),
+                         {"GRID_PANELS": GRID_PANELS}) for e in lista.elts])
     return out
 
 

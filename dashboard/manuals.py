@@ -148,7 +148,7 @@ pestañas:
   abajo, la altura, carga, probabilidad o tamaño de partícula de cada zona.
 - **🗺 Mosaico 5 prioritarios**: Nevados de Chillán, Villarrica, Calbuco, Llaima y
   Cordón Caulle, cada uno con Ash RGB, GeoColor y SO2 RGB.
-- **Volcán (4 productos)**: GeoColor, Ash RGB, SO2 RGB y VOLCAT a la vez, para uno
+- **🔬 Volcán (4 productos)**: GeoColor, Ash RGB, SO2 RGB y VOLCAT a la vez, para uno
   de los 8 prioritarios. El orden sigue las preguntas de una emergencia: ¿hay
   columna? (GeoColor), ¿es ceniza? (Ash RGB), ¿puede haber gas? (SO2 RGB), ¿qué
   altura? (VOLCAT). La cabecera trae la señal VOLCAT y el calor nocturno.

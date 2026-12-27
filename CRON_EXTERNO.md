@@ -65,7 +65,8 @@ Guardar y apretar **Test run**: tiene que responder `204`.
 gh run list -R MendozaVolcanic/goes-volcanic-monitoring -w reloj.yml -L 5
 ```
 
-Cada corrida deja un aviso por flujo: lanzado u omitido, y por qué. Para probar sin lanzar:
+Cada corrida deja un aviso por flujo: lanzado u omitido, y por qué. Queda en rojo si no pudo consultar o
+lanzar alguno; los demás se lanzan igual. Para probar sin lanzar:
 
 ```
 gh workflow run reloj.yml -R MendozaVolcanic/goes-volcanic-monitoring -f solo_probar=true

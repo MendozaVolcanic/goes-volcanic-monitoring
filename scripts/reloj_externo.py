@@ -83,7 +83,9 @@ def main() -> int:
         except Exception as e:  # un flujo caído no debe frenar a los demás
             fallas += 1
             print(f"::warning::{flujo}: error al consultar o lanzar: {e}")
-    return 1 if fallas == len(FLUJOS) else 0
+    # Rojo si falla cualquiera: en verde nadie lee el aviso, y la serie detenida
+    # recién la nota `revisar_vigencia.py` a las 24 h.
+    return 1 if fallas else 0
 
 
 if __name__ == "__main__":

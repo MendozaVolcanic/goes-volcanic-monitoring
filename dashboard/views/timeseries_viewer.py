@@ -318,6 +318,15 @@ def _kpis_from_points(points: list[dict]) -> dict:
     }
 
 
+def _textos_kpi(k: dict) -> dict:
+    """Valor de cada tarjeta. Sin ningún cuadro válido no hay valor: "0.00 %" y
+    "estable" decían calma donde sólo falló la descarga."""
+    if not k["n"]:
+        return dict.fromkeys(("ultimo", "maximo", "promedio", "tendencia"), "s/d")
+    return {"ultimo": f"{k['current']:.2f}%", "maximo": f"{k['max']:.2f}%",
+            "promedio": f"{k['mean']:.2f}%", "tendencia": f"{k['trend_pct']:+.0f}%"}
+
+
 def render():
     from dashboard.manuals import render_manual
     render_manual("series")
@@ -438,22 +447,24 @@ def render():
 
     # ── KPIs ──
     k = _kpis_from_points(points)
+    txt = _textos_kpi(k)
     k1, k2, k3, k4, k5 = st.columns(5)
     with k1:
-        kpi_card(f"{k['current']:.2f}%", "Último valor",
+        kpi_card(txt["ultimo"], "Último valor",
                  delta=f"de {k['n']} pts disponibles")
     with k2:
-        kpi_card(f"{k['max']:.2f}%", "Máximo en ventana",
+        kpi_card(txt["maximo"], "Máximo en ventana",
                  delta=k["max_dt"].strftime("%H:%M UTC") if k["max_dt"] else "")
     with k3:
-        kpi_card(f"{k['mean']:.2f}%", "Promedio")
+        kpi_card(txt["promedio"], "Promedio")
     with k4:
         trend = k["trend_pct"]
         delta_type = ("negative" if trend > 20
                       else "positive" if trend < -20
                       else "neutral")
-        kpi_card(f"{trend:+.0f}%", "Tendencia (1° vs 4° cuarto)",
-                 delta="ascendente" if trend > 5 else
+        kpi_card(txt["tendencia"], "Tendencia (1° vs 4° cuarto)",
+                 delta="no bajó ningún cuadro" if not k["n"] else
+                       "ascendente" if trend > 5 else
                        "descendente" if trend < -5 else "estable",
                  delta_type=delta_type)
     with k5:

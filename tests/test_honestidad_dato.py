@@ -213,9 +213,9 @@ def test_volcat_zona_austral_usa_el_sector_sur():
 
 # ── Guarda de familia ────────────────────────────────────────────────────────
 
-# El panel de mapa no afirma un conteo: sin dato dibuja sin diamantes, y la
-# cabecera de la misma grilla es la que avisa.
-DESCARTE_PERMITIDO = {("modo_guardia_volcan.py", "_panel_rammb")}
+# Nadie. El panel de mapa estuvo exceptuado porque "la cabecera avisa", y la pared
+# `tv=volcan` va sin cabecera: quedaba sin diamantes y sin aviso (dic-2026).
+DESCARTE_PERMITIDO: set = set()
 
 
 def _descartes_de_scan():

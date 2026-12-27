@@ -308,6 +308,18 @@ def _render_mini(img: np.ndarray | None, lat: float, lon: float, name: str,
     return fig
 
 
+def hora_celda(ts: str | None, ahora: datetime) -> str:
+    """Hora y edad de la imagen de UNA celda. La cabecera sólo lleva la del Ash, y un
+    SO2 detenido hace horas se leía con esa hora."""
+    try:
+        dt = parse_rammb_ts(ts)
+        edad = int((ahora - dt).total_seconds() / 60)
+    except Exception:
+        return ""
+    from dashboard.map_helpers import alerta_edad
+    return f"{dt:%H:%M} UTC (hace {edad} min){alerta_edad(edad)}"
+
+
 @st.cache_data(ttl=120, show_spinner=False)
 def _hires_for_volcano_cached(volcano_name: str, mode: str = "color"):
     """Wrapper cacheado del fetch hi-res. Cache 2 min para no spamear."""
@@ -354,7 +366,7 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
         f"× 3 productos &middot; "
         f"<span style='color:#9aaabb; font-size:0.85rem;'>"
         f"⊙ anillos {rings_str} km desde el crater</span></div>"
-        f"<div style='color:#9aaabb; font-size:0.85rem;'>Scan {scan_label} · "
+        f"<div style='color:#9aaabb; font-size:0.85rem;'>Scan Ash RGB {scan_label} · "
         f"render {now.strftime('%H:%M:%S')} UTC</div></div>",
         unsafe_allow_html=True,
     )
@@ -450,9 +462,10 @@ def _grid_fragment(cell_px: int = None, use_hires: bool = False,
                     config={"displayModeBar": False},
                     key=f"mosaico_{name}_{pid}",
                 )
+                hora = hora_celda(used_ts, now) if hires_info is None else ""
                 st.markdown(
-                    f"<div style='font-size:0.68rem; color:#556; "
-                    f"margin-top:-0.6rem;'>{recipe}</div>",
+                    f"<div style='font-size:0.68rem; color:#9aaabb; "
+                    f"margin-top:-0.6rem;'>{recipe}{' · ' if hora else ''}{hora}</div>",
                     unsafe_allow_html=True,
                 )
 

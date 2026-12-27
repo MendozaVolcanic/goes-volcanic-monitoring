@@ -895,8 +895,8 @@ def _volcan_zoom_png(volcano_name: str, bucket: str, show_hotspots: bool):
             panel["id"], v.name, v.lat, v.lon, bounds, now)
         # La edad no va dentro del PNG: envejece mientras la imagen queda fija
         # en la pared. La hora sí, y la edad la lleva el semáforo.
-        ts_label, _ = separar_edad(ts_label)
-        return panel["id"], panel["label"], img, ts_label
+        ts_label, edad = separar_edad(ts_label)
+        return panel["id"], panel["label"], img, ts_label, edad
 
     # GRID_PANELS_TV es la MISMA lista que recorre el slot `tv=volcan` en vivo,
     # y existe justamente para conservar el orden que la sala tiene
@@ -906,19 +906,21 @@ def _volcan_zoom_png(volcano_name: str, bucket: str, show_hotspots: bool):
         results = list(ex.map(_one, GRID_PANELS_TV))  # preserva el orden
 
     panels, horas = [], {}
-    for prod_id, label, img, ts_label in results:
-        horas[label] = _hora_de_rotulo(ts_label, now) if img is not None else None
+    for prod_id, label, img, ts_label, edad in results:
+        horas[label] = (_hora_de_rotulo(ts_label, now, edad)
+                        if img is not None else None)
         hs = hotspots if prod_id == "eumetsat_ash" else None
         panels.append((label, img, ts_label, hs))
 
     composed = _compose_volcan_panels(v, V_RADIUS, panels)
-    if show_hotspots and hs_dt is None:
+    from dashboard.map_helpers import texto_fdcf
+    if show_hotspots and texto_fdcf(hs_dt, now):
         # Va dentro del PNG porque el slot de sala solo muestra esta imagen.
         from PIL import ImageDraw
         from dashboard.views.modo_guardia_volcan import _load_font
         ImageDraw.Draw(composed).text(
             (10, composed.height - 28),
-            "FDCF no consultable: sin diamantes NO descarta anomalia",
+            f"{texto_fdcf(hs_dt, now)}: sin diamantes NO descarta anomalía",
             fill=(255, 170, 68), font=_load_font(16),
             stroke_width=2, stroke_fill=(0, 0, 0))
     composed = _con_aviso_corrimiento(composed, v)
@@ -927,16 +929,22 @@ def _volcan_zoom_png(volcano_name: str, bucket: str, show_hotspots: bool):
     return buf.getvalue(), horas
 
 
-def _hora_de_rotulo(rotulo: str, ahora: datetime) -> datetime | None:
+def _hora_de_rotulo(rotulo: str, ahora: datetime,
+                    edad_min: int | None = None) -> datetime | None:
     """Hora UTC de la imagen a partir de su rótulo ("20:10 UTC · ...").
 
-    `fetch_volcan_product` entrega la hora sólo como texto. El día es el último
-    en que esa hora ya pasó; None si el rótulo no trae hora.
+    `fetch_volcan_product` entrega la hora sólo como texto, sin el día. `edad_min` (el
+    "hace N min" del mismo rótulo) dice qué día es: sin ella, una imagen de hace 24 h
+    20 min se leía como de hace 20 min y el semáforo quedaba verde. Si no viene, el
+    día es el último en que esa hora ya pasó. None si el rótulo no trae hora.
     """
     m = re.match(r"\s*(\d{2}):(\d{2}) UTC", rotulo or "")
     if not m:
         return None
     dt = ahora.replace(hour=int(m[1]), minute=int(m[2]), second=0, microsecond=0)
+    if edad_min is not None:
+        dias = round((dt - (ahora - timedelta(minutes=edad_min))) / timedelta(days=1))
+        return dt - timedelta(days=dias)
     # Margen de 5 min: el reloj del servidor puede ir algo atrasado.
     return dt - timedelta(days=1) if dt > ahora + timedelta(minutes=5) else dt
 
@@ -1898,8 +1906,9 @@ def _compose_4_zonas_cacheado(product: str, timestamps: tuple,
         zc = ZONE_COLORS[zk]
         rgb_c = tuple(int(zc[i:i + 2], 16) for i in (1, 3, 5))
         d.text((6, 2), ZONE_LABELS[zk], fill=rgb_c, font=f_zone)
-        if show_hotspots and hs_dt is None:
-            _aviso = "FDCF no consultable"
+        from dashboard.map_helpers import texto_fdcf
+        _aviso = texto_fdcf(hs_dt) if show_hotspots else ""
+        if _aviso:
             d.text((pw - 6 - d.textlength(_aviso, font=f_res), 6), _aviso,
                    fill=(255, 170, 68), font=f_res)
         if used_ts:
@@ -2046,15 +2055,16 @@ def _render_4_zonas_inner(product: str, show_volcanoes: bool, show_hotspots: boo
                 sin_dato_z)
 
     results: dict = {}
-    fdcf_caido = False
+    from dashboard.map_helpers import aviso_fdcf_html
+    aviso_fdcf = ""
     with ThreadPoolExecutor(max_workers=4) as ex:
         for (zk, img_z, used_ts_z, used_zoom_z, hs_z, hs_dt_z,
              sin_dato_z) in ex.map(_fetch_one, all_zones):
             results[zk] = (img_z, used_ts_z, used_zoom_z, hs_z, sin_dato_z)
-            fdcf_caido = fdcf_caido or (show_hotspots and hs_dt_z is None)
-    if fdcf_caido:
-        from dashboard.map_helpers import aviso_fdcf_html
-        st.markdown(aviso_fdcf_html(), unsafe_allow_html=True)
+            if show_hotspots:
+                aviso_fdcf = aviso_fdcf or aviso_fdcf_html(hs_dt_z)
+    if aviso_fdcf:
+        st.markdown(aviso_fdcf, unsafe_allow_html=True)
 
     # Hora (UTC + local Chile) + resolucion POR ZONA, destacada en cada panel.
     #

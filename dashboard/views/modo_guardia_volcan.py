@@ -769,6 +769,48 @@ def partir_rotulo(rotulo: str) -> tuple[str, str]:
 
 
 @st.fragment(run_every=f"{RAMMB_REFRESH_S}s")
+def _leyenda_sala_volcan(volcan_name: str, refresh_s: int, ahora=None,
+                         radius_deg: float = RADIUS_DEG):
+    """Fila de 3 leyendas de la pared `tv=volcan`, con la hora de la imagen más vieja.
+
+    Fragment y no texto suelto: calculada una vez al abrir, la insignia decía "hace
+    16 min" en verde para siempre mientras los mapas de abajo seguían cambiando. Mide
+    lo dibujado (`fetch_volcan_product`, en caché) y no lo último publicado del Ash.
+    """
+    from dashboard.map_helpers import (AVISO_LUZ_VILLARRICA, render_compact_legend,
+                                       render_scan_status_badge, separar_edad)
+    from dashboard.views.zonas_fullscreen import _hora_de_rotulo, _mas_vieja
+    from src.process.vrp_nocturno import es_nocturno
+    v = get_volcano(volcan_name)
+    if v is None:
+        return
+    ahora = ahora or datetime.now(timezone.utc)
+    bounds = {"lat_min": v.lat - radius_deg, "lat_max": v.lat + radius_deg,
+              "lon_min": v.lon - radius_deg, "lon_max": v.lon + radius_deg}
+    horas = {}
+    for p in GRID_PANELS_TV:
+        img, rotulo = fetch_volcan_product(p["id"], v.name, v.lat, v.lon, bounds, ahora)
+        rotulo, edad = separar_edad(rotulo)
+        horas[p["label"]] = _hora_de_rotulo(rotulo, ahora, edad) if img is not None else None
+    nombre, scan_dt = _mas_vieja(horas)
+    insignia = (f"<span style='color:#aabbcc; font-size:0.78rem;'>La más vieja, {nombre}: "
+                f"</span>" + render_scan_status_badge(scan_dt, refresh_s, now=ahora))
+    luz_fija = v.name == "Villarrica" and es_nocturno(ahora, v.lat, v.lon)
+    # Sale de GRID_PANELS_TV, la MISMA que recorre la grilla de abajo: dos literales
+    # separados rotulaban un producto encima de otro ante cualquier reordenamiento.
+    for i, (col, p) in enumerate(zip(st.columns(3), GRID_PANELS_TV)):
+        with col:
+            render_compact_legend(
+                p["id"], height_px=34, tv=True,
+                symbols=(("volcano", "hotspot", "rings")
+                         if p["id"] == "eumetsat_ash" else ("volcano",)),
+                extra_right=insignia if i == 2 else "",
+                aviso=(AVISO_LUZ_VILLARRICA
+                       if p["id"] == "geocolor" and luz_fija else ""),
+            )
+
+
+@st.fragment(run_every=f"{RAMMB_REFRESH_S}s")
 def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
                  show_wind: bool, show_rings: bool, height: int,
                  radius_deg: float = RADIUS_DEG, show_legend: bool = True,
@@ -804,8 +846,14 @@ def _panel_rammb(prod_id: str, label: str, recipe: str, volcan_name: str,
     # paneles triplica el ruido sin agregar informacion.
     hs = None
     if prod_id == "eumetsat_ash":
-        hs, _ = _hotspots_volcan_seguro(bounds["lat_min"], bounds["lat_max"],
-                                 bounds["lon_min"], bounds["lon_max"])
+        hs, hs_dt = _hotspots_volcan_seguro(bounds["lat_min"], bounds["lat_max"],
+                                            bounds["lon_min"], bounds["lon_max"])
+        if not show_legend:
+            # La pared va sin cabecera, que es la que avisa en las otras dos vistas.
+            from dashboard.map_helpers import aviso_fdcf_html
+            aviso = aviso_fdcf_html(hs_dt, now)
+            if aviso:
+                st.markdown(aviso, unsafe_allow_html=True)
     wind = _wind_at_volcano(v.lat, v.lon, v.elevation) if show_wind else {}
 
     from src.process.vrp_nocturno import es_nocturno
@@ -1134,8 +1182,8 @@ def _grid_header(volcan_name: str, show_wind: bool,
     if senal:
         # Mismo estado del cráter que ya usa el conteo de hot spots de arriba:
         # cero descargas. Con el cráter tapado, "sin detección" no va en verde.
-        from dashboard.map_helpers import crater_del_encuadre
-        senal["crater"] = crater_del_encuadre(hotspots)
+        from dashboard.map_helpers import crater_vigente
+        senal["crater"] = crater_vigente(hotspots, hs_dt, now)
     senal_html = html_senal(senal, compacto=True) if senal else ""
     # Calor nocturno en el cráter (ficha §A.8): debajo de VOLCAT y con su formato,
     # porque también es un estado del VOLCÁN y no del mapa. Apagado por defecto:

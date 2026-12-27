@@ -527,7 +527,9 @@ pero guarda un cuadro por corrida de un proceso que se atrasa: puede haber uno o
 12 h. Muestra todo lo guardado, sin respetar la duración ni el radio elegidos.
 
 **Ojo con el BTD de esta página**: lo entrega RAMMB ya coloreado y usa 10,3 menos
-12,3 µm. Para valores en kelvin usa **Ash + BTD**.
+12,3 µm. **Sus colores van al revés que en Ash + BTD**: lo negativo (posible ceniza,
+pero también suelo desértico) es magenta, y el rojo es positivo. Para
+valores en kelvin usa **Ash + BTD**.
 
 **Loop de VOLCAT** (altura de pluma): está en la página **📏 VOLCAT**. Para una fecha
 anterior usa **Replay por fecha**, que no se descarga como animación.

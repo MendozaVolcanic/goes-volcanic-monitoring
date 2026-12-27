@@ -232,6 +232,15 @@ def _build_frp_timeline_fig(scans: list[dict]) -> tuple[go.Figure, dict]:
             if frp and frp > 0:
                 active_total[name] = active_total.get(name, 0.0) + frp
 
+    # NOAA marca fuego en varias categorías sin publicar potencia: esos scans no
+    # aparecen en la curva, y sin contarlos el volcán salía como "sin señal".
+    con_foco: dict[str, int] = {}
+    for s in scans:
+        for name, n in (s.get("n") or {}).items():
+            if n:
+                con_foco[name] = con_foco.get(name, 0) + 1
+    sin_frp = {k: v for k, v in con_foco.items() if k not in active_total}
+
     fig = go.Figure()
     peak = {"frp": 0.0, "volcano": None, "t": None}
     for name in sorted(active_total, key=lambda k: -active_total[k]):
@@ -263,6 +272,7 @@ def _build_frp_timeline_fig(scans: list[dict]) -> tuple[go.Figure, dict]:
     stats = {
         "peak": peak,
         "active": active_total,
+        "sin_frp": sin_frp,
         "n_scans": len(scans),
         "span_h": round((times[-1] - times[0]).total_seconds() / 3600, 1)
         if len(times) >= 2 else 0,
@@ -311,6 +321,10 @@ def _render_frp_timeline_section():
             "`frp_timeline.yml`."
         )
 
+    focos_sin_frp = ", ".join(f"{k} ({n} scans)" for k, n in stats["sin_frp"].items())
+    aviso_sin_frp = (f"🔥 **NOAA marcó foco sin informar potencia** (≤{radius:.0f} km): "
+                     f"{focos_sin_frp}. No sale en la curva de FRP.")
+
     if stats["active"]:
         peak = stats["peak"]
         st.plotly_chart(fig, width="stretch",
@@ -325,10 +339,15 @@ def _render_frp_timeline_section():
                             for k, v in sorted(stats["active"].items(),
                                                key=lambda x: -x[1]))
         st.success(f"🔥 **Con señal térmica** (≤{radius:.0f} km): {activos}")
-        calmos = [n for n in PRIORITY_VOLCANOES if n not in stats["active"]]
+        if focos_sin_frp:
+            st.success(aviso_sin_frp)
+        calmos = [n for n in PRIORITY_VOLCANOES
+                  if n not in stats["active"] and n not in stats["sin_frp"]]
         if calmos:
             st.caption(f"Sin señal FDCF en la ventana: {', '.join(calmos)}. "
                        f"{LIMITE_FDCF}")
+    elif focos_sin_frp:
+        st.success(aviso_sin_frp)
     elif not stale:
         st.info(
             f"**Sin señal FDCF**: 0 MW en los {len(PRIORITY_VOLCANOES)} "

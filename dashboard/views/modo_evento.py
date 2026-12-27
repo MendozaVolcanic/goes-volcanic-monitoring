@@ -385,6 +385,9 @@ def _live_panel(volcan_name: str, show_rings: bool = True,
         for i, (prod_id, label, _color) in enumerate(PRODUCTS_GRID):
             timestamps = _recent_ts(prod_id, n=3)
             if not timestamps:
+                with cols[i]:
+                    st.error(f"{label}: RAMMB no respondió, no hay imagen. Se reintenta "
+                             "solo; que falte el mapa no dice nada del volcán.")
                 continue
             bounds = {
                 "lat_min": v.lat - RADIUS_DEG, "lat_max": v.lat + RADIUS_DEG,

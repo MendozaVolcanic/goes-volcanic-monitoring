@@ -282,9 +282,13 @@ _LEGEND_ITEMS = {
     # BTD split-window (10,3 menos 12,3 µm, bandas 13 y 15): versión de una línea de style.btd_legend,
     # para el backfill, que muestra varios productos lado a lado.
     "split_window_difference_10_3-12_3": [
-        ("#CC3311", "< −1 K = posible ceniza"),
-        ("#EE7733", "−1 a 0 K = ambiguo"),
-        ("#0077BB", "> 0 K = nubes met."),
+        # Paleta de RAMMB, medida contra la BT de C13 y C15 del mismo scan (10-11-2026
+        # 15:00 UTC, norte). Rojo es POSITIVO, al revés que en nuestra Ash + BTD.
+        ("#ff00ff", "< −1 K: puede ser ceniza, suelo desértico o nieve"),
+        ("#a800ff", "−1 a 0 K"),
+        ("#0037c8", "0 a 1 K"),
+        ("#4be31c", "1 a 4 K"),
+        ("#ff5800", "> 4 K"),
     ],
     # VOLCAT: producto cuantitativo con barra de color propia por variable.
     "volcat": [],
@@ -742,6 +746,24 @@ def crater_del_encuadre(hotspots):
     return None
 
 
+def fdcf_vencido(scan_dt, ahora=None) -> bool:
+    """¿El scan de FDCF no sirve para hablar de ahora? Sin hora, tampoco sirve."""
+    from datetime import datetime, timezone
+    if scan_dt is None:
+        return True
+    ahora = ahora or datetime.now(timezone.utc)
+    return (ahora - scan_dt).total_seconds() / 60 > FDCF_SCAN_VENCIDO_MIN
+
+
+def crater_vigente(hotspots, scan_dt, ahora=None):
+    """`crater_del_encuadre`, o None si el scan está vencido.
+
+    Por qué: "cráter a la vista" habilita el verde de VOLCAT, y un cráter despejado
+    hace 100 min no dice cómo está ahora.
+    """
+    return None if fdcf_vencido(scan_dt, ahora) else crater_del_encuadre(hotspots)
+
+
 def resumen_crateres(hotspots) -> str:
     """"NOAA vio 3 de 44 cráteres (38 con nube, 3 sin procesar)", o ""."""
     estados = list(getattr(hotspots, "crateres", {}).values())
@@ -995,15 +1017,30 @@ def clase_banner_edad(edad_min, limite_min=IMAGEN_ATRASADA_MIN):
     return "ok"
 
 
-def aviso_fdcf_html():
-    """Aviso flotante para pantallas sin lugar en el flujo (Modo Sala).
+def texto_fdcf(scan_dt, ahora=None) -> str:
+    """Por qué un mapa sin diamantes no dice nada, o "" si el scan es reciente.
+
+    Con la hora del scan y no su edad: también va dentro de PNG que quedan fijos.
+    """
+    if scan_dt is None:
+        return "FDCF no consultable"
+    if fdcf_vencido(scan_dt, ahora):
+        return f"FDCF vencido, último scan {scan_dt:%H:%M} UTC"
+    return ""
+
+
+def aviso_fdcf_html(scan_dt=None, ahora=None):
+    """Aviso flotante para pantallas sin lugar en el flujo (Modo Sala). "" si no hace falta.
 
     `position: fixed` porque un elemento en flujo desborda el `100vh` de la sala.
     """
+    texto = texto_fdcf(scan_dt, ahora)
+    if not texto:
+        return ""
     return ("<div style='position:fixed; left:12px; bottom:12px; z-index:9999; "
             "background:rgba(15,20,24,0.92); border-left:4px solid #8b98a5; "
             "padding:0.35rem 0.7rem; border-radius:4px; color:#e6edf3; "
-            "font-size:0.85rem;'>⚠ FDCF no consultable: la ausencia de "
+            f"font-size:0.85rem;'>⚠ {texto}: la ausencia de "
             "diamantes NO descarta anomalía térmica</div>")
 
 

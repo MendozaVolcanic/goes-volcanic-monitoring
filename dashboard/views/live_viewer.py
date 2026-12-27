@@ -1021,6 +1021,12 @@ def _live_content():
                                     st.caption("⚠ Hot spots NOAA FDCF no consultables "
                                                "en este ciclo: el mapa NO descarta "
                                                "anomalía térmica.")
+                                from dashboard.map_helpers import texto_fdcf
+                                _viejo = (texto_fdcf(datetime.fromisoformat(_hs_ts_z))
+                                          if _hs_ts_z else "")
+                                if _viejo:
+                                    st.caption(f"⚠ {_viejo}: el mapa NO descarta "
+                                               "anomalía térmica.")
                                 if _hs_zona:
                                     _add_hotspots(
                                         fig_z, _hs_zona,

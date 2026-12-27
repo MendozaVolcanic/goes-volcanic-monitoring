@@ -121,15 +121,18 @@ def _senales_de_grupo(sector: str, instr: str, volcanes, ahora) -> dict:
 
 def crateres_nacionales() -> dict:
     """{volcán: estado del cráter según NOAA} del último scan, o {} si NOAA no
-    contesta. Sale de la lectura nacional de hot spots que la app ya tiene en caché."""
-    from dashboard.map_helpers import FDCFNoVerificable
+    contesta o su scan está vencido. Sale de la lectura nacional de hot spots que la app
+    ya tiene en caché."""
+    from dashboard.map_helpers import FDCFNoVerificable, fdcf_vencido
     from dashboard.views.modo_guardia import _hotspots_chile
     try:
-        hotspots, _ = _hotspots_chile()
+        hotspots, hs_dt = _hotspots_chile()
     except FDCFNoVerificable:
         return {}
     except Exception:
         logger.exception("cráteres según NOAA")
+        return {}
+    if fdcf_vencido(hs_dt):
         return {}
     return dict(getattr(hotspots, "crateres", None) or {})
 

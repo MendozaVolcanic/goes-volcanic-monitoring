@@ -364,8 +364,8 @@ def _rotating_chile_tv(volcan_name: str, show_rings: bool = True,
         hotspots, hs_dt = _hotspots_chile()
     except FDCFNoVerificable:
         hotspots, hs_dt = [], None
-    if hs_dt is None:
-        st.markdown(aviso_fdcf_html(), unsafe_allow_html=True)
+    if aviso_fdcf_html(hs_dt):
+        st.markdown(aviso_fdcf_html(hs_dt), unsafe_allow_html=True)
 
     render_compact_legend(
         current, tv=True,
@@ -895,38 +895,11 @@ def render():
             _grid_fragment_tv()
             return
         elif tv_mode == "volcan":
-            from dashboard.views.modo_guardia_volcan import GRID_PANELS_TV, volcan_grid
-            from dashboard.map_helpers import render_compact_legend, render_scan_status_badge
+            from dashboard.views.modo_guardia_volcan import (
+                GRID_PANELS_TV, _leyenda_sala_volcan, volcan_grid)
             volcan_name = st.query_params.get("volcan", "Villarrica")
-            from dashboard.map_helpers import AVISO_LUZ_VILLARRICA
-            from src.process.vrp_nocturno import es_nocturno
-            from src.volcanos import get_volcano
-            _v = get_volcano("Villarrica")
-            luz_fija = (volcan_name == "Villarrica" and es_nocturno(
-                datetime.now(timezone.utc), _v.lat, _v.lon))
-            # Leyenda combinada: muestra los 3 productos uno al lado del otro
-            # en una sola fila — coincide con el grid de 3 columnas debajo.
-            # En el ultimo (jma_so2) inyectamos el badge scan-status para
-            # que aparezca a la derecha sin pisar las leyendas.
-            cols = st.columns(3)
-            ts = _latest_ts("eumetsat_ash")
-            scan_dt = parse_rammb_ts(ts) if ts else None
-            # La lista sale de GRID_PANELS_TV, la MISMA que recorre el grid
-            # de abajo: dos literales separados calzaban por casualidad y
-            # cualquier reordenamiento rotulaba un producto encima de otro.
-            for i, (col, prod) in enumerate(zip(
-                    cols, [p["id"] for p in GRID_PANELS_TV])):
-                with col:
-                    render_compact_legend(
-                        prod, height_px=34, tv=True,
-                        symbols=(("volcano", "hotspot", "rings")
-                                 if prod == "eumetsat_ash" else ("volcano",)),
-                        extra_right=render_scan_status_badge(
-                            scan_dt, REFRESH_SECONDS,
-                        ) if i == 2 else "",
-                        aviso=(AVISO_LUZ_VILLARRICA
-                               if prod == "geocolor" and luz_fija else ""),
-                    )
+            # Una leyenda por columna, calzada con la grilla de 3 de abajo.
+            _leyenda_sala_volcan(volcan_name, REFRESH_SECONDS)
             # fullscreen=True FIJO: en este camino el query param siempre
             # vale "1" (lo setea _go_tv) y sin pasarlo la grilla caia en
             # PANEL_HEIGHT_NORMAL, o sea 39% menos de alto en la pared que se

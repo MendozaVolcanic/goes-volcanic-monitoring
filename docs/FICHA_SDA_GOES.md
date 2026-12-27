@@ -1,6 +1,6 @@
 # Ficha de Transparencia Algorítmica — Monitoreo Volcánico GOES-19 (dashboard + retrieval de altura de pluma)
 
-**Identificador interno:** SDA-GOES-01   **Versión:** v2.14, 2026-12-26
+**Identificador interno:** SDA-GOES-01   **Versión:** v2.16, 2026-12-27
 *(Resolución CPLT N°372; ver `GUIA_MAESTRA_TRANSPARENCIA_ALGORITMICA.md` del workspace)*
 
 > **Qué cambió respecto de la v1.0 (2026-07-01):** ver §"Historial de versiones" al final.
@@ -651,6 +651,18 @@ conectarlos exige actualizar esta ficha.
 ---
 
 ## Historial de versiones
+
+### v2.16: 2026-12-27 (lo que se afirma con un dato viejo)
+**No cambia ningún umbral ni máscara.**
+- **Señal VOLCAT (§A.7):** el estado del cráter según NOAA vale sólo si ese scan tiene 30 min
+  o menos, el mismo corte del conteo de hot spots. Con uno más viejo, "sin detección" sale
+  en gris. Antes quedaba en verde con un cráter visto hacía 100 min.
+- **Hot spots:** los mapas de la sala, de Vigilancia diaria y de Vista Operacional por zona
+  avisan también cuando el scan está vencido, no sólo cuando NOAA no contesta. El Heatmap
+  ya no lista "sin señal" un volcán donde NOAA marcó un foco sin informar potencia.
+- **Leyenda de la BTD de RAMMB** (Loops descargables y Replay por fecha): estaba al revés. En
+  esa imagen lo negativo es magenta y el rojo es positivo. Medido contra la temperatura
+  propia de C13 y C15 del mismo scan.
 
 ### v2.15: 2026-12-26 (lo que se dice con el cráter tapado, viento y cotas)
 **No cambia ningún umbral ni máscara.**

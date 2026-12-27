@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-26 (cierre de S44, bloque "## 0."; el de S42 y S43 es 0-prev62; lo anterior está en [`STATUS_HISTORICO.md`](STATUS_HISTORICO.md)). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-27 (cierre de S45, bloque "## 0."; el de S44 es 0-prev63 y el de S42 y S43, 0-prev62; lo anterior está en [`STATUS_HISTORICO.md`](STATUS_HISTORICO.md)). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,101 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S44, 2026-12-26 (arreglos de la auditoría en main y desplegados; revisión de noche y de día; faltan los correos, activar el reloj externo y las limpiezas)
+## 0. S45, 2026-12-27 (auditoría nocturna de los arreglos de S44; PR 198, 199 y 200 en main y desplegados; caso de hoy en Chillán con VOLCAT, abierto)
+
+### a. Todo en una pantalla
+
+| Qué | Estado |
+|---|---|
+| PR 198, 199 y 200 | en main (`656d5499`), aprobados por Nicolás el 26 y 27-12; `Tests` en verde sobre `656d5499` |
+| Hugging Face | `build-20261227-1154-656d5499`, aprobado por Nicolás el 27-12. Vistas: pared de Láscar, Modo Evento, BTD en Loops; Series abre, sin calcular. **Sin mirar:** mosaico y Heatmap, porque muestran Nevados de Chillán |
+| Auditoría nocturna | dos auditores sin contexto, 42 hallazgos, ninguno de gravedad 5. Los 19 de gravedad 3 o 4, comprobados: 11 corregidos, 8 abiertos (§d). `D:\goes_notas\s45\auditoria\RESULTADO.md` |
+| Suite | en local, 1.362 pasan, 2 omitidas y 1 falla de un rótulo, corregida; completa en verde en GitHub |
+| Reloj externo | listo, con el PR 199 dentro; **falta que Nicolás cree el token y el trabajo en cron-job.org** (`CRON_EXTERNO.md`) |
+| VOLCAT en Chillán, 26 y 27-12 | leído el 27-12 a las 12:03 UTC: de 130 cuadros desde el 26-12 06:10, **6 marcan un objeto en el cráter** (26-12 16:20, 19:50, 23:00, 23:20 y 23:30; 27-12 00:00 UTC), de 12 a 28 km², tope de 3 a 4 km. De 00:10 a 11:30 UTC, ninguno. Lector y PNG en `D:\goes_notas\s45\volcat_chillan_2712\` |
+
+### b. Decisiones que espera Nicolás
+
+| # | Pregunta | Recomendación |
+|---|---|---|
+| 1 | Rotar el token de GitHub de `settings.json` y sus copias (desde S41) | Primero que todo |
+| 2 | Activar el reloj externo (26-12) | Sí: el 27-12 el GeoColor de 0,5 km iba 85 min atrás |
+| 3 | Fusionar el PR de este cierre (sólo documentos) | Sí |
+| 4 | Corrimiento de medio píxel de RAMMB (27-12) | Arreglarlo primero: es corto y mueve todas las imágenes |
+| 5 | Prueba V1 con los meses previos a la actividad (27-12) | Sí, con criterio y poder escritos antes de leer 2026 (§f, punto 5) |
+| 6 | Quién envía el correo de las cámaras del OVDAS y a quién (25-12) | Lo envía Nicolás; pedir 2 o 3 días completos y no 12 |
+| 7 | Correo a Pavolonis (v8) y aviso de cotas a la RNVV | Sí, uno por uno, tras ver cada texto |
+| 8 | Serie "% con firma de ceniza": rótulo, aviso y tendencia neutra (PR 195) | Sí |
+| 9 | Área mínima para dar altura propia: 0 o 12 km² | Dejar 0 |
+| 10 | Opacidad en β y bandera de calidad (PR 194) | Medir antes contra el control positivo |
+| 11 | Borrados del PR 187: código sin uso, PDF con derechos, ramas | Empezar por los 7 PDF; repetir el inventario antes |
+| 12 | Reserva de DIFROL en los mapas; hot spots y VOLCAT en el mosaico | Sí a la reserva; lo otro puede esperar |
+| 13 | Quitar 8 worktrees de S37 a S44 (1,6 GB en C:) y `D:\goes_notas\s32\s32b\l1b` (0,37 GB) | Sí. Comprobado el 27-12: todo en main, sin cambios, `settings.local.json` idénticos |
+| 14 | Mover `D:\goes_cache` y `D:\goes_notas` a `D:\claude\goes\` | Después del 01-02-2027: 266 scripts y la rutina de los lunes usan esas rutas |
+| 15 | Respaldar en disco externo lo que sólo está en este PC: 5 commits de la rama `audit/2026-11-previa-local`, `docs\auditoria_2026-11` y `-12`, los correos y el registro del OVDAS | Sí. Nunca a GitHub |
+
+### c. Lo aprendido
+
+- Simular la falla de cada fuente y mirar el texto que queda en pantalla encontró lo que leer el código no vio. Va a la memoria del proyecto.
+- El dato viejo engaña más que el que falta: casi todos los verdes falsos venían de una hora calculada en otro lado. Reglas nuevas en `CLAUDE.md`.
+- `data/frp_timeline.json` y `data/calor_nocturno.json` incluyen Nevados de Chillán: filtrarlo antes de imprimir.
+- **Qué trabó:** la memoria del PC, compartida con otros proyectos (la suite esperó turno), y las pruebas en cola en GitHub.
+
+### d. Problemas abiertos
+
+**CONFIRMADO**, gravedad 3 (números de la auditoría):
+- 1101: toda imagen de RAMMB cae medio píxel al noroeste: 1,6 a 2,0 km en Ash y SO2, 3,2 a 4,0 km en el mapa nacional. Focos y triángulo van bien. `src/fetch/rammb_slider.py`, falta restar 0,5 a `src_col` y `src_row`.
+- 1102: el GeoColor de 0,5 km se pinta como rectángulo: 0,3 a 1,3 km de corrimiento en el cráter. Pasar por `src/process/malla_latlon.py`.
+- 1008: tiles faltantes sin texto en Chile, Nacional, grilla y Evento. 1009: una falla queda en caché hasta 2 h para ese scan.
+- 1011: mapas de VOLCAT por zona no se refrescan. 1012: un tile caído baja la serie de Ash. 1014: un foco nuevo tarda hasta 15 min en la pared si RAMMB no publica.
+- 1013: VOLCAT cae a GOES-18 sin decirlo (visto en el código, no ocurrido).
+
+**SOSPECHA:** los 23 hallazgos de gravedad 1 y 2 no tienen segunda verificación (salvo 1105, corregido).
+
+**De antes, siguen abiertos:** botón Atrás del navegador; 529, 128 y 418 en `dashboard/`; descargar un loop desde la app publicada, GeoTIFF en QGIS y tira de altura con pluma real, sin ver; `LIMITE_H` de 24 a 2 o 3 h cuando el reloj ande; aviso a la RNVV por Corcovado y Hornopirén.
+
+**Prueba ciega S36a, declarar antes de medir el 01-02-2027:** el 27-12 los dos auditores y la coordinadora vieron, al listar la serie FRP, conteos de Nevados de Chillán de fines
+de diciembre; y se leyó la señal de VOLCAT del 26 y 27-12 (§a). Nadie leyó L1b, BTD ni ACMF de esos días. El 28-12 y 04-01 la rutina baja los datos sin abrirlos.
+
+### e. Cerrado, no rehacer
+
+- "Sin la planilla de cámaras no hay con qué comparar": exagerado. Los meses de 2026 anteriores al 15-06 no se han usado; sirven para saber si el cráter cambió con la erupción, **no** para reconocer cada pulso (el cráter cambia solo 0,0065 entre cuadros y la emisión mediana suma 0,0010, S42d).
+- Cuentas que la auditoría dio por buenas contra una implementación propia: navegación, paralaje, malla, GeoTIFF, FDCF, recetas RGB, GFS, Wen-Rose, sol, paso a 2027. Tabla en `D:\goes_notas\s45\auditoria\B\INFORME.md`.
+- La leyenda de la BTD de RAMMB: magenta es negativo y rojo positivo, medido contra C13 y C15 del 10-11-2026.
+
+**En vuelo al cerrar:** nada de esta sesión. La rutina de los lunes corre el 28-12 a las 08:09 (Chile).
+
+### f. Prompt para la próxima sesión
+
+```text
+Título: S46 Goes: VOLCAT hoy en Chillán y coordinación
+Carpeta: C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\Goes. Traspaso: STATUS.md §0 (rama claude/s45-cierre si su PR sigue abierto).
+Eres la coordinadora de Goes: dashboard GOES-19 de ceniza para Chile y programa VOLCAT propio. No invoques /retomar: verifica tú y sigue.
+Verifica: git fetch, gh pr list, Tests en main, reloj.yml y el build que muestra la app.
+Trabajo, en orden:
+1. HOY 27-12, a pedido de Nicolás: seguir lo que VOLCAT muestra en Nevados de Chillán durante el día. Corre
+   python -B D:\goes_notas\s45\volcat_chillan_2712\leer.py 30   y repítelo cada hora o dos hasta la tarde. Entrega: horas con señal, área, tope,
+   hacia dónde va, viento GFS sobre la cumbre, y los cuadros para mirar. Mira los PNG: la señal sola no distingue pluma de nube.
+   Pide a Nicolás qué ven las cámaras a esas horas, y confirma la altura que quiso decir (escribió 5 metros; quizás son 5 km).
+   SÓLO VOLCAT, viento y cámaras: no leas L1b, BTD, Ash RGB ni ACMF de Chillán de hoy, porque el 27-12 está en la ventana ciega de S36a.
+   Si Nicolás quiere probar el detector propio hoy, explícale antes que eso gasta la prueba del 01-02-2027 y espera su decisión.
+2. PR del cierre de S45: pedir el sí.
+3. Reloj externo: si ya está activado, comprobar 10 min y que FRP, calor nocturno e hi-res queden al día. Si no, recordarlo una vez.
+4. Lunes 28-12: revisar que la rutina rotule y empuje antes de leer GOES (pasada del 15-12); el 04-01, la del 18-12.
+5. Con el sí de Nicolás: PR del medio píxel (1101) con prueba de disco sintético; después 1102. Prueba V1: abril y mayo de 2026 contra 2025, corte antes
+   del 15-06-2026, Antuco y Longaví de control, criterio y poder empujados antes de leer 2026.
+6. Correos, de a uno: D:\goes_notas\s44\s44_correos\. Decisiones de STATUS §0.b, de a una.
+Listo cuando: el seguimiento de hoy esté escrito con sus horas, el lunes 28 revisado y cada decisión con respuesta.
+Reglas: fusionar, desplegar y borrar sólo con el sí directo de Nicolás en la sesión que lo hace; no abrir S36a antes del 01-02-2027; no tocar
+D:\vrp-trabajo; D: con 6,5 GB libres o más; unidad = día; sin VIIRS ni polares en el panel; umbrales sólo con decisión de Nicolás; nada del registro del
+OVDAS ni imágenes de SSEC al repo, que es público; sin citas de Nicolás en git; sin guiones largos ni medios; pruebas pesadas con C:\dev\turno_cpu\turno.py.
+Otras sesiones: "S1 Workspace" ordena el disco y ya tiene la clasificación de Goes.
+Si no alcanza: deja cada línea con su estado en STATUS.md §0.
+```
+
+---
+
+## 0-prev63. S44, 2026-12-26 (arreglos de la auditoría en main y desplegados; revisión de noche y de día; faltan los correos, activar el reloj externo y las limpiezas)
 
 ### a. Todo en una pantalla
 

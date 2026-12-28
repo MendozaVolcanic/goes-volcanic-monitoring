@@ -48,14 +48,13 @@ def leer(salida, k, n):
     fijo_sat = np.mean([_saturation(b[:hm].astype(float)) >= .2 for b in base], 0) > .5
     bins = palette_bins(base[0][hm:])
     G = {v.name: georef_pixel(coords, v.lat, v.lon) for v in V}
-    r = np.array([g["row"] for g in G.values()]); c = np.array([g["col"] for g in G.values()])
     out = open(salida, "w", encoding="utf-8"); out.write("t,volcan,radio,estado,area\n")
     for j, (t, p) in enumerate(F):
         if j % n != k:
             continue
         try:
             a = np.asarray(Image.open(p).convert("RGB")).astype(float)
-        except Exception as e:
+        except Exception:
             out.write(f"{t:%Y-%m-%dT%H:%M},,,error,\n"); continue
         m = a[:hm]; cand = (_saturation(m) >= .2) & ~fijo_sat
         out.write(f"{t:%Y-%m-%dT%H:%M},,,cuadro,{int(cand.sum())}\n")

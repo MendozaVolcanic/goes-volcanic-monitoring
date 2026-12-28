@@ -1,0 +1,10 @@
+{
+ "objetivo": "S2C_19HBV_20261225_0_L2A",
+ "dia": "2026-12-25",
+ "hora_utc": "14:43:12",
+ "nube_catalogo": 90.891862,
+ "paso1_scl_nube_sombra_0_5km": 0.9916,
+ "paso1_pasa": false,
+ "evento": false,
+ "motivo": "paso 1: cumbre con nube o sombra"
+}

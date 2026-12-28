@@ -1,6 +1,6 @@
 # STATUS — Goes Dashboard
 
-**Última actualización:** 2026-12-27 (cierre de S45, bloque "## 0."; el de S44 es 0-prev63 y el de S42 y S43, 0-prev62; lo anterior está en [`STATUS_HISTORICO.md`](STATUS_HISTORICO.md)). Roadmap curado: 2026-08-30 (auditoría adversarial)
+**Última actualización:** 2026-12-28 (cierre de S46, bloque "## 0."; el de S45 es 0-prev64, el de S44 0-prev63 y el de S42 y S43 0-prev62; lo anterior está en [`STATUS_HISTORICO.md`](STATUS_HISTORICO.md)). Roadmap curado: 2026-08-30 (auditoría adversarial)
 **Repo:** https://github.com/MendozaVolcanic/goes-volcanic-monitoring
 **Deploy en producción:** 🤗 Hugging Face Spaces —
 https://mendozavolcanic-goes-volcanic-monitoring.hf.space
@@ -20,7 +20,100 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 
 ---
 
-## 0. S45, 2026-12-27 (auditoría nocturna de los arreglos de S44; PR 198, 199 y 200 en main y desplegados; caso de hoy en Chillán con VOLCAT, abierto)
+## 0. S46, 2026-12-28 (VOLCAT en Chillán el 26 y 27-12, nota gris en main sin desplegar, plan de auditoría en Fable aprobado)
+
+### a. Todo en una pantalla
+
+| Qué | Estado |
+|---|---|
+| PR 201 (cierre de S45) y 202 (nota gris) | en main (`ecec612f`, `50f119a8`), aprobados por Nicolás el 27 y 28-12; `Tests` en verde sobre `50f119a8` |
+| **Hugging Face** | sigue en `build-20261227-1154-656d5499`: **sin** la nota gris. Despliegue pendiente, no aprobado al 28-12 |
+| VOLCAT en Chillán, 26 y 27-12 | seguimiento terminado, sin confirmar con cámaras. Cinco casos con hora en `D:\goes_notas\s45\volcat_chillan_2712\RESULTADO.md` |
+| Radio de la señal VOLCAT | medido: el disco sigue en 10 km (`docs/own_volcat/s46_radio_volcat/`) |
+| Auditoría en Fable | plan en `docs/own_volcat/s47_auditoria_fable/PLAN.md`; frentes A, C y paso 0 de B aprobados por Nicolás el 28-12. **Nada lanzado** |
+| Este cierre y el plan | rama `claude/s46-plan-auditoria-fable`, sin PR |
+| Rutina del lunes 28-12 | **cortada a las 08:31 (Chile)** a media bajada; retomada a las 15:25 y corriendo al cerrar. El orden se respetó: al cortarse, el 15-12 no tenía rótulo ni lectura de GOES |
+| Limpieza | 108 sesiones de Goes archivadas, ninguna borrada; 8 worktrees quitados, unos 1,5 GB. El 28-12 a las 15:20: C: 12,5 GB, D: 13,7 GB |
+| Reloj externo | sin activar: `reloj.yml` sólo tiene la corrida manual del 26-12 |
+
+### b. Decisiones que espera Nicolás
+
+| # | Pregunta | Recomendación |
+|---|---|---|
+| 1 | Rotar el token de GitHub de `settings.json` y sus copias (desde S41) | Primero que todo |
+| 2 | Desplegar main con la nota gris (28-12) | Sí: el turno todavía ve verde |
+| 3 | Fusionar este cierre y el plan, sólo documentos (28-12) | Sí |
+| 4 | Qué muestran las cámaras (27-12): caso B, 26-12 de 19:45 a 21:10, y caso E, 27-12 de 18:05 a 18:25, hora de Chile; y a qué altura está la acumulación del 27-12, 5 km por confirmar | Es lo que decide si fueron plumas |
+| 5 | Activar el reloj externo (26-12) | Sí |
+| 6 | Corrimiento de medio píxel de RAMMB (27-12) | Arreglarlo: mueve todas las imágenes |
+| 7 | Prueba V1 con los meses previos a la actividad (27-12) | Después de la auditoría |
+| 8 | Correos, de a uno: cámaras del OVDAS (falta destinatario, 25-12), Pavolonis v8 y cotas a la RNVV | Sí, tras ver cada texto. El frente A puede dar una pregunta mejor para Pavolonis |
+| 9 | Serie "% con firma de ceniza": rótulo, aviso y tendencia neutra (PR 195) | Sí |
+| 10 | Área mínima para la altura propia, 0 o 12 km²; opacidad en β y bandera de calidad (PR 194) | Dejar 0; medir antes la segunda |
+| 11 | Borrados del PR 187 | Empezar por los 7 PDF |
+| 12 | Reserva de DIFROL; hot spots y VOLCAT en el mosaico | Sí a la reserva |
+| 13 | Borrar `D:\goes_notas\s32\s32b\l1b` (0,36 GB) | Sí, cuando falte espacio. Los 8 worktrees de este punto ya se quitaron |
+| 14 | Mover `D:\goes_cache` y `D:\goes_notas` a `D:\claude\goes\` | Después del 01-02-2027 |
+| 15 | Respaldo en disco externo: rama `audit/2026-11-previa-local` (5 commits), `docs/cierre-2026-11-16` (2), `docs\auditoria_2026-11` y `-12`, `D:\goes_notas`, `D:\goes_cache` | Sí. OneDrive no está instalado: no es respaldo |
+| 16 | 17 archivos sueltos en `D:\claude\goes\raiz_C\`, dejados por otra sesión sin confirmar | Revisar antes de borrar |
+
+### c. Lo aprendido
+
+- **Mirar los recortes, no sólo el lector.** `leer.py` decía "sin detección" con un objeto de VOLCAT a 23 km del cráter. De ahí salió la nota gris.
+- VOLCAT marca casi sólo cerca de volcanes: que no marque en otras partes **no** descarta nube.
+- Una rutina cortada no avisa: queda "stopped" y nadie la retoma. Revisar con `list_task_runs` el mismo día.
+- El lector con texto en el PNG: el título con la hora se cuela como marca al restar lo fijo.
+- **Qué trabó:** corte de internet y reinicio el 27-12, fila de CPU ocupada por otros proyectos y una sesión que se cargó de contexto.
+  Se evita dejando la suite completa a `Tests` en el PR y sin pedir listas largas de sesiones.
+
+### d. Problemas abiertos
+
+**CONFIRMADO:** los de S45 §d siguen abiertos (0-prev64): 1101 medio píxel, 1102, 1008, 1009, 1011, 1012, 1013 y 1014; botón Atrás; 529, 128 y 418; `LIMITE_H`;
+descarga de loop, GeoTIFF en QGIS y tira de altura con pluma real, sin ver.
+**CONFIRMADO:** Planchón-Peteroa dio "detecta" en 6 cuadros de la tarde del 27-12 con píxeles sueltos que saltan de lugar.
+**SOSPECHA:** los objetos del 27-12 de 12:20 a 13:20 y de 19:00 a 20:00 (Chile) son plumas desprendidas. A favor, rumbo y rapidez del viento; en contra,
+altura de VOLCAT bajo la cumbre. **SOSPECHA:** Planchón-Peteroa es ruido. **SOSPECHA:** el objeto de las 14:20 a 15:30 es nube de tarde.
+**Sin ver:** la nota gris en la app publicada; en la pared, si la franja VOLCAT más larga cabe en una línea.
+
+**Prueba ciega S36a, declarar antes del 01-02-2027:** además de lo de S45, en S46 se vio el fondo infrarrojo de los PNG de VOLCAT de Chillán del 26 y 27-12, y se
+contó su señal VOLCAT de diciembre. Nadie leyó L1b, BTD, Ash RGB ni ACMF de esos días.
+
+### e. Cerrado, no rehacer
+
+- Ampliar el disco de 10 km: a 30 km las falsas alarmas suben de 0,96 a 3,16 % de los volcán-días (55 días, 19 volcanes); ningún radio cumplió.
+- Exigir 2 cuadros en 30 min: pierde los dos objetos que motivaron la prueba.
+- Otra auditoría general de la línea VOLCAT: ya hubo cuatro (S15, S19i, S28b, S33).
+
+**En vuelo al cerrar:** la rutina del lunes, retomada a las 15:25 (sesión "Goes VOLCAT propio: rutina semanal (lunes)", worktree `volcat-rutina`, con archivos sin commit).
+
+### f. Prompt para la próxima sesión
+
+```text
+Título: S47 Goes: auditoría en Fable y coordinación
+Carpeta: C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\Goes. Traspaso: STATUS.md §0 (rama claude/s46-plan-auditoria-fable si no está en main).
+Eres la coordinadora de Goes: dashboard GOES-19 de ceniza para Chile y programa VOLCAT propio. No invoques /retomar: verifica tú y sigue.
+Verifica: git fetch, gh pr list, Tests en main, reloj.yml y el build que muestra la app.
+Trabajo, en orden:
+1. Rutina del lunes 28-12 (list_task_runs, worktree volcat-rutina): comprueba con git que el rótulo del 15-12 se empujó ANTES de leer GOES. Si sigue
+   cortada, retómala. No abras la ventana B.
+2. Auditoría en Fable: docs/own_volcat/s47_auditoria_fable/PLAN.md. Aprobados el 28-12: frentes A y C, y sólo el paso 0 de B. Lee antes
+   GUIA_MAESTRA_AUDITORIAS.md y GUIA_PROMPTING_prompting-claude-fable-5-2.md. Sube el criterio de cada frente antes de lanzar, comprueba que el modelo
+   sea Fable de verdad, a lo más dos agentes a la vez, y verifica cada hallazgo grave con contexto limpio. B paso 1 necesita pasar su compuerta.
+3. Pide a Nicolás lo que muestran las cámaras en los casos B y E (STATUS §0.b, punto 4).
+4. Con su sí: desplegar main y mirar la nota gris en la app; fusionar el cierre de S46; PR del medio píxel (1101).
+5. Las demás decisiones de §0.b, de a una. El 04-01 la rutina toma la pasada del 18-12.
+Listo cuando: la rutina esté revisada, A y C tengan informe verificado, B tenga su compuerta y Nicolás haya recibido el resumen.
+Reglas: fusionar, desplegar y borrar sólo con el sí directo de Nicolás en tu sesión; de Chillán desde el 25-11-2026 sólo VOLCAT, viento y cámaras hasta el
+01-02-2027; no tocar D:\vrp-trabajo; D: con 6,5 GB libres o más; unidad = día; sin VIIRS ni polares en el panel; umbrales sólo con decisión de Nicolás; nada
+del registro del OVDAS ni imágenes de SSEC al repo, que es público; sin citas de Nicolás en git; sin guiones largos ni medios; lo pesado por
+C:\dev\turno_cpu\turno.py. Recuérdale rotar el token de GitHub.
+Otras sesiones: "S1 Workspace" ordena el disco.
+Si no alcanza: deja cada línea con su estado en STATUS.md §0.
+```
+
+---
+
+## 0-prev64. S45, 2026-12-27 (auditoría nocturna de los arreglos de S44; PR 198, 199 y 200 en main y desplegados; caso de hoy en Chillán con VOLCAT, abierto)
 
 ### a. Todo en una pantalla
 

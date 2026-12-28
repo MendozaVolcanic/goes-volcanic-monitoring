@@ -1,5 +1,8 @@
 # S34b: prueba por día de tarde. Estado al 02-12-2026 (sin medir)
 
+> **No medir antes del 01-02-2027** (S47, 28-12-2026), aunque se llegue a 6 CON y 6 SIN: la medida lee GOES de Chillán de días de la ventana ciega de S36a.
+> El gatillo vence el 31-01-2027; la medida no tiene fecha límite. Ver `../s36a_repeticion_viento/DECLARACION_B.md`.
+
 ## Conteo semanal al 20-12-2026 (tarea programada, cosecha del 21-12)
 
 `scripts/s34b_contar.py 2026-12-20`, `resultados/s34b_conteo_2026-12-20.json`. Con la enmienda 1. Con espacio en D:

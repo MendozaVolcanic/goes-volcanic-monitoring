@@ -1,4 +1,23 @@
-# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 22-12-2026 (sin rótulo, 0 eventos)
+# S35a: sensibilidad del píxel GOES donde una pasada fina ve la pluma. Estado al 28-12-2026 (sin rótulo, 0 eventos)
+
+## Lo del 28-12-2026 (tarea programada): el 15-12 medido, SIN PÍXEL
+
+- **En lo físico.** El 15-12 a las 14:43 UTC, con cielo limpio sobre el cono, había una bocanada muy chica (0,05 km²,
+  unos 0,2 km de ancho) recién salida, de 0,8 a 1,0 km al S del cráter. En GOES cubre cerca del 1 % de un píxel, y cae
+  además en el bloque de 3 × 3 píxeles del cráter que la regla excluye: a 2 km no hay nada que medir.
+- **Números.** Rótulo **BOCANADA**, empujado antes de leer GOES (`d8634492`, `resultados/rotulos_2026-12-28.md`). Estado
+  **SIN PÍXEL**: f 0 fuera del bloque y 0,009 dentro. No hay R ni p_e. Línea base roja OK. Medida:
+  `resultados/s35a_medida_2026-12-28.json`.
+- **Ojo con esa f.** La máscara no marcó la bocanada, sino 59 celdas de borde de nieve a 2 a 3 km al OSO: donde estaba la
+  bocanada no había referencia (93 % de las celdas a 6 km o menos sin 3 valores despejados, por la nube de las otras
+  pasadas). El estado sería el mismo con la bocanada marcada, por su tamaño y su lugar. No se cambió el método.
+- **Catálogo** (`resultados/catalogo_2026-12-28.json`): dos pasadas nuevas, Sentinel-2B del 23-12 y Sentinel-2C del
+  25-12, descartadas en el paso 1 (cumbre cubierta, SCL 1,00 y 0,99). Ninguna Landsat nueva.
+- **Sigue:** Sentinel-2C del **18-12**, paso 2 desde el **30-12** (la toma la rutina del 04-01). La Landsat 9 del 20-12
+  sigue anotada para una sesión con Nicolás.
+- Acumulado oficial: **E = 0, K = 0**. De las cinco pasadas con bocanada o pluma desde el 25-11, cuatro dieron SIN
+  PÍXEL. Con menos de 3 eventos evaluables el 31-01-2027 el rótulo será NO DECIDIBLE (pocos eventos), que sigue siendo
+  lo más probable.
 
 ## Lo del 22-12-2026: el 03-12 medido, SIN PÍXEL; el 10-12, NO DECIDIBLE
 

@@ -4,7 +4,7 @@
 # Lógica        : píxel del volcán en la grilla del sector (CE o PS) → objeto VOLCAT que toca el disco de 10 km → estado según área y edad
 # Modelo/método : determinístico, sin ML propio. La DETECCIÓN es de VOLCAT (SSEC/CIMSS, experimental); aquí sólo se lee su PNG
 # Datos entrada : PNG Ash_Height de VOLCAT (SSEC/CIMSS, público) y su georef; SIN datos personales
-# Variables     : área mínima 12 km² (3 píxeles IR), unión de pedazos a 6 km, objeto extenso > 2.000 km², cuadro atrasado ≥ 120 min (umbrales nuestros, declarados abajo)
+# Variables     : área mínima 12 km² (3 píxeles IR), unión de pedazos a 6 km, objeto extenso > 2.000 km², cuadro atrasado ≥ 120 min, nota de objeto cercano a 30 km (umbrales nuestros, declarados abajo)
 # Limitaciones  : no validada contra el OVDAS; VOLCAT falla en ambos sentidos (pierde plumas y pinta nubes); sin corrección de paralaje
 # Refs/datos    : Pavolonis et al. 2013 (VOLCAT); medición propia 16 y 17-11-2026 (docs/own_volcat/PLAN_VALIDACION_MAGNITUD.md §3.3 y §3.4)
 # Ficha completa: docs/FICHA_SDA_GOES.md (§A.7)
@@ -58,8 +58,11 @@ import math
 from datetime import datetime, timezone
 from typing import Optional
 
+import numpy as np
+
 from src.process.volcat_colorbar import (MAX_SECTOR_FRAC, SEED_RADIUS_KM,
-                                         TOP_MIN_AREA_KM2, clasificar_mapa,
+                                         TOP_MIN_AREA_KM2, _etiquetas,
+                                         clasificar_mapa,
                                          negro_en_disco, volcat_object_heights)
 
 R_TIERRA_MEDIO_KM = 6371.0  # radio medio terrestre (IUGG), igual que volcat_api
@@ -94,6 +97,17 @@ AREA_EXTENSO_KM2 = 2000.0
 # sistema. Con 3 píxeles se cumplen las tres; el pulso más grande queda en
 # 247 km². Ver `volcat_colorbar.anchored_object`.
 UNION_GAP_KM = 6.0
+
+# Radio de la NOTA "VOLCAT marca algo cerca" (umbral nuestro). No es detección: el
+# estado sigue siendo "sin detección", pero deja de ir en verde. Por qué existe: el
+# 27-12-2026 VOLCAT siguió dos objetos que se alejaban de Chillán y el panel los
+# mostraba como calma. Por qué no se amplió el disco de detección: medido en 55 días
+# y 19 volcanes (docs/own_volcat/s46_radio_volcat/), de 10 a 30 km los avisos en
+# volcanes sin erupción suben de 0,96 a 3,16 % de los volcán-días. 30 km es el radio
+# más chico de los medidos que alcanza los dos objetos.
+RADIO_CERCANO_KM = 30.0
+
+_RUMBOS = ("N", "NE", "E", "SE", "S", "SO", "O", "NO")
 
 # Edad desde la que un "sin detección" ya no describe el presente. SSEC publica
 # con 30 a 50 min de atraso por diseño; es el mismo límite que usa
@@ -212,6 +226,54 @@ def leer_objeto_anclado(img_rgb, coords: dict, lat: float, lon: float,
     return res
 
 
+def objeto_cercano(mapa: Optional[dict], coords: dict, lat: float, lon: float,
+                   radio_km: float = RADIO_CERCANO_KM) -> Optional[dict]:
+    """El objeto VOLCAT más cercano al cráter dentro de ``radio_km``, o None. PURA.
+
+    ``{dist_km, rumbo, area_km2, top_lo_km, top_hi_km}``; la distancia y el rumbo
+    son los de su píxel más cercano. Mismos límites de tamaño que una detección
+    (12 a 2.000 km², pedazos unidos a 6 km): menos es ruido y más es un sistema.
+    No dice de qué es: puede ser nube, una pluma ya desprendida o de otro volcán.
+    ``mapa``: salida de `clasificar_mapa`; comparte sus etiquetas con
+    `volcat_object_heights`, así que casi no agrega costo.
+    """
+    g = georef_pixel(coords or {}, lat, lon)
+    if mapa is None or g is None:
+        return None
+    ok, ky, kx = mapa["ok"], g["px_km"], g["px_km_ew"]
+    if not (0 <= g["row"] < ok.shape[0] and 0 <= g["col"] < ok.shape[1]):
+        return None
+    gap = max(1, int(round(UNION_GAP_KM / ky)))
+    cache = mapa.setdefault("_etiquetas", {})
+    if gap not in cache:
+        cache[gap] = _etiquetas(ok, gap)
+    lab = cache[gap][0]
+    ry, rx = int(radio_km / ky) + 1, int(radio_km / kx) + 1
+    r0, c0 = max(0, g["row"] - ry), max(0, g["col"] - rx)
+    y, x = np.nonzero(ok[r0:g["row"] + ry + 1, c0:g["col"] + rx + 1])
+    y, x = y + r0, x + c0
+    norte, este = (g["row"] - y) * ky, (x - g["col"]) * kx
+    dist = np.hypot(norte, este)
+    vistos = set()
+    for k in np.argsort(dist):
+        if dist[k] > radio_km:
+            break
+        n = int(lab[y[k], x[k]])
+        if n in vistos:
+            continue
+        vistos.add(n)
+        obj = (lab == n) & ok
+        area = float(obj.sum()) * ky * kx
+        if (not AREA_MIN_KM2 <= area <= AREA_EXTENSO_KM2
+                or obj.mean() > MAX_SECTOR_FRAC):
+            continue
+        az = math.degrees(math.atan2(este[k], norte[k])) % 360
+        return {"dist_km": float(dist[k]), "rumbo": _RUMBOS[round(az / 45) % 8],
+                "area_km2": area, "top_lo_km": int(mapa["lo_km"][obj].max()),
+                "top_hi_km": int(mapa["hi_km"][obj].max())}
+    return None
+
+
 def evaluar_senal(lectura: Optional[dict], frame_dt: Optional[datetime],
                   ahora: Optional[datetime] = None,
                   error: Optional[str] = None) -> dict:
@@ -225,11 +287,14 @@ def evaluar_senal(lectura: Optional[dict], frame_dt: Optional[datetime],
     Devuelve ``{estado, edad_min, area_km2, top_lo_km, top_hi_km, frac_sector,
     manto, motivo}``. ``estado`` es uno de `ESTADOS`. La edad va siempre que se conozca:
     una detección sin hora no dice si es de hace 40 min o de ayer.
+
+    ``cercano`` (salida de `objeto_cercano`, si la lectura la trae) sólo acompaña a
+    ``sin_deteccion``: no cambia el estado, le quita el verde.
     """
     ahora = ahora or datetime.now(timezone.utc)
     out = {"estado": "no_disponible", "edad_min": None, "area_km2": None,
            "top_lo_km": None, "top_hi_km": None, "frac_sector": None,
-           "manto": False, "motivo": error}
+           "manto": False, "motivo": error, "cercano": None}
     if frame_dt is not None:
         try:
             out["edad_min"] = max(0, int((ahora - frame_dt).total_seconds() // 60))
@@ -283,10 +348,12 @@ def evaluar_senal(lectura: Optional[dict], frame_dt: Optional[datetime],
     if (estado == "sin_deteccion" and out["edad_min"] is not None
             and out["edad_min"] >= VOLCAT_ATRASO_MIN):
         estado = "atrasado"
+    if estado == "sin_deteccion":
+        out["cercano"] = lectura.get("cercano")
     out["estado"] = estado
     return out
 
 
 __all__ = ["AREA_EXTENSO_KM2", "AREA_MIN_KM2", "ESTADOS", "MAX_SECTOR_FRAC",
-           "UNION_GAP_KM", "VOLCAT_ATRASO_MIN", "evaluar_senal", "georef_pixel",
-           "leer_objeto_anclado"]
+           "RADIO_CERCANO_KM", "UNION_GAP_KM", "VOLCAT_ATRASO_MIN", "evaluar_senal",
+           "georef_pixel", "leer_objeto_anclado", "objeto_cercano"]

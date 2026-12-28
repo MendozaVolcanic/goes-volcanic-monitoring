@@ -1106,6 +1106,8 @@ def estado_volcat(senal: dict) -> dict:
       ese cráter no estaba a la vista, sale gris: bajo la nube VOLCAT tampoco ve
       la ceniza, y ese "nada" no es calma. Sin la clave, el texto dice que no se
       miró la nube.
+      Tampoco es verde si VOLCAT dibujó algo entre 10 y 30 km (``cercano``): va en
+      gris y lo dice, sin llamarlo pluma.
     - ``atrasado`` -> ámbar: el "nada" es viejo y no describe el presente.
     - ``no_disponible`` -> gris "s/d". Nunca verde: no saber no es calma.
     """
@@ -1136,7 +1138,19 @@ def estado_volcat(senal: dict) -> dict:
                    f"erupción grande, revisa el loop VOLCAT · {edad}{atrasada}")
     elif estado == "sin_deteccion":
         crater = senal.get("crater")
-        if "crater" in senal and crater not in ("visto", "fuego"):
+        cerca = senal.get("cercano")
+        tapado = "crater" in senal and crater not in ("visto", "fuego")
+        if cerca:
+            color = COLOR_SIN_DATO
+            titulo = "VOLCAT sin detección en el cráter, pero marca algo cerca"
+            detalle = (f"objeto de {_miles(cerca['area_km2'])} km² a "
+                       f"{cerca['dist_km']:.0f} km al {cerca['rumbo']}: puede ser "
+                       "nube, una pluma ya desprendida o de otro volcán, revisa el "
+                       "loop VOLCAT · "
+                       + (f"{_CRATER_TXT[crater]}: no descarta ceniza · "
+                          if tapado else "")
+                       + edad)
+        elif tapado:
             color = COLOR_SIN_DATO
             detalle = (f"nada anclado, pero {_CRATER_TXT[crater]}: no descarta "
                        f"ceniza · {edad}")

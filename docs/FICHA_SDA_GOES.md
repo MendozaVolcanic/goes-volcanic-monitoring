@@ -1,6 +1,6 @@
 # Ficha de Transparencia Algorítmica — Monitoreo Volcánico GOES-19 (dashboard + retrieval de altura de pluma)
 
-**Identificador interno:** SDA-GOES-01   **Versión:** v2.16, 2026-12-27
+**Identificador interno:** SDA-GOES-01   **Versión:** v2.17, 2026-12-28
 *(Resolución CPLT N°372; ver `GUIA_MAESTRA_TRANSPARENCIA_ALGORITMICA.md` del workspace)*
 
 > **Qué cambió respecto de la v1.0 (2026-07-01):** ver §"Historial de versiones" al final.
@@ -343,7 +343,10 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
     grande: se muestra aparte y se pide revisar el loop, no se descarta;
   - **sin detección**: cuadro de menos de 120 min sin objeto anclado (o con uno
     de menos de 12 km²). Es el estado normal y el único en verde, y sólo si NOAA vio
-    el cráter despejado (§A.3); con nube, sin procesar o sin consulta va en gris;
+    el cráter despejado (§A.3); con nube, sin procesar o sin consulta va en gris.
+    También va en gris, con distancia y rumbo, si VOLCAT dibuja un objeto de 12 a
+    2.000 km² a 30 km o menos sin tocar el disco de 10 km (`objeto_cercano`). No
+    cambia el estado ni cuenta como detección;
   - **atrasado**: sin objeto, pero el cuadro tiene 120 min o más;
   - **no disponible**: SSEC no respondió, no publicó, el PNG no bajó o no se
     pudo leer, el volcán cae fuera del sector, o 12 km² o más del disco del
@@ -367,6 +370,11 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
     detección; con 2 km quedaban 2 (Taapaca, un pedazo de 3 a 4 píxeles a 3
     píxeles del sistema); con 6 km, ninguna, y los pulsos de Chillán siguen
     todos como detección (el mayor, 247 km²).
+  - **30 km (nota de objeto cercano):** el radio más chico de los medidos (15, 20, 30
+    y 40 km) que alcanza los dos objetos que el 27-12-2026 se alejaron de Chillán, sin
+    confirmar como pluma. No se amplió el disco de detección: en 55 días y 19 volcanes
+    de control, pasar de 10 a 30 km sube los avisos de 0,96 a 3,16 % de los
+    volcán-días (`docs/own_volcat/s46_radio_volcat/`). La nota sale en 2,6 % de ellos.
   - **120 min (atrasado):** el mismo límite de `alerta_edad` para VOLCAT; SSEC
     publica con 30 a 50 min de atraso por diseño.
 - **Georreferencia:** CE lineal (segundos de arco por píxel) y estereográfica
@@ -392,7 +400,8 @@ degradación va en `scene.py` y en esta ficha, mismo commit.
   y aislado que VOLCAT pinte cerca de un cráter sí saldría como detección.
   Sin corrección de
   paralaje (§C); un pulso ya desprendido a más de 10 km del cráter no se
-  atribuye. Un criterio temporal (el objeto tiene que existir anclado antes de
+  atribuye: hasta 30 km sale la nota gris, más lejos no se dice nada. Un sistema de más de
+  2.000 km² que pasa cerca sin tocar el disco tampoco da nota. Un criterio temporal (el objeto tiene que existir anclado antes de
   crecer) atraparía mejor los sistemas que pasan por encima, pero pide varios
   cuadros por ciclo y queda como mejora posible.
 
@@ -651,6 +660,13 @@ conectarlos exige actualizar esta ficha.
 ---
 
 ## Historial de versiones
+
+### v2.17: 2026-12-28 (objeto VOLCAT cerca del cráter)
+**No cambia ninguna detección ni sus umbrales.** Aprobado por Nicolás el 28-12-2026.
+- **Señal VOLCAT (§A.7):** si nada toca el cráter pero VOLCAT dibuja un objeto a 30 km o
+  menos, "sin detección" sale en gris con la distancia y el rumbo. Antes iba en verde: el
+  27-12-2026 VOLCAT siguió dos objetos que se alejaban de Chillán y el panel mostraba calma.
+  Se ve en la grilla de volcán, en "VOLCAT por zona" y en la franja del Modo Sala.
 
 ### v2.16: 2026-12-27 (lo que se afirma con un dato viejo)
 **No cambia ningún umbral ni máscara.**

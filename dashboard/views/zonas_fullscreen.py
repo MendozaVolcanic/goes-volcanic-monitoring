@@ -1264,13 +1264,16 @@ def _resumen_volcat_html(guardado: tuple | None, ahora=None) -> str:
         # en cero: con un volcán sin dato no se puede hablar por todos.
         peor = next(e for e in ("detecta", "extenso", "no_disponible",
                                 "atrasado", "sin_deteccion") if r["cuenta"][e])
-        # Entre los "sin detección" manda el tapado: con un cráter bajo nube el
-        # verde hablaría por un volcán que nadie vio.
+        # Entre los "sin detección" manda el tapado o el que tiene algo cerca: con un
+        # cráter bajo nube el verde hablaría por un volcán que nadie vio.
         color = estado_volcat(max((s for s in guardado[0].values()
-                                   if s["estado"] == peor), key=tapado))["color"]
+                                   if s["estado"] == peor),
+                                  key=lambda s: tapado(s) or bool(s.get("cercano"))
+                                  ))["color"]
 
-        def con_nombres(estado):
-            n = [s["volcan"] for s in r["lista"] if s["estado"] == estado]
+        def con_nombres(estado=None):
+            n = [s["volcan"] for s in (r["cercanos"] if estado is None else r["lista"])
+                 if estado is None or s["estado"] == estado]
             if not n:
                 return "0"
             return (f"{len(n)} ({', '.join(n[:4])}"
@@ -1280,13 +1283,14 @@ def _resumen_volcat_html(guardado: tuple | None, ahora=None) -> str:
         texto = (f"Objeto anclado a un cráter: {con_nombres('detecta')} · "
                  f"extenso sobre un cráter: {con_nombres('extenso')} · "
                  f"sin detección: {c['sin_deteccion']}, con el cráter tapado o "
-                 f"sin ver {r['tapados']} · "
+                 f"sin ver {r['tapados']}, con un objeto entre 10 y 30 km: "
+                 f"{con_nombres()} · "
                  f"sin cuadro reciente: {c['atrasado']} · "
                  f"no disponible: {c['no_disponible']}")
     return (f"<div class='tv-legend'><span style='color:{color}; "
             f"font-weight:700;'>● {texto}</span><br>"
             f"<span style='color:#c0ccd8;'>{AVISO_VOLCAT_FUENTE} Una mancha que "
-            f"no toca un cráter no entra en este conteo: puede ser nube o una "
+            f"no toca un cráter no cuenta como detección: puede ser nube o una "
             f"pluma ya desprendida.</span></div>")
 
 

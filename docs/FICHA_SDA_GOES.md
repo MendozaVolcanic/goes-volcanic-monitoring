@@ -1,6 +1,6 @@
 # Ficha de Transparencia Algorítmica — Monitoreo Volcánico GOES-19 (dashboard + retrieval de altura de pluma)
 
-**Identificador interno:** SDA-GOES-01   **Versión:** v2.17, 2026-12-28
+**Identificador interno:** SDA-GOES-01   **Versión:** v2.18, 2026-12-28
 *(Resolución CPLT N°372; ver `GUIA_MAESTRA_TRANSPARENCIA_ALGORITMICA.md` del workspace)*
 
 > **Qué cambió respecto de la v1.0 (2026-07-01):** ver §"Historial de versiones" al final.
@@ -660,6 +660,14 @@ conectarlos exige actualizar esta ficha.
 ---
 
 ## Historial de versiones
+
+### v2.18: 2026-12-28 (imagen de RAMMB en su lugar)
+**No cambia ninguna detección ni sus umbrales.** Mueve dónde se dibuja la imagen.
+- **Imágenes de RAMMB (Ash RGB, SO2 y GeoColor):** se dibujaban medio píxel al noroeste, 1 a 2 km en
+  Ash RGB y SO2 y 2 a 4 km en el mapa nacional, mientras que los hot spots, el triángulo y los anillos iban en
+  su lugar. Comparado con un scan real de NOAA en Láscar: Ash y SO2 quedan sin corrimiento medible; el mapa
+  nacional pasa de unos 4,6 a 1,4 km, menos de un píxel. El corrimiento por la altura de la pluma sigue sin corregirse.
+  `tests/test_rammb_medio_pixel.py` lo vigila.
 
 ### v2.17: 2026-12-28 (objeto VOLCAT cerca del cráter)
 **No cambia ninguna detección ni sus umbrales.** Aprobado por Nicolás el 28-12-2026.

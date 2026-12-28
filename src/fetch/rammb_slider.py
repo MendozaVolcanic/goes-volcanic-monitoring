@@ -389,7 +389,13 @@ def reproject_to_latlon(
     invalid = ~valid
 
     # ── Interpolar cada canal ────────────────────────────────────────────
-    coords = np.array([src_row, src_col])   # shape (2, N)
+    # El 0 de src_row y src_col es el BORDE del primer píxel; el índice 0 de
+    # map_coordinates es su CENTRO. Sin restar 0,5 la imagen cae medio píxel al
+    # noroeste (1 a 2 km en Ash y SO2, 2 a 4 km en el mapa nacional) y no calza con
+    # los hot spots ni con el triángulo. `nearest`: el medio píxel del borde del
+    # mosaico repite el borde en vez de mezclarse con negro; lo que queda fuera
+    # lo borra `invalid`. tests/test_rammb_medio_pixel.py
+    coords = np.array([src_row, src_col]) - 0.5   # shape (2, N)
     out_img = np.zeros((out_h, out_w, 3), dtype=np.uint8)
 
     for c in range(3):
@@ -397,8 +403,7 @@ def reproject_to_latlon(
             img[:, :, c].astype(np.float32),
             coords,
             order=1,
-            mode="constant",
-            cval=0.0,
+            mode="nearest",
             prefilter=False,
         )
         ch = vals.reshape(out_h, out_w)

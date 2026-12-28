@@ -1,0 +1,94 @@
+{
+ "tabla": [
+  {
+   "supuesto": "A_pulso_mas_largo",
+   "dias_con_salida": 1,
+   "poder": 0.415
+  },
+  {
+   "supuesto": "A_pulso_mas_largo",
+   "dias_con_salida": 2,
+   "poder": 0.663
+  },
+  {
+   "supuesto": "A_pulso_mas_largo",
+   "dias_con_salida": 3,
+   "poder": 0.804
+  },
+  {
+   "supuesto": "A_pulso_mas_largo",
+   "dias_con_salida": 4,
+   "poder": 0.918
+  },
+  {
+   "supuesto": "A_pulso_mas_largo",
+   "dias_con_salida": 5,
+   "poder": 0.956
+  },
+  {
+   "supuesto": "A_pulso_mas_largo",
+   "dias_con_salida": 6,
+   "poder": 0.991
+  },
+  {
+   "supuesto": "C_decimo_mas_largo",
+   "dias_con_salida": 1,
+   "poder": 0.213
+  },
+  {
+   "supuesto": "C_decimo_mas_largo",
+   "dias_con_salida": 2,
+   "poder": 0.381
+  },
+  {
+   "supuesto": "C_decimo_mas_largo",
+   "dias_con_salida": 3,
+   "poder": 0.537
+  },
+  {
+   "supuesto": "C_decimo_mas_largo",
+   "dias_con_salida": 4,
+   "poder": 0.675
+  },
+  {
+   "supuesto": "C_decimo_mas_largo",
+   "dias_con_salida": 5,
+   "poder": 0.779
+  },
+  {
+   "supuesto": "C_decimo_mas_largo",
+   "dias_con_salida": 6,
+   "poder": 0.838
+  },
+  {
+   "supuesto": "B_pulso_cualquiera",
+   "dias_con_salida": 1,
+   "poder": 0.088
+  },
+  {
+   "supuesto": "B_pulso_cualquiera",
+   "dias_con_salida": 2,
+   "poder": 0.105
+  },
+  {
+   "supuesto": "B_pulso_cualquiera",
+   "dias_con_salida": 3,
+   "poder": 0.114
+  },
+  {
+   "supuesto": "B_pulso_cualquiera",
+   "dias_con_salida": 4,
+   "poder": 0.149
+  },
+  {
+   "supuesto": "B_pulso_cualquiera",
+   "dias_con_salida": 5,
+   "poder": 0.163
+  },
+  {
+   "supuesto": "B_pulso_cualquiera",
+   "dias_con_salida": 6,
+   "poder": 0.199
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "tabla": [
+  {
+   "n": 5,
+   "forma": "bocanada",
+   "error_gfs_ms": 2.0,
+   "fraccion_pluma": 1.0,
+   "poder": 0.77,
+   "simulaciones": 600,
+   "cumple_con_su_viento": 0.9613333333333333,
+   "cumple_con_otro_dia": 0.4449814814814815,
+   "error_estandar": 0.017180415206468864
+  },
+  {
+   "n": 6,
+   "forma": "bocanada",
+   "error_gfs_ms": 2.0,
+   "fraccion_pluma": 1.0,
+   "poder": 0.8483333333333334,
+   "simulaciones": 600,
+   "cumple_con_su_viento": 0.9552777777777779,
+   "cumple_con_otro_dia": 0.44799382716049385,
+   "error_estandar": 0.014643763683384636
+  },
+  {
+   "n": 7,
+   "forma": "bocanada",
+   "error_gfs_ms": 2.0,
+   "fraccion_pluma": 1.0,
+   "poder": 0.9366666666666666,
+   "simulaciones": 600,
+   "cumple_con_su_viento": 0.9633333333333334,
+   "cumple_con_otro_dia": 0.44685185185185183,
+   "error_estandar": 0.009943358103295406
+  },
+  {
+   "n": 5,
+   "forma": "anclada",
+   "error_gfs_ms": 2.0,
+   "fraccion_pluma": 1.0,
+   "poder": 0.7383333333333333,
+   "simulaciones": 600,
+   "cumple_con_su_viento": 0.9630000000000001,
+   "cumple_con_otro_dia": 0.4713518518518519,
+   "error_estandar": 0.017944229444876433
+  },
+  {
+   "n": 6,
+   "forma": "anclada",
+   "error_gfs_ms": 2.0,
+   "fraccion_pluma": 1.0,
+   "poder": 0.8283333333333334,
+   "simulaciones": 600,
+   "cumple_con_su_viento": 0.9566666666666667,
+   "cumple_con_otro_dia": 0.4719135802469136,
+   "error_estandar": 0.015394653954226133
+  },
+  {
+   "n": 7,
+   "forma": "anclada",
+   "error_gfs_ms": 2.0,
+   "fraccion_pluma": 1.0,
+   "poder": 0.885,
+   "simulaciones": 600,
+   "cumple_con_su_viento": 0.9592857142857143,
+   "cumple_con_otro_dia": 0.4764285714285715,
+   "error_estandar": 0.013024016277631105
+  }
+ ],
+ "repeticiones": 600,
+ "semilla": 4748
+}

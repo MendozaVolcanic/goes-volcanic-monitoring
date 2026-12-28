@@ -20,7 +20,7 @@ corregida a tiempo.**
 | C04 | Lecturas dentro de la ventana ciega sin declarar | CONFIRMADO, gravedad 3 | `s36a_repeticion_viento/DECLARACION_B.md` |
 | C05 | S34b choca con la ventana ciega | EN PARTE, gravedad 2 | nota en el `ESTADO.md` de S34b |
 
-Los otros 23 hallazgos de C (9 de gravedad 3) **no están verificados**. Son la entrada de la próxima auditoría. Los propios del verificador (V01 a V05) tampoco.
+Los otros 23 hallazgos de C (8 de gravedad 3) **no están verificados**. Son la entrada de la próxima auditoría. Los propios del verificador (V01 a V05) tampoco.
 
 ## Las tres vías que propone C, sin decidir
 

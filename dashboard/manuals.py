@@ -99,6 +99,9 @@ Wisconsin, dibuja un objeto que toca un disco de 10 km en torno al cráter en su
   mira con píxel de 2 km.
 - **Gris, sin detección con el cráter tapado**: NOAA marcó nube, o no procesó el
   cráter. No descarta ceniza.
+- **Gris, marca algo cerca**: nada toca el cráter, pero hay un objeto entre 10 y 30 km,
+  con su distancia y rumbo. **No es una detección**: puede ser nube, una pluma ya
+  desprendida o de otro volcán. Mira el loop y las cámaras.
 - **Ámbar, sin cuadro reciente** (120 min o más) y **gris, no disponible**: no se
   sabe. También es gris si el cráter está en negro, el color que VOLCAT usa para 18 a
   20 km y que no se distingue del fondo.

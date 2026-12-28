@@ -37,7 +37,8 @@ El último scan, con consulta cada 60 s. Pestañas Nacional, Por Zona Volcánica
 - **Señal VOLCAT del volcán** (cabecera de la pestaña Volcán): dice si VOLCAT dibuja un
   objeto que toca un disco de 10 km en torno al cráter. Verde es "sin detección en el
   último cuadro" con el cráter despejado según NOAA, **no "sin pluma"**; con el cráter
-  tapado sale gris. Un objeto de más de 2.000 km² puede ser un sistema
+  tapado sale gris. También sale gris, con distancia y rumbo, si VOLCAT marca algo entre
+  10 y 30 km sin tocar el cráter: no es detección, puede ser nube. Un objeto de más de 2.000 km² puede ser un sistema
   meteorológico.
 - **Hot spots del volcán** (misma cabecera): el 0 va en verde sólo si NOAA vio el cráter.
   Con nube sale gris. "FRP no informada" es una detección válida sin potencia publicada.

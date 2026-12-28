@@ -1,7 +1,7 @@
 ---
 slug: goes
 title: GOES Volcanic Monitoring
-last_updated: 2026-12-26
+last_updated: 2026-12-28
 last_commit: 33f9cacf
 status: producción
 tier: 1
@@ -130,7 +130,7 @@ streamlit run dashboard/app.py
 | Hot spots FDCF | List[HotSpot] con (lat, lon, FRP_MW, T_K, area_km², confidence) | `src/fetch/goes_fdcf.py::fetch_latest_hotspots(bounds)` | 10 min |
 | Series de tiempo por volcán | List[TimeSeriesPoint] / CSV | `src/fetch/timeseries.py::fetch_volcano_timeseries(lat, lon, product)` | on-demand |
 | Altura de pluma VOLCAT | PNG con colorbar (no NetCDF) | `src/fetch/volcat_api.py::volcat_latest(sector, ...)` | 10 min |
-| Señal VOLCAT por volcán (objeto anclado al cráter) | dict {estado: detecta/extenso/sin_deteccion/atrasado/no_disponible, edad_min, area_km2, top_lo_km, top_hi_km, sector, etiqueta_sector} | `dashboard/volcat_senal.py::senal_volcat(nombre)` / `senales_volcat()`; lógica pura en `src/process/volcat_deteccion.py` | 10 min (cuadro VOLCAT) |
+| Señal VOLCAT por volcán (objeto anclado al cráter) | dict {estado: detecta/extenso/sin_deteccion/atrasado/no_disponible, edad_min, area_km2, top_lo_km, top_hi_km, cercano, sector, etiqueta_sector} | `dashboard/volcat_senal.py::senal_volcat(nombre)` / `senales_volcat()`; lógica pura en `src/process/volcat_deteccion.py` | 10 min (cuadro VOLCAT) |
 | Calor nocturno en el cráter por volcán | JSON `{ultimo_cuadro_utc, cuadros{iso: {volcán: [vrp_mw, bt14_k, n_cal]}}, sin_granulo, sitios{volcán: [lat, lon, cota]}}`; estado por volcán dict {estado: encendido/bajo_limite/sin_dato/de_dia, noche, en_curso, n_visibles, n_sobre_umbral, vrp_max_mw, n_huecos, serie_hasta, atrasada} | `data/calor_nocturno.json` (workflow `calor_nocturno.yml`, `scripts/build_calor_nocturno.py`); `src/process/calor_nocturno.py::evaluar_volcan(serie, nombre, lat, lon)`; `dashboard/calor_nocturno.py::senal_calor(nombre)` | cuadros de :00 y :30; el archivo se renueva cada 3 a 10 h |
 | Ventana de cuadros VOLCAT (loop) | dict {ok, error, frames[{dt, image_url, coords...}], faltantes[dt], inicio, fin} | `src/fetch/volcat_api.py::volcat_ventana(sector, instr, image_type, horas)` | on-demand |
 | Loop VOLCAT de un volcán o una zona | GIF + MP4 (H.264) | `dashboard/volcat_loop.py` (`encuadre_volcan` / `encuadre_zona`, `componer_cuadro`, `armar_gif`, `armar_mp4`) | on-demand |

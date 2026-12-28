@@ -571,7 +571,8 @@ def _senal_volcat_nacional():
     buscar a ojo: ¿VOLCAT dibuja algo sobre algún volcán? Cadencia de 120 s,
     la misma del panel VOLCAT de la grilla (`VOLCAT_REFRESH_S`).
 
-    Muestra sólo los volcanes FUERA del estado normal; los 44 van en un
+    Muestra sólo los volcanes FUERA del estado normal y, después, los que tienen
+    un objeto cerca sin tocar el cráter (en gris); los 44 van en un
     desplegable. Un "no disponible" se lista igual que una detección: no saber
     no es calma.
     """
@@ -590,14 +591,15 @@ def _senal_volcat_nacional():
         f"{c['detecta']} con objeto anclado al cráter · "
         f"{c['extenso']} con objeto extenso · "
         f"{c['sin_deteccion']} sin detección, {r['tapados']} de ellos con el "
-        "cráter tapado o sin ver según NOAA (no descarta ceniza) · "
+        "cráter tapado o sin ver según NOAA (no descarta ceniza) y "
+        f"{len(r['cercanos'])} con un objeto entre 10 y 30 km (puede ser nube) · "
         f"{c['atrasado']} sin cuadro reciente · "
         f"{c['no_disponible']} no disponible · "
         "último cuadro de cada sector, objeto que toca un disco de 10 km del "
         f"cráter</div><div style='font-size:0.72rem; color:#7a8a9a;'>"
         f"{AVISO_VOLCAT_FUENTE}</div></div>",
         unsafe_allow_html=True)
-    for s in r["lista"]:
+    for s in r["lista"] + r["cercanos"]:
         st.markdown(f"<div style='margin:0 0 0.3rem 0.4rem;'><b>{s['volcan']}"
                     f"</b> {html_senal(s, aviso=False)}</div>",
                     unsafe_allow_html=True)

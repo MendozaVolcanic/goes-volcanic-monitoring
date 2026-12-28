@@ -17,6 +17,9 @@ Medido el 28-12-2026 (UTC) con el criterio de `CRITERIO.md`, subido antes en `79
 - En Nevados de Chillán, del 26-10 al 24-11, pasar de 10 a 30 km sube de 89 a 98 los cuadros con aviso y de 6 a 8 los días. Se gana poco.
 - Comprobación: con 10 km, este guion da los mismos 6 cuadros y las mismas áreas que el lector de producción el 26 y 27-12-2026.
 
+**Qué se hizo.** El disco sigue en 10 km. Un objeto entre 10 y 30 km sólo le quita el verde al "sin detección" y se nombra con su distancia y rumbo
+(`objeto_cercano`). En los controles eso pasa en 27 de 1045 volcán-días (2,6 %), calculado con las lecturas de esta medición: a 30 km hay aviso y a 10 km no.
+
 **Límites.** "Falsa alarma" supone que los 19 controles no emitieron; no hay cámaras de cada uno. Un solo sector y casi dos meses de primavera: no dice nada
 del invierno ni del norte. Los dos objetos del 27-12 no están confirmados como pluma.
 

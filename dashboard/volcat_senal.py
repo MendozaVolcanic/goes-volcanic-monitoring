@@ -69,14 +69,15 @@ def _lecturas_sector(image_url: str, coords: dict, volcanes: tuple) -> dict:
 
     from dashboard.views.volcat_viewer import _volcat_image_bytes
     from src.process.volcat_colorbar import clasificar_mapa
-    from src.process.volcat_deteccion import leer_objeto_anclado
+    from src.process.volcat_deteccion import leer_objeto_anclado, objeto_cercano
 
     raw = _volcat_image_bytes(image_url)
     if not raw:
         raise _PNGNoDisponible(image_url)
     a = np.asarray(Image.open(io.BytesIO(raw)).convert("RGB")).astype("float64")
     mapa = clasificar_mapa(a)
-    return {nombre: leer_objeto_anclado(a, coords, lat, lon, mapa=mapa)
+    return {nombre: {**leer_objeto_anclado(a, coords, lat, lon, mapa=mapa),
+                     "cercano": objeto_cercano(mapa, coords, lat, lon)}
             for nombre, lat, lon in volcanes}
 
 
@@ -211,7 +212,8 @@ def html_senal(senal: dict, compacto: bool = False, aviso: bool = True) -> str:
 
 def resumen_nacional(senales: dict) -> dict:
     """Conteo por estado, la lista de volcanes que no están en el estado normal,
-    de norte a sur, y cuántos "sin detección" tienen el cráter tapado."""
+    de norte a sur, cuántos "sin detección" tienen el cráter tapado y cuáles
+    tienen un objeto VOLCAT cerca sin tocar el cráter (`cercanos`)."""
     from src.process.volcat_deteccion import ESTADOS
     cuenta = {e: 0 for e in ESTADOS}
     for s in senales.values():
@@ -219,4 +221,5 @@ def resumen_nacional(senales: dict) -> dict:
     fuera_de_lo_normal = [s for s in senales.values()
                           if s["estado"] != "sin_deteccion"]
     return {"cuenta": cuenta, "lista": fuera_de_lo_normal,
-            "tapados": sum(tapado(s) for s in senales.values())}
+            "tapados": sum(tapado(s) for s in senales.values()),
+            "cercanos": [s for s in senales.values() if s.get("cercano")]}

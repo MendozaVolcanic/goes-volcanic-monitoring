@@ -1,0 +1,31 @@
+secuencia,hay_pluma,rumbo_grados,seguridad,cuadros,capa,nota
+01,no,,55,,,azul diagonal al SE coincide con la nieve oscura en 1.6 y cumulos dispersos
+02,no,,65,,,dia despejado con nieve limpia y azul que calza con el macizo nevado
+03,no,,65,,,nieve nitida y oscura en 1.6 sin velo y azul sigue la cresta nevada con cirros y cumulo al este
+04,no,,60,,,azul intenso en el centro y al SE pero sigue la cresta nevada y la nieve se ve limpia en 1.6
+05,si,95,55,3-5,1.6 um,punto brillante aislado en 1.6 a unos 5 km al E del crater con diferencias altas y cielo sin otras nubes; puede ser cumulo chico
+06,si,95,68,1-7,0.64 um,velo gris sobre la nieve al este del crater que crece hacia los cuadros finales y azul que se alarga al este; podria ser sombra de tarde
+07,no,,58,,,mancha azul compacta e identica en los siete cuadros que calza con la nieve fria del macizo y 1.6 sin velo
+08,no,,62,,,cirros delgados y cumulo que crece al este; el azul claro sigue la cresta nevada y 1.6 limpio
+09,si,182,85,1-7,11.2-12.3 um,franja fria y muy azul de unos 25 km hacia el sur que no existe en otras secuencias y velo gris tenue en 0.64 sobre el bosque
+10,si,90,92,1-7,10.3-12.3 um,franja muy azul de unos 15 km hacia el este desde el crater con brazo frio en 11.2 y rectangulo gris en 0.64
+11,no,,62,,,nubes que entran desde el sur y azul solo sobre la cresta nevada sin franja nueva desde el crater
+12,no,,58,,,mucha nieve y diferencias ruidosas con azul repartido sobre todo el macizo sin franja definida
+13,no,,58,,,bandas de nubes de agua con sombras sobre el macizo y tambien a barlovento; el azul es la nube opaca
+14,si,100,85,1-7,10.3-12.3 um,barra muy azul de unos 15 km al este que nace apenas al sur del crater con parche extra frio en 11.2; ademas nube brillante en 1.6 hacia el SSE
+15,si,175,88,1-7,10.3-12.3 um,banda muy azul de unos 15 km hacia el sur desde el crater con franja fria en 11.2 entre cumulos dispersos
+16,no,,55,,,todo nevado y muy frio con diferencias azules en todo el recorte; no distingo franja ni velo propio del crater
+17,no,,62,,,despejado con azul disperso sobre el macizo sin barra compacta; el gris al este de la cumbre parece sombra de tarde
+18,no,,65,,,azul en diagonal que sigue la cresta nevada como en otras secuencias y cumulos chicos al SO al final
+19,no,,62,,,despejado con azul disperso sobre macizo y cordillera al este; estela de avion en el cuadro 1 y nieve limpia
+20,no,,60,,,azul marcado pero en la diagonal de la cresta nevada igual que en la 18 y nieve limpia en 1.6
+21,si,135,80,1-7,10.3-12.3 um,barra muy azul de unos 15 km en diagonal al SE desde el crater y tramo mas frio que la cumbre en 11.2; corre sobre la cresta nevada
+22,no,,62,,,despejado con azul difuso sobre el macizo sin borde neto ni franja y nieve limpia en las dos bandas de luz
+23,si,180,90,1-7,10.3-12.3 um,barra muy azul de unos 18 km hacia el sur desde el crater con franja fria en 11.2 y velo gris tenue en 0.64 sobre terreno sin nieve
+24,no,,58,,,cumulos que crecen sobre el macizo y tapan el crater; azul claro disperso dentro de la nube sin franja estable
+25,si,55,90,1-7,10.3-12.3 um,barra muy azul de unos 12 km hacia el NE desde el crater con brazo frio en 11.2 y parche gris en 0.64
+26,no,,63,,,cirros delgados que pasan al inicio y azul solo en la diagonal de la cresta nevada con nieve limpia
+27,no,,65,,,verano despejado con azul claro solo en la diagonal de la cresta y nieve nitida; un pixel brillante suelto en el cuadro 6
+28,no,,62,,,cumulos en hileras que crecen en la ladera NO igual que otro campo al SO; el azul sigue la cresta y no hay franja desde el crater
+29,no,,58,,,bandas de cumulos alineadas NO a SE por todo el recorte y diferencias ruidosas sin franja estable desde el crater
+30,si,125,82,1-7,10.3-12.3 um,barra muy azul y compacta de unos 18 km en diagonal al SE desde el crater con franja fria en 11.2 y nieve algo gris en 0.64 bajo ella

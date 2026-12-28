@@ -86,6 +86,10 @@ def elegir():
         r.append(dict(t0=t.strftime("%Y%m%d_%H%M"), **w) if w else dict(error=True))
     print("sin GFS", sum("error" in x for x in r), "bajo 3 m/s", sum(x.get("v", 9) < 3 for x in r))
     r = [x for x in r if x.get("v", 0) >= 3]
+    # el scan 21-10-2025 14:40 no existe en NOAA para 10,3 y 11,2 µm: su secuencia sale y entra la siguiente del sorteo (r[31])
+    faltan = [i for i, x in enumerate(r[:30]) if datetime(2025, 10, 21, 14, 40) in horas(x)]
+    for i in faltan:
+        r[i] = r[31]
     json.dump(dict(prueba=r[30:31], secuencias=r[:30]), open(PLAN, "w"), indent=1)
     print("quedan", len(r), "se usan", len(r[:30]), "más", len(r[30:31]), "de prueba")
 

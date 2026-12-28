@@ -37,3 +37,11 @@ sha256 se sube antes de lanzar al lector.
 
 **Límites.** La pluma dibujada es más ordenada que una real. Diez casos por grupo dan un intervalo ancho: con 8 de 10, el 95 % va de 44 a 97 %.
 Que 2025 esté sin pluma es el supuesto del programa; si la hubo en alguna secuencia, contaría como falsa.
+
+## Enmienda 1, 28-12-2026, antes de armar las láminas y de la lectura
+
+- El scan del 21-10-2025 a las 14:40 UTC no existe en el archivo de NOAA para 10,3 y 11,2 µm. Su secuencia sale y entra la siguiente del mismo
+  sorteo. Nadie vio ninguna de las dos.
+- El recorte mide unos 60 km de ancho por 80 de alto, no 60 por lado: el píxel del satélite es más alto que ancho en Chile. Se dibuja con esa forma.
+- La pluma del tamaño real llena hasta 0,33 a 0,48 de un píxel en la secuencia de prueba, parecido a los 0,43 del 08-11-2026.
+- sha256 de la clave, antes de la lectura: `020930e8572b6497b88e0ec63ca35ce46200c3bc3bc7ce17b70adfdff374d172`.

@@ -55,6 +55,8 @@ EVENTOS_V1 = {   # los tres eventos de rotulos_2026-12-03.md; con las enmiendas 
 EVENTOS_E12 = {
     "2026-12-03": {"rotulo": "BOCANADA", "id": "S2B_19HBV_20261203_0_L2A", "fuente": "e84", "hora": "14:53:08",
                    "goes": r"D:\goes_notas\s35\s35a\goes"},
+    "2026-12-15": {"rotulo": "BOCANADA", "id": "S2C_19HBV_20261215_0_L2A", "fuente": "e84", "hora": "14:43:10",
+                   "goes": r"D:\goes_notas\s35\s35a\goes"},
 }
 SUF_ENM = "_enm"      # máscaras y fino con las enmiendas 1, 2 y 3 (s35a_referencia.SUF)
 DIAS_REF_MIN = 20     # enmienda 2: un control entra con 20 días de 2025 o más

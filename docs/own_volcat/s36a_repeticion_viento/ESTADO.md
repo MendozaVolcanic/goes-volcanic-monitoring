@@ -24,8 +24,9 @@ se llegaría justo. En A hubo 23 de 66.
 a las 16:26, a 10 horas de terminar. Se cerraron sólo esos procesos y se relanzó el mismo comando con un tope de tiempo.
 Se comprobó que los archivos de hoy estuvieran completos por su contenedor zip, sin leer su contenido.
 
-**Lectura de GOES dentro de B, para la declaración.** S35a leyó hoy los cuadros del 15-12 de 14 y 15 UTC (copia propia en
-`D:\goes_notas\s35\s35a\goes`), como manda su criterio. Dio SIN PÍXEL: no salió ningún valor de Chillán de ese día.
+**GOES del 15-12 en S35a, para la declaración.** S35a bajó hoy una copia propia de los cuadros del 15-12 de 14 y 15 UTC
+(`D:\goes_notas\s35\s35a\goes`), como manda su criterio. No llegó a abrirlos: el día dio SIN PÍXEL y `s35a_medir.py` sale
+antes de leer GOES. No se vio ningún valor de Chillán de ese día.
 
 ## Semana 2 de B (14-12-2026, tarea programada): bajada frenada por el piso de D:, sin abrir nada de B
 

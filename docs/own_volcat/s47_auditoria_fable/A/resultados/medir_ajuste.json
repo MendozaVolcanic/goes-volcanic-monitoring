@@ -1,0 +1,33 @@
+{
+ "etapa": "ajuste",
+ "dias": [
+  "2026-10-26",
+  "2026-11-13"
+ ],
+ "cuadros": 2552,
+ "dias_completos": 19,
+ "chillan": {
+  "tramos": 47,
+  "dias_evaluables": [
+   "2026-10-28",
+   "2026-10-29",
+   "2026-11-10"
+  ],
+  "dias_que_cumplen": [],
+  "comparacion_1": {
+   "S": 0,
+   "n": 3,
+   "p": 1.0,
+   "esperado_nulo": 1.20755,
+   "tasa_con_otro_dia": 0.4259259259259259
+  }
+ },
+ "controles": {
+  "volcanes": 19,
+  "volcan_dias": 361,
+  "evaluables": 2,
+  "cumplen": 0,
+  "tasa": 0.0,
+  "tope": 0.01
+ }
+}

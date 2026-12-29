@@ -1,0 +1,11 @@
+Ajuste, todo el sector: 1436 pistas, 77 tramos que se mueven, en 11 días.
+  todos                  n =  77 | rumbo a 45° o menos del viento:  34% | rapidez entre 0,4 y 2 veces:  18% | van con el viento:  10% | mediana de rapidez objeto/viento: 0.15
+  VOLCAT bajo 5 km       n =  14 | rumbo a 45° o menos del viento:  57% | rapidez entre 0,4 y 2 veces:  50% | van con el viento:   7% | mediana de rapidez objeto/viento: 1.71
+  VOLCAT de 5 a 8 km     n =   5 | rumbo a 45° o menos del viento:  60% | rapidez entre 0,4 y 2 veces:  60% | van con el viento:  60% | mediana de rapidez objeto/viento: 0.92
+  VOLCAT sobre 8 km      n =  58 | rumbo a 45° o menos del viento:  26% | rapidez entre 0,4 y 2 veces:   7% | van con el viento:   7% | mediana de rapidez objeto/viento: 0.13
+  hasta 30 píxeles       n =  25 | rumbo a 45° o menos del viento:  56% | rapidez entre 0,4 y 2 veces:  20% | van con el viento:  12% | mediana de rapidez objeto/viento: 0.24
+  más de 30 píxeles      n =  52 | rumbo a 45° o menos del viento:  23% | rapidez entre 0,4 y 2 veces:  17% | van con el viento:  10% | mediana de rapidez objeto/viento: 0.14
+  días en que algún tramo va con el viento: 2 de 11
+  píxeles a 10 km o menos de Chillán: 77 cuadros en 7 días
+  píxeles a 30 km o menos de Chillán: 90 cuadros en 7 días
+  píxeles a 60 km o menos de Chillán: 91 cuadros en 8 días

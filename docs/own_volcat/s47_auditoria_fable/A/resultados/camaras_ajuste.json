@@ -1,0 +1,13 @@
+{
+ "etapa": "ajuste",
+ "regla_completa": {
+  "salidas": 0,
+  "dias": 0,
+  "p": null
+ },
+ "solo_sale_del_crater": {
+  "salidas": 2,
+  "dias": 2,
+  "p": 0.9403529823508825
+ }
+}

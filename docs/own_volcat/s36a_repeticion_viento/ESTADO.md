@@ -2,6 +2,11 @@
 
 **Sin rótulo. Enmienda 2 hecha: se mide B el 01-02-2027 con la franja de 10 a 15 h de Chile (F2-G5).**
 
+## Enmienda 3 (28-12-2026, S47): Antuco informa y no decide
+
+`enmienda_3_2026-12-28.md`, aprobada por Nicolás el 28-12-2026, escrita sin abrir B. Longaví tiene que llegar a 8 días fuera del SE para respaldar un
+CONFIRMA. Se publican los dos rótulos, con y sin Antuco. Lo ya visto de B está en `DECLARACION_B.md`.
+
 ## Semana 4 de B (28-12-2026, tarea programada): ventana al día, sin abrir nada de B
 
 La semana 3 (21-12) no dejó bloque: esa corrida sólo alcanzó a bajar parte del L1b antes de cortarse. Ésta recuperó todo

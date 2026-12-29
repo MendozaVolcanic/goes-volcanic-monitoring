@@ -135,6 +135,11 @@ def armar(v):
         json.dump(out, fh, ensure_ascii=False, indent=1)
 
 
+def llega(x):
+    """Paso 0 (criterio §5): días con viento suficiente y días fuera del SE."""
+    return x["dias_con_viento"] >= P0.MIN_DIAS and x["dias_fuera_SE"] >= P0.MIN_FUERA
+
+
 def paso0(v):
     t0d, nd = VENT[v]
     out = {"ventana": v, "volcanes": {}}
@@ -153,8 +158,8 @@ def paso0(v):
         out["volcanes"][sitio] = {"horas_gfs_faltantes": int(falt), "dias_con_viento": len(dias),
                                   "dias_fuera_SE": len(fuera), "dias": dias}
         print(sitio, v, "días con viento", len(dias), "fuera del SE", len(fuera), "horas GFS faltantes", falt, flush=True)
-    ch = out["volcanes"]["chillan"]
-    out["chillan_llega"] = ch["dias_con_viento"] >= P0.MIN_DIAS and ch["dias_fuera_SE"] >= P0.MIN_FUERA
+    out["chillan_llega"] = llega(out["volcanes"]["chillan"])
+    out["longavi_llega"] = llega(out["volcanes"]["longavi"])          # enmienda 3
     with open(os.path.join(RES, f"s36a_paso0_{v}.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
 
@@ -248,15 +253,42 @@ def contribucion(Mx):
     return np.diag(Mx) - np.nanmean(Mx, axis=1)
 
 
-def s1(c, rng):
-    """Enmienda 1, S1: media de Δ = c(Chillán) − media(c Antuco, c Longaví) y p por cambio de signo, una cola."""
-    ok = np.isfinite(c["chillan"]) & np.isfinite(c["antuco"]) & np.isfinite(c["longavi"])
-    dl = c["chillan"][ok] - (c["antuco"][ok] + c["longavi"][ok]) / 2.0
+def s1(c, rng, vecinas=("antuco", "longavi")):
+    """Enmienda 1, S1: media de Δ = c(Chillán) − media de c en las vecinas y p por cambio de signo, una cola.
+    Enmienda 3: la que decide usa sólo Longaví; la de las dos vecinas se publica al lado."""
+    ok = np.isfinite(c["chillan"])
+    for x in vecinas:
+        ok = ok & np.isfinite(c[x])
+    dl = c["chillan"][ok] - sum(c[x][ok] for x in vecinas) / len(vecinas)
     if dl.size == 0:
         return {"dias": 0, "media_K": None, "p": None}
     sg = rng.choice([-1.0, 1.0], size=(NPERM_S1, dl.size))
     p = (1 + np.sum((sg * dl).mean(1) <= dl.mean())) / (NPERM_S1 + 1)
     return {"dias": int(dl.size), "media_K": float(dl.mean()), "p": float(p)}
+
+
+def rotulo_s1(s1B, s1A):
+    if s1A["p"] is None or s1A["p"] <= 0.10:
+        return "S1 INVÁLIDA"
+    if s1B["p"] is not None and s1B["p"] <= 0.05:
+        return "MÁS FRÍO QUE LAS VECINAS"
+    if s1B["p"] is not None and s1B["p"] > 0.20:
+        return "COMO LAS VECINAS"
+    return "NO DECIDIBLE"
+
+
+def rotular(pB, controles, p05, control_con_rumbos=True):
+    """Rótulo del criterio §6 con los p de los controles que deciden. PURA.
+    control_con_rumbos (enmienda 3): sin días fuera del SE, un control en calma no prueba nada y no puede respaldar un CONFIRMA."""
+    if pB <= 0.05 and min(controles) <= 0.05:
+        return "NO SEPARA (meteorología)"
+    if pB <= 0.05 and min(controles) > 0.10:
+        return "CONFIRMA" if control_con_rumbos else "NO DECIDIBLE (Longaví sin variedad de vientos)"
+    if pB > 0.20 and p05 >= 0.8:
+        return "NO SE REPITE"
+    if pB > 0.05 and p05 < 0.5:
+        return "SIN PODER"
+    return "NO DECIDIBLE"
 
 
 def medir():
@@ -267,7 +299,7 @@ def medir():
     if op is None:
         sys.exit("enmienda 2: ninguna opción llegó a 0,8 a 1 K; S36a cerrada SIN PODER (verano), B no se mide")
     rng = np.random.default_rng(E.SEMILLA + 1)
-    out = {"criterio": "s36a criterio_2026-12-06.md, enmiendas 1 y 2", "opcion": op, "poder": pod["decision_previa"],
+    out = {"criterio": "s36a criterio_2026-12-06.md, enmiendas 1, 2 y 3", "opcion": op, "poder": pod["decision_previa"],
            "pruebas": {}, "secundarias": {}}
     cs = {}
     for v in ("B", "A"):
@@ -288,35 +320,26 @@ def medir():
     P = out["pruebas"]
     pB, pA, pAnt, pLon = P["chillan B"]["p"], P["chillan A"]["p"], P["antuco B"]["p"], P["longavi B"]["p"]
     p05 = pod["decision_previa"]["poder_05K"]
-    if pB <= 0.05 and min(pA, pAnt, pLon) > 0.10:
-        rot = "CONFIRMA"
-    elif pB <= 0.05 and min(pA, pAnt, pLon) <= 0.05:
-        rot = "NO SEPARA (meteorología)"
-    elif pB > 0.20 and p05 >= 0.8:
-        rot = "NO SE REPITE"
-    elif pB > 0.05 and p05 < 0.5:
-        rot = "SIN PODER"
-    else:
-        rot = "NO DECIDIBLE"
-    out["rotulo"] = rot
+    # Enmienda 3: Antuco informa y no decide (51 km² de agua en su corona). El rótulo original se publica siempre al lado.
+    paso = json.load(open(os.path.join(RES, "s36a_paso0_B.json"), encoding="utf-8"))
+    lon_ok = llega(paso["volcanes"]["longavi"])
+    rot = rotular(pB, (pA, pLon), p05, lon_ok)
+    orig = rotular(pB, (pA, pAnt, pLon), p05)
+    out["rotulo"], out["rotulo_original_con_antuco"], out["longavi_con_rumbos"] = rot, orig, lon_ok
     rs = np.random.default_rng(SEMILLA_S1)
-    s1B, s1A = s1(cs["B"], rs), s1(cs["A"], rs)
-    if s1A["p"] is None or s1A["p"] <= 0.10:
-        r1 = "S1 INVÁLIDA"
-    elif s1B["p"] is not None and s1B["p"] <= 0.05:
-        r1 = "MÁS FRÍO QUE LAS VECINAS"
-    elif s1B["p"] is not None and s1B["p"] > 0.20:
-        r1 = "COMO LAS VECINAS"
-    else:
-        r1 = "NO DECIDIBLE"
+    o1B, o1A = s1(cs["B"], rs), s1(cs["A"], rs)
+    rs = np.random.default_rng(SEMILLA_S1)
+    s1B, s1A = s1(cs["B"], rs, ("longavi",)), s1(cs["A"], rs, ("longavi",))
+    r1 = rotulo_s1(s1B, s1A)
     out["secundarias"]["S1"] = {"B": s1B, "A": s1A, "rotulo": r1}
+    out["secundarias"]["S1 original con Antuco"] = {"B": o1B, "A": o1A, "rotulo": rotulo_s1(o1B, o1A)}
     for v in ("B", "A"):
         R = np.array(P[f"chillan {v}"]["rumbo"])
         m = np.isfinite(cs[v]["chillan"]) & (R >= SE[0]) & (R < SE[1])
         c = cs[v]["chillan"][m]
         out["secundarias"][f"S2 {v}"] = {"dias_SE": int(m.sum()), "c_medio_K": float(c.mean()) if c.size else None,
                                          "error_tipico_K": float(c.std(ddof=1) / np.sqrt(c.size)) if c.size > 1 else None}
-    print("RÓTULO:", rot, "| S1:", r1, flush=True)
+    print("RÓTULO:", rot, "| con Antuco, como en el criterio original:", orig, "| S1:", r1, flush=True)
     with open(os.path.join(RES, "s36a_resultado.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
 

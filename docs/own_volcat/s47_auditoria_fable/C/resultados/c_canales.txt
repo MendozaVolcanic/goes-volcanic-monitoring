@@ -1,0 +1,17 @@
+control positivo: {'beta73 C10': True, 's31f C02': True, 's31f C05': True, 'vrp_nocturno C07': True, 's36c C13': True, 's42a C05': True}
+C01:   1 carpetas en total; en el tramo: s40b_altura_erupciones_grandes
+C02:   5 carpetas en total; en el tramo: ninguna
+C03:   1 carpetas en total; en el tramo: ninguna
+C04:   1 carpetas en total; en el tramo: ninguna
+C05:   5 carpetas en total; en el tramo: s42a_c05, s42d_pulsos
+C06:   1 carpetas en total; en el tramo: ninguna
+C07:   5 carpetas en total; en el tramo: ninguna
+C08:   0 carpetas en total; en el tramo: ninguna
+C09:   0 carpetas en total; en el tramo: ninguna
+C10:   7 carpetas en total; en el tramo: ninguna
+C11:  13 carpetas en total; en el tramo: s36c_limite_rt, s39_control_positivo, s40_altura_mascara_btd
+C12:   0 carpetas en total; en el tramo: ninguna
+C13:   3 carpetas en total; en el tramo: s36c_limite_rt, s42b_polares
+C14:  35 carpetas en total; en el tramo: s36a_repeticion_viento, s36c_limite_rt, s39_control_positivo, s40_altura_mascara_btd, s43c_minimo_altura
+C15:  28 carpetas en total; en el tramo: s36a_repeticion_viento, s36c_limite_rt, s39_control_positivo, s40_altura_mascara_btd, s43c_minimo_altura
+C16:   0 carpetas en total; en el tramo: ninguna

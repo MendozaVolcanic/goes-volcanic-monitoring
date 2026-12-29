@@ -1,4 +1,4 @@
-# S36a: repetición fuera de muestra de S35e. Estado al 07-12-2026
+# S36a: repetición fuera de muestra de S35e. Estado al 28-12-2026
 
 **Sin rótulo. Enmienda 2 hecha: se mide B el 01-02-2027 con la franja de 10 a 15 h de Chile (F2-G5).**
 
@@ -6,6 +6,32 @@
 
 `enmienda_3_2026-12-28.md`, aprobada por Nicolás el 28-12-2026, escrita sin abrir B. Longaví tiene que llegar a 8 días fuera del SE para respaldar un
 CONFIRMA. Se publican los dos rótulos, con y sin Antuco. Lo ya visto de B está en `DECLARACION_B.md`.
+
+## Semana 4 de B (28-12-2026, tarea programada): ventana al día, sin abrir nada de B
+
+La semana 3 (21-12) no dejó bloque: esa corrida sólo alcanzó a bajar parte del L1b antes de cortarse. Ésta recuperó todo
+lo atrasado desde el 07-12.
+
+| Qué | Resultado | Dónde |
+|---|---|---|
+| `s36a_bajar.py l1b B 10` | 4.902 cuadros (25-11 al 29-12 00:50 UTC), 0 sin dato | `D:\goes_notas\s36\s36a\l1b_B_2026-12-28c.log` |
+| `s36a_bajar.py acm B 10` | 4.899 cuadros; faltan `20261203_1730`, `20261221_0430` y `20261224_1630` (sin archivo en S3) | `acm_B_2026-12-28c.log` |
+| `s36a_bajar.py gfs B` | 132 horas (85 nuevas), completas hasta el 27-12 | `gfs_B_2026-12-28.log` |
+| `s36a_bajar.py contar B` | 144 cuadros L1b y ACMF por día del 25-11 al 28-12 (143 ACMF el 03, el 21 y el 24-12); D: 19,7 GB libres | `contar_B_2026-12-28.log` |
+| `s36a_medir.py paso0 B` (sólo viento, hasta el 27-12) | Chillán 33 días con viento, **3 fuera del SE**; Antuco 33 y 5; Longaví 33 y 2 | `resultados/s36a_paso0_B.json` |
+
+**Cómo se lee.** El viento sigue empujando casi siempre hacia el SE. En Chillán se salió tres días: el 02-12 (hacia el E,
+90°), el 14-12 (hacia el NE, 37°) y el 26-12 (hacia el NE, 54°). El criterio (§5) pide 8 al final. A este ritmo, 3 en 33
+días, el 31-01-2027 habría unos 6, así que **lo más probable es que las dos ventanas se alarguen al 28-02**, y aun así
+se llegaría justo. En A hubo 23 de 66.
+
+**Fallas del día, ninguna del método.** La primera corrida murió a las 08:33 con la sesión y la segunda se quedó colgada
+a las 16:26, a 10 horas de terminar. Se cerraron sólo esos procesos y se relanzó el mismo comando con un tope de tiempo.
+Se comprobó que los archivos de hoy estuvieran completos por su contenedor zip, sin leer su contenido.
+
+**GOES del 15-12 en S35a, para la declaración.** S35a bajó hoy una copia propia de los cuadros del 15-12 de 14 y 15 UTC
+(`D:\goes_notas\s35\s35a\goes`), como manda su criterio. No llegó a abrirlos: el día dio SIN PÍXEL y `s35a_medir.py` sale
+antes de leer GOES. No se vio ningún valor de Chillán de ese día.
 
 ## Semana 2 de B (14-12-2026, tarea programada): bajada frenada por el piso de D:, sin abrir nada de B
 

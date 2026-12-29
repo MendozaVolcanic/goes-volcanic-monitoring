@@ -28,20 +28,20 @@ https://mendozavolcanic-goes-volcanic-monitoring.hf.space
 |---|---|
 | **Hugging Face** | `build-20261228-1902-b9bcd53e`: lleva la nota gris (PR 202) y el medio píxel de RAMMB (PR 204). Aprobado por Nicolás el 28-12. La app responde; **nadie la ha mirado en pantalla** |
 | PR 203 (documentos de S46) y 204 (medio píxel, 1101) | en main, aprobados por Nicolás el 28-12 |
-| PR 205 | informes de la auditoría, enmienda 3 de S36a y este traspaso. **Sin fusionar.** No toca `src/` ni `dashboard/` |
+| PR 205 | en main (`279a94b0`), aprobado por Nicolás el 28-12: informes de la auditoría, enmienda 3 de S36a y traspaso. No toca `src/` ni `dashboard/` |
 | Auditoría en Fable | terminada. Empezar por `docs/own_volcat/s47_auditoria_fable/RESUMEN.md` |
 | Frente A, seguir objetos VOLCAT | regla congelada (`ab651a5b`). La prueba se guarda: se abre con 10 días candidatos o se cierra el 28-02-2027 (`CRITERIO_A.md`, enmienda 1) |
 | Frente B, mirar a ciegas | 9 de 10 plumas grandes y **0 de 10 del tamaño real**. Paso 1 no recomendado y no aprobado |
 | Frente C, cierres de S34 a S46 | 27 hallazgos; 4 verificados, 2 de ellos graves |
 | **Prueba ciega S36a** | enmienda 3: Antuco informa y no decide; Longaví necesita 8 días fuera del SE. Lo ya visto está en `DECLARACION_B.md` |
-| Rutina del lunes 28-12 | orden correcto: rótulo del 15-12 en el remoto a las 15:21:11, primer GOES de ese día a las 15:23. 15-12 SIN PÍXEL. Bajada de B colgada desde las 16:26; avisada a las 22:16. **Falta ver su cierre y su PR** |
+| Rutina del lunes 28-12 | **terminada, en el PR 206, sin fusionar.** Orden correcto: rótulo del 15-12 en el remoto a las 15:21:11, primer GOES de ese día a las 15:23. 15-12 SIN PÍXEL. Ventana B al día, sin abrir. Se colgó a las 16:26 y se relanzó a las 22:16. El choque con el PR 205 se resolvió conservando los dos bloques |
 
 ### b. Decisiones que espera Nicolás
 
 | # | Pregunta | Recomendación |
 |---|---|---|
 | 1 | Rotar el token de GitHub de `settings.json` y sus copias (desde S41) | Primero que todo |
-| 2 | Fusionar el PR 205 (28-12) | Sí: la rutina del 04-01 debe leer la enmienda 3 desde main |
+| 2 | Fusionar el PR 206, la rutina del lunes (28-12) | Sí: sólo documentos y resultados de investigación |
 | 3 | Qué muestran las cámaras, hora de Chile: 26-12 de 19:45 a 21:10; 27-12 de 18:05 a 18:25; y para el frente A, 28-10 de 19:00 a 20:20 y 10-11 de 20:00 a 20:50 | Es lo que decide si fueron plumas |
 | 4 | Reabrir la vía de 8,4 µm, que se cerró con el signo al revés (C01, 28-12) | Sí, con criterio nuevo y fondo propio de 2025. Antes, corregir el cierre en `POR_QUE_VOLCAT_VE_Y_NOSOTROS_NO.md` |
 | 5 | Mirar la app publicada: nota gris y calce de las imágenes. Nicolás pidió el 28-12 dejarlo para después, sin abrir Chrome | Cuando lo diga |
@@ -84,15 +84,15 @@ real, sin ver. **CONFIRMADO:** el mapa nacional queda con 1,4 km de error, sin i
 
 ```text
 Título: S48 Goes: <tema>
-Carpeta: C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\Goes. Traspaso: STATUS.md §0 (rama claude/s47-coordinacion, PR 205, si no está en main).
+Carpeta: C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\Goes. Traspaso: STATUS.md §0.
 Eres la coordinadora de Goes: dashboard GOES-19 de ceniza para Chile y programa VOLCAT propio. No invoques /retomar: verifica tú y sigue.
-Verifica: git fetch, gh pr list, Tests en main, el build que muestra la app y si el PR 205 se fusionó.
+Verifica: git fetch, gh pr list, Tests en main, el build que muestra la app y si el PR 206 se fusionó.
 Trabajo, en orden:
-1. Rutina del lunes 28-12: que haya terminado la bajada de B, escrito su bloque y abierto su PR. Puede chocar con el PR 205 en los ESTADO.md de S36a y S34b.
-2. Decisiones de STATUS §0.b, de a una, partiendo por el token y el PR 205.
+1. PR 206 (rutina del 28-12): fusionarlo con el sí de Nicolás, si sigue abierto.
+2. Decisiones de STATUS §0.b, de a una, partiendo por el token.
 3. Con el sí de Nicolás: corregir el cierre de 8,4 µm y escribir el criterio de su prueba nueva; después 1102.
 4. El 04-01 la rutina toma la pasada del 18-12. Frente A: contar días candidatos sin mirar el movimiento.
-Listo cuando: la rutina esté cerrada y revisada, y cada decisión tenga respuesta o siga anotada.
+Listo cuando: cada decisión tenga respuesta o siga anotada.
 Reglas: fusionar, desplegar y borrar sólo con el sí directo de Nicolás en tu sesión; de Chillán desde el 25-11-2026 sólo VOLCAT, viento y cámaras hasta el
 01-02-2027, y lo que se vea va a docs/own_volcat/s36a_repeticion_viento/DECLARACION_B.md; no abrir los cuadros de prueba del frente A; no tocar
 D:\vrp-trabajo; D: con 6,5 GB libres o más; unidad = día; sin VIIRS ni polares en el panel; umbrales sólo con decisión de Nicolás; nada del registro del OVDAS ni

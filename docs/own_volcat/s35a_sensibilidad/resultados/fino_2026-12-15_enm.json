@@ -5,7 +5,69 @@
  "nube_catalogo": 23.008148,
  "paso1_scl_nube_sombra_0_5km": 0.0227,
  "paso1_pasa": true,
+ "enmiendas": "1, 2 y 3",
+ "celdas_s20b": 59,
+ "celdas_sin_nieve": 0,
+ "area_sin_nieve_0_6km_km2": 0.0,
+ "frac_sin_referencia_0_6km": 0.931,
+ "referencias": [
+  [
+   "S2B_19HBV_20261210_0_L2A",
+   556674
+  ],
+  [
+   "S2B_19HBV_20261213_0_L2A",
+   438600
+  ],
+  [
+   "S2C_19HBV_20261218_0_L2A",
+   1296106
+  ],
+  [
+   "LC09_L2SP_233086_20261220_02_T1",
+   57834
+  ]
+ ],
+ "frac_nieve_ref_0_5km": 0.072,
+ "frac_nieve_ref_0_15km": 0.01,
+ "celdas_mascara": 59,
+ "area_mascara_km2": 0.053,
+ "area_mascara_0_6km_km2": 0.053,
+ "forma": {
+  "area_km2": 0.053,
+  "largo_km_p2_p98": 2.96,
+  "ancho_km_p2_p98": 0.42,
+  "azimut_eje_grados_0_180": 155.8,
+  "azimut_centroide_desde_crater": 244.1,
+  "dist_centroide_km": 2.4,
+  "dist_max_km": 3.38,
+  "dist_min_km": 2.21
+ },
+ "altura_sombra": {
+  "valida": false,
+  "motivo": "sin celdas de sombra"
+ },
+ "componentes": 3,
+ "componentes_mas_cercanos": [
+  {
+   "celdas": 17,
+   "area_km2": 0.015,
+   "dist_min_km": 2.2,
+   "azimut_centroide": 237.4
+  },
+  {
+   "celdas": 34,
+   "area_km2": 0.031,
+   "dist_min_km": 2.36,
+   "azimut_centroide": 234.2
+  },
+  {
+   "celdas": 8,
+   "area_km2": 0.007,
+   "dist_min_km": 3.32,
+   "azimut_centroide": 289.9
+  }
+ ],
  "evento": null,
- "motivo": "paso 1 pasa; el paso 2 espera a las referencias posteriores (enmienda 2): desde el 2026-12-27",
- "paso2_desde": "2026-12-27"
+ "motivo": "pasos 1 y 2 hechos; falta el rótulo leído en las figuras (paso 3)"
 }

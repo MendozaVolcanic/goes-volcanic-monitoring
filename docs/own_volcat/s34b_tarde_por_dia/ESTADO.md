@@ -3,6 +3,30 @@
 > **No medir antes del 01-02-2027** (S47, 28-12-2026), aunque se llegue a 6 CON y 6 SIN: la medida lee GOES de Chillán de días de la ventana ciega de S36a.
 > El gatillo vence el 31-01-2027; la medida no tiene fecha límite. Ver `../s36a_repeticion_viento/DECLARACION_B.md`.
 
+## Conteo semanal al 27-12-2026 (tarea programada, cosecha del 28-12)
+
+`scripts/s34b_contar.py 2026-12-27`, `resultados/s34b_conteo_2026-12-27.json`. Con la enmienda 1. La primera cosecha
+del día falló en 118 PNG por cortes de red; se repitió hasta quedar en los 2 con error que ya venían de la semana
+anterior, y se recontó (7.210 cuadros en total desde el 29-10). El CSV de clases sólo sumó filas (746 nuevas, del 21 al
+27-12; `git diff --numstat` 746 / 0).
+
+| Día | Clase | Por qué | En la franja (P / N / otro) |
+|---|---|---|---|
+| 21-12 | fuera | VOLCAT en 19 de 26 cuadros de la franja (pide 21) | 0 / 19 / 0 |
+| 22-12 | fuera | VOLCAT en 18 de 26 | 0 / 18 / 0 |
+| 23-12 | fuera | VOLCAT en 18 de 26 | 0 / 18 / 0 |
+| 24-12 | fuera | VOLCAT en 19 de 26 | 0 / 19 / 0 |
+| 25-12 | fuera | VOLCAT en 19 de 26 | 0 / 19 / 0 |
+| 26-12 | fuera | P sólo fuera de la franja (23:00, 23:20 y 23:30 UTC); 18 "otro" en la franja | 0 / 0 / 18 |
+| 27-12 | fuera | P sólo fuera de la franja (00:00 UTC); 13 "otro" en la franja | 0 / 6 / 13 |
+
+**Total al 27-12: 2 CON, 6 SIN, 22 fuera.** Falta el lado CON (2 de 6), así que el gatillo no llega y **no se midió**.
+
+**Cómo se lee.** VOLCAT volvió a marcar Chillán la noche del 26-12: cuatro cuadros entre las 23:00 y las 00:00 UTC (20 a
+21 h de Chile), dos horas después de que cierra la franja (21:00 UTC). Es un solo episodio partido en dos fechas UTC, y no
+cuenta como tarde. Del 21 al 25-12 no hubo pluma ni nube en la franja, pero SSEC publicó 18 o 19 de sus 26 cuadros y el
+criterio pide 21: quedan fuera por falta de cuadros, no por lo que se ve. No se cambia el criterio.
+
 ## Conteo semanal al 20-12-2026 (tarea programada, cosecha del 21-12)
 
 `scripts/s34b_contar.py 2026-12-20`, `resultados/s34b_conteo_2026-12-20.json`. Con la enmienda 1. Con espacio en D:

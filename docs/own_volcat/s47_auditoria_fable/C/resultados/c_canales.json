@@ -1,0 +1,269 @@
+{
+ "control_positivo": {
+  "beta73 C10": true,
+  "s31f C02": true,
+  "s31f C05": true,
+  "vrp_nocturno C07": true,
+  "s36c C13": true,
+  "s42a C05": true
+ },
+ "todas": {
+  "C01": [
+   "s40b_altura_erupciones_grandes"
+  ],
+  "C02": [
+   "pruebas_17_18nov",
+   "que_nos_falta_s19",
+   "s21b_reflejadas",
+   "s21c_goes18_estereo",
+   "s31f_luz_reflejada"
+  ],
+  "C03": [
+   "s31i_antuco_dia"
+  ],
+  "C04": [
+   "s20b_verdad_alta_res"
+  ],
+  "C05": [
+   "s21b_reflejadas",
+   "s31f_luz_reflejada",
+   "s31i_antuco_dia",
+   "s42a_c05",
+   "s42d_pulsos"
+  ],
+  "C06": [
+   "s21b_reflejadas"
+  ],
+  "C07": [
+   "calor_rayos",
+   "h17_regla_propia",
+   "pruebas_17_18nov",
+   "s31j_espejo_via_pluma",
+   "vrp_nocturno"
+  ],
+  "C08": [],
+  "C09": [],
+  "C10": [
+   "beta73",
+   "h17_regla_propia",
+   "h3_h7",
+   "lut_h15",
+   "reproducir_volcat",
+   "temporal_h13",
+   "vaac_londres"
+  ],
+  "C11": [
+   "beta73",
+   "direccion_pluma",
+   "h17_regla_propia",
+   "h22_pluma_desprendida",
+   "h3_h7",
+   "lut_h15",
+   "reproducir_volcat",
+   "s20b_verdad_alta_res",
+   "s36c_limite_rt",
+   "s39_control_positivo",
+   "s40_altura_mascara_btd",
+   "temporal_h13",
+   "vaac_londres"
+  ],
+  "C12": [],
+  "C13": [
+   "s36c_limite_rt",
+   "s42b_polares",
+   "vaac_londres"
+  ],
+  "C14": [
+   "beta73",
+   "calor_rayos",
+   "direccion_pluma",
+   "h17_regla_propia",
+   "h22_pluma_desprendida",
+   "h23_inyeccion",
+   "h24_pulsos_reav",
+   "h26_seguidor_volcat",
+   "h3_h7",
+   "lut_h15",
+   "mauna_loa_c2b",
+   "pruebas_17_18nov",
+   "que_nos_falta_s19",
+   "reproducir_volcat",
+   "revision_h13_h17_nube",
+   "s21e_detector_anclado",
+   "s22b_pluma_vs_nubes",
+   "s22d_fondo_2025",
+   "s23_fondo_2025",
+   "s25b_fondo_2024",
+   "s26b_noche_crater",
+   "s29b_zona_2024",
+   "s30a_enmienda",
+   "s31f_luz_reflejada",
+   "s31j_espejo_via_pluma",
+   "s32b_otros_volcanes",
+   "s32c_chillan_congelado",
+   "s36a_repeticion_viento",
+   "s36c_limite_rt",
+   "s39_control_positivo",
+   "s40_altura_mascara_btd",
+   "s43c_minimo_altura",
+   "temporal_h13",
+   "vaac_londres",
+   "vrp_nocturno"
+  ],
+  "C15": [
+   "beta73",
+   "direccion_pluma",
+   "h17_regla_propia",
+   "h22_pluma_desprendida",
+   "h23_inyeccion",
+   "h24_pulsos_reav",
+   "h26_seguidor_volcat",
+   "h3_h7",
+   "lut_h15",
+   "que_nos_falta_s19",
+   "reproducir_volcat",
+   "revision_h13_h17_nube",
+   "s21e_detector_anclado",
+   "s22b_pluma_vs_nubes",
+   "s22d_fondo_2025",
+   "s23_fondo_2025",
+   "s25b_fondo_2024",
+   "s26b_noche_crater",
+   "s30a_enmienda",
+   "s32b_otros_volcanes",
+   "s32c_chillan_congelado",
+   "s36a_repeticion_viento",
+   "s36c_limite_rt",
+   "s39_control_positivo",
+   "s40_altura_mascara_btd",
+   "s43c_minimo_altura",
+   "temporal_h13",
+   "vaac_londres"
+  ],
+  "C16": []
+ },
+ "tramo_s33b_s46": {
+  "C01": [
+   "s40b_altura_erupciones_grandes"
+  ],
+  "C02": [],
+  "C03": [],
+  "C04": [],
+  "C05": [
+   "s42a_c05",
+   "s42d_pulsos"
+  ],
+  "C06": [],
+  "C07": [],
+  "C08": [],
+  "C09": [],
+  "C10": [],
+  "C11": [
+   "s36c_limite_rt",
+   "s39_control_positivo",
+   "s40_altura_mascara_btd"
+  ],
+  "C12": [],
+  "C13": [
+   "s36c_limite_rt",
+   "s42b_polares"
+  ],
+  "C14": [
+   "s36a_repeticion_viento",
+   "s36c_limite_rt",
+   "s39_control_positivo",
+   "s40_altura_mascara_btd",
+   "s43c_minimo_altura"
+  ],
+  "C15": [
+   "s36a_repeticion_viento",
+   "s36c_limite_rt",
+   "s39_control_positivo",
+   "s40_altura_mascara_btd",
+   "s43c_minimo_altura"
+  ],
+  "C16": []
+ },
+ "ejemplos_tramo": {
+  "s36a_repeticion_viento": {
+   "C14": [
+    "s36a_repeticion_viento/scripts/s36a_bajar.py:4"
+   ],
+   "C15": [
+    "s36a_repeticion_viento/scripts/s36a_bajar.py:4"
+   ]
+  },
+  "s36c_limite_rt": {
+   "C11": [
+    "s36c_limite_rt/scripts/s36c_bajar.py:1",
+    "s36c_limite_rt/scripts/s36c_bajar.py:4"
+   ],
+   "C13": [
+    "s36c_limite_rt/scripts/s36c_bajar.py:1",
+    "s36c_limite_rt/scripts/s36c_bajar.py:4"
+   ],
+   "C14": [
+    "s36c_limite_rt/scripts/s36c_bajar.py:1",
+    "s36c_limite_rt/scripts/s36c_bajar.py:3"
+   ],
+   "C15": [
+    "s36c_limite_rt/scripts/s36c_bajar.py:1",
+    "s36c_limite_rt/scripts/s36c_bajar.py:3"
+   ]
+  },
+  "s39_control_positivo": {
+   "C11": [
+    "s39_control_positivo/scripts/cp_medir.py:5"
+   ],
+   "C14": [
+    "s39_control_positivo/scripts/cp_medir.py:5"
+   ],
+   "C15": [
+    "s39_control_positivo/scripts/cp_medir.py:5"
+   ]
+  },
+  "s40_altura_mascara_btd": {
+   "C11": [
+    "s40_altura_mascara_btd/scripts/s40_medir.py:10"
+   ],
+   "C14": [
+    "s40_altura_mascara_btd/scripts/s40_medir.py:10"
+   ],
+   "C15": [
+    "s40_altura_mascara_btd/scripts/s40_medir.py:10"
+   ]
+  },
+  "s40b_altura_erupciones_grandes": {
+   "C01": [
+    "s40b_altura_erupciones_grandes/scripts/s40b_medir.py:128"
+   ]
+  },
+  "s42a_c05": {
+   "C05": [
+    "s42a_c05/scripts/s42a_bajar.py:1",
+    "s42a_c05/scripts/s42a_comun.py:35"
+   ]
+  },
+  "s42b_polares": {
+   "C13": [
+    "s42b_polares/scripts/hora_con_goes.py:1",
+    "s42b_polares/scripts/hora_con_goes.py:27"
+   ]
+  },
+  "s42d_pulsos": {
+   "C05": [
+    "s42d_pulsos/scripts/s42d_bajar.py:1",
+    "s42d_pulsos/scripts/s42d_comun.py:50"
+   ]
+  },
+  "s43c_minimo_altura": {
+   "C14": [
+    "s43c_minimo_altura/medir.py:49",
+    "s43c_minimo_altura/medir.py:53"
+   ],
+   "C15": [
+    "s43c_minimo_altura/medir.py:49"
+   ]
+  }
+ }
+}

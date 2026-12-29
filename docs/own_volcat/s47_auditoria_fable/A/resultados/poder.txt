@@ -1,0 +1,46 @@
+Viento GFS a 3,7 km sobre Chillán, 14-11 a 02-12-2026 (cada 3 h):
+  rapidez percentiles 10, 50 y 90: 3.9, 8.7 y 18.2 m/s; bajo 3,3 m/s (no mueve 6 km en 30 min): 6%
+  el viento de OTRO día, a la misma hora, queda dentro de 45° y entre 0,4 y 2 veces la rapidez: 41% de los pares (sólo el rumbo: 65%)
+
+Poder de la comparación 1 (p <= 0,05 por permutación), por número de días evaluables:
+  forma    |  n | error GFS | parte pluma | poder | cumple con su viento | cumple con el de otro día
+  bocanada |  3 |   0 m/s   | 100%        | 0.17  | 1.00                 | 0.46
+  bocanada |  4 |   0 m/s   | 100%        | 0.51  | 1.00                 | 0.46
+  bocanada |  5 |   0 m/s   | 100%        | 0.88  | 1.00                 | 0.45
+  bocanada |  6 |   0 m/s   | 100%        | 0.99  | 1.00                 | 0.45
+  bocanada |  8 |   0 m/s   | 100%        | 1.00  | 1.00                 | 0.45
+  bocanada |  3 |   2 m/s   | 100%        | 0.16  | 0.95                 | 0.45
+  bocanada |  4 |   2 m/s   | 100%        | 0.50  | 0.96                 | 0.44
+  bocanada |  5 |   2 m/s   | 100%        | 0.76  | 0.96                 | 0.45
+  bocanada |  6 |   2 m/s   | 100%        | 0.86  | 0.96                 | 0.45
+  bocanada |  8 |   2 m/s   | 100%        | 0.96  | 0.96                 | 0.45
+  bocanada |  3 |   3 m/s   | 100%        | 0.18  | 0.86                 | 0.42
+  bocanada |  4 |   3 m/s   | 100%        | 0.44  | 0.88                 | 0.42
+  bocanada |  5 |   3 m/s   | 100%        | 0.50  | 0.86                 | 0.42
+  bocanada |  6 |   3 m/s   | 100%        | 0.64  | 0.87                 | 0.42
+  bocanada |  8 |   3 m/s   | 100%        | 0.87  | 0.87                 | 0.42
+  anclada  |  3 |   0 m/s   | 100%        | 0.25  | 0.99                 | 0.47
+  anclada  |  4 |   0 m/s   | 100%        | 0.60  | 0.99                 | 0.47
+  anclada  |  5 |   0 m/s   | 100%        | 0.84  | 0.99                 | 0.46
+  anclada  |  6 |   0 m/s   | 100%        | 0.95  | 0.99                 | 0.47
+  anclada  |  8 |   0 m/s   | 100%        | 1.00  | 0.99                 | 0.47
+  anclada  |  3 |   2 m/s   | 100%        | 0.24  | 0.96                 | 0.47
+  anclada  |  4 |   2 m/s   | 100%        | 0.45  | 0.97                 | 0.47
+  anclada  |  5 |   2 m/s   | 100%        | 0.64  | 0.96                 | 0.47
+  anclada  |  6 |   2 m/s   | 100%        | 0.80  | 0.96                 | 0.48
+  anclada  |  8 |   2 m/s   | 100%        | 0.95  | 0.97                 | 0.48
+  anclada  |  3 |   3 m/s   | 100%        | 0.14  | 0.91                 | 0.48
+  anclada  |  4 |   3 m/s   | 100%        | 0.36  | 0.90                 | 0.47
+  anclada  |  5 |   3 m/s   | 100%        | 0.56  | 0.91                 | 0.47
+  anclada  |  6 |   3 m/s   | 100%        | 0.67  | 0.91                 | 0.47
+  anclada  |  8 |   3 m/s   | 100%        | 0.80  | 0.90                 | 0.47
+  bocanada |  3 |   2 m/s   |  70%        | 0.17  | 0.74                 | 0.36
+  bocanada |  4 |   2 m/s   |  70%        | 0.28  | 0.77                 | 0.37
+  bocanada |  5 |   2 m/s   |  70%        | 0.45  | 0.75                 | 0.36
+  bocanada |  6 |   2 m/s   |  70%        | 0.49  | 0.74                 | 0.37
+  bocanada |  8 |   2 m/s   |  70%        | 0.70  | 0.74                 | 0.36
+  anclada  |  3 |   2 m/s   |  70%        | 0.13  | 0.78                 | 0.39
+  anclada  |  4 |   2 m/s   |  70%        | 0.18  | 0.74                 | 0.39
+  anclada  |  5 |   2 m/s   |  70%        | 0.38  | 0.74                 | 0.37
+  anclada  |  6 |   2 m/s   |  70%        | 0.53  | 0.74                 | 0.38
+  anclada  |  8 |   2 m/s   |  70%        | 0.68  | 0.75                 | 0.38

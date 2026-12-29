@@ -1,0 +1,20 @@
+{
+ "invierno_2025 (01-07 a 20-09)": {
+  "pasadas_usables_2025": 118,
+  "BT15_corona_mediana_de_medianas_K": 275.9,
+  "BT15_corona_p10_p90_K": [
+   261.3,
+   282.6
+  ],
+  "fraccion_nieve_corona_mediana": 0.2
+ },
+ "primavera_2025 (21-09 a 21-11)": {
+  "pasadas_usables_2025": 110,
+  "BT15_corona_mediana_de_medianas_K": 289.6,
+  "BT15_corona_p10_p90_K": [
+   271.9,
+   297.4
+  ],
+  "fraccion_nieve_corona_mediana": 0.13
+ }
+}

@@ -1,0 +1,7 @@
+Caso base (error GFS 2 m/s, todos los días pluma), 600 simulaciones por celda:
+  bocanada | n = 5 | poder 0.770 +- 0.017
+  bocanada | n = 6 | poder 0.848 +- 0.015
+  bocanada | n = 7 | poder 0.937 +- 0.010
+  anclada  | n = 5 | poder 0.738 +- 0.018
+  anclada  | n = 6 | poder 0.828 +- 0.015
+  anclada  | n = 7 | poder 0.885 +- 0.013

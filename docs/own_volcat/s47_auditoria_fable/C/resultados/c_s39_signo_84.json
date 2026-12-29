@@ -1,0 +1,108 @@
+{
+ "eventos_con_pixeles": 14,
+ "con_diferencia_positiva": 13,
+ "mediana_diferencia_K": 2.23,
+ "min_K": -1.47,
+ "max_K": 6.61,
+ "filas": [
+  {
+   "id": "P02",
+   "pix_btd": 33,
+   "mediana_84_112": -0.16,
+   "despejado_ctrl": -2.26,
+   "diferencia_K": 2.1
+  },
+  {
+   "id": "P05",
+   "pix_btd": 6,
+   "mediana_84_112": 0.84,
+   "despejado_ctrl": -2.56,
+   "diferencia_K": 3.4
+  },
+  {
+   "id": "P07",
+   "pix_btd": 2,
+   "mediana_84_112": 3.12,
+   "despejado_ctrl": -1.95,
+   "diferencia_K": 5.07
+  },
+  {
+   "id": "P09",
+   "pix_btd": 5,
+   "mediana_84_112": -0.53,
+   "despejado_ctrl": -2.82,
+   "diferencia_K": 2.29
+  },
+  {
+   "id": "M01",
+   "pix_btd": 7,
+   "mediana_84_112": -3.85,
+   "despejado_ctrl": -4.33,
+   "diferencia_K": 0.48
+  },
+  {
+   "id": "M02",
+   "pix_btd": 4,
+   "mediana_84_112": -1.57,
+   "despejado_ctrl": -2.36,
+   "diferencia_K": 0.79
+  },
+  {
+   "id": "M03",
+   "pix_btd": 10,
+   "mediana_84_112": -0.52,
+   "despejado_ctrl": -1.79,
+   "diferencia_K": 1.27
+  },
+  {
+   "id": "M04",
+   "pix_btd": 9,
+   "mediana_84_112": 1.79,
+   "despejado_ctrl": -2.17,
+   "diferencia_K": 3.96
+  },
+  {
+   "id": "M05",
+   "pix_btd": 100,
+   "mediana_84_112": -0.23,
+   "despejado_ctrl": -1.32,
+   "diferencia_K": 1.09
+  },
+  {
+   "id": "M06",
+   "pix_btd": 727,
+   "mediana_84_112": 0.38,
+   "despejado_ctrl": -1.79,
+   "diferencia_K": 2.17
+  },
+  {
+   "id": "M07",
+   "pix_btd": 13,
+   "mediana_84_112": -2.88,
+   "despejado_ctrl": -1.41,
+   "diferencia_K": -1.47
+  },
+  {
+   "id": "G03",
+   "pix_btd": 111,
+   "mediana_84_112": 3.83,
+   "despejado_ctrl": -1.46,
+   "diferencia_K": 5.29
+  },
+  {
+   "id": "G04",
+   "pix_btd": 87,
+   "mediana_84_112": 4.44,
+   "despejado_ctrl": -2.17,
+   "diferencia_K": 6.61
+  },
+  {
+   "id": "G06",
+   "pix_btd": 22,
+   "mediana_84_112": 0.81,
+   "despejado_ctrl": -2.54,
+   "diferencia_K": 3.35
+  }
+ ],
+ "aviso": "post hoc; P08 fuera por la ventana ciega; píxeles elegidos por BTD < -1 K"
+}

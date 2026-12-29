@@ -1,0 +1,272 @@
+{
+ "2026-09-21": {
+  "s41": "SIN PLUMA VISIBLE",
+  "en_lista_sin_VOLCAT_de_S34": false,
+  "clases_VOLCAT_pasada": [
+   ""
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 5,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 20,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  }
+ },
+ "2026-10-14": {
+  "s41": "BOCANADA",
+  "en_lista_sin_VOLCAT_de_S34": false,
+  "clases_VOLCAT_pasada": [
+   ""
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 3,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 4,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  }
+ },
+ "2026-10-16": {
+  "s41": "BOCANADA",
+  "en_lista_sin_VOLCAT_de_S34": false,
+  "clases_VOLCAT_pasada": [
+   ""
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 5,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 23,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  }
+ },
+ "2026-10-17": {
+  "s41": "SIN PLUMA VISIBLE",
+  "en_lista_sin_VOLCAT_de_S34": false,
+  "clases_VOLCAT_pasada": [
+   ""
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 5,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 23,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  }
+ },
+ "2026-10-18": {
+  "s41": "BOCANADA",
+  "en_lista_sin_VOLCAT_de_S34": false,
+  "clases_VOLCAT_pasada": [
+   ""
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 0,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 6,
+   "disparo_anillo": 0,
+   "disparo_zona": 1
+  }
+ },
+ "2026-10-24": {
+  "s41": "BOCANADA",
+  "en_lista_sin_VOLCAT_de_S34": false,
+  "clases_VOLCAT_pasada": [
+   "N"
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 0,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 3,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  }
+ },
+ "2026-10-25": {
+  "s41": "retro (Landsat 8)",
+  "en_lista_sin_VOLCAT_de_S34": false,
+  "clases_VOLCAT_pasada": [
+   "",
+   "P",
+   "otro"
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 5,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 23,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  }
+ },
+ "2026-10-29": {
+  "s41": "BOCANADA",
+  "en_lista_sin_VOLCAT_de_S34": false,
+  "clases_VOLCAT_pasada": [
+   "N"
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 5,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 23,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  }
+ },
+ "2026-10-31": {
+  "s41": "PLUMA VISIBLE",
+  "en_lista_sin_VOLCAT_de_S34": true,
+  "clases_VOLCAT_pasada": [
+   "N"
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 4,
+   "disparo_anillo": 0,
+   "disparo_zona": 1
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 12,
+   "disparo_anillo": 0,
+   "disparo_zona": 1
+  }
+ },
+ "2026-11-02": {
+  "s41": "PLUMA VISIBLE",
+  "en_lista_sin_VOLCAT_de_S34": true,
+  "clases_VOLCAT_pasada": [
+   "",
+   "N"
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 5,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 11,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  }
+ },
+ "2026-11-05": {
+  "s41": "SIN PLUMA VISIBLE",
+  "en_lista_sin_VOLCAT_de_S34": true,
+  "clases_VOLCAT_pasada": [
+   "N"
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 5,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 23,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  }
+ },
+ "2026-11-08": {
+  "s41": "retro (Sentinel-2C)",
+  "en_lista_sin_VOLCAT_de_S34": false,
+  "clases_VOLCAT_pasada": [
+   "otro"
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 5,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 23,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  }
+ },
+ "2026-11-10": {
+  "s41": "PLUMA VISIBLE",
+  "en_lista_sin_VOLCAT_de_S34": false,
+  "clases_VOLCAT_pasada": [
+   "P",
+   "otro"
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 0,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 8,
+   "disparo_anillo": 0,
+   "disparo_zona": 7
+  }
+ },
+ "2026-11-13": {
+  "s41": "PLUMA VISIBLE",
+  "en_lista_sin_VOLCAT_de_S34": false,
+  "clases_VOLCAT_pasada": [
+   "N"
+  ],
+  "pasada_14:20_a_15:00": {
+   "cuadros": 5,
+   "evaluados": 5,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  },
+  "manana_13:00_a_16:40": {
+   "cuadros": 23,
+   "evaluados": 14,
+   "disparo_anillo": 0,
+   "disparo_zona": 0
+  }
+ }
+}

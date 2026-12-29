@@ -7,7 +7,7 @@ corregida a tiempo.**
 
 | Frente | Resultado | Estado |
 |---|---|---|
-| A. Seguir los objetos de VOLCAT | Regla congelada. En el ajuste, 0 de 3 días cumplen: los objetos salen del cráter hacia donde sopla el viento, pero 3 a 6 veces más rápido que el GFS | prueba sin abrir: necesita 6 días útiles y su ventana tiene a lo más unos 6. Decide Nicolás |
+| A. Seguir los objetos de VOLCAT | Regla congelada. En el ajuste, 0 de 3 días cumplen: los objetos salen del cráter hacia donde sopla el viento, pero 3 a 6 veces más rápido que el GFS | prueba guardada hasta juntar 10 días candidatos o el 28-02-2027 (enmienda 1, aprobada por Nicolás el 28-12-2026) |
 | B. Mirar a ciegas, paso 0 | 9 de 10 plumas grandes, 1 falsa de 10, **0 de 10 del tamaño real** | compuerta pasada; el paso 1 no se recomienda |
 | C. Cierres de S34 a S46 | 27 hallazgos, 2 graves. De 20 cierres, 15 sin poder | los 2 graves y otros 2, verificados con contexto limpio |
 

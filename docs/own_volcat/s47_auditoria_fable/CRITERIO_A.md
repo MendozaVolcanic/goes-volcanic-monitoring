@@ -39,3 +39,17 @@ Nicolás el 28-12-2026. Los demás son convención nuestra, sin referencia exter
 - H10 (S17) vio que la huella queda entre el S y el E aunque cambie el viento. El paralaje corre un objeto alto hacia el S.
 
 **Verificación.** `git diff` de este archivo y de `A/REGLA.md` contra el commit de congelamiento debe dar vacío.
+
+## Enmienda 1, 28-12-2026: la prueba se guarda hasta juntar más días
+
+Aprobada por Nicolás el 28-12-2026, con la regla ya congelada (`ab651a5b`) y ningún cuadro de la prueba abierto. La regla y sus constantes no cambian.
+
+**Por qué.** Hacen falta 6 días evaluables para un poder de 0,80 y la ventana original tiene a lo más unos 6. Abrirla ahora la gastaría sin respuesta.
+
+- **Ventana nueva:** del 14-11 al 25-12-2026 y desde el 28-12-2026. Quedan fuera el 26 y 27-12, porque su movimiento ya se miró y de ahí salió la idea.
+- **Cuándo se abre:** al juntar 10 días candidatos. Candidato es un día con 4 cuadros seguidos en que VOLCAT marca algo a 40 km o menos de Chillán. Se
+  cuenta sin mirar posición, rumbo ni viento. Son 10 y no 6 porque en el ajuste 3 de 4 candidatos resultaron evaluables. Convención nuestra.
+- **Antes de abrir:** recalcular el poder con el viento de la ventana completa y los días de la ventana en `medir.py`, y subirlo.
+- **Plazo:** 28-02-2027. Si no se juntan, no se abre y el rótulo es SIN PODER.
+- **Comparación 3:** sólo vale para días con registro de cámaras. El que está en disco llega al 02-12-2026.
+- S46 contó la señal de VOLCAT en Chillán hasta el 20-12 (4 cuadros a 10 km en 3 días de diciembre), sin mirar el movimiento.
